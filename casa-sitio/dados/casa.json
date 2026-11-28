@@ -13,6 +13,23 @@
     "corte": "corte-parede",
     "soleira": "granito-cinza"
   },
+  "terreno": {
+    "lote": 5,
+    "frente": 2200,
+    "fundos": 2209,
+    "lateralEsquerda": 4306,
+    "lateralDireita": 4156,
+    "areaInformadaM2": 930.5,
+    "recuoFrontal": 1200,
+    "corredorEsquerdo": 200,
+    "muro": {
+      "altura": 250,
+      "espessura": 15,
+      "material": "parede-branca",
+      "status": "proposta"
+    },
+    "obs": "Implantação preliminar: lateral esquerda perpendicular à frente; cotas do loteamento, ângulos e alinhamento a confirmar em campo. Recuos medidos da face interna do muro à implantação (incluindo varanda)."
+  },
   "comodos": [
     {
       "id": "closet",

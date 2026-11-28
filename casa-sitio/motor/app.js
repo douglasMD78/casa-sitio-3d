@@ -36,14 +36,14 @@ const cena = new THREE.Scene(); cena.background = new THREE.Color(0xe9eee6);
 const camera = new THREE.PerspectiveCamera(42, 1, 0.05, 220);
 camera.position.set(8, 22, 26);
 const controles = new OrbitControls(camera, tela);
-Object.assign(controles, { enableDamping: true, dampingFactor: 0.1, maxPolarAngle: Math.PI / 2 - 0.03, minDistance: 0.35, maxDistance: 70, screenSpacePanning: false, zoomToCursor: true });
+Object.assign(controles, { enableDamping: true, dampingFactor: 0.1, maxPolarAngle: Math.PI / 2 - 0.03, minDistance: 0.35, maxDistance: 180, screenSpacePanning: false, zoomToCursor: true });
 const hemi = new THREE.HemisphereLight(0xfbfcff, 0xbdb9ae, 0.52); cena.add(hemi);
 const sol = new THREE.DirectionalLight(0xfffaf1, 1.85); sol.castShadow = true; sol.shadow.mapSize.set(2048, 2048); sol.shadow.bias = -0.0005; sol.shadow.normalBias = 0.03; cena.add(sol, sol.target);
 try { const pm = new THREE.PMREMGenerator(renderer); cena.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; cena.environmentIntensity = 0.22; pm.dispose(); } catch (e) { console.warn('Sem ambiente de reflexo:', e); }
 
 const raiz = new THREE.Group(); raiz.scale.setScalar(U); cena.add(raiz);
 const G = {};
-for (const n of ['chao', 'pisos', 'baixas', 'altas', 'salas', 'varandaBaixa', 'varandaAlta', 'blocos', 'pontos', 'esquadrias', 'arcos', 'detalhes', 'pessoa', 'selecao', 'ref']) { G[n] = new THREE.Group(); G[n].name = n; raiz.add(G[n]); }
+for (const n of ['chao', 'muro', 'pisos', 'baixas', 'altas', 'salas', 'varandaBaixa', 'varandaAlta', 'blocos', 'pontos', 'esquadrias', 'arcos', 'detalhes', 'pessoa', 'selecao', 'ref']) { G[n] = new THREE.Group(); G[n].name = n; raiz.add(G[n]); }
 const matArco = new THREE.LineBasicMaterial({ color: 0x7c8a82 });
 const matSel = new THREE.LineBasicMaterial({ color: ACENTO, depthTest: false, transparent: true });
 const matCota = new THREE.LineBasicMaterial({ color: 0xc8412c, depthTest: false, transparent: true });
@@ -143,11 +143,39 @@ function lotear(faces, sombra) {
   for (const [k, l] of lotes) { const me = l.malha(P.mats.get(k)); me.castShadow = !!sombra; me.receiveShadow = true; g.add(me); }
   return g;
 }
+// Implantação em coordenadas da casa; não modifica os cômodos.
+function cantosTerreno() {
+  const t = P.casa.terreno, m = P.malha;
+  if (!t) return null;
+  const e = t.muro.espessura;
+  const x = m.X[0] - t.corredorEsquerdo - e, z = m.Z[m.Z.length - 1] + t.recuoFrontal + e;
+  // Interseção de círculos: preserva os quatro comprimentos nominais.
+  // Hipótese: lateral esquerda perpendicular à frente.
+  const A = t.frente, B = t.lateralEsquerda, R = t.fundos, S = t.lateralDireita;
+  const D = Math.hypot(A,B), q = (R*R-S*S+D*D)/(2*D), h = Math.sqrt(Math.max(0,R*R-q*q));
+  const bx = x + q*A/D + h*B/D, bz = z-B + q*B/D - h*A/D;
+  return [[x,z],[x+A,z],[bx,bz],[x,z-B]];
+}
+function construirTerreno() {
+  const c = cantosTerreno(), t = P.casa.terreno;
+  if (!c) return false;
+  const l = new Lote(); l.face(c.map(([x,z])=>[x,-1.2,z]),[0,1,0]);
+  const piso = l.malha(P.mats.get('grama')); piso.receiveShadow = true; G.chao.add(piso);
+  const e = t.muro.espessura, h = t.muro.altura, mat = P.mats.get(t.muro.material);
+  for(let i=0;i<4;i++){
+    const [x,z]=c[i], [xx,zz]=c[(i+1)%4], dx=xx-x,dz=zz-z,L=Math.hypot(dx,dz);
+    const me=new THREE.Mesh(new THREE.BoxGeometry(L+e,h,e),mat);
+    me.geometry.userData.descartavel=true;
+    me.position.set((x+xx)/2+dz/L*e/2,h/2-1.2,(z+zz)/2-dx/L*e/2);
+    me.rotation.y=-Math.atan2(dz,dx); me.castShadow=me.receiveShadow=true; G.muro.add(me);
+  }
+  return true;
+}
 function construirCasca() {
-  for (const n of ['chao', 'pisos', 'baixas', 'altas', 'salas', 'varandaBaixa', 'varandaAlta']) limpar(G[n]);
+  for (const n of ['chao', 'muro', 'pisos', 'baixas', 'altas', 'salas', 'varandaBaixa', 'varandaAlta']) limpar(G[n]);
   const casa = P.casa, H = casa.peDireito, corte = num(casa.corteMaquete, 110), m = P.malha;
   const X0 = m.X[0], X1 = m.X[m.X.length - 1], Z0 = m.Z[0], Z1 = m.Z[m.Z.length - 1];
-  { const l = new Lote(), [pts, n] = faceY(-1.2, X0 - 2500, X1 + 2500, Z0 - 2500, Z1 + 2500, 1); l.face(pts, n); const me = l.malha(P.mats.get('grama')); me.receiveShadow = true; G.chao.add(me); }
+  if (!construirTerreno()) { const l = new Lote(), [pts, n] = faceY(-1.2, X0 - 2500, X1 + 2500, Z0 - 2500, Z1 + 2500, 1); l.face(pts, n); const me = l.malha(P.mats.get('grama')); me.receiveShadow = true; G.chao.add(me); }
   for (const s of m.salas) {
     const l = new Lote(), [pts, n] = faceY(0, s.x0, s.x1, s.z0, s.z1, 1); l.face(pts, n);
     const me = l.malha(P.mats.get(pisoDe(s.id))); me.receiveShadow = true; me.userData.comodo = s.id; G.pisos.add(me);
@@ -269,6 +297,7 @@ const conjuntoDe = id => { const s = P.malha.porId[id]; return s && s.conjunto ?
 function atualizarVisibilidade() {
   desenharEixos(); G.ref.visible = !!E.foco && E.ref; if (!E.foco) { elFixa.hidden = true; elSonda.hidden = true; }
   const emSala = !!E.foco, modo = E.paredes, temVaranda = E.ids.some(i => P.malha.porId[i].aberto);
+  G.muro.visible = !emSala && modo !== 'ocultas';
   G.baixas.visible = !emSala && modo === 'auto';
   G.altas.visible = !emSala && modo === 'inteiras';
   G.varandaBaixa.visible = !emSala && modo !== 'inteiras';
@@ -323,6 +352,7 @@ function aplicarLuzes() {
 // ---------- câmera ----------
 function limites() {
   const ss = E.foco ? E.ids.map(i => P.malha.porId[i]) : null, m = P.malha;
+  if (!ss && P.casa.terreno) { const c = cantosTerreno(); return {x0:Math.min(...c.map(p=>p[0])),x1:Math.max(...c.map(p=>p[0])),z0:Math.min(...c.map(p=>p[1])),z1:Math.max(...c.map(p=>p[1]))}; }
   if (!ss) return { x0: m.X[0], x1: m.X[m.X.length - 1], z0: m.Z[0], z1: m.Z[m.Z.length - 1] };
   return { x0: Math.min(...ss.map(s => s.x0)), x1: Math.max(...ss.map(s => s.x1)), z0: Math.min(...ss.map(s => s.z0)), z1: Math.max(...ss.map(s => s.z1)) };
 }
