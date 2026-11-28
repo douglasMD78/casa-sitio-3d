@@ -14,6 +14,7 @@
 <div id="app">
   <canvas id="tela" aria-label="Maquete 3D da casa. Arraste para girar."></canvas>
   <div id="rotulos" aria-hidden="true"></div>
+  <div id="etiquetaRegua" hidden style="position:fixed;pointer-events:none;z-index:49;transform:translate(-50%,-120%);background:#a63816;color:white;padding:4px 8px;border-radius:5px;font-weight:bold;white-space:nowrap"></div>
   <div id="sonda" hidden></div>
   <div id="sondaFixa" class="painel" hidden></div>
 
@@ -24,6 +25,8 @@
       <button id="btCasa" data-acao="casa">Casa</button>
       <button data-acao="cima">De cima</button>
       <button data-acao="recentrar">Recentrar</button>
+      <button id="btRegua" data-acao="regua" aria-pressed="false" title="Medir entre dois pontos da maquete">Régua</button>
+      <div id="painelRegua" class="painel" hidden style="position:fixed;bottom:16px;left:50%;transform:translateX(-50%);max-width:85vw;padding:12px;z-index:50;background:#fff;color:#22332c;border:1px solid #aaa;border-radius:8px;box-shadow:0 2px 12px #0002"><strong>Régua A → B</strong><div id="resultadoRegua" role="status" style="margin:6px 0">Clique no ponto A.</div><button data-acao="regua-limpar">Limpar</button> <button data-acao="regua">Fechar</button></div>
       <button data-acao="abrir-camadas">Camadas</button>
       <button id="btNoite" data-acao="noite">Noite</button>
       <button data-acao="conferencia">Conferência <b id="nConf"></b></button>
@@ -80,6 +83,6 @@
   <datalist id="lista-campos"><option value="daEsquerda"><option value="daDireita"><option value="dosFundos"><option value="daFrente"><option value="doPiso"><option value="afastamento"><option value="largura"><option value="profundidade"><option value="altura"><option value="material"><option value="status"><option value="obs"><option value="nome"></datalist>
 </div>
 <noscript>Esta maquete precisa de JavaScript.</noscript>
-<script type="module" src="motor/app.js"></script>
+<script type="module" src="motor/app.js?v=regua1"></script>
 </body>
 </html>

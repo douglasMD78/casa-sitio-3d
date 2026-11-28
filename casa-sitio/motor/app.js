@@ -79,6 +79,7 @@ function quadro(t) {
   if (sombraSuja) { renderer.shadowMap.needsUpdate = true; sombraSuja = false; }
   renderer.render(cena, camera);
   posicionarRotulos();
+  posicionarRegua();
 }
 controles.addEventListener('change', pedir);
 controles.addEventListener('start', () => { tween = null; });
@@ -534,6 +535,58 @@ function alternarLuz(ids, forcar) {
 // toque / clique
 const raio = new THREE.Raycaster(), ndc = new THREE.Vector2();
 let toque = null;
+// Régua independente da seleção e das medidas dos cômodos. Coordenadas mundiais em metros.
+const regua = { ativa:false, pontos:[], grupo:new THREE.Group() };
+cena.add(regua.grupo);
+const painelRegua = $('#painelRegua'), etiquetaRegua = $('#etiquetaRegua');
+const materialRegua = new THREE.MeshBasicMaterial({color:0xe55225,depthTest:false});
+const linhaRegua = new THREE.LineBasicMaterial({color:0xe55225,depthTest:false});
+const formatoRegua = v => v.toLocaleString('pt-BR',{minimumFractionDigits:3,maximumFractionDigits:3})+' m';
+function limparRegua(){
+  regua.pontos=[];
+  for(const o of [...regua.grupo.children]){regua.grupo.remove(o);o.geometry.dispose();}
+  etiquetaRegua.hidden=true;
+  $('#resultadoRegua').textContent='Clique no ponto A.';
+  pedir();
+}
+function ativarRegua(on){
+  regua.ativa=on; limparRegua();
+  painelRegua.hidden=!on; $('#btRegua').classList.toggle('ativo',on);
+  $('#btRegua').setAttribute('aria-pressed',String(on));
+  tela.style.cursor=on?'crosshair':'';
+  if(on){elFixa.hidden=true;mostrarSonda(null);}
+}
+function pontoRegua(){
+  // O raycaster não exclui automaticamente ancestrais invisíveis.
+  const visivel=o=>{for(let n=o;n;n=n.parent)if(!n.visible)return false;return true;};
+  const grupos=['chao','muro','pisos','baixas','altas','salas','varandaBaixa','varandaAlta','blocos','detalhes','esquadrias'];
+  cena.updateMatrixWorld(true);
+  const alvos=[];
+  for(const k of grupos)if(G[k]&&G[k].visible)G[k].traverseVisible(o=>{if(o.isMesh)alvos.push(o);});
+  const hit=raio.intersectObjects(alvos,false).find(h=>visivel(h.object));
+  if(!hit){$('#resultadoRegua').textContent='Nenhuma superfície nesse ponto. Clique sobre a maquete.';return;}
+  if(regua.pontos.length===2)limparRegua();
+  const p=hit.point.clone();regua.pontos.push(p);
+  const esfera=new THREE.Mesh(new THREE.SphereGeometry(.045,16,12),materialRegua);
+  esfera.position.copy(p);esfera.renderOrder=100;regua.grupo.add(esfera);
+  if(regua.pontos.length===1)$('#resultadoRegua').textContent='Ponto A marcado. Clique no ponto B.';
+  else{
+    const [a,b]=regua.pontos,d=b.clone().sub(a);
+    const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints([a,b]),linhaRegua);
+    l.renderOrder=101;regua.grupo.add(l);
+    $('#resultadoRegua').textContent='Distância: '+formatoRegua(d.length())+' | Horizontal: '+formatoRegua(Math.hypot(d.x,d.z))+' | Desnível: '+formatoRegua(Math.abs(d.y));
+    etiquetaRegua.textContent=formatoRegua(d.length());etiquetaRegua.hidden=false;
+  }
+  pedir();
+}
+function posicionarRegua(){
+  if(regua.pontos.length!==2||!regua.ativa){etiquetaRegua.hidden=true;return;}
+  const p=regua.pontos[0].clone().lerp(regua.pontos[1],.5).project(camera);
+  const b=tela.getBoundingClientRect();
+  etiquetaRegua.hidden=p.z< -1||p.z>1||Math.abs(p.x)>1||Math.abs(p.y)>1;
+  etiquetaRegua.style.left=(b.left+(p.x+1)*b.width/2)+'px';
+  etiquetaRegua.style.top=(b.top+(1-p.y)*b.height/2)+'px';
+}
 tela.addEventListener('pointerdown', e => { toque = { x: e.clientX, y: e.clientY, t: performance.now() }; });
 tela.addEventListener('pointerup', e => {
   if (!toque) return;
@@ -541,6 +594,7 @@ tela.addEventListener('pointerup', e => {
   if (d > 7 || dt > 700) return;
   const b = tela.getBoundingClientRect();
   ndc.set(((e.clientX - b.left) / b.width) * 2 - 1, -((e.clientY - b.top) / b.height) * 2 + 1); raio.setFromCamera(ndc, camera);
+  if (regua.ativa) { pontoRegua(); return; }
   if (!E.foco) { const hit = raio.intersectObjects(G.pisos.children.filter(o => o.userData.comodo), false)[0]; if (hit) focar(hit.object.userData.comodo); return; }
   const alvos = []; for (const id of E.ids) for (const pg of P.detalhe[id].pecas) if (pg.visible) alvos.push(pg);
   for (const ab of P.aberturas) if (ab.g.visible) alvos.push(ab.g);
@@ -662,15 +716,15 @@ function fixarSonda(ref, px, py) {
 }
 const textoRef = ref => `${ref.copia}  [${ref.json}]`;
 tela.addEventListener('pointermove', e => {
-  if (!E.ref || !E.foco || e.pointerType !== 'mouse' || e.buttons) { if (!elSonda.hidden) mostrarSonda(null); return; }
+  if (regua.ativa || !E.ref || !E.foco || e.pointerType !== 'mouse' || e.buttons) { if (!elSonda.hidden) mostrarSonda(null); return; }
   const novo = !sondaPend; sondaPend = { x: e.clientX, y: e.clientY };
   if (novo) requestAnimationFrame(() => { const q = sondaPend; sondaPend = null; if (q && E.ref && E.foco) mostrarSonda(lerPonto(q.x, q.y), q.x, q.y); });
 });
 tela.addEventListener('pointerleave', () => { sondaPend = null; mostrarSonda(null); });
-tela.addEventListener('dblclick', e => { if (E.ref && E.foco) fixarSonda(lerPonto(e.clientX, e.clientY), e.clientX, e.clientY); });
+tela.addEventListener('dblclick', e => { if (!regua.ativa && E.ref && E.foco) fixarSonda(lerPonto(e.clientX, e.clientY), e.clientX, e.clientY); });
 // toque ou caneta: segurar parado por meio segundo fixa a referência
 let segura = null;
-tela.addEventListener('pointerdown', e => { clearTimeout(segura); if (e.pointerType === 'mouse' || !E.ref || !E.foco) return; const x = e.clientX, y = e.clientY; segura = setTimeout(() => { if (toque && Math.hypot(toque.x - x, toque.y - y) < 8) { const ref = lerPonto(x, y); mostrarSonda(ref, x, y); fixarSonda(ref, x, y); toque = null; } }, 520); });
+tela.addEventListener('pointerdown', e => { clearTimeout(segura); if (regua.ativa || e.pointerType === 'mouse' || !E.ref || !E.foco) return; const x = e.clientX, y = e.clientY; segura = setTimeout(() => { if (toque && Math.hypot(toque.x - x, toque.y - y) < 8) { const ref = lerPonto(x, y); mostrarSonda(ref, x, y); fixarSonda(ref, x, y); toque = null; } }, 520); });
 for (const ev of ['pointerup', 'pointercancel']) tela.addEventListener(ev, () => clearTimeout(segura));
 tela.addEventListener('pointermove', e => { if (segura && toque && Math.hypot(e.clientX - toque.x, e.clientY - toque.y) > 8) clearTimeout(segura); });
 controles.addEventListener('start', () => { elFixa.hidden = true; });
@@ -842,6 +896,8 @@ document.addEventListener('click', ev => {
   if (!b) { if (!ev.target.closest('.flutuante') && !ev.target.closest('#topo')) fecharPaineis(); return; }
   const acao = b.dataset.acao, id = b.dataset.id, sel = E.sel, com = sel && sel.tipo === 'peca' ? sel.comodo : E.foco, p = pecaSel();
   switch (acao) {
+    case 'regua': ativarRegua(!regua.ativa); break;
+    case 'regua-limpar': limparRegua(); break;
     case 'menu': document.body.classList.toggle('menu'); break;
     case 'casa': fecharPaineis(); focar(null); break;
     case 'comodo': fecharPaineis(); focar(id); break;
@@ -929,7 +985,7 @@ window.addEventListener('keydown', e => {
   if ((e.ctrlKey || e.metaKey) && k === 'z') { e.preventDefault(); desfazer(!e.shiftKey); }
   else if ((e.ctrlKey || e.metaKey) && k === 'y') { e.preventDefault(); desfazer(false); }
 });
-window.addEventListener('keydown', e => { if (e.key === 'Escape') { if (E.sel) selecionar(null); else if (E.foco) focar(null); } });
+window.addEventListener('keydown', e => { if (e.key === 'Escape') { if (regua.ativa) ativarRegua(false); else if (E.sel) selecionar(null); else if (E.foco) focar(null); } });
 window.addEventListener('hashchange', () => { const [c] = location.hash.slice(1).split('/'); if ((c || null) !== E.foco) focar(c || null); });
 
 // ---------- editar com IA: pedido pronto, colagem conferida, aplicação segura ----------
