@@ -238,14 +238,17 @@ function construirTelhado(){
   const q=(x,z)=>310+(x+15)*130/455;
   const c=(x,z)=>480-(x-390)*100/565;
   agua(rect(-65,440,-65,1615),q,'x');
-  agua(rect(390,955,305,1465),c,'x');
+  // Recorte apenas no beiral sobre o bloco de serviço, para evitar interpenetração.
+  agua(rect(390,895,305,850),c,'x',[2]);
+  agua(rect(390,955,850,1465),c,'x',[0]);
+  barra([895,c(895,850)-5,850],[955,c(955,850)-5,850],7,12,madeira);
   for(const [a,b] of [[[-15,-15],[-15,1565]],[[-15,-15],[440,-15]],[[-15,1565],[440,1565]],[[440,355],[905,355]],[[440,1415],[905,1415]],[[440,355],[440,1415]],[[905,355],[905,1415]]]){
     const f=a[0]<=0||b[0]<=0?q:c;fechamento(a,b,f,300,fachada);
   }
-  // Serviço: água independente, caimento lateral e separação física da varanda.
-  // Na divisa com a varanda, sem beiral sobreposto: junta livre de 20 cm.
-  const serv=(x,z)=>365-(x-905)*0.13;
-  agua(rect(905,1255,305,800),serv,'x');
+  // Serviço: mesma direção da primeira versão, com beiral sobreposto em planta,
+  // mas acima da varanda e sem interseção geométrica entre as duas águas.
+  const serv=(x,z)=>389-(x-905)*0.18;
+  agua(rect(905,1255,305,850),serv,'x');
   const servMat=new THREE.MeshStandardMaterial({color:fachada.color,roughness:.9,side:THREE.DoubleSide});
   servMat.userData.descartavel=true;
   for(const [a,b] of [[[905,355],[1205,355]],[[1205,355],[1205,800]],[[905,800],[1205,800]],[[905,355],[905,800]]])
@@ -254,11 +257,11 @@ function construirTelhado(){
   // A cobertura da área de serviço não compartilha esta malha nem a sua estrutura.
   const lateral=(x,z)=>370-(x-905)*85/350;
   const frente=(x,z)=>370-(z-1415)*85/250;
-  agua([[905,820],[1255,820],[1255,1665],[905,1415]],lateral,'x');
+  agua([[905,800],[1255,800],[1255,1665],[905,1415]],lateral,'x');
   agua([[390,1415],[905,1415],[1255,1665],[390,1665]],frente,'z');
   barra([905,370,1415],[1255,285,1665],13,9,telha);
   // Cinco pilares quadrados; apenas na camada de cobertura, sem modificar os cômodos.
-  for(const [x,z] of [[1195,830],[1195,1205],[1195,1605],[820,1605],[450,1605]]){
+  for(const [x,z] of [[1195,810],[1195,1205],[1195,1605],[820,1605],[450,1605]]){
     const h=(z>=1600&&x<905?frente(x,z):lateral(x,z))-12;
     const g=new THREE.BoxGeometry(20,h,20);g.userData.descartavel=true;const m=new THREE.Mesh(g,concreto);m.position.set(x,h/2,z);m.castShadow=m.receiveShadow=true;G.telhado.add(m);
   }
