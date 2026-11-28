@@ -148,13 +148,23 @@ function cantosTerreno() {
   const t = P.casa.terreno, m = P.malha;
   if (!t) return null;
   const e = t.muro.espessura;
-  const x = m.X[0] - t.corredorEsquerdo - e, z = m.Z[m.Z.length - 1] + t.recuoFrontal + e;
-  // Interseção de círculos: preserva os quatro comprimentos nominais.
-  // Hipótese: lateral esquerda perpendicular à frente.
-  const A = t.frente, B = t.lateralEsquerda, R = t.fundos, S = t.lateralDireita;
-  const D = Math.hypot(A,B), q = (R*R-S*S+D*D)/(2*D), h = Math.sqrt(Math.max(0,R*R-q*q));
-  const bx = x + q*A/D + h*B/D, bz = z-B + q*B/D - h*A/D;
-  return [[x,z],[x+A,z],[bx,bz],[x,z-B]];
+  // Inclinação estimada pelas quatro cotas e área do lote, mantendo a casa intacta.
+  const A=t.frente, B=t.lateralEsquerda, R=t.fundos, S=t.lateralDireita;
+  function forma(a) {
+    const lx=-B*Math.sin(a), lz=-B*Math.cos(a);
+    const dx=A-lx, dz=-lz, D=Math.hypot(dx,dz);
+    const q=(R*R-S*S+D*D)/(2*D), h=Math.sqrt(Math.max(0,R*R-q*q));
+    const p=[[0,0],[A,0],[lx+q*dx/D+h*dz/D,lz+q*dz/D-h*dx/D],[lx,lz]];
+    const area=Math.abs(p.reduce((v,c,i)=>{const n=p[(i+1)%4];return v+c[0]*n[1]-n[0]*c[1]},0))/20000;
+    return {p,area};
+  }
+  let lo=0, hi=Math.PI/12;
+  for(let i=0;i<45;i++){const a=(lo+hi)/2;if(forma(a).area>t.areaInformadaM2)lo=a;else hi=a;}
+  const a=(lo+hi)/2, p=forma(a).p;
+  const z=m.Z[m.Z.length-1]+t.recuoFrontal+e;
+  const frenteQuarto=P.malha.porId.quarto1.z1+P.casa.espessuraParede;
+  const x=m.X[0]-t.corredorEsquerdo-e/Math.cos(a)+(z-frenteQuarto)*Math.tan(a);
+  return p.map(([px,pz])=>[px+x,pz+z]);
 }
 function construirTerreno() {
   const c = cantosTerreno(), t = P.casa.terreno;
