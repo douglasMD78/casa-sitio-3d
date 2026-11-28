@@ -243,9 +243,12 @@ function construirTelhado(){
     const f=a[0]<=0||b[0]<=0?q:c;fechamento(a,b,f,300,fachada);
   }
   // Serviço separado: beiral de 50 cm e nível inferior à cobertura social.
-  const serv=(x,z)=>350-(x-905)*65/300;
-  agua(rect(855,1255,305,850),serv,'x');
-  for(const [a,b] of [[[905,355],[1205,355]],[[1205,355],[1205,800]],[[905,800],[1205,800]]])fechamento(a,b,serv,300,fachada);
+  // A água de serviço termina antes da varanda. Toda a telha fica acima da alvenaria.
+  // Cota de apoio externa provisória: 320 cm; caimento para a lateral direita.
+  const serv=(x,z)=>390-(x-905)*70/300;
+  agua(rect(905,1255,305,798),serv,'x');
+  for(const [a,b] of [[[905,355],[1205,355]],[[1205,355],[1205,800]],[[905,800],[1205,800]],[[905,355],[905,800]]])
+    fechamento(a,b,serv,300,new THREE.MeshStandardMaterial({color:fachada.color,roughness:.9,side:THREE.DoubleSide}));
   // Varanda em L: duas águas que se encontram em espigão no canto.
   // A cobertura da área de serviço não compartilha esta malha nem a sua estrutura.
   const lateral=(x,z)=>370-(x-905)*85/350;
