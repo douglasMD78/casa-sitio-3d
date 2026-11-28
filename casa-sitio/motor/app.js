@@ -22,7 +22,7 @@ const LADOS = ['fundos', 'frente', 'esquerda', 'direita'];
 // ---------- estado ----------
 const P = { casa: null, mats: null, malha: null, dados: {}, originais: {}, res: {}, detalhe: {}, cascaSala: {}, aberturas: [], problemas: [], servidor: false,
   forroDe(id) { const s = this.malha.porId[id]; return s && s.aberto ? this.casa.peDireito : num(((this.dados[id] || {}).forro || {}).altura, this.casa.peDireito); } };
-const E = { foco: null, ids: [], visao: 'completa', cam: { ...UI.VISOES.completa.cam }, paredes: 'auto', noite: false, ref: true, editar: false, sel: null, pessoa: false, luz: {}, fichaMin: false };
+const E = { telhado: false, foco: null, ids: [], visao: 'completa', cam: { ...UI.VISOES.completa.cam }, paredes: 'auto', noite: false, ref: true, editar: false, sel: null, pessoa: false, luz: {}, fichaMin: false };
 P.notas = {}; P.instantaneo = {}; P.vocab = null; P.catalogoEquipamentos = { categorias: {} };
 window.CASA = { P, E };                      // para inspeção e testes (as funções entram no fim do arquivo)
 
@@ -43,7 +43,7 @@ try { const pm = new THREE.PMREMGenerator(renderer); cena.environment = pm.fromS
 
 const raiz = new THREE.Group(); raiz.scale.setScalar(U); cena.add(raiz);
 const G = {};
-for (const n of ['chao', 'muro', 'pisos', 'baixas', 'altas', 'salas', 'varandaBaixa', 'varandaAlta', 'blocos', 'pontos', 'esquadrias', 'arcos', 'detalhes', 'pessoa', 'selecao', 'ref']) { G[n] = new THREE.Group(); G[n].name = n; raiz.add(G[n]); }
+for (const n of ['chao', 'muro', 'telhado', 'pisos', 'baixas', 'altas', 'salas', 'varandaBaixa', 'varandaAlta', 'blocos', 'pontos', 'esquadrias', 'arcos', 'detalhes', 'pessoa', 'selecao', 'ref']) { G[n] = new THREE.Group(); G[n].name = n; raiz.add(G[n]); }
 const matArco = new THREE.LineBasicMaterial({ color: 0x7c8a82 });
 const matSel = new THREE.LineBasicMaterial({ color: ACENTO, depthTest: false, transparent: true });
 const matCota = new THREE.LineBasicMaterial({ color: 0xc8412c, depthTest: false, transparent: true });
@@ -182,6 +182,83 @@ function construirTerreno() {
   }
   return true;
 }
+// Cobertura ilustrativa: telha americana Santana em todas as águas; unidades em cm.
+// Alturas de referência do proprietário: 310 (quartos), 440 (central), 370 (apoio varanda).
+function construirTelhado(){
+  limpar(G.telhado);
+  const telha=new THREE.MeshStandardMaterial({color:0xb99a77,roughness:.9,side:THREE.DoubleSide});
+  const base=new THREE.MeshStandardMaterial({color:0x927455,roughness:.92,side:THREE.DoubleSide});
+  const madeira=new THREE.MeshStandardMaterial({color:0x73553d,roughness:.9});
+  const concreto=new THREE.MeshStandardMaterial({color:0xd5d1c8,roughness:.9});
+  for(const m of [telha,base,madeira,concreto])m.userData.descartavel=true;
+  const rect=(x0,x1,z0,z1)=>[[x0,z0],[x1,z0],[x1,z1],[x0,z1]];
+  function mesh(pos,mat){
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.computeVertexNormals();g.userData.descartavel=true;
+    const m=new THREE.Mesh(g,mat);m.castShadow=m.receiveShadow=true;G.telhado.add(m);return m;
+  }
+  function triangulo(arr,p){for(let i=1;i<p.length-1;i++)arr.push(...p[0],...p[i],...p[i+1]);}
+  function barra(a,b,largura,altura,mat){
+    const d=new THREE.Vector3(...b).sub(new THREE.Vector3(...a)),g=new THREE.BoxGeometry(largura,altura,d.length());g.userData.descartavel=true;
+    const m=new THREE.Mesh(g,mat);m.position.set(...a).addScaledVector(d,.5);
+    m.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),d.normalize());m.castShadow=m.receiveShadow=true;G.telhado.add(m);
+  }
+  function agua(poly,h,eixo){
+    // Telhas em fiadas, perfil ondulado aproximado; recorte no encontro das águas.
+    const uv=poly.map(([x,z])=>eixo==='x'?[z,x]:[x,z]);
+    const us=uv.map(p=>p[0]),vs=uv.map(p=>p[1]);
+    const u0=Math.min(...us),u1=Math.max(...us),v0=Math.min(...vs),v1=Math.max(...vs);
+    const orient=Math.sign(uv.reduce((a,p,i)=>{const q=uv[(i+1)%uv.length];return a+p[0]*q[1]-q[0]*p[1]},0));
+    function clip(p){
+      for(let i=0;i<uv.length&&p.length;i++){
+        const a=uv[i],b=uv[(i+1)%uv.length],f=q=>orient*((b[0]-a[0])*(q[1]-a[1])-(b[1]-a[1])*(q[0]-a[0]));
+        const out=[];for(let j=0;j<p.length;j++){const q=p[j],r=p[(j+1)%p.length],fq=f(q),fr=f(r);if(fq>=0)out.push(q);if((fq>=0)!==(fr>=0)){const t=fq/(fq-fr);out.push([q[0]+(r[0]-q[0])*t,q[1]+(r[1]-q[1])*t]);}}p=out;
+      }return p;
+    }
+    const xyz=(u,v,k=0)=>{const x=eixo==='x'?v:u,z=eixo==='x'?u:v;return [x,h(x,z)+k,z];};
+    const under=[];triangulo(under,poly.map(([x,z])=>[x,h(x,z)-3,z]));mesh(under,base);
+    const arr=[],du=25,dv=34;
+    for(let u=u0;u<u1;u+=du)for(let v=v0;v<v1;v+=dv){
+      for(let j=0;j<6;j++){
+        const lo=u+j*du/6,hi=u+(j+1)*du/6;
+        const p=clip([[lo,v],[hi,v],[hi,Math.min(v+dv-0.8,v1)],[lo,Math.min(v+dv-0.8,v1)]]);
+        if(p.length<3)continue;
+        triangulo(arr,p.map(([a,b])=>xyz(a,b,1.5+3*Math.pow(Math.sin(Math.PI*(a-u)/du),2)+1*(1-(b-v)/dv))));
+      }
+    }
+    mesh(arr,telha);
+    for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length];barra([a[0],h(...a)-5,a[1]],[b[0],h(...b)-5,b[1]],7,12,madeira);}
+  }
+  // Fechamento exterior acima da parede original, apenas quando a cobertura está visível.
+  function fechamento(a,b,h,baixo,mat){
+    const p=[[a[0],baixo,a[1]],[b[0],baixo,b[1]],[b[0],h(...b)-5,b[1]],[a[0],h(...a)-5,a[1]]];
+    const arr=[];triangulo(arr,p);mesh(arr,mat);
+  }
+  const fachada=P.mats.get(P.casa.acabamentos.fachada||'fachada-verde');
+  // Duas águas em níveis distintos: dormitórios e bloco social elevado.
+  const q=(x,z)=>310+(x+15)*130/455;
+  const c=(x,z)=>480-(x-390)*100/565;
+  agua(rect(-65,440,-65,1615),q,'x');
+  agua(rect(390,955,305,1465),c,'x');
+  for(const [a,b] of [[[-15,-15],[-15,1565]],[[-15,-15],[440,-15]],[[-15,1565],[440,1565]],[[440,355],[905,355]],[[440,1415],[905,1415]],[[440,355],[440,1415]],[[905,355],[905,1415]]]){
+    const f=a[0]<=0||b[0]<=0?q:c;fechamento(a,b,f,300,fachada);
+  }
+  // Serviço separado: beiral de 50 cm e nível inferior à cobertura social.
+  const serv=(x,z)=>350-(x-905)*65/300;
+  agua(rect(855,1255,305,850),serv,'x');
+  for(const [a,b] of [[[905,355],[1205,355]],[[1205,355],[1205,800]],[[905,800],[1205,800]]])fechamento(a,b,serv,300,fachada);
+  // Varanda em L: duas águas que se encontram em espigão no canto.
+  // A cobertura da área de serviço não compartilha esta malha nem a sua estrutura.
+  const lateral=(x,z)=>370-(x-905)*85/350;
+  const frente=(x,z)=>370-(z-1415)*85/250;
+  agua([[905,800],[1255,800],[1255,1665],[905,1415]],lateral,'x');
+  agua([[390,1415],[905,1415],[1255,1665],[390,1665]],frente,'z');
+  barra([905,370,1415],[1255,285,1665],13,9,telha);
+  // Cinco pilares quadrados; apenas na camada de cobertura, sem modificar os cômodos.
+  for(const [x,z] of [[1195,810],[1195,1205],[1195,1605],[820,1605],[450,1605]]){
+    const h=(z>=1600&&x<905?frente(x,z):lateral(x,z))-12;
+    const g=new THREE.BoxGeometry(20,h,20);g.userData.descartavel=true;const m=new THREE.Mesh(g,concreto);m.position.set(x,h/2,z);m.castShadow=m.receiveShadow=true;G.telhado.add(m);
+  }
+}
 function construirCasca() {
   for (const n of ['chao', 'muro', 'pisos', 'baixas', 'altas', 'salas', 'varandaBaixa', 'varandaAlta']) limpar(G[n]);
   const casa = P.casa, H = casa.peDireito, corte = num(casa.corteMaquete, 110), m = P.malha;
@@ -203,6 +280,7 @@ function construirCasca() {
     for (const lado of LADOS) { extras[lado] = lotear(fa.filter(f => ['vao', 'topo', 'peitoril', 'verga'].includes(f.classe) && f.lados.some(l => l.sala === s.id && l.lado === lado))); g.add(extras[lado]); }
     g.visible = false; G.salas.add(g); P.cascaSala[s.id] = { g, extras };
   }
+  construirTelhado();
   const v = casa.varanda;
   if (v && v.pilares) {
     const r = num(v.pilares.diametro, 18) / 2, mat = P.mats.get(v.pilares.material || 'madeira-mel');
@@ -309,10 +387,13 @@ function atualizarVisibilidade() {
   desenharEixos(); G.ref.visible = !!E.foco && E.ref; if (!E.foco) { elFixa.hidden = true; elSonda.hidden = true; }
   const emSala = !!E.foco, modo = E.paredes, temVaranda = E.ids.some(i => P.malha.porId[i].aberto);
   G.muro.visible = !emSala && modo !== 'ocultas';
-  G.baixas.visible = !emSala && modo === 'auto';
-  G.altas.visible = !emSala && modo === 'inteiras';
-  G.varandaBaixa.visible = !emSala && modo !== 'inteiras';
-  G.varandaAlta.visible = (emSala && temVaranda) || (!emSala && modo === 'inteiras');
+  G.telhado.visible = !emSala && E.telhado;
+  $('#btTelhado').classList.toggle('ativo',G.telhado.visible);
+  $('#btTelhado').setAttribute('aria-pressed',String(G.telhado.visible));
+  G.baixas.visible = !emSala && !E.telhado && modo === 'auto';
+  G.altas.visible = !emSala && (E.telhado || modo === 'inteiras');
+  G.varandaBaixa.visible = !emSala && !E.telhado && modo !== 'inteiras';
+  G.varandaAlta.visible = (emSala && temVaranda) || (!emSala && !E.telhado && modo === 'inteiras');
   for (const id in P.cascaSala) P.cascaSala[id].g.visible = emSala && E.ids.includes(id) && modo !== 'ocultas';
   G.blocos.visible = !emSala && !!E.cam.moveis;
   for (const p of G.pontos.children) p.visible = !emSala && !!E.cam[p.userData.camada];
@@ -323,7 +404,7 @@ function atualizarVisibilidade() {
     for (const pg of d.pecas) pg.visible = !!E.cam[pg.userData.camada];
     if (d.forroCima) d.forroCima.visible = !!E.cam.forro;
   }
-  if (!emSala) for (const ab of P.aberturas) ab.g.visible = modo === 'inteiras';
+  if (!emSala) for (const ab of P.aberturas) ab.g.visible = E.telhado || modo === 'inteiras';
   G.pessoa.visible = emSala && E.pessoa;
   aplicarLuzes();
   sombraSuja = true; pedir();
@@ -558,7 +639,7 @@ function raioRegua(px,py){
   camera.updateMatrixWorld(true);raio.setFromCamera(ndc,camera);
   const alvos=[];
   cena.updateMatrixWorld(true);
-  for(const k of ['chao','muro','pisos','baixas','altas','salas','varandaBaixa','varandaAlta','blocos','detalhes','esquadrias'])
+  for(const k of ['chao','muro','telhado','pisos','baixas','altas','salas','varandaBaixa','varandaAlta','blocos','detalhes','esquadrias'])
     if(G[k]?.visible)G[k].traverseVisible(o=>{if(o.isMesh)alvos.push(o);});
   const hit=raio.intersectObjects(alvos,false)[0];if(!hit)return null;
   let p=hit.point.clone(),captura='superfície';
@@ -934,6 +1015,7 @@ document.addEventListener('click', ev => {
   if (!b) { if (!ev.target.closest('.flutuante') && !ev.target.closest('#topo')) fecharPaineis(); return; }
   const acao = b.dataset.acao, id = b.dataset.id, sel = E.sel, com = sel && sel.tipo === 'peca' ? sel.comodo : E.foco, p = pecaSel();
   switch (acao) {
+    case 'telhado': E.telhado=!E.telhado; if(E.foco && E.telhado) focar(null); else {atualizarVisibilidade();refazerRotulos();atualizarUI();} break;
     case 'regua': ativarRegua(!regua.ativa); break;
     case 'regua-limpar': limparRegua(); break;
     case 'menu': document.body.classList.toggle('menu'); break;
