@@ -202,7 +202,7 @@ function construirTelhado(){
     const m=new THREE.Mesh(g,mat);m.position.set(...a).addScaledVector(d,.5);
     m.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),d.normalize());m.castShadow=m.receiveShadow=true;G.telhado.add(m);
   }
-  function agua(poly,h,eixo){
+  function agua(poly,h,eixo,semBorda=[]){
     // Telhas em fiadas, perfil ondulado aproximado; recorte no encontro das águas.
     const uv=poly.map(([x,z])=>eixo==='x'?[z,x]:[x,z]);
     const us=uv.map(p=>p[0]),vs=uv.map(p=>p[1]);
@@ -226,7 +226,7 @@ function construirTelhado(){
       }
     }
     mesh(arr,telha);
-    for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length];barra([a[0],h(...a)-5,a[1]],[b[0],h(...b)-5,b[1]],7,12,madeira);}
+    for(let i=0;i<poly.length;i++){if(semBorda.includes(i))continue;const a=poly[i],b=poly[(i+1)%poly.length];barra([a[0],h(...a)-5,a[1]],[b[0],h(...b)-5,b[1]],7,12,madeira);}
   }
   // Fechamento exterior acima da parede original, apenas quando a cobertura está visível.
   function fechamento(a,b,h,baixo,mat){
@@ -242,22 +242,23 @@ function construirTelhado(){
   for(const [a,b] of [[[-15,-15],[-15,1565]],[[-15,-15],[440,-15]],[[-15,1565],[440,1565]],[[440,355],[905,355]],[[440,1415],[905,1415]],[[440,355],[440,1415]],[[905,355],[905,1415]]]){
     const f=a[0]<=0||b[0]<=0?q:c;fechamento(a,b,f,300,fachada);
   }
-  // Serviço separado: beiral de 50 cm e nível inferior à cobertura social.
-  // A água de serviço termina antes da varanda. Toda a telha fica acima da alvenaria.
-  // Cota de apoio externa provisória: 320 cm; caimento para a lateral direita.
-  const serv=(x,z)=>390-(x-905)*70/300;
-  agua(rect(905,1255,305,798),serv,'x');
+  // Serviço: água independente, caimento lateral e separação física da varanda.
+  // Na divisa com a varanda, sem beiral sobreposto: junta livre de 20 cm.
+  const serv=(x,z)=>365-(x-905)*0.13;
+  agua(rect(905,1255,305,800),serv,'x');
+  const servMat=new THREE.MeshStandardMaterial({color:fachada.color,roughness:.9,side:THREE.DoubleSide});
+  servMat.userData.descartavel=true;
   for(const [a,b] of [[[905,355],[1205,355]],[[1205,355],[1205,800]],[[905,800],[1205,800]],[[905,355],[905,800]]])
-    fechamento(a,b,serv,300,new THREE.MeshStandardMaterial({color:fachada.color,roughness:.9,side:THREE.DoubleSide}));
+    fechamento(a,b,serv,300,servMat);
   // Varanda em L: duas águas que se encontram em espigão no canto.
   // A cobertura da área de serviço não compartilha esta malha nem a sua estrutura.
   const lateral=(x,z)=>370-(x-905)*85/350;
   const frente=(x,z)=>370-(z-1415)*85/250;
-  agua([[905,800],[1255,800],[1255,1665],[905,1415]],lateral,'x');
+  agua([[905,820],[1255,820],[1255,1665],[905,1415]],lateral,'x');
   agua([[390,1415],[905,1415],[1255,1665],[390,1665]],frente,'z');
   barra([905,370,1415],[1255,285,1665],13,9,telha);
   // Cinco pilares quadrados; apenas na camada de cobertura, sem modificar os cômodos.
-  for(const [x,z] of [[1195,810],[1195,1205],[1195,1605],[820,1605],[450,1605]]){
+  for(const [x,z] of [[1195,830],[1195,1205],[1195,1605],[820,1605],[450,1605]]){
     const h=(z>=1600&&x<905?frente(x,z):lateral(x,z))-12;
     const g=new THREE.BoxGeometry(20,h,20);g.userData.descartavel=true;const m=new THREE.Mesh(g,concreto);m.position.set(x,h/2,z);m.castShadow=m.receiveShadow=true;G.telhado.add(m);
   }
