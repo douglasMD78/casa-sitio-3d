@@ -22,7 +22,7 @@ const LADOS = ['fundos', 'frente', 'esquerda', 'direita'];
 // ---------- estado ----------
 const P = { casa: null, mats: null, malha: null, dados: {}, originais: {}, res: {}, detalhe: {}, cascaSala: {}, aberturas: [], problemas: [], servidor: false,
   forroDe(id) { const s = this.malha.porId[id]; return s && s.aberto ? this.casa.peDireito : num(((this.dados[id] || {}).forro || {}).altura, this.casa.peDireito); } };
-const E = { telhado: false, foco: null, ids: [], visao: 'completa', cam: { ...UI.VISOES.completa.cam }, paredes: 'auto', noite: false, ref: true, editar: false, sel: null, pessoa: false, luz: {}, fichaMin: false };
+const E = { mostrarEtiquetas: true, telhado: false, foco: null, ids: [], visao: 'completa', cam: { ...UI.VISOES.completa.cam }, paredes: 'auto', noite: false, ref: true, editar: false, sel: null, pessoa: false, luz: {}, fichaMin: false };
 P.notas = {}; P.instantaneo = {}; P.vocab = null; P.catalogoEquipamentos = { categorias: {} };
 window.CASA = { P, E };                      // para inspeção e testes (as funções entram no fim do arquivo)
 
@@ -1023,6 +1023,7 @@ document.addEventListener('click', ev => {
   const acao = b.dataset.acao, id = b.dataset.id, sel = E.sel, com = sel && sel.tipo === 'peca' ? sel.comodo : E.foco, p = pecaSel();
   switch (acao) {
     case 'telhado': E.telhado=!E.telhado; if(E.foco && E.telhado) focar(null); else {atualizarVisibilidade();refazerRotulos();atualizarUI();} break;
+    case 'etiquetas-geral': E.mostrarEtiquetas=!E.mostrarEtiquetas; elRot.style.visibility=E.mostrarEtiquetas?'visible':'hidden'; $('#btEtiquetas').classList.toggle('ativo',E.mostrarEtiquetas); $('#btEtiquetas').setAttribute('aria-pressed',String(E.mostrarEtiquetas)); pedir(); break;
     case 'regua': ativarRegua(!regua.ativa); break;
     case 'regua-limpar': limparRegua(); break;
     case 'menu': document.body.classList.toggle('menu'); break;

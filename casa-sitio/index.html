@@ -26,6 +26,7 @@
       <button data-acao="cima">De cima</button>
       <button data-acao="recentrar">Recentrar</button>
       <button id="btTelhado" data-acao="telhado" aria-pressed="false">Telhado</button>
+      <button id="btEtiquetas" class="ativo" data-acao="etiquetas-geral" aria-pressed="true" title="Mostrar ou ocultar todas as etiquetas da maquete">Etiquetas</button>
       <button id="btRegua" data-acao="regua" aria-pressed="false" title="Medir entre dois pontos da maquete">Régua</button>
       <div id="painelRegua" class="painel" hidden style="position:fixed;bottom:max(12px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(480px,92vw);box-sizing:border-box;max-height:42vh;overflow:auto;padding:10px;z-index:50;background:#fff;color:#22332c;border:1px solid #aaa;border-radius:10px;box-shadow:0 2px 12px #0002;text-align:left">
 <strong>Régua de precisão</strong><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0"><label for="modoRegua">Direção</label><select id="modoRegua" style="min-height:40px;flex:1"><option value="auto">Reta automática X/Z</option><option value="x">Largura — X</option><option value="z">Comprimento — Z</option><option value="y">Altura — Y</option><option value="planta">Horizontal livre (planta)</option><option value="livre">Livre 3D</option></select></div>
@@ -87,6 +88,6 @@
   <datalist id="lista-campos"><option value="daEsquerda"><option value="daDireita"><option value="dosFundos"><option value="daFrente"><option value="doPiso"><option value="afastamento"><option value="largura"><option value="profundidade"><option value="altura"><option value="material"><option value="status"><option value="obs"><option value="nome"></datalist>
 </div>
 <noscript>Esta maquete precisa de JavaScript.</noscript>
-<script type="module" src="motor/app.js?v=telhado4"></script>
+<script type="module" src="motor/app.js?v=etiquetas1"></script>
 </body>
 </html>
