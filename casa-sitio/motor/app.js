@@ -535,58 +535,96 @@ function alternarLuz(ids, forcar) {
 // toque / clique
 const raio = new THREE.Raycaster(), ndc = new THREE.Vector2();
 let toque = null;
-// Régua independente da seleção e das medidas dos cômodos. Coordenadas mundiais em metros.
-const regua = { ativa:false, pontos:[], grupo:new THREE.Group() };
+// Régua: coordenadas mundiais em metros; trava de eixo e prévia sem alterar a geometria.
+const regua={ativa:false,pontos:[],grupo:new THREE.Group(),previa:null,modo:'auto',snap:true,bruto:null};
 cena.add(regua.grupo);
-const painelRegua = $('#painelRegua'), etiquetaRegua = $('#etiquetaRegua');
-const materialRegua = new THREE.MeshBasicMaterial({color:0xe55225,depthTest:false});
-const linhaRegua = new THREE.LineBasicMaterial({color:0xe55225,depthTest:false});
-const formatoRegua = v => v.toLocaleString('pt-BR',{minimumFractionDigits:3,maximumFractionDigits:3})+' m';
-function limparRegua(){
-  regua.pontos=[];
-  for(const o of [...regua.grupo.children]){regua.grupo.remove(o);o.geometry.dispose();}
-  etiquetaRegua.hidden=true;
-  $('#resultadoRegua').textContent='Clique no ponto A.';
-  pedir();
-}
+const painelRegua=$('#painelRegua'),etiquetaRegua=$('#etiquetaRegua');
+const materialRegua=new THREE.MeshBasicMaterial({color:0xe55225,depthTest:false});
+const linhaRegua=new THREE.LineBasicMaterial({color:0xe55225,depthTest:false});
+const guiaRegua=new THREE.LineBasicMaterial({color:0x2288bb,depthTest:false,transparent:true,opacity:.8});
+const formatoRegua=v=>v.toLocaleString('pt-BR',{minimumFractionDigits:3,maximumFractionDigits:3})+' m';
+const nomesEixo={x:'Largura X',z:'Comprimento Z',y:'Altura Y',livre:'Livre',planta:'Horizontal'};
+function textoRegua(t){$('#resultadoRegua').textContent=t;}
+function limparRegua(){regua.pontos=[];regua.previa=null;regua.bruto=null;desenharRegua();textoRegua('Marque o ponto A.');}
 function ativarRegua(on){
-  regua.ativa=on; limparRegua();
-  painelRegua.hidden=!on; $('#btRegua').classList.toggle('ativo',on);
-  $('#btRegua').setAttribute('aria-pressed',String(on));
+  regua.ativa=on;limparRegua();painelRegua.hidden=!on;$('#miraRegua').hidden=!on||!$('#centroRegua').checked;
+  $('#btRegua').classList.toggle('ativo',on);$('#btRegua').setAttribute('aria-pressed',String(on));
   tela.style.cursor=on?'crosshair':'';
   if(on){elFixa.hidden=true;mostrarSonda(null);}
 }
-function pontoRegua(){
-  // O raycaster não exclui automaticamente ancestrais invisíveis.
-  const visivel=o=>{for(let n=o;n;n=n.parent)if(!n.visible)return false;return true;};
-  const grupos=['chao','muro','pisos','baixas','altas','salas','varandaBaixa','varandaAlta','blocos','detalhes','esquadrias'];
-  cena.updateMatrixWorld(true);
+function raioRegua(px,py){
+  const b=tela.getBoundingClientRect();
+  ndc.set((px-b.left)/b.width*2-1,-(py-b.top)/b.height*2+1);
+  camera.updateMatrixWorld(true);raio.setFromCamera(ndc,camera);
   const alvos=[];
-  for(const k of grupos)if(G[k]&&G[k].visible)G[k].traverseVisible(o=>{if(o.isMesh)alvos.push(o);});
-  const hit=raio.intersectObjects(alvos,false).find(h=>visivel(h.object));
-  if(!hit){$('#resultadoRegua').textContent='Nenhuma superfície nesse ponto. Clique sobre a maquete.';return;}
-  if(regua.pontos.length===2)limparRegua();
-  const p=hit.point.clone();regua.pontos.push(p);
-  const esfera=new THREE.Mesh(new THREE.SphereGeometry(.045,16,12),materialRegua);
-  esfera.position.copy(p);esfera.renderOrder=100;regua.grupo.add(esfera);
-  if(regua.pontos.length===1)$('#resultadoRegua').textContent='Ponto A marcado. Clique no ponto B.';
-  else{
-    const [a,b]=regua.pontos,d=b.clone().sub(a);
-    const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints([a,b]),linhaRegua);
-    l.renderOrder=101;regua.grupo.add(l);
-    $('#resultadoRegua').textContent='Distância: '+formatoRegua(d.length())+' | Horizontal: '+formatoRegua(Math.hypot(d.x,d.z))+' | Desnível: '+formatoRegua(Math.abs(d.y));
-    etiquetaRegua.textContent=formatoRegua(d.length());etiquetaRegua.hidden=false;
+  cena.updateMatrixWorld(true);
+  for(const k of ['chao','muro','pisos','baixas','altas','salas','varandaBaixa','varandaAlta','blocos','detalhes','esquadrias'])
+    if(G[k]?.visible)G[k].traverseVisible(o=>{if(o.isMesh)alvos.push(o);});
+  const hit=raio.intersectObjects(alvos,false)[0];if(!hit)return null;
+  let p=hit.point.clone(),captura='superfície';
+  // Ímã opcional para vértices próximos do triângulo atingido. Não atrai para pontos distantes.
+  if(regua.snap&&hit.face&&!hit.object.isInstancedMesh){
+    const pos=hit.object.geometry.attributes.position;
+    const vertices=[hit.face.a,hit.face.b,hit.face.c].map(i=>new THREE.Vector3().fromBufferAttribute(pos,i).applyMatrix4(hit.object.matrixWorld));
+    let melhor=14;
+    for(const v of vertices){
+      const q=v.clone().project(camera),dist=Math.hypot(b.left+(q.x+1)*b.width/2-px,b.top+(1-q.y)*b.height/2-py);
+      if(q.z>=-1&&q.z<=1&&dist<melhor){melhor=dist;p=v;captura='vértice';}
+    }
   }
-  pedir();
+  return {p,captura};
+}
+function travarRegua(p){
+  const a=regua.pontos[0];let modo=regua.modo;
+  if(!a)return {p:p.clone(),modo:'livre'};
+  const d=p.clone().sub(a);
+  if(modo==='auto')modo=Math.abs(d.x)>=Math.abs(d.z)?'x':'z';
+  if(modo==='livre')return {p:p.clone(),modo};
+  if(modo==='planta')return {p:new THREE.Vector3(p.x,a.y,p.z),modo};
+  const q=a.clone();q[modo]=p[modo];return {p:q,modo};
+}
+function desenharRegua(){
+  for(const o of [...regua.grupo.children]){regua.grupo.remove(o);o.geometry.dispose();}
+  const a=regua.pontos[0],b=regua.pontos[1]||regua.previa?.p;
+  const marca=(p,mat)=>{const o=new THREE.Mesh(new THREE.SphereGeometry(.035,12,8),mat);o.position.copy(p);o.renderOrder=100;regua.grupo.add(o);};
+  const linha=(a,b,mat)=>{const o=new THREE.Line(new THREE.BufferGeometry().setFromPoints([a,b]),mat);o.renderOrder=101;regua.grupo.add(o);};
+  if(a)marca(a,materialRegua);
+  if(b){marca(b,materialRegua);linha(a,b,linhaRegua);
+    if(regua.bruto&&regua.bruto.distanceTo(b)>.001)linha(b,regua.bruto,guiaRegua);
+    etiquetaRegua.textContent=formatoRegua(a.distanceTo(b));}
+  etiquetaRegua.hidden=!b;pedir();
+}
+function resultadoRegua(a,b,modo,previa){
+  const d=b.clone().sub(a);
+  textoRegua((previa?'Prévia · ':'')+nomesEixo[modo]+': '+formatoRegua(d.length())+' | X '+formatoRegua(Math.abs(d.x))+' · Z '+formatoRegua(Math.abs(d.z))+' · Y '+formatoRegua(Math.abs(d.y)));
+}
+function pontoRegua(px,py,previa=false){
+  if(!regua.ativa|| (previa&&regua.pontos.length!==1))return;
+  const hit=raioRegua(px,py);
+  if(!hit){if(!previa)textoRegua('Clique sobre uma superfície visível.');return;}
+  if(!previa&&regua.pontos.length===2)limparRegua();
+  if(!regua.pontos.length){regua.pontos.push(hit.p);textoRegua('A marcado ('+hit.captura+'). Marque B.');desenharRegua();return;}
+  const q=travarRegua(hit.p);regua.bruto=hit.p;regua.previa=q;
+  if(!previa)regua.pontos.push(q.p);
+  resultadoRegua(regua.pontos[0],q.p,q.modo,previa);desenharRegua();
 }
 function posicionarRegua(){
-  if(regua.pontos.length!==2||!regua.ativa){etiquetaRegua.hidden=true;return;}
-  const p=regua.pontos[0].clone().lerp(regua.pontos[1],.5).project(camera);
-  const b=tela.getBoundingClientRect();
+  const a=regua.pontos[0],b=regua.pontos[1]||regua.previa?.p;
+  if(!a||!b||!regua.ativa){etiquetaRegua.hidden=true;return;}
+  const p=a.clone().lerp(b,.5).project(camera),r=tela.getBoundingClientRect();
   etiquetaRegua.hidden=p.z< -1||p.z>1||Math.abs(p.x)>1||Math.abs(p.y)>1;
-  etiquetaRegua.style.left=(b.left+(p.x+1)*b.width/2)+'px';
-  etiquetaRegua.style.top=(b.top+(1-p.y)*b.height/2)+'px';
+  etiquetaRegua.style.left=(r.left+(p.x+1)*r.width/2)+'px';
+  etiquetaRegua.style.top=(r.top+(1-p.y)*r.height/2)+'px';
 }
+$('#modoRegua').addEventListener('change',e=>{
+  regua.modo=e.target.value;
+  if(regua.pontos.length&&regua.bruto){const q=travarRegua(regua.bruto);regua.previa=q;if(regua.pontos.length===2)regua.pontos[1]=q.p;resultadoRegua(regua.pontos[0],q.p,q.modo,regua.pontos.length===1);desenharRegua();}
+});
+$('#snapRegua').addEventListener('change',e=>{regua.snap=e.target.checked;});
+$('#centroRegua').addEventListener('change',e=>{$('#miraRegua').hidden=!e.target.checked||!regua.ativa;});
+$('#marcarRegua').addEventListener('click',()=>{const b=tela.getBoundingClientRect();pontoRegua(b.left+b.width/2,b.top+b.height/2);});
+let ultimaPreviaRegua=0;
+tela.addEventListener('pointermove',e=>{if(regua.ativa&&e.pointerType==='mouse'&&!e.buttons&&performance.now()-ultimaPreviaRegua>45){ultimaPreviaRegua=performance.now();pontoRegua(e.clientX,e.clientY,true);}});
 tela.addEventListener('pointerdown', e => { toque = { x: e.clientX, y: e.clientY, t: performance.now() }; });
 tela.addEventListener('pointerup', e => {
   if (!toque) return;
@@ -594,7 +632,7 @@ tela.addEventListener('pointerup', e => {
   if (d > 7 || dt > 700) return;
   const b = tela.getBoundingClientRect();
   ndc.set(((e.clientX - b.left) / b.width) * 2 - 1, -((e.clientY - b.top) / b.height) * 2 + 1); raio.setFromCamera(ndc, camera);
-  if (regua.ativa) { pontoRegua(); return; }
+  if (regua.ativa) { if(!$('#centroRegua').checked)pontoRegua(e.clientX,e.clientY); return; }
   if (!E.foco) { const hit = raio.intersectObjects(G.pisos.children.filter(o => o.userData.comodo), false)[0]; if (hit) focar(hit.object.userData.comodo); return; }
   const alvos = []; for (const id of E.ids) for (const pg of P.detalhe[id].pecas) if (pg.visible) alvos.push(pg);
   for (const ab of P.aberturas) if (ab.g.visible) alvos.push(ab.g);
