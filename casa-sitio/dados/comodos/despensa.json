@@ -4,7 +4,7 @@
   "obs": "Migrada da maquete original da despensa. Medidas preservadas; iluminação acrescentada.",
 
   "forro": { "altura": 300, "material": "forro-branco", "status": "a-confirmar", "obs": "A planta dá pé-direito de 3,00 m. A maquete antiga usava 2,80 m. Confirmar se haverá forro rebaixado." },
-  "acabamentos": { "piso": "porcelanato-bege", "paredes": "parede-branca" },
+  "acabamentos": { "piso": "porcelanato-bege", "paredes": "suvinil-ouro-branco" },
   "pessoa": { "daEsquerda": 115, "dosFundos": 95 },
 
   "pecas": [

@@ -252,5 +252,9 @@
     ],
     "rugosidade": 0.27,
     "descricao": "Aproximação procedural do granito Branco Itaúnas polido: fundo creme claro e pontilhado fino; não é fotografia da chapa real."
+  },
+  "suvinil-ouro-branco": {
+    "cor": "#dad8d0",
+    "rugosidade": 0.93
   }
 }

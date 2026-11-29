@@ -8,8 +8,8 @@
   "espessuraParede": 15,
   "corteMaquete": 110,
   "acabamentos": {
-    "paredeInterna": "parede-branca",
-    "fachada": "fachada-verde",
+    "paredeInterna": "suvinil-ouro-branco",
+    "fachada": "suvinil-ouro-branco",
     "corte": "corte-parede",
     "soleira": "granito-cinza"
   },
