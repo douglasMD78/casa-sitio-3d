@@ -1,6 +1,6 @@
 {
   "comodo": "cozinha",
-  "revisao": "E04",
+  "revisao": "E05",
   "status": "conceito B escolhido — embutidos + pendentes; posições e especificações em estudo, NÃO EXECUTAR",
   "referencia": "Centímetros a partir das faces internas acabadas. X desde a esquerda; Z desde os fundos; Y desde o piso acabado.",
   "forro": {
@@ -178,7 +178,8 @@
     "Dimensionar circuitos, condutores, eletrodutos, DR, DPS, aterramento e proteções com profissional habilitado; não executar com este estudo.",
     "Os 7 embutidos, 2 pendentes e 3 perfis sob aéreos estão no 3D como estudo visual. G4 não inclui depurador; fotometria, modelos e furação pendentes.",
     "G4: definir perfil opalino, posição/recorte com marceneiro, dissipação, driver acessível e ligação. Não passar conduítes ou cabos perto de superfícies quentes. Comando do depurador depende do manual.",
-    "As cenas são simulações de grupos ligados/desligados, não indicam automação instalada nem circuitos dimensionados."
+    "As cenas são simulações de grupos ligados/desligados, não indicam automação instalada nem circuitos dimensionados.",
+    "Laboratório de decisão V39: cálculo de luz artificial direta por superfície e comparação de cenários. Fluxos e posições editados no laboratório não alteram o projeto oficial. Fotometria completa, reflexões, ofuscamento, ensaio em obra e aprovação pendentes."
   ],
   "cenas": [
     {
