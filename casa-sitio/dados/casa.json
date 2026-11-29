@@ -528,5 +528,15 @@
   },
   "pessoa": {
     "altura": 158
+  },
+  "telhado": {
+    "servico": {
+      "alturaApoioInterno": 338,
+      "inclinacaoPercentual": 9.5,
+      "limiteFrente": 800,
+      "juntaVaranda": 8,
+      "status": "proposta",
+      "obs": "Cotas ilustrativas para separar visualmente o anexo do telhado social e da varanda; não correspondem a medidas executivas confirmadas. Beirais livres de 50 cm preservados; encontro interno sem sobreposição."
+    }
   }
 }

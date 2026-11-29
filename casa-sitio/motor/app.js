@@ -263,9 +263,14 @@ function construirTelhado(){
   for(const x of [440,595,750,905])barra([x,c(x,355)-17,355],[x,c(x,1415)-17,1415],7,15,madeiraEstrutural);
   for(let i=0;i<26;i++){const z=355+i*1060/25;barra([390,c(390,z)-7,z],[z<=850?905:955,c(z<=850?905:955,z)-7,z],3,5,madeiraEstrutural);}
   for(let i=0;i<37;i++){const z=-15+i*1580/36;barra([-65,q(-65,z)-7,z],[440,q(440,z)-7,z],3,5,madeiraEstrutural);}
-  // Serviço: conserva a água independente anterior; cotas ainda não verificadas.
-  const serv=(x,z)=>390-(x-905)*75/565;
-  agua(rect(905,1255,305,850),serv,'x');
+  // Serviço: cotas configuráveis em dados/casa.json, não dimensionamento executivo.
+  const cfgServ=P.casa.telhado?.servico;
+  const alturaServ=cfgServ?.alturaApoioInterno??338;
+  const caimentoServ=(cfgServ?.inclinacaoPercentual??9.5)/100;
+  const fimServ=cfgServ?.limiteFrente??800;
+  const juntaServ=cfgServ?.juntaVaranda??8;
+  const serv=(x,z)=>alturaServ-(x-905)*caimentoServ;
+  agua(rect(905,1255,305,fimServ),serv,'x');
   const servMat=new THREE.MeshStandardMaterial({color:fachada.color,roughness:.9,side:THREE.DoubleSide});
   servMat.userData.descartavel=true;
   for(const [a,b] of [[[905,355],[1205,355]],[[1205,355],[1205,800]],[[905,800],[1205,800]]])
@@ -273,7 +278,7 @@ function construirTelhado(){
   // Varanda: preservada até confirmar alturas dos apoios externos e encaixes.
   const lateral=(x,z)=>370-(x-905)*85/350;
   const frente=(x,z)=>370-(z-1415)*85/250;
-  agua([[905,800],[1255,800],[1255,1665],[905,1415]],lateral,'x');
+  agua([[905,fimServ+juntaServ],[1255,fimServ+juntaServ],[1255,1665],[905,1415]],lateral,'x');
   agua([[390,1415],[905,1415],[1255,1665],[390,1665]],frente,'z');
   barra([905,370,1415],[1255,285,1665],13,9,telha);
   // Cinco pilares quadrados; apenas na camada de cobertura, sem modificar os cômodos.
