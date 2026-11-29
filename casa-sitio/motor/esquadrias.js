@@ -85,6 +85,41 @@ export function construirAbertura(M, a, w, t) {
   if (a.modelo === 'correr') {
     const lado = a.lado === a.comodo || a.lado === 'dentro' ? -1 : 1, zc = lado < 0 ? -4.6 : t + 4.6;
     const dir = pontaFinal(a.correPara) ? 1 : -1, curso = num(a.cursoCorrer, w + 4), comp = w + 10;
+    if(a.estiloCorrer==='lisa-sanefa-madeira'){
+      const mi=a.material||'madeira-mel', ms=a.sanefa?.material||mi;
+      const xa=dir>0?-5:-5-curso, xb=dir>0?w+5+curso:w+5, hh=num(a.sanefa?.altura,12);
+      // Trilho e roldanas permanecem atrás da sanefa, não visíveis pela frente.
+      M.cx(xa,xb,h+5,h+9,zc-2.2,zc+2.2,'metal-preto');
+      const face=zc+lado*4.0,outer=face+lado*1.8;
+      M.cx(xa,xb,h+1,h+1+hh,Math.min(face,outer),Math.max(face,outer),ms);
+      const wall=lado<0?-.8:t+.8;
+      M.cx(xa,xa+1.8,h+1,h+1+hh,Math.min(wall,outer),Math.max(wall,outer),ms);
+      M.cx(xb-1.8,xb,h+1,h+1+hh,Math.min(wall,outer),Math.max(wall,outer),ms);
+      M.cx(xa,xb,h+hh-0.8,h+1+hh,Math.min(wall,outer),Math.max(wall,outer),ms);
+      const s=M.sub(-5,0,zc), px=dir>0?9:comp-9, pw=2.8, ph=10.5, py=101.5;
+      // Folha de 3,5 cm com núcleo e duas reentrâncias reais para puxadores concha.
+      s.cx(0,comp,1,h+4,-.55,.55,mi);
+      for(const side of [-1,1]){
+        const z0=side<0?-1.75:.55,z1=side<0?-.55:1.75;
+        s.cx(0,px-pw/2,1,h+4,z0,z1,mi);
+        s.cx(px+pw/2,comp,1,h+4,z0,z1,mi);
+        s.cx(px-pw/2,px+pw/2,1,py-ph/2,z0,z1,mi);
+        s.cx(px-pw/2,px+pw/2,py+ph/2,h+4,z0,z1,mi);
+        // Fundo escuro recuado e aro acetinado nivelado com a folha.
+        const recess=side*.60, rim=side*1.72;
+        s.cx(px-pw/2,px+pw/2,py-ph/2,py+ph/2,Math.min(recess,recess+side*.12),Math.max(recess,recess+side*.12),'#343638',{sombra:false});
+        const rz0=Math.min(rim,rim+side*.13),rz1=Math.max(rim,rim+side*.13),b=.32;
+        s.cx(px-pw/2-b,px-pw/2+b,py-ph/2,py+ph/2,rz0,rz1,'inox',{sombra:false});
+        s.cx(px+pw/2-b,px+pw/2+b,py-ph/2,py+ph/2,rz0,rz1,'inox',{sombra:false});
+        s.cx(px-pw/2-b,px+pw/2+b,py-ph/2-b,py-ph/2+b,rz0,rz1,'inox',{sombra:false});
+        s.cx(px-pw/2-b,px+pw/2+b,py+ph/2-b,py+ph/2+b,rz0,rz1,'inox',{sombra:false});
+      }
+      for(const x of [14,comp-14])s.cil(x,0,h+3,4,3,'metal-preto',{seg:16,sombra:false});
+      // Guia baixa na extremidade da abertura, sem trilho contínuo no piso.
+      const gx=dir>0?w+2:-2;M.cx(gx-1.4,gx+1.4,.1,1.1,zc-2.15,zc+2.15,'metal-preto',{sombra:false});
+      M.acao('Abrir porta',v=>{s.g.position.x=-5+dir*curso*v;},aberta);
+      return arcos;
+    }
     M.cx(dir > 0 ? -5 : -5 - curso, dir > 0 ? w + 5 + curso : w + 5, h + 5, h + 9, zc - 2.4, zc + 2.4, 'metal-preto');   // trilho
     const s = M.sub(-5, 0, zc);
     s.cx(0, comp, 1, h + 4, -1.75, 1.75, a.material || 'madeira-mel');

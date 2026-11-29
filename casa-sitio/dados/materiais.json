@@ -274,5 +274,26 @@
     "metal": 0,
     "rugosidade": 0.12,
     "opacidade": 0.4
+  },
+  "carvalho-mel-vertical": {
+    "cor": "#b78d61",
+    "textura": "madeira",
+    "tamanho": [
+      180,
+      55
+    ],
+    "giro": 90,
+    "rugosidade": 0.56,
+    "descricao": "Carvalho mel acetinado, veio vertical procedural; aproximação visual da referência fotográfica."
+  },
+  "carvalho-mel-horizontal": {
+    "cor": "#b78d61",
+    "textura": "madeira",
+    "tamanho": [
+      180,
+      55
+    ],
+    "rugosidade": 0.56,
+    "descricao": "Mesmo tom amadeirado, veio horizontal da sanefa."
   }
 }
