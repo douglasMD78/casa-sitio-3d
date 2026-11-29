@@ -10,7 +10,7 @@ import { Materiais } from './materiais.js';
 import { Montagem, Lote, faceY, fundir } from './montagem.js?v=luzes38';
 import { malhaCasa, facesParedes, aberturasDaSala } from './paredes.js';
 import { matrizAbertura, construirAbertura } from './esquadrias.js?v=p9opcoes30';
-import { TIPOS, tipoDe, materialPrincipal } from './catalogo.js?v=luzes38';
+import { TIPOS, tipoDe, materialPrincipal } from './catalogo.js?v=luzes38b';
 import { validar } from './validar.js';
 import * as UI from './ui.js?v=luzes38';
 import { criarMenu } from './menu.js?v=38';
@@ -64,7 +64,7 @@ const matBloco = new THREE.MeshStandardMaterial({ roughness: 0.85 });
 function limpar(g) {
   for (const c of [...g.children]) {
     g.remove(c);
-    c.traverse(o => { if (o.geometry && o.geometry.userData.descartavel) o.geometry.dispose(); if (o.material && o.material.userData && o.material.userData.descartavel) o.material.dispose(); if (o.isInstancedMesh) o.dispose(); });
+    c.traverse(o => { if (o.geometry && o.geometry.userData.descartavel) o.geometry.dispose(); if (o.material && o.material.userData && o.material.userData.descartavel) o.material.dispose(); if (o.isInstancedMesh) o.dispose(); if(o.isLight&&o.shadow)o.shadow.dispose(); });
   }
 }
 
@@ -442,7 +442,7 @@ const integrada=()=>!!E.foco&&E.vistaServico!=='isolada';
 function fovAtual(w=tela.clientWidth){return caminhada?.ativo?Math.max(65,Math.min(96,2*Math.atan(Math.tan(36*Math.PI/180)/Math.max(.35,w/(tela.clientHeight||1)))*180/Math.PI)):integrada()?(w<640?66:60):(w<640?50:42);}
 const conjuntoDe=id=>conjunto(id,E.vistaServico,P.malha.salas,P.malha.t);
 const cortaDivisoria=f=>!!chaveDivisoria(f);
-function agruparDivisorias(fs){const m=new Map();for(const f of fs){const k=chaveDivisoria(f);if(k){if(!m.has(k))m.set(k,[]);m.get(k).push(f);}}return Object.fromEntries([...m].map(([k,v])=>[k,lotear(v)]));}
+function agruparDivisorias(fs){const m=new Map();for(const f of fs){const k=chaveDivisoria(f);if(k){if(!m.has(k))m.set(k,[]);m.get(k).push(f);}}return Object.fromEntries([...m].map(([k,v])=>[k,lotear(v,true)]));}
 function atualizarVisibilidade() {
   ultimoLado='';desenharEixos(); G.ref.visible = !!E.foco && E.ref && E.mostrarEtiquetas; if (!E.foco) { elFixa.hidden = true; elSonda.hidden = true; }
   const emSala = !!E.foco, modo = E.paredes, andando=!!caminhada?.ativo, temVaranda = E.ids.some(i => P.malha.porId[i].aberto);
@@ -1162,11 +1162,11 @@ function atualizarUI() {
   try { history.replaceState(null, '', partes.length ? '#' + partes.join('/') : location.pathname + location.search); } catch (e) { /* */ }
 }
 function renderCenasCoz(){
- const el=$('#pCenasCoz'),id=ambienteLuz(),rooms=P.malha.salas.filter(s=>luminarias(s.id).length||s.id===id),gr=luminarias(id),all=gr.flatMap(g=>g.pecas);
+ const el=$('#pCenasCoz'),id=ambienteLuz(),rooms=P.malha.salas,gr=luminarias(id),all=gr.flatMap(g=>g.pecas),abertos=new Set([...el.querySelectorAll('details[open]')].map(d=>d.dataset.key));
  el.innerHTML='<div class="menu-heading"><strong>Luzes · '+UI.esc(P.malha.porId[id]?.nome||'Casa')+'</strong><button data-acao="fechar-paineis" aria-label="Fechar">×</button></div><label class="luz-room">Ambiente<select id="luzRoomControl">'+rooms.map(s=>'<option value="'+UI.esc(s.id)+'" '+(s.id===id?'selected':'')+'>'+UI.esc(s.nome)+'</option>').join('')+'</select></label><div class="luz-main"><button data-acao="luzes-ambiente" data-id="on">Ligar ambiente</button><button data-acao="luzes-ambiente" data-id="off">Apagar ambiente</button></div>'+
  (all.length?gr.map(g=>{const on=g.pecas.filter(luzLigada).length;return '<div class="luz-control-row"><button class="luz-control '+(on?'ativo':'')+'" data-acao="grupo-coz" data-id="'+UI.esc(g.id)+'" aria-pressed="'+(on===g.pecas.length)+'"><span>'+UI.esc(g.nome)+'</span><b>'+(on===0?'Desligada':on===g.pecas.length?'Ligada':'Parcial')+'</b></button>'+g.pecas.filter(p=>p.sensor).map(p=>'<button data-acao="luz-auto" data-id="'+UI.esc(p.id)+'" class="'+(E.luz[p.id]===undefined?'ativo':'')+'" title="Voltar ao sensor de presença">Auto</button>').join('')+'</div>';}).join(''):'<p class="sub">Não há luminárias cadastradas neste ambiente.</p>')+
- (id==='cozinha'?'<details class="luz-extra"><summary>Cenas da cozinha</summary><div class="grade">'+(P.eletricaCozinha?.cenas||[]).map(c=>'<button data-acao="preset-coz" data-id="'+UI.esc(c.id)+'">'+UI.esc(c.nome)+'</button>').join('')+'</div></details>':'')+
- '<details class="luz-extra"><summary>Casa inteira</summary><div class="luz-main"><button data-acao="luzes-casa" data-id="on">Ligar todas</button><button data-acao="luzes-casa" data-id="off">Apagar todas</button></div></details><button class="luz-dia" data-acao="noite">'+(E.noite?'Ver de dia':'Ver à noite')+'</button><p class="sub">Controle de prévia, não interruptores de obra. Auto: sensor simulado por presença na visita.</p>';
+ (id==='cozinha'?'<details class="luz-extra" data-key="cenas"><summary>Cenas da cozinha</summary><div class="grade">'+(P.eletricaCozinha?.cenas||[]).map(c=>'<button data-acao="preset-coz" data-id="'+UI.esc(c.id)+'">'+UI.esc(c.nome)+'</button>').join('')+'</div></details>':'')+
+ '<details class="luz-extra" data-key="casa"><summary>Casa inteira</summary><div class="luz-main"><button data-acao="luzes-casa" data-id="on">Ligar todas</button><button data-acao="luzes-casa" data-id="off">Apagar todas</button></div></details><button class="luz-dia" data-acao="noite">'+(E.noite?'Ver de dia':'Ver à noite')+'</button><p class="sub">Controle de prévia, não interruptores de obra. Auto: sensor simulado por presença na visita.</p>';for(const d of el.querySelectorAll('details'))d.open=abertos.has(d.dataset.key);
 }
 const PAINEIS_UI=['#pCamadas','#pConf','#pTex','#pIA','#pCenasCoz'];
 function fecharPaineis(){for(const id of PAINEIS_UI)$(id).hidden=true;menus.close();}
@@ -1444,7 +1444,7 @@ async function iniciar() {
   caminhada=criarCaminhada({THREE,P,raiz,camera,tela,U,pedir,acionar,onLocal:id=>{salaWalk=id;if(id&&id!==E.foco){E.foco=id;$('#tLocal').textContent=P.malha.porId[id].nome+' · caminhada';}if(caminhada?.ativo){salaLuzes=id||'cozinha';chaveZona='';aplicarLuzes();}},onAviso:aviso,onInteragir:interagirWalk});
   estudoSolar=criarEstudoSolar({cena,sol,hemi,renderer,config:casa.estudoSolar,limites:()=>{const c=cantosTerreno();return c?{x0:Math.min(...c.map(p=>p[0])),x1:Math.max(...c.map(p=>p[0])),z0:Math.min(...c.map(p=>p[1])),z1:Math.max(...c.map(p=>p[1]))}:limites();},pedir,invalidar:()=>{sombraSuja=true;},atualizar:(modo)=>{if(modo===true){E.noite=false;E.telhado=true;if(E.foco)focar(null);else{atualizarVisibilidade();refazerRotulos();atualizarUI();}}else if(modo===false){enquadrar();aplicarLuzes();atualizarUI();}else aplicarLuzes();}});
   P.problemas = conferir();
-  luzNatural=criarLuzNatural({P,raiz,scene:cena,cantos:cantosTerreno,pedir,onClock:aplicarLuzes,ligada:luzLigada,comandar:(id,on)=>alternarLuz(id,on),onOpen:()=>{if(!estudoSolar.ativo)estudoSolar.toggle(); $('#pSolar').hidden=true; E.telhado=false; E.paredes='auto'; focar(null,{vista:'cima'});},onClose:()=>{if(estudoSolar.ativo)$('#pSolar').hidden=false;aplicarLuzes();}});
+  luzNatural=criarLuzNatural({P,raiz,scene:cena,cantos:cantosTerreno,pedir:()=>{sombraSuja=true;pedir();},onClock:aplicarLuzes,ligada:luzLigada,comandar:(id,on)=>alternarLuz(id,on),onOpen:()=>{if(!estudoSolar.ativo)estudoSolar.toggle(); $('#pSolar').hidden=true; E.telhado=false; E.paredes='auto'; focar(null,{vista:'cima'});},onClose:()=>{if(estudoSolar.ativo)$('#pSolar').hidden=false;aplicarLuzes();}});
   $('#lista-materiais').innerHTML = Object.keys(defsMat).map(k => `<option value="${UI.esc(k)}">`).join('');
   redimensionar();
   const [c, v] = location.hash.slice(1).split('/');
