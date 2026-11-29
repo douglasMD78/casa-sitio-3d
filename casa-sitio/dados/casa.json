@@ -1,6 +1,6 @@
 {
   "projeto": "Casa do Sítio — Estêvão / Alagoinhas-BA",
-  "revisao": "01",
+  "revisao": "02",
   "data": "2026-11-12",
   "fonte": "Planta baixa de marcação, folhas 1/3 a 3/3, rev. 00",
   "unidade": "cm",
@@ -366,14 +366,21 @@
     },
     {
       "id": "V4",
-      "tipo": "vao",
+      "tipo": "porta",
       "comodo": "corredor",
       "parede": "direita",
       "dosFundos": 80,
       "largura": 110,
       "altura": 210,
-      "nome": "Corredor – sala de jantar",
-      "status": "definido"
+      "nome": "Corredor – sala de jantar · porta de correr para cozinha",
+      "status": "proposta",
+      "modelo": "correr",
+      "lado": "jantar",
+      "correPara": "fundos",
+      "cursoCorrer": 115,
+      "material": "madeira-mel",
+      "estado": "aberta",
+      "obs": "Vão original 110 × 210 cm preservado. Folha genérica de 120 cm, sobreposta pelo lado da sala de jantar, corre em direção aos fundos/cozinha. Curso de 115 cm; folha aberta z680..800 cm globais, bancada termina z670 cm. Folga longitudinal nominal de 10 cm; trilho e ferragens finais a conferir. Batente representado com 3 cm de cada lado, vão livre nominal 104 cm. Atenção: tomada JAN-TUG-GERAL-01 fica no percurso da folha, não utilizar nessa posição sem revisão elétrica; manter pendência até estudo elétrico. Madeira mel provisória, acabamento final a definir."
     },
     {
       "id": "J1",

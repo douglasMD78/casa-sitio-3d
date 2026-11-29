@@ -84,7 +84,7 @@ export function construirAbertura(M, a, w, t) {
 
   if (a.modelo === 'correr') {
     const lado = a.lado === a.comodo || a.lado === 'dentro' ? -1 : 1, zc = lado < 0 ? -4.6 : t + 4.6;
-    const dir = pontaFinal(a.correPara) ? 1 : -1, curso = w + 4, comp = w + 10;
+    const dir = pontaFinal(a.correPara) ? 1 : -1, curso = num(a.cursoCorrer, w + 4), comp = w + 10;
     M.cx(dir > 0 ? -5 : -5 - curso, dir > 0 ? w + 5 + curso : w + 5, h + 5, h + 9, zc - 2.4, zc + 2.4, 'metal-preto');   // trilho
     const s = M.sub(-5, 0, zc);
     s.cx(0, comp, 1, h + 4, -1.75, 1.75, a.material || 'madeira-mel');
