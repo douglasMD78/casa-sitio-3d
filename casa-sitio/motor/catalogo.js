@@ -51,6 +51,14 @@ function modulosDe(p, L) {
 
 // Casco modular: usado em bancadas e armários.
 // B = limites do casco; o.semTopo quando um tampo cobre; o.y0mundo = altura do pé da peça ao piso.
+// Frente shaker: painel liso recuado visualmente e moldura de quatro réguas.
+function molduraShaker(M,x0,x1,y0,y1,z,dir,mat){
+  const t=Math.min(4.5,(x1-x0)/4,(y1-y0)/4),a=Math.min(z,z+dir*.65),b=Math.max(z,z+dir*.65);
+  if(t<.2)return;
+  M.cx(x0,x0+t,y0,y1,a,b,mat);M.cx(x1-t,x1,y0,y1,a,b,mat);
+  M.cx(x0+t,x1-t,y0,y0+t,a,b,mat);M.cx(x0+t,x1-t,y1-t,y1,a,b,mat);
+}
+
 function corpo(M, p, B, o = {}) {
   const e = num(p.chapa, 1.8), mc = p.corpo || p.material || 'mdf-branco', mf = p.frente || mc, pux = p.puxador || 'barra';
   const alto = (o.y0mundo || 0) > 100, mov = [];
@@ -58,6 +66,9 @@ function corpo(M, p, B, o = {}) {
     const tipo = m.tipo || 'nicho';
     if (tipo === 'vazio') continue;
     const a = B.x0 + m.x0, b = B.x0 + m.x1, fechado = tipo === 'portas' || tipo === 'gavetas';
+    const original=B; const farmhouse=p.estilo==='farmhouse-shaker';
+    if(farmhouse&&tipo==='filete'){M.cx(a,b,B.y0,B.y1,B.z1-2,B.z1,mf);continue;}
+    if(farmhouse&&p.rodapeModular&&B.y0===0){M.cx(a,b,0,p.rodapeModular,B.z0,Math.max(B.z0+.1,B.z1-5),mc); B={...B,y0:p.rodapeModular};}
     const zf = fechado ? B.z1 - 1.9 : B.z1, topo = o.semTopo ? B.y1 : B.y1 - e;
     M.cx(a, a + e, B.y0, B.y1, B.z0, zf, mc); M.cx(b - e, b, B.y0, B.y1, B.z0, zf, mc);
     M.cx(a + e, b - e, B.y0, B.y0 + e, B.z0, zf, mc);
@@ -85,8 +96,9 @@ function corpo(M, p, B, o = {}) {
       for (const [px, dir, comp] of folhas) {
         const s = M.sub(px, 0, zf);
         s.cx(Math.min(dir * 0.2, dir * comp), Math.max(dir * 0.2, dir * comp), ya, yb, 0.1, 1.9, mf);
-        if (pux !== 'nenhum') { const hx = dir * (comp - 4), hy = alto ? ya + 4 : yb - 16; s.cx(hx - 0.6, hx + 0.6, hy, hy + 12, 1.9, 4.2, 'inox', { sombra: false }); }
-        mov.push(v => { s.g.rotation.y = -dir * v * 1.75; });
+        if(farmhouse)molduraShaker(s,Math.min(dir*.2,dir*comp),Math.max(dir*.2,dir*comp),ya,yb,1.9,1,mf);
+        if (pux !== 'nenhum') { const hx = dir * (comp - 4), hy = alto ? ya + 4 : yb - 16; s.cx(hx - 0.6, hx + 0.6, hy, hy + 12, 1.9, 4.2, farmhouse?'metal-preto':'inox', { sombra: false }); }
+        const mover=v=>{s.g.rotation.y=-dir*v*1.75;};if(farmhouse){const act=M.acao('Porta '+(m.uso||'armário'),mover,!!p.aberto);act.rotuloFechado='Abrir porta · '+(m.uso||'armário');act.rotuloAberto='Fechar porta · '+(m.uso||'armário');}else mov.push(mover);
       }
     }
     if (tipo === 'gavetas') {
@@ -97,10 +109,12 @@ function corpo(M, p, B, o = {}) {
         s.cx(ia + 1, ib - 1, y + 2, y + 3, -(zf - B.z0) + 4, 0.1, mc, { sombra: false });
         s.cx(ia + 1, ia + 2.2, y + 3, y + hf - 4, -(zf - B.z0) + 4, 0.1, mc, { sombra: false });
         s.cx(ib - 2.2, ib - 1, y + 3, y + hf - 4, -(zf - B.z0) + 4, 0.1, mc, { sombra: false });
-        if (pux !== 'nenhum') s.cx((a + b) / 2 - 7, (a + b) / 2 + 7, y + hf - 6, y + hf - 4.8, 1.9, 4.2, 'inox', { sombra: false });
-        mov.push(v => { s.g.position.z = zf + v * Math.min(32, zf - B.z0 - 8) * (0.55 + (0.45 * (k + 1)) / n); });
+        if(farmhouse)molduraShaker(s,a+.3,b-.3,y+.3,y+hf-.3,1.9,1,mf);
+        if (pux !== 'nenhum') s.cx((a + b) / 2 - 7, (a + b) / 2 + 7, y + hf - 6, y + hf - 4.8, 1.9, 4.2, farmhouse?'metal-preto':'inox', { sombra: false });
+        const zbase=B.z0,mover=v=>{s.g.position.z=zf+v*Math.min(32,zf-zbase-8)*(.55+.45*(k+1)/n);};if(farmhouse){const act=M.acao('Gaveta '+(k+1)+' '+(m.uso||''),mover,false);act.rotuloFechado='Abrir gaveta '+(k+1)+' · '+(m.uso||'');act.rotuloAberto='Fechar gaveta '+(k+1)+' · '+(m.uso||'');}else mov.push(mover);
       }
     }
+    B=original;
   }
   if (mov.length) M.acao('Abrir portas e gavetas', v => mov.forEach(f => f(v)), !!p.aberto);
 }
@@ -183,7 +197,7 @@ function tampo(M, L, y0, y1, z0, z1, mat, cuba) {
 function fornoComparativo(M,p,{L,P,A,y0},esp,rec){
   const f=p.fornoEstudo,center=f.eixoLocal,m0=f.modulo.inicio,m1=m0+f.modulo.largura,e=1.8,mc=p.corpo||'mdf-branco',mf=p.frente||mc;
   // Módulos laterais preservam o acabamento da bancada. Vão central sem portas sobre o forno.
-  corpo(M,{...p,modulos:[{tipo:'portas',largura:m0,portas:1},{tipo:'vazio',largura:m1-m0},{tipo:'portas',largura:L-m1,portas:2}]},{x0:0,x1:L,y0:0,y1:A-esp,z0:0,z1:P-rec},{semTopo:true,y0mundo:y0});
+  corpo(M,{...p,modulos:p.estilo==='farmhouse-shaker'?p.modulos:[{tipo:'portas',largura:m0,portas:1},{tipo:'vazio',largura:m1-m0},{tipo:'portas',largura:L-m1,portas:2}]},{x0:0,x1:L,y0:0,y1:A-esp,z0:0,z1:P-rec},{semTopo:true,y0mundo:y0});
   const entries=[];
   for(const model of f.modelos){
     const g=M.sub(),w=model.largura,h=model.altura,b=model.base,d=model.profundidade,x0=center-w/2,x1=center+w/2,top=b+h,door=model.projecaoPorta,hinge=b+2,doorTop=hinge+door,front=P,back=Math.max(0,P-d+3),inside0=x0+4,inside1=x1-4;
@@ -329,7 +343,8 @@ reg('ilha-gravacao', { rotulo: 'Ilha de gravação · MDF e Fischer 25L', dimens
     // Porta de abrir sob o micro (sem trilhos de correr).
     const inferior = M.sub(3.4, 0, -0.8);
     inferior.cx(0, divisor-6.5, 4.5, suporteY-4, -1.5, 0.6, 'mdf-branco');
-    inferior.cx(divisor-13, divisor-11, 14, 27, -2.3, -1.5, 'madeira-mel', {sombra:false});
+    inferior.cx(divisor-13, divisor-11, 14, 27, -2.3, -1.5, p.estilo==='farmhouse-shaker'?'metal-preto':'madeira-mel', {sombra:false});
+    if(p.estilo==='farmhouse-shaker')molduraShaker(inferior,0,divisor-6.5,4.5,suporteY-4,-1.5,-1,'mdf-branco');
     M.acao('Abrir armário sob o Fischer', v => { inferior.g.rotation.y = v*1.6; }, !!p.aberto);
     // Duas portas amplas no módulo direito: 2 dobradiças independentes.
     const dx0=divisor+3, dx1=L-e-1.5, meia=(dx0+dx1)/2;
@@ -338,6 +353,7 @@ reg('ilha-gravacao', { rotulo: 'Ilha de gravação · MDF e Fischer 25L', dimens
     d2.cx(meia-dx1+0.6,0,4.5,A-esp-2,-1.5,0.6,'mdf-branco');
     d1.cx(meia-dx0-6,meia-dx0-4,38,52,-2.3,-1.5,'madeira-mel',{sombra:false});
     d2.cx(meia-dx1+4,meia-dx1+6,38,52,-2.3,-1.5,'madeira-mel',{sombra:false});
+    if(p.estilo==='farmhouse-shaker'){molduraShaker(d1,0,meia-dx0-.6,4.5,A-esp-2,-1.5,-1,'mdf-branco');molduraShaker(d2,meia-dx1+.6,0,4.5,A-esp-2,-1.5,-1,'mdf-branco');}
     M.acao('Abrir porta direita 1',v=>{d1.g.rotation.y=v*1.6;},false);
     M.acao('Abrir porta direita 2',v=>{d2.g.rotation.y=-v*1.6;},false);
     // Prateleira interna do armário direito.

@@ -74,6 +74,11 @@ export function fichaPeca({ p, r, sala, acoes, luz, problemas, editar, mats, fol
     h += `<h4>Inventário · trocar equipamento</h4><div class="novo"><select id="inventarioModelo" aria-label="Modelo de equipamento">${inventario.modelos.map(m => `<option value="${esc(m.id)}" ${p.modelo === m.modelo ? 'selected' : ''}>${esc(m.nome)}</option>`).join('')}</select><button data-acao="trocar-equipamento">Trocar</button></div>`;
     h += '<p class="obs">Um equipamento por posição. A troca preserva parede e local, atualiza as dimensões e permite abrir a porta ou tampa no 3D.</p>';
   }
+  if(!editar&&p.estilo==='farmhouse-shaker'){
+    const ms=p.organizacaoModular||p.modulos||[];
+    h+='<h4>Organização modular · farmhouse</h4>'+linhas(ms.map((m,i)=>['Módulo '+(i+1)+' · '+cm(m.largura)+' cm',esc(m.uso||m.tipo||'')]));
+    h+='<p class="obs">Larguras nominais de estudo; conferir linha comercial, estrutura e folgas antes da compra.</p>';
+  }
   if(!editar && p.lavaLoucas){
     const f=p.lavaLoucas,n=f.nichoMovel,r=f.nichoAlvenaria;
     h+='<section style="border:1px solid #9aafbc;border-radius:10px;padding:10px;margin:10px 0"><h4>Lava-louças · 14 serviços</h4>';
