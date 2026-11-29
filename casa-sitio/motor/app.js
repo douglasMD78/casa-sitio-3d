@@ -17,7 +17,7 @@ import { criarMenu } from './menu.js?v=38';
 import { criarDesempenho } from './desempenho.js?v=37';
 import { idsComando, estadoLuz, zonasAbertas, gruposLuz } from './luzes.js?v=42';
 import { criarEstudoSolar } from './estudo-solar.js?v=1';
-import { criarLuzNatural } from './luz-natural.js?v=43b';
+import { criarLuzNatural } from './luz-natural.js?v=44';
 import { lerJSONTolerante, higienizar, combinar, pareceArquivoInteiro, vocabularioDe } from './protecao.js';
 
 import { conjunto, chaveDivisoria, ocultarDivisoria, limitesProximos } from './vistas.js?v=27';
