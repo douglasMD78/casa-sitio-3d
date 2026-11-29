@@ -139,6 +139,7 @@ export function fichaPeca({ p, r, sala, acoes, luz, problemas, editar, mats, fol
 export function fichaAbertura({ a, acoes, salas }) {
   const tipo = { porta: 'Porta', vao: 'Vão livre', janela: 'Janela' }[a.tipo] || a.tipo;
   let h = `<div class="cab"><div><small>${esc(tipo)} · ${esc(a.id)}</small><strong>${esc(a.nome || tipo)}</strong></div>${chip(a.status)}</div>`;
+  if (['P1','P2'].includes(a.id)) {const vidro=a.modelo==='vidro-quadriculado';h+=`<h4>Modelo da porta</h4><div class="botoes"><button data-acao="modelo-porta" data-id="original" aria-pressed="${!vidro}" class="${!vidro?'ativo':''}">A · Madeira original${!vidro?' ✓':''}</button><button data-acao="modelo-porta" data-id="vidro" aria-pressed="${vidro}" class="${vidro?'ativo':''}">B · Vidro quadriculado${vidro?' ✓':''}</button></div><p class="sub">Troca imediata na maquete e no estudo de luz. Não altera o projeto oficial.</p>`;}
   if (acoes.length) h += `<div class="botoes">${acoes.map((x, i) => `<button data-acao="acionar" data-i="${i}">${x.alvo ? 'Fechar' : 'Abrir'}</button>`).join('')}</div>`;
   const pos = ['daEsquerda', 'daDireita', 'dosFundos', 'daFrente'].filter(k => typeof a[k] === 'number').map(k => [rot(k), `${cm(a[k])} cm`]);
   h += '<h4>Medidas</h4>' + linhas([['Vão (L × A)', `<b>${cm(a.largura)} × ${cm(a.altura)} cm</b>`], a.tipo === 'janela' ? ['Peitoril', `${cm(a.peitoril ?? 90)} cm`] : null, ['Cômodo / parede', `${esc((salas[a.comodo] || {}).nome || a.comodo)} · ${esc(a.parede)}`], ...pos]);
