@@ -236,27 +236,41 @@ function construirTelhado(){
   const fachada=P.mats.get(P.casa.acabamentos.fachada||'fachada-verde');
   const fechamentoExterno=new THREE.MeshStandardMaterial({color:fachada.color,roughness:.9,side:THREE.DoubleSide});
   fechamentoExterno.userData.descartavel=true;
-  // Duas águas em níveis distintos: dormitórios e bloco social elevado.
-  const q=(x,z)=>310+(x+15)*130/455;
-  // Mantém o ponto alto em 4,85 m, com beiral social acima do anexo de serviço.
-  const caimentoSocial=75/565;
-  const c=(x,z)=>480-(x-390)*caimentoSocial;
+  // Cotas provisórias em cm: alvenaria e plano de telhas são referências distintas.
+  // Dormitórios: paredes 310/440; sobreposição estimada de 15/20 cm.
+  const paredeQ=(x,z)=>310+(x+15)*130/455;
+  const q=(x,z)=>325+(x+15)*135/455;
+  // Social: paredes 440/340; acréscimos hipotéticos 45/15 cm nos apoios.
+  const paredeC=(x,z)=>440-(x-440)*100/465;
+  const c=(x,z)=>485-(x-440)*130/465;
   agua(rect(-65,440,-65,1615),q,'x');
-  // Beiral social contínuo, sem o recorte artificial da revisão anterior.
-  agua(rect(390,955,305,1465),c,'x');
-  for(const [a,b] of [[[-15,-15],[-15,1565]],[[-15,-15],[440,-15]],[[-15,1565],[440,1565]],[[440,355],[905,355]],[[440,1415],[905,1415]],[[440,355],[440,1415]],[[905,355],[905,1415]]]){
-    const f=a[0]<=0||b[0]<=0?q:c;fechamento(a,b,f,300,fechamentoExterno);
+  // No encontro com o anexo, o beiral interno termina na parede divisória.
+  // O beiral livre da fachada continua com 50 cm.
+  agua(rect(390,905,305,850),c,'x',[2]);
+  agua(rect(390,955,850,1465),c,'x',[0]);
+  barra([905,c(905,850)-5,850],[955,c(955,850)-5,850],7,12,madeira);
+  for(const [a,b] of [[[-15,-15],[-15,1565]],[[-15,-15],[440,-15]],[[-15,1565],[440,1565]]]){
+    fechamento(a,b,(x,z)=>paredeQ(x,z)+5,290,fechamentoExterno);
   }
-  // Serviço: água paralela à cobertura social, com degrau vertical constante.
-  // Cota na parede social 3,90 m; independente da varanda, inclusive no beiral.
-  const serv=(x,z)=>390-(x-905)*caimentoSocial;
+  for(const [a,b] of [[[440,355],[905,355]],[[440,1415],[905,1415]],[[440,355],[440,1415]],[[905,355],[905,1415]]]){
+    fechamento(a,b,(x,z)=>paredeC(x,z)+5,290,fechamentoExterno);
+  }
+  // Madeiramento social ilustrativo: 3 vigas de 30, 4 linhas de terças de 15
+  // (8 peças), 26 caibros 5x3. Posições e encaixes não são dimensionamento estrutural.
+  const madeiraEstrutural=new THREE.MeshStandardMaterial({color:0x986d48,roughness:.93});
+  madeiraEstrutural.userData.descartavel=true;
+  for(const z of [370,885,1400])barra([440,c(440,z)-39,z],[905,c(905,z)-39,z],8,30,madeiraEstrutural);
+  for(const x of [440,595,750,905])barra([x,c(x,355)-17,355],[x,c(x,1415)-17,1415],7,15,madeiraEstrutural);
+  for(let i=0;i<26;i++){const z=355+i*1060/25;barra([390,c(390,z)-7,z],[z<=850?905:955,c(z<=850?905:955,z)-7,z],3,5,madeiraEstrutural);}
+  for(let i=0;i<37;i++){const z=-15+i*1580/36;barra([-65,q(-65,z)-7,z],[440,q(440,z)-7,z],3,5,madeiraEstrutural);}
+  // Serviço: conserva a água independente anterior; cotas ainda não verificadas.
+  const serv=(x,z)=>390-(x-905)*75/565;
   agua(rect(905,1255,305,850),serv,'x');
   const servMat=new THREE.MeshStandardMaterial({color:fachada.color,roughness:.9,side:THREE.DoubleSide});
   servMat.userData.descartavel=true;
-  for(const [a,b] of [[[905,355],[1205,355]],[[1205,355],[1205,800]],[[905,800],[1205,800]],[[905,355],[905,800]]])
+  for(const [a,b] of [[[905,355],[1205,355]],[[1205,355],[1205,800]],[[905,800],[1205,800]]])
     fechamento(a,b,serv,300,servMat);
-  // Varanda em L: duas águas que se encontram em espigão no canto.
-  // A cobertura da área de serviço não compartilha esta malha nem a sua estrutura.
+  // Varanda: preservada até confirmar alturas dos apoios externos e encaixes.
   const lateral=(x,z)=>370-(x-905)*85/350;
   const frente=(x,z)=>370-(z-1415)*85/250;
   agua([[905,800],[1255,800],[1255,1665],[905,1415]],lateral,'x');
