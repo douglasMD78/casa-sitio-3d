@@ -1,11 +1,11 @@
 {
   "comodo": "cozinha",
-  "revisao": "E02",
+  "revisao": "E03",
   "status": "conceito B escolhido — embutidos + pendentes; posições e especificações em estudo, NÃO EXECUTAR",
   "referencia": "Centímetros a partir das faces internas acabadas. X desde a esquerda; Z desde os fundos; Y desde o piso acabado.",
   "forro": {
-    "altura": null,
-    "observacao": "Maquete usa 300 cm de pé-direito por ausência de forro cadastrado; intenção de 280 cm a confirmar."
+    "altura": 280,
+    "observacao": "Forro acabado de 280 cm aprovado para cozinha, jantar e estar; plano contínuo. Compatibilizar instalação e estrutura em obra."
   },
   "grupos": [
     {
@@ -84,7 +84,7 @@
           "baseDoPiso": 175
         }
       ],
-      "tipo": "Pendente farmhouse de referência, cúpula de 28 cm; base da cúpula a 175 cm do piso (85 cm sobre o tampo), altura ajustável após teste visual e confirmação do forro."
+      "tipo": "Pendente farmhouse de referência, cúpula de 28 cm; base a 175 cm do piso (85 cm sobre tampo), queda de 105 cm desde o forro de 280 cm. Modelo e altura de suspensão finais em estudo."
     },
     {
       "id": "G4",
@@ -146,7 +146,7 @@
     }
   ],
   "pendencias": [
-    "Confirmar altura final do forro; selecionar pendentes reais e testar altura, diâmetro, fluxo, temperatura, sombras e enquadramento de gravação. Conceito B escolhido, furação ainda não aprovada.",
+    "Selecionar pendentes reais e testar altura, diâmetro, fluxo, temperatura, sombras e enquadramento de gravação. Forro de 280 cm aprovado; furação ainda não aprovada. Conferir espaço acima do forro e sustentação das luminárias.",
     "Confirmar posição e acessibilidade dos comandos, incluindo acesso pelo jantar e despensa.",
     "Confirmar tensão disponível e modelos/placas de potência.",
     "Definir posição do QD no corredor e rota de conduítes; verificar estrutura antes de rasgos.",

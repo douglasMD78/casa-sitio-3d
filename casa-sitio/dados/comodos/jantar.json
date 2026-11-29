@@ -1,7 +1,7 @@
 {
   "comodo": "jantar",
-  "revisao": "04",
-  "obs": "Estudo comparativo para sala 450×300 cm; porta P2 180cm deslocada e confirmada na planta original, cruza 30cm a linha imaginária do estar. Mesa oval OU retangular 180×90×77cm, seis cadeiras compactas 48×56×88cm. Selecionar o conjunto no 3D: ações alternam forma da mesa e orientação horizontal/vertical; nunca mostrar duas mesas sobrepostas. Conjunto centralizado provisoriamente em x225 z150. A forma vertical é desfavorável à circulação nas cabeceiras; não é layout aprovado. Não marcar ponto de lustre nem tomadas ainda. Nada de fitas/perfis LED decorativos. Revisão 02 (substituída na revisão 03): seis cadeiras alternam entre recolhidas e afastadas +16 cm para estudo de circulação; não equivale a validação de acessibilidade ou uso ocupado. Revisão 03: cadeiras recolhidas aproximadamente 15cm sob o tampo; modo sentar desliza 16cm, deixando a borda da cadeira junto à borda da mesa, sem vão excessivo. ADIÇÃO DE TUGs DE USO GERAL (22/11/2026): JAN-TUG-GERAL-01 na parede esquerda, eixo 50cm, altura 30cm, placa dupla 2P+T 10A; JAN-TUG-GERAL-02 na parede esquerda, eixo 255cm, altura 30cm, placa dupla 2P+T 10A; JAN-TUG-GERAL-03 na parede direita, eixo 65cm, altura 30cm, placa dupla 2P+T 10A. Pontos PROPOSTOS, sem instalação/circuito/eletroduto definido; conferir NBR 5410, aberturas, circulação, dimensões reais e rede existente antes do reboco. Demais peças preservadas.",
+  "revisao": "05",
+  "obs": "Estudo comparativo para sala 450×300 cm; porta P2 180cm deslocada e confirmada na planta original, cruza 30cm a linha imaginária do estar. Mesa oval OU retangular 180×90×77cm, seis cadeiras compactas 48×56×88cm. Selecionar o conjunto no 3D: ações alternam forma da mesa e orientação horizontal/vertical; nunca mostrar duas mesas sobrepostas. Conjunto centralizado provisoriamente em x225 z150. A forma vertical é desfavorável à circulação nas cabeceiras; não é layout aprovado. Não marcar ponto de lustre nem tomadas ainda. Nada de fitas/perfis LED decorativos. Revisão 02 (substituída na revisão 03): seis cadeiras alternam entre recolhidas e afastadas +16 cm para estudo de circulação; não equivale a validação de acessibilidade ou uso ocupado. Revisão 03: cadeiras recolhidas aproximadamente 15cm sob o tampo; modo sentar desliza 16cm, deixando a borda da cadeira junto à borda da mesa, sem vão excessivo. ADIÇÃO DE TUGs DE USO GERAL (22/11/2026): JAN-TUG-GERAL-01 na parede esquerda, eixo 50cm, altura 30cm, placa dupla 2P+T 10A; JAN-TUG-GERAL-02 na parede esquerda, eixo 255cm, altura 30cm, placa dupla 2P+T 10A; JAN-TUG-GERAL-03 na parede direita, eixo 65cm, altura 30cm, placa dupla 2P+T 10A. Pontos PROPOSTOS, sem instalação/circuito/eletroduto definido; conferir NBR 5410, aberturas, circulação, dimensões reais e rede existente antes do reboco. Demais peças preservadas. Rev05: forro acabado a 280 cm aprovado, contínuo na área social; não altera telhado, paredes ou estrutura.",
   "pecas": [
     {
       "id": "JAN-MESA-6-OPCOES",
@@ -69,5 +69,11 @@
       "status": "proposta",
       "obs": "Eixo z65cm desde fundos do jantar, h30cm do piso acabado. Porta P2 inicia em z150cm do jantar e avança até z330cm; este ponto está 85cm antes do vão. Conferir posição com guarnições e interruptores da varanda."
     }
-  ]
+  ],
+  "forro": {
+    "altura": 280,
+    "material": "forro-branco",
+    "status": "definido",
+    "obs": "Altura de 280 cm do piso acabado aprovada pelo proprietário para área social integrada. Forro plano contínuo de cozinha, jantar e estar, sem desníveis decorativos. Sistema de sustentação, juntas, folgas de instalação e interferências com estrutura a validar em obra."
+  }
 }
