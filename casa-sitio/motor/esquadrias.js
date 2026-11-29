@@ -133,11 +133,14 @@ export function construirAbertura(M, a, w, t) {
   const ang = (num(a.angulo, 90) * Math.PI) / 180, mov = [];
   const pivos = num(a.folhas, 1) >= 2 ? [[e, 1, vao / 2 - 0.2], [w - e, -1, vao / 2 - 0.2]] : [pontaFinal(a.dobradica) ? [w - e, -1, vao - 0.4] : [e, 1, vao - 0.4]];
   for (const [px, dir, comp] of pivos) {
-    const s = M.sub(px, 0, zf);
-    folha(s, comp, dir, alt, a);
+    // Eixo deslocado opcional para estudo de abertura ampla. Folha mantém o plano fechado.
+    const pivot=a.eixoGiroInterno&&sz<0?-a.eixoGiroInterno:zf,off=zf-pivot;
+    const s = M.sub(px, 0, pivot), leaf=off? s.sub(0,0,off):s;
+    folha(leaf, comp, dir, alt, a);
+    if(off)for(const y of [22,105,184]){M.cil(px,pivot,y,5,.65,'inox',{seg:12});s.cx(-.6,.6,y+.8,y+3.8,0,off,'inox',{sombra:false});}
     mov.push(v => { s.g.rotation.y = -dir * sz * ang * v; });
-    const pts = [[px, zf]];
-    for (let i = 14; i >= 0; i--) { const f = (i / 14) * ang; pts.push([px + dir * comp * Math.cos(f), zf + sz * comp * Math.sin(f)]); }
+    const pts = [[px, pivot]];
+    for (let i = 28; i >= 0; i--) { const f = (i / 28) * ang; pts.push([px + dir * comp * Math.cos(f)-dir*sz*off*Math.sin(f), pivot + sz * comp * Math.sin(f)+off*Math.cos(f)]); }
     arcos.push(pts);
   }
   M.acao('Abrir porta', v => mov.forEach(f => f(v)), aberta);

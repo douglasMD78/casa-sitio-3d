@@ -22,7 +22,7 @@
     </div>
     <div class="walk-cross" aria-hidden="true"></div>
     <div class="walk-joy" id="walkJoy" aria-label="Joystick de movimento"><div id="walkKnob"></div><span class="joy-n">↑</span><span class="joy-s">↓</span><span class="joy-w">←</span><span class="joy-e">→</span></div>
-    <div class="walk-actions"><button data-walk="interagir" class="walk-primary">Interagir</button><button data-walk="porta">Porta</button><button data-walk="nivel">Nivelar olhar</button></div>
+    <div class="walk-actions"><button data-walk="interagir" class="walk-primary">Interagir</button><button data-walk="porta">Porta</button><button data-walk="nivel">Nivelar olhar</button><button id="walkP9" data-acao="trocar-p9">P9: correr</button></div>
     <div class="walk-options"><label for="walkDestino">Ir para</label><select id="walkDestino" aria-label="Ir para cômodo"></select><button data-walk="altura">Luiza · 1,57 m</button></div>
     <div class="walk-help">Arraste a cena para olhar · WASD / setas · E interagir · F porta · Esc sair</div>
   </div>
@@ -41,6 +41,7 @@
       <button data-acao="girar-vista" title="Girar a maquete 90 graus">Girar 90°</button>
       <button id="btWalk" data-acao="walk" title="Visitar a casa na altura dos olhos">Caminhar</button>
       <button id="btVistaServico" data-acao="vista-servico" hidden title="Alternar vista integrada, ampla e isolada">Vista: integrada</button>
+      <button id="btP9" data-acao="trocar-p9" hidden title="Alternar porta da despensa entre correr e giro interno">P9: correr</button>
       <button id="btCorteServico" data-acao="corte-servico" hidden aria-pressed="false" title="Ocultar a divisória do conjunto em foco para inspeção visual">Cortar divisória</button>
       <button id="btTelhado" data-acao="telhado" aria-pressed="false">Telhado</button>
       <button id="btEtiquetas" data-acao="etiquetas-geral" aria-pressed="false" title="Mostrar ou ocultar todas as etiquetas da maquete">Etiquetas</button>
@@ -148,6 +149,6 @@
   <datalist id="lista-campos"><option value="daEsquerda"><option value="daDireita"><option value="dosFundos"><option value="daFrente"><option value="doPiso"><option value="afastamento"><option value="largura"><option value="profundidade"><option value="altura"><option value="material"><option value="status"><option value="obs"><option value="nome"></datalist>
 </div>
 <noscript>Esta maquete precisa de JavaScript.</noscript>
-<script type="module" src="motor/app.js?v=primeira29"></script>
+<script type="module" src="motor/app.js?v=p9opcoes30"></script>
 </body>
 </html>

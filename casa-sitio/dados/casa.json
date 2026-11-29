@@ -1,6 +1,6 @@
 {
   "projeto": "Casa do Sítio — Estêvão / Alagoinhas-BA",
-  "revisao": "05",
+  "revisao": "06",
   "data": "2026-11-12",
   "fonte": "Planta baixa de marcação, folhas 1/3 a 3/3, rev. 00",
   "unidade": "cm",
@@ -326,7 +326,7 @@
       "material": "carvalho-mel-vertical",
       "nome": "Cozinha – despensa/lavanderia · teste interno com recolhimento completo",
       "status": "proposta",
-      "obs": "A planta desenha porta de giro abrindo para dentro da despensa. A maquete da despensa adotou porta de correr pelo lado da cozinha. Confirmar. Revisão 20: referência fotográfica do proprietário — folha lisa com veio vertical, guarnição de madeira, sanefa superior de 12 cm de estudo ocultando trilho e roldanas, puxador concha embutido em ambas as faces, guia inferior discreta. Mantidos vão, lado, sentido e curso existentes. Tonalidade e ferragens ilustrativas. Revisão 23: teste de folha sobreposta na face INTERNA da despensa, sem sanefa pelo lado da cozinha. Recolhimento limitado para fundos, curso de 25 cm com margem de 5 cm ao canto. Não há recolhimento suficiente com os móveis atuais. Teste apenas; não aprovado como solução de passagem. Rev24: conforme retirada da boneca V3 confirmada pelo proprietário, curso de estudo ampliado de 25 para 85 cm. Folha corre pelo lado interno da despensa e estaciona parcialmente na lavanderia, deixando livre o vão P9. Atenção: possível interferência com verga/cinta no V3 cadastrado a 210 cm, e tomada auxiliar da lavanderia. Não é solução executiva aprovada; não modificar estrutura.",
+      "obs": "A planta desenha porta de giro abrindo para dentro da despensa. A maquete da despensa adotou porta de correr pelo lado da cozinha. Confirmar. Revisão 20: referência fotográfica do proprietário — folha lisa com veio vertical, guarnição de madeira, sanefa superior de 12 cm de estudo ocultando trilho e roldanas, puxador concha embutido em ambas as faces, guia inferior discreta. Mantidos vão, lado, sentido e curso existentes. Tonalidade e ferragens ilustrativas. Revisão 23: teste de folha sobreposta na face INTERNA da despensa, sem sanefa pelo lado da cozinha. Recolhimento limitado para fundos, curso de 25 cm com margem de 5 cm ao canto. Não há recolhimento suficiente com os móveis atuais. Teste apenas; não aprovado como solução de passagem. Rev24: conforme retirada da boneca V3 confirmada pelo proprietário, curso de estudo ampliado de 25 para 85 cm. Folha corre pelo lado interno da despensa e estaciona parcialmente na lavanderia, deixando livre o vão P9. Atenção: possível interferência com verga/cinta no V3 cadastrado a 210 cm, e tomada auxiliar da lavanderia. Não é solução executiva aprovada; não modificar estrutura. Rev06: alternativa de giro para dentro, dobradiças do lado dos fundos/lavanderia, selecionável na maquete, sem alterar o vão ou o modelo de correr original. Giro de 180° apenas referência com eixo deslocado; ferragens e folgas finais a confirmar.",
       "marco": "carvalho-mel-vertical",
       "estiloCorrer": "lisa-sanefa-madeira",
       "sanefa": {
@@ -346,6 +346,18 @@
         },
         "status": "estudo geométrico, não executar — interferência superior e elétrica a resolver",
         "obs": "Rev24: V3 sem boneca no canto. Folha 90 cm, curso 85 cm para fundos, aberta z530..620 globais (avança pela face esquerda da lavanderia). Vão P9 80 cm; passagem livre nominal entre batentes de 74 cm. Armário da lavanderia termina em z517, folga longitudinal de 13 cm à folha aberta. A tomada LAV-TOM-APOIO está em z530, na trajetória da folha/sanefa: revisar. O V3 tem altura cadastrada 210 cm; folha até 214 cm e sanefa até 223 cm atravessam a região de eventual verga/alvenaria superior entre z570..585. Esta interferência continua representada, não se altera estrutura ou altura. Verificar altura real do vão e solução de trilho contínuo, nivelamento, fixação e segurança com profissional antes da execução."
+      },
+      "alternativas": {
+        "padrao": "correr",
+        "giro": {
+          "modelo": "lisa",
+          "abrePara": "despensa",
+          "dobradica": "fundos",
+          "angulo": 180,
+          "eixoGiroInterno": 3.5,
+          "status": "proposta",
+          "obs": "Alternativa de estudo: dobradiças no lado da lavanderia, giro para dentro da despensa, abertura de 180° de referência com eixo deslocado para dentro 3,5 cm e folha fechada no batente. Folha geométrica 73,6 cm (vão bruto 80 cm; batentes 3 cm). Aberta, avança pelo V3 em direção à lavanderia, não sobre a bancada. Conferir em obra dimensões do batente, dobradiça de grande abertura, guarnições, maçaneta, folga inferior, batente de parada e eventual interferência com a passagem V3. Não aprovar fabricação pelo modelo."
+        }
       }
     },
     {
