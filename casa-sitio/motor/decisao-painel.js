@@ -1,12 +1,12 @@
-import {geometry,initialLights,evaluate,parseIES,clamp} from './decisao-luz.js?v=39';
+import {socialGeometry,socialLights,evaluate,parseIES,clamp} from './decisao-luz.js?v=40';
 const $=id=>document.getElementById(id),ns='http://www.w3.org/2000/svg';
 const el=(t,txt,parent)=>{const o=document.createElement(t);if(txt!=null)o.textContent=txt;parent?.append(o);return o;},svg=(t,a,p)=>{const o=document.createElementNS(ns,t);Object.entries(a).forEach(([k,v])=>o.setAttribute(k,v));p.append(o);return o;};
 const clone=o=>JSON.parse(JSON.stringify(o)),fmt=v=>Math.round(v).toLocaleString('pt-BR');
 const load=async p=>{const r=await fetch(p,{cache:'no-store'});if(!r.ok)throw Error(p);return r.json();};
 try{
- const [plan,coz,casa]=await Promise.all([load('dados/eletrica/cozinha-estudo.json'),load('dados/comodos/cozinha.json'),load('dados/casa.json')]),room=casa.comodos.find(s=>s.id==='cozinha'),geo=geometry(room,coz),initial=initialLights(plan,coz);
+ const [plan,coz,casa,jan,est,social]=await Promise.all([load('dados/eletrica/cozinha-estudo.json'),load('dados/comodos/cozinha.json'),load('dados/casa.json'),load('dados/comodos/jantar.json'),load('dados/comodos/estar.json'),load('dados/eletrica/social-estudo.json')]),geo=socialGeometry(casa,coz,jan,est),initial=socialLights(plan,coz,social,geo);
  let baseline=clone(initial),current=clone(initial),baseOptions={body:'nenhum',factor:.8},opts={...baseOptions},selected='ilha',pending=null;
- const groups=plan.grupos;const groupName=id=>groups.find(g=>g.id===id)?.nome||id;
+ const groups=[...plan.grupos,...social.grupos];const groupName=id=>groups.find(g=>g.id===id)?.nome||id;
  function button(parent,label,fn){const b=el('button',label,parent);b.type='button';b.onclick=fn;return b;}
  function input(parent,label,value,min,max,step,change){const l=el('label',label,parent);const i=el('input',null,l);i.type='number';i.min=min;i.max=max;i.step=step;i.value=value;i.onchange=()=>{if(!i.value||!Number.isFinite(+i.value)){i.value=value;return;}i.value=clamp(+i.value,min,max);change(+i.value);};return i;}
  function redrawLater(){clearTimeout(pending);pending=setTimeout(render,30);}
@@ -16,7 +16,7 @@ try{
   const params=el('div',null,box);params.className='params';
   const hasIES=ls.some(l=>l.ies);input(params,'lm por ponto',Math.round(ls.reduce((n,l)=>n+l.lm,0)/ls.length),0,10000,10,v=>{ls.forEach(l=>{if(!l.ies){l.lm=v;l.source='fluxo informado pelo usuário';}});controls();redrawLater();});
   input(params,'Abertura (°)',ls[0].angle,5,170,5,v=>{ls.forEach(l=>{if(!l.ies)l.angle=v;});redrawLater();});
-  if(g.id==='G3')input(params,'Base pendente (cm)',ls[0].y+4,140,245,5,v=>{ls.forEach(l=>l.y=v-4);details();redrawLater();});
+  if(['G3','G6'].includes(g.id))input(params,'Base pendente (cm)',ls[0].y+4,140,245,5,v=>{ls.forEach(l=>l.y=v-4);details();redrawLater();});
   el('small',hasIES?'IES ativo em parte ou todo o grupo; curva em cd prevalece.':ls.some(l=>l.source.includes('estimativa'))?'Fluxo provisório estimado por watts.':'Fluxo informado; feixe ainda aproximado.',box);
   }
  }
@@ -25,7 +25,7 @@ try{
   el('p',l.id+' · '+l.source,$('lampParams'));
   const d=el('div',null,$('lampParams'));d.className='params';
   const toggle=el('label','Ligada ',d),cb=el('input',null,toggle);cb.type='checkbox';cb.checked=l.on;cb.onchange=()=>{l.on=cb.checked;controls();redrawLater();};
-  input(d,'X (cm)',l.x,0,geo.w,1,v=>{l.x=v;redrawLater();});input(d,'Z (cm)',l.z,0,geo.d,1,v=>{l.z=v;redrawLater();});input(d,'Altura emissora (cm)',l.y,100,geo.h-1,1,v=>{l.y=v;redrawLater();});
+  input(d,'X (cm)',l.x,0,geo.w,1,v=>{l.x=v;redrawLater();});input(d,'Z global desde cozinha (cm)',l.z,0,geo.d,1,v=>{l.z=v;redrawLater();});input(d,'Altura emissora (cm)',l.y,100,geo.h-1,1,v=>{l.y=v;redrawLater();});
   const lm=input(d,'Fluxo (lm)',l.lm,0,10000,10,v=>{l.lm=v;l.source='fluxo informado pelo usuário';controls();redrawLater();});const ang=input(d,'Feixe (°)',l.angle,5,170,1,v=>{l.angle=v;controls();redrawLater();});lm.disabled=ang.disabled=!!l.ies;
   if(l.type!=='linear'){const lab=el('label','Importar fotometria IES axial (opcional)',$('lampParams')),f=el('input',null,lab);f.type='file';f.accept='.ies';f.onchange=async()=>{try{const file=f.files[0];if(!file)return;if(file.size>1000000)throw Error('Arquivo maior que 1 MB.');l.ies=parseIES(await file.text());l.source='IES axial: '+file.name;details();controls();redrawLater();}catch(e){$('message').textContent=e.message;}};if(l.ies)button($('lampParams'),'Remover IES',()=>{l.ies=null;l.source='fluxo informado / estimado';details();controls();redrawLater();});}
  }
@@ -38,7 +38,7 @@ try{
   for(const f of geo.furniture.filter(f=>f.upper))svg('rect',{x:f.b[0],y:f.b[4],width:f.b[1]-f.b[0],height:f.b[5]-f.b[4],fill:'none',stroke:'#5e5d5b','stroke-dasharray':'3 3'},s);
   for(const b of geo.people[opts.body]||[])svg('rect',{x:b[0],y:b[4],width:b[1]-b[0],height:b[5]-b[4],fill:'#68473d',opacity:.8},s);
   for(const l of current){const node=svg('g',{role:'button',tabindex:0,'aria-label':l.id},s),g=groups.find(g=>g.id===l.group);svg('circle',{cx:l.x,cy:l.z,r:l.type==='pendente'?10:6,fill:l.on?g?.cor||'#555':'#e3e2de',stroke:'#333','stroke-width':1},node);const t=svg('text',{x:l.x+8,y:l.z-7,'font-size':9,fill:'#29352b'},node);t.textContent=l.id.slice(-3);node.onclick=()=>{$('lamp').value=l.id;details();$('edit').open=true;};node.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();node.onclick();}};}
-  for(const [x,y,v] of [[geo.w/2,-12,'Fundos · '+geo.w+' cm'],[geo.w/2,geo.d+23,'Sala de jantar']]){const t=svg('text',{x,y,'font-size':12,'text-anchor':'middle',fill:'#4d594f'},s);t.textContent=v;}
+  for(const room of geo.rooms){if(room.z)svg('path',{d:'M0 '+room.z+'H'+geo.w,stroke:'#656e68','stroke-dasharray':'6 4'},s);const t=svg('text',{x:geo.w-8,y:room.z+17,'font-size':12,'text-anchor':'end',fill:'#45594b'},s);t.textContent=room.name;}for(const [x,y,v] of [[geo.w/2,-12,'Fundos · '+geo.w+' cm'],[geo.w/2,geo.d+23,'Frente · estar']]){const t=svg('text',{x,y,'font-size':12,'text-anchor':'middle',fill:'#4d594f'},s);t.textContent=v;}
  }
  function render(){
   const A=evaluate(geo,baseline,baseOptions),B=evaluate(geo,current,opts);draw(B);
@@ -50,9 +50,9 @@ try{
  $('zone').replaceChildren(...geo.zones.map(z=>new Option(z.name,z.id)));$('zone').value=selected;$('zone').onchange=()=>{selected=$('zone').value;render();};
  $('lamp').replaceChildren(...current.map(l=>new Option(l.id+' · '+groupName(l.group),l.id)));$('lamp').onchange=details;
  $('body').onchange=()=>{opts.body=$('body').value;render();};$('factor').onchange=()=>{opts.factor=+$('factor').value;render();};
- for(const c of plan.cenas)button($('presets'),c.nome,()=>{current.forEach(l=>l.on=c.grupos.includes(l.group));controls();details();render();});
+ for(const c of social.cenas)button($('presets'),c.nome,()=>{current.forEach(l=>l.on=c.grupos.includes(l.group));controls();details();render();});
  $('baseline').onclick=()=>{baseline=clone(current);baseOptions={...opts};render();};
  $('reset').onclick=()=>{current=clone(initial);opts={body:'nenhum',factor:.8};$('body').value=opts.body;$('factor').value=opts.factor;controls();details();render();};
- $('print').onclick=()=>window.print();$('export').onclick=()=>{const data={status:'estudo, não executar',referencia:plan.referencia,baseline,baseOptions,current,opts,result:evaluate(geo,current,opts)};const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download='cozinha-estudo-luz.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);};
- controls();details();render();$('status').textContent='Estudo carregado · '+geo.w+' × '+geo.d+' cm · forro '+geo.h+' cm. Nenhuma edição altera o projeto oficial.';
+ $('print').onclick=()=>window.print();$('export').onclick=()=>{const data={status:'estudo, não executar',referencia:'X desde a esquerda do vão; Z desde os fundos da cozinha; Y do piso acabado. Cotas em cm.',baseline,baseOptions,current,opts,result:evaluate(geo,current,opts)};const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download='social-estudo-luz.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);};
+ controls();details();render();$('status').textContent='Vão social integrado · '+geo.w+' × '+geo.d+' cm · forro '+geo.h+' cm. Nenhuma edição altera o projeto oficial.';
 }catch(e){$('status').textContent='Erro: '+e.message;console.error(e);}

@@ -1,0 +1,170 @@
+{
+  "revisao": "S01",
+  "status": "Proposta para comparação, sem aprovação de luminárias, circuitos ou furação",
+  "grupos": [
+    {
+      "id": "G5",
+      "nome": "Jantar · luz geral",
+      "cor": "#607caa",
+      "ambiente": "jantar",
+      "pontos": [
+        {
+          "id": "JAN-EST-L01",
+          "x": 110,
+          "z": 65,
+          "lm": 900,
+          "angle": 90,
+          "y": 277,
+          "tipo": "teto"
+        },
+        {
+          "id": "JAN-EST-L02",
+          "x": 350,
+          "z": 65,
+          "lm": 900,
+          "angle": 90,
+          "y": 277,
+          "tipo": "teto"
+        },
+        {
+          "id": "JAN-EST-L03",
+          "x": 110,
+          "z": 235,
+          "lm": 900,
+          "angle": 90,
+          "y": 277,
+          "tipo": "teto"
+        },
+        {
+          "id": "JAN-EST-L04",
+          "x": 350,
+          "z": 235,
+          "lm": 900,
+          "angle": 90,
+          "y": 277,
+          "tipo": "teto"
+        }
+      ]
+    },
+    {
+      "id": "G6",
+      "nome": "Jantar · pendente central",
+      "cor": "#ae7850",
+      "ambiente": "jantar",
+      "pontos": [
+        {
+          "id": "JAN-EST-L05",
+          "x": 225,
+          "z": 150,
+          "lm": 1400,
+          "angle": 100,
+          "y": 158,
+          "tipo": "pendente"
+        }
+      ]
+    },
+    {
+      "id": "G7",
+      "nome": "Estar · luz geral",
+      "cor": "#507a73",
+      "ambiente": "estar",
+      "pontos": [
+        {
+          "id": "EST-EST-L01",
+          "x": 105,
+          "z": 90,
+          "lm": 900,
+          "angle": 100,
+          "y": 277,
+          "tipo": "teto"
+        },
+        {
+          "id": "EST-EST-L02",
+          "x": 345,
+          "z": 90,
+          "lm": 900,
+          "angle": 100,
+          "y": 277,
+          "tipo": "teto"
+        },
+        {
+          "id": "EST-EST-L03",
+          "x": 105,
+          "z": 290,
+          "lm": 900,
+          "angle": 100,
+          "y": 277,
+          "tipo": "teto"
+        },
+        {
+          "id": "EST-EST-L04",
+          "x": 345,
+          "z": 290,
+          "lm": 900,
+          "angle": 100,
+          "y": 277,
+          "tipo": "teto"
+        }
+      ]
+    }
+  ],
+  "cenas": [
+    {
+      "id": "social-tudo",
+      "nome": "Social · tudo ligado",
+      "grupos": [
+        "G1",
+        "G2",
+        "G3",
+        "G4",
+        "G5",
+        "G6",
+        "G7"
+      ]
+    },
+    {
+      "id": "social-jantar",
+      "nome": "Receber / jantar",
+      "grupos": [
+        "G3",
+        "G5",
+        "G6",
+        "G7"
+      ]
+    },
+    {
+      "id": "social-tv",
+      "nome": "TV · luz de outros setores",
+      "grupos": [
+        "G3",
+        "G6"
+      ]
+    },
+    {
+      "id": "social-video",
+      "nome": "Gravação + luz social",
+      "grupos": [
+        "G1",
+        "G2",
+        "G4",
+        "G5",
+        "G7"
+      ]
+    },
+    {
+      "id": "social-video-coz",
+      "nome": "Gravação · só cozinha",
+      "grupos": [
+        "G1",
+        "G2",
+        "G4"
+      ]
+    },
+    {
+      "id": "social-off",
+      "nome": "Tudo apagado",
+      "grupos": []
+    }
+  ],
+  "obs": "Propostas genéricas de fluxo, não produtos escolhidos. Cenas e posições experimentais; pendente da mesa a 162 cm do piso, 85 cm sobre o tampo de 77 cm. Luz ambiente da TV não é avaliação de reflexos nem ofuscamento. Temperatura de cor a decidir em conjunto."
+}

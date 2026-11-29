@@ -68,3 +68,22 @@ export function evaluate(geo,lights,{body='nenhum',factor=.8,step=10}={}){
   values[zone.id]={...zone,cells,mean,min,max,coverage,uniformity:mean?min/mean:0};
  }return values;
 }
+
+export function socialGeometry(casa,coz,jan,est){
+ const rooms=['cozinha','jantar','estar'].map(id=>casa.comodos.find(s=>s.id===id)),[k,j,e]=rooms;
+ if(rooms.some(s=>!s)||rooms.some(s=>s.x!==k.x||s.largura!==k.largura)||j.z!==k.z+k.profundidade||e.z!==j.z+j.profundidade)throw Error('Vão social não retangular/contínuo: revisar geometria.');
+ if([coz,jan,est].some(d=>d.forro.altura!==coz.forro.altura))throw Error('Alturas de forro divergentes.');
+ const geo=geometry(k,coz),offJ=j.z-k.z,offE=e.z-k.z,mesa=jan.pecas.find(p=>p.id==='JAN-MESA-6-OPCOES'),sofa=est.pecas.find(p=>p.id==='EST-SOFA-BIBLIOTECA'),rack=est.pecas.find(p=>p.id==='EST-RACK'),tv=est.pecas.find(p=>p.id==='EST-PAINEL-TV');
+ if(!mesa||!sofa||!rack||!tv)throw Error('Mobiliário social ausente.');
+ const f=(p,off)=>p.parede==='direita'?box(k.largura-p.profundidade,off+p.dosFundos,p.profundidade,p.largura,p.doPiso||0,p.altura):box(p.daEsquerda,off+p.dosFundos,p.largura,p.profundidade,p.doPiso||0,p.altura);
+ const mt=f(mesa,offJ),sf=f(sofa,offE),rk=f(rack,offE),tvb=f(tv,offE);
+ geo.furniture.push({name:'Mesa de jantar (posição de referência)',b:mt},{name:'Sofá (envelope de estudo)',b:sf},{name:'Rack',b:rk},{name:'TV',b:tvb,upper:true});
+ const rect=b=>[b[0],b[4],b[1]-b[0],b[5]-b[4]];
+ geo.zones.push({id:'mesa',name:'Jantar · mesa',rect:rect(mt),y:mesa.altura+1,target:200},{id:'jantar-piso',name:'Jantar · circulação',rect:[5,offJ+5,k.largura-10,j.profundidade-10],exclude:[rect(mt)],y:1,target:150},{id:'estar-piso',name:'Estar · circulação',rect:[5,offE+5,k.largura-10,e.profundidade-10],exclude:[rect(sf),rect(rk)],y:1,target:100},{id:'estar-sofa',name:'Estar · plano de leitura (referência)',rect:[sf[0]+10,sf[4]+10,sf[1]-sf[0]-20,sf[5]-sf[4]-20],y:sofa.altura+1,target:150});
+ geo.d=e.z+e.profundidade-k.z;geo.rooms=rooms.map(s=>({id:s.id,name:s.nome,z:s.z-k.z,d:s.profundidade}));return geo;
+}
+export function socialLights(kitchen,coz,social,geo){
+ const lights=initialLights(kitchen,coz);
+ for(const g of social.grupos){const off=geo.rooms.find(r=>r.id===g.ambiente).z;for(const q of g.pontos)lights.push({id:q.id,group:g.id,x:q.x,z:q.z+off,y:q.y,type:q.tipo,length:0,lm:q.lm,angle:q.angle,source:'fluxo hipotético de estudo',on:true,ies:null});}
+ return lights;
+}

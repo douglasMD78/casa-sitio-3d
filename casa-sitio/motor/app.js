@@ -1213,8 +1213,8 @@ document.addEventListener('click', ev => {
     case 'luzes-casa': alternarLuz(P.malha.salas.flatMap(s=>luminarias(s.id).flatMap(g=>g.pecas.map(p=>p.id))),id==='on');break;
     case 'luz-auto': delete E.luz[id];aplicarLuzes();break;
     case 'preset-coz': {const cena=P.eletricaCozinha?.cenas.find(c=>c.id===id);if(cena){for(const g of P.eletricaCozinha.grupos)for(const p of g.pontos)E.luz[p.id]=cena.grupos.includes(g.id);aplicarLuzes();renderCenasCoz();}break;}
-    case 'decisao-luz': window.location.href='decisao-luz.html?v=39';break;
-    case 'projeto-eletrico': window.location.href='eletrica.html?v=39';break;
+    case 'decisao-luz': window.location.href='decisao-luz.html?v=40';break;
+    case 'projeto-eletrico': window.location.href='eletrica.html?v=40';break;
     case 'luz-natural': fecharPaineis();luzNatural?.toggle();break;
     case 'solar': fecharPaineis();if(luzNatural?.ativo)luzNatural.toggle();else estudoSolar?.toggle();break;
     case 'noite': if(luzNatural?.ativo)luzNatural.toggle(); if(estudoSolar?.ativo)estudoSolar.toggle(); E.noite = !E.noite; aplicarLuzes(); atualizarUI(); break;
