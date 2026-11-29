@@ -10,7 +10,7 @@ import { Materiais } from './materiais.js';
 import { Montagem, Lote, faceY, fundir } from './montagem.js';
 import { malhaCasa, facesParedes, aberturasDaSala } from './paredes.js';
 import { matrizAbertura, construirAbertura } from './esquadrias.js?v=p9opcoes30';
-import { TIPOS, tipoDe, materialPrincipal } from './catalogo.js?v=interacoes28b';
+import { TIPOS, tipoDe, materialPrincipal } from './catalogo.js?v=perfis35';
 import { validar } from './validar.js';
 import * as UI from './ui.js?v=interacoes28';
 import { criarEstudoSolar } from './estudo-solar.js?v=1';
@@ -1134,7 +1134,11 @@ function atualizarUI() {
   const partes = [E.foco || '', E.visao !== 'completa' ? E.visao : ''].filter(Boolean);
   try { history.replaceState(null, '', partes.length ? '#' + partes.join('/') : location.pathname + location.search); } catch (e) { /* */ }
 }
-function fecharPaineis() { for (const id of ['#pCamadas', '#pConf', '#pTex', '#pIA']) $(id).hidden = true; document.body.classList.remove('menu','ferramentas-abertas');$('#btFerramentas').setAttribute('aria-expanded','false'); }
+function renderCenasCoz(){
+ const el=$('#pCenasCoz'),p=P.eletricaCozinha;if(!p)return;
+ el.innerHTML='<h3>Iluminação · cozinha</h3><p class="sub">Teste visual dos grupos. Não representa interruptores instalados nem lux calculado.</p><div class="grade">'+p.grupos.map(g=>{const ids=g.pontos.map(q=>q.id),on=ids.length&&ids.every(id=>luzLigada((P.dados.cozinha?.pecas||[]).find(q=>q.id===id)||{id}));return '<button class="'+(on?'ativo':'')+'" data-acao="grupo-coz" data-id="'+UI.esc(g.id)+'">'+UI.esc(g.id+' · '+g.nome)+' '+(on?'• ligada':'• desligada')+'</button>';}).join('')+'</div><h3>Cenas de teste</h3><div class="grade">'+p.cenas.map(c=>'<button data-acao="preset-coz" data-id="'+UI.esc(c.id)+'">'+UI.esc(c.nome)+'</button>').join('')+'</div><p class="sub">Gravação: pendentes desligados; use luz frontal difusa complementar. Para ver luz artificial, use também o modo Noite.</p><div class="botoes"><button data-acao="noite">Alternar dia / noite</button><button data-acao="fechar-paineis">Fechar</button></div>';
+}
+function fecharPaineis() { for (const id of ['#pCamadas', '#pConf', '#pTex', '#pIA','#pCenasCoz']) $(id).hidden = true; document.body.classList.remove('menu','ferramentas-abertas');$('#btFerramentas').setAttribute('aria-expanded','false'); }
 
 document.addEventListener('click', ev => {
   const b = ev.target.closest('[data-acao]');
@@ -1170,7 +1174,10 @@ document.addEventListener('click', ev => {
     case 'camada': E.cam[id] = E.cam[id] ? 0 : 1; E.visao = 'personalizada'; atualizarVisibilidade(); refazerRotulos(); atualizarUI(); break;
     case 'paredes': E.paredes = id; atualizarVisibilidade(); atualizarUI(); break;
     case 'pessoa': E.pessoa = !E.pessoa; atualizarVisibilidade(); refazerRotulos(); atualizarUI(); break;
-    case 'projeto-eletrico': window.location.href='eletrica.html?v=34';break;
+    case 'cenas-coz': {const el=$('#pCenasCoz'),abrir=el.hidden;fecharPaineis();if(abrir){if(!P.eletricaCozinha){aviso('Estudo elétrico indisponível.');break;}if(!caminhada?.ativo&&!E.ids.includes('cozinha'))focar('cozinha');renderCenasCoz();el.hidden=false;}break;}
+    case 'grupo-coz': {const g=P.eletricaCozinha?.grupos.find(g=>g.id===id);if(g?.pontos.length){alternarLuz(g.pontos.map(p=>p.id));renderCenasCoz();}break;}
+    case 'preset-coz': {const cena=P.eletricaCozinha?.cenas.find(c=>c.id===id);if(cena){for(const g of P.eletricaCozinha.grupos)for(const p of g.pontos)E.luz[p.id]=cena.grupos.includes(g.id);aplicarLuzes();renderCenasCoz();}break;}
+    case 'projeto-eletrico': window.location.href='eletrica.html?v=35';break;
     case 'luz-natural': luzNatural?.toggle(); break;
     case 'solar': if(luzNatural?.ativo)luzNatural.toggle(); else estudoSolar?.toggle(); break;
     case 'noite': if(luzNatural?.ativo)luzNatural.toggle(); if(estudoSolar?.ativo)estudoSolar.toggle(); E.noite = !E.noite; aplicarLuzes(); atualizarUI(); break;
@@ -1379,6 +1386,7 @@ async function iniciar() {
   const casa = await lerJSON('dados/casa.json'), defsMat = await lerJSON('dados/materiais.json');
   try { P.catalogoEquipamentos = await lerJSON('dados/catalogo-equipamentos.json'); }
   catch (e) { console.warn('Inventário de equipamentos indisponível:', e); }
+  try{P.eletricaCozinha=await lerJSON('dados/eletrica/cozinha-estudo.json');}catch(e){console.warn('Estudo elétrico indisponível',e);}
   P.casa = casa; P.mats = new Materiais(defsMat, () => { P.problemas = conferir(); atualizarUI(); pedir(); });
   P.malha = malhaCasa(casa);
   try { const fontes = await Promise.all(['catalogo.js', 'base.js', 'validar.js'].map(f => fetch('motor/' + f).then(r => (r.ok ? r.text() : '')))); if (fontes[0]) P.vocab = vocabularioDe(...fontes); } catch (e) { P.vocab = null; }

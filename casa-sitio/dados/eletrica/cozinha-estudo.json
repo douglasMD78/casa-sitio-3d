@@ -1,6 +1,6 @@
 {
   "comodo": "cozinha",
-  "revisao": "E03",
+  "revisao": "E04",
   "status": "conceito B escolhido — embutidos + pendentes; posições e especificações em estudo, NÃO EXECUTAR",
   "referencia": "Centímetros a partir das faces internas acabadas. X desde a esquerda; Z desde os fundos; Y desde o piso acabado.",
   "forro": {
@@ -88,11 +88,36 @@
     },
     {
       "id": "G4",
-      "nome": "Bancada lateral / cocção",
+      "nome": "Bancada lateral · luz de tarefa",
       "cor": "#2479a6",
-      "objetivo": "Luz de tarefa sem LED aparente; avaliar embutidos sob aéreos e luz própria do depurador.",
-      "pontos": [],
-      "tipo": "Posições condicionadas à marcenaria e ao depurador"
+      "objetivo": "Iluminar zonas de preparo lateral sob os aéreos sem diodos expostos e sem sombra do corpo. A luz do cooktop será a do futuro depurador, que ainda não foi escolhido.",
+      "pontos": [
+        {
+          "id": "COZ-L10",
+          "x": 24,
+          "z": 25,
+          "tipo": "perfil",
+          "comprimento": 28,
+          "baseDoPiso": 169.7
+        },
+        {
+          "id": "COZ-L11",
+          "x": 24,
+          "z": 75,
+          "tipo": "perfil",
+          "comprimento": 48,
+          "baseDoPiso": 169.7
+        },
+        {
+          "id": "COZ-L12",
+          "x": 24,
+          "z": 255,
+          "tipo": "perfil",
+          "comprimento": 48,
+          "baseDoPiso": 169.7
+        }
+      ],
+      "tipo": "Perfis lineares de LED com difusor opalino, embutidos ou ocultos no acabamento inferior dos armários. Posição provisória; validar marcenaria, driver acessível e calor do cooktop."
     }
   ],
   "cargas": [
@@ -151,6 +176,49 @@
     "Confirmar tensão disponível e modelos/placas de potência.",
     "Definir posição do QD no corredor e rota de conduítes; verificar estrutura antes de rasgos.",
     "Dimensionar circuitos, condutores, eletrodutos, DR, DPS, aterramento e proteções com profissional habilitado; não executar com este estudo.",
-    "Os 7 embutidos de G1/G2 e os 2 pendentes G3 estão representados no 3D apenas como proposta visual. Potência e feixe ilustrativos, não dimensionamento luminotécnico. G4 continua pendente."
+    "Os 7 embutidos, 2 pendentes e 3 perfis sob aéreos estão no 3D como estudo visual. G4 não inclui depurador; fotometria, modelos e furação pendentes.",
+    "G4: definir perfil opalino, posição/recorte com marceneiro, dissipação, driver acessível e ligação. Não passar conduítes ou cabos perto de superfícies quentes. Comando do depurador depende do manual.",
+    "As cenas são simulações de grupos ligados/desligados, não indicam automação instalada nem circuitos dimensionados."
+  ],
+  "cenas": [
+    {
+      "id": "tudo",
+      "nome": "Cozinhar / limpeza",
+      "grupos": [
+        "G1",
+        "G2",
+        "G3",
+        "G4"
+      ]
+    },
+    {
+      "id": "gravacao",
+      "nome": "Gravação",
+      "grupos": [
+        "G1",
+        "G2",
+        "G4"
+      ]
+    },
+    {
+      "id": "noite",
+      "nome": "Aconchego",
+      "grupos": [
+        "G3"
+      ]
+    },
+    {
+      "id": "preparo",
+      "nome": "Preparo rápido",
+      "grupos": [
+        "G1",
+        "G4"
+      ]
+    },
+    {
+      "id": "apagar",
+      "nome": "Apagar cozinha",
+      "grupos": []
+    }
   ]
 }

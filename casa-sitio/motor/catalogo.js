@@ -970,6 +970,11 @@ reg('fita-led', { rotulo: 'Fita de LED', camada: 'iluminacao', colide: false, fi
   construir(M, p, { L, P, A }) { const em = M.emissivo(p.temperatura); M.cx(0, L, 0, A, 0, P, em, { sombra: false });
     const n = clamp(Math.round(L / 110), 1, 3), w = num(p.potencia, L * 0.1) / n; for (let i = 0; i < n; i++) M.luz({ tipo: 'ponto', x: (L * (i + 0.5)) / n, y: -4, z: P + 6, potencia: w, temperatura: p.temperatura, emissivos: i ? [] : [em] }); } });
 
+// Luz de tarefa com difusor opalino sob armário, sem diodos aparentes.
+reg('perfil-embutido', {rotulo:'Perfil com difusor oculto',camada:'iluminacao',colide:false,fixacao:'parede',etiqueta:'L',
+ dimensoes:p=>({largura:num(p.largura,40),profundidade:2,altura:.3,doPiso:169.7}),
+ construir(M,p,{L,P,A}){const em=M.emissivo(p.temperatura);M.cx(0,L,0,A,0,P,'placa-branca',{sombra:false});M.cx(.4,L-.4,-.06,.05,.2,P-.2,em,{sombra:false});const n=Math.max(2,Math.ceil(L/18));for(let i=0;i<n;i++)M.luz({tipo:'foco',x:L*(i+.5)/n,y:-1,z:P/2,potencia:num(p.potencia,4)/n,temperatura:p.temperatura,abertura:100,emissivos:i?[]:[em]});}
+});
 // ---------- HIDRÁULICA ----------
 reg('ponto-agua', { rotulo: 'Ponto de água', camada: 'hidraulica', colide: false, ponto: true, fixacao: 'parede', etiqueta: 'A',
   dimensoes: () => ({ largura: 6, profundidade: 3, altura: 6, doPiso: 60 }),

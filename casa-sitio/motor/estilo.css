@@ -177,3 +177,5 @@ body.primeira-pessoa #aviso{top:calc(76px + env(safe-area-inset-top));z-index:47
   .walk-help{display:none}
 }
 @media(max-height:480px){.walk-joy{width:106px;height:106px;bottom:calc(60px + env(safe-area-inset-bottom))}#walkKnob{width:42px;height:42px}.walk-actions{bottom:calc(60px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:4px}#hudWalk button,#hudWalk select{min-height:40px;font-size:12px}.walk-title{padding:5px 10px}#walkAcoes{bottom:calc(60px + env(safe-area-inset-bottom));width:min(420px,52vw);max-height:55dvh}.walk-help{display:none}}
+
+body.primeira-pessoa #pCenasCoz{z-index:48;top:76px;bottom:auto;max-height:calc(100dvh - 300px);width:min(330px,calc(100vw - 20px));left:auto;right:10px}#pCenasCoz .grade button{white-space:normal;min-height:44px;text-align:left} @media(max-height:480px){body.primeira-pessoa #pCenasCoz{top:10px;bottom:10px;left:30%;right:auto;max-height:none;width:40vw}}

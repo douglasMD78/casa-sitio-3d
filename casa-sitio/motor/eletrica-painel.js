@@ -21,20 +21,21 @@ try{
  const bancada=coz.pecas.find(q=>q.id==='COZ-BANCADA-FUNDOS'),cu=bancada?.cuba;if(cu)svg('rect',{x:cu.daEsquerda,y:cu.dosFundos,width:cu.largura,height:cu.profundidade,rx:3,fill:'#b9c2c4',stroke:'#7c8b8d'},s);
  const ab=casa.aberturas.find(a=>a.id==='J6');if(ab)svg('path',{d:'M'+ab.daEsquerda+' 0h'+ab.largura,stroke:'#7297a9','stroke-width':5},s);
  txt(W/2,-23,'FUNDOS · '+W+' cm',{'font-weight':700});txt(W/2,D+27,'SALA DE JANTAR · frente');txt(-23,D/2,D+' cm',{transform:'rotate(-90 -23 '+D/2+')'});
- const groupNodes=new Map();
+ const groupNodes=new Map(),groupButtons=new Map();
  for(const g of p.grupos){
   const grp=svg('g',{},s);groupNodes.set(g.id,grp);
-  const b=el('button',g.id+' · '+g.nome,$('#groups'));b.classList.add('on');b.setAttribute('aria-pressed','true');b.onclick=()=>{active.has(g.id)?active.delete(g.id):active.add(g.id);grp.style.display=active.has(g.id)?'':'none';b.classList.toggle('on',active.has(g.id));b.setAttribute('aria-pressed',String(active.has(g.id)));};
+  const b=el('button',g.id+' · '+g.nome,$('#groups'));groupButtons.set(g.id,b);b.classList.add('on');b.setAttribute('aria-pressed','true');b.onclick=()=>{active.has(g.id)?active.delete(g.id):active.add(g.id);grp.style.display=active.has(g.id)?'':'none';b.classList.toggle('on',active.has(g.id));b.setAttribute('aria-pressed',String(active.has(g.id)));};
   const info=el('div',null,$('#groupDetails'));info.className='group';el('strong',g.id+' · '+g.nome,info);el('p',g.objetivo+' '+g.tipo,info);
   for(const q of g.pontos){
    const node=svg('g',{'data-id':q.id,tabindex:0,role:'button','aria-label':q.id+' '+g.nome},grp);
-   if(q.tipo==='pendente'){svg('circle',{cx:q.x,cy:q.z,r:q.diametro/2,fill:'none',stroke:g.cor,'stroke-width':1.5,'stroke-dasharray':'3 2'},node);svg('rect',{x:q.x-8,y:q.z-8,width:16,height:16,rx:2,fill:g.cor,stroke:'#fff','stroke-width':2},node);}else svg('circle',{cx:q.x,cy:q.z,r:10,fill:g.cor,stroke:'#fff','stroke-width':2},node);svg('path',{d:'M'+(q.x-5)+' '+q.z+'h10 M'+q.x+' '+(q.z-5)+'v10',stroke:'white','stroke-width':1.5},node);
+   if(q.tipo==='perfil'){svg('rect',{x:q.x-3,y:q.z-q.comprimento/2,width:6,height:q.comprimento,rx:1,fill:g.cor,stroke:'#fff','stroke-width':1.5},node);}else if(q.tipo==='pendente'){svg('circle',{cx:q.x,cy:q.z,r:q.diametro/2,fill:'none',stroke:g.cor,'stroke-width':1.5,'stroke-dasharray':'3 2'},node);svg('rect',{x:q.x-8,y:q.z-8,width:16,height:16,rx:2,fill:g.cor,stroke:'#fff','stroke-width':2},node);}else svg('circle',{cx:q.x,cy:q.z,r:10,fill:g.cor,stroke:'#fff','stroke-width':2},node);svg('path',{d:'M'+(q.x-5)+' '+q.z+'h10 M'+q.x+' '+(q.z-5)+'v10',stroke:'white','stroke-width':1.5},node);
    const lab=svg('text',{x:q.x,y:q.z+24,fill:g.cor,'font-size':11,'text-anchor':'middle','font-weight':700},node);lab.textContent=q.id.replace('COZ-','');
-   const show=()=>{$('#point').replaceChildren();el('strong',q.id+' · '+g.nome,$('#point'));el('p','Eixo: '+q.x+' cm da esquerda, '+q.z+' cm dos fundos. Teto; forro a '+p.forro.altura+' cm do piso acabado. '+g.tipo+'. Proposta não aprovada.',$('#point'));};
+   const show=()=>{$('#point').replaceChildren();el('strong',q.id+' · '+g.nome,$('#point'));el('p','Eixo: '+q.x+' cm da esquerda, '+q.z+' cm dos fundos. '+(q.tipo==='perfil'?'Sob aéreo; base a '+q.baseDoPiso+' cm. ':'Teto; forro a '+p.forro.altura+' cm do piso acabado. ')+g.tipo+'. Proposta não aprovada.',$('#point'));};
    node.onclick=show;node.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();show();}};
-   const tr=el('tr',null,$('#points'));[q.id,g.id,q.x,q.z,q.tipo==='pendente'?'Pendente · base '+q.baseDoPiso+' cm':'Teto · embutido','Estudo'].forEach(v=>el('td',v,tr));
+   const tr=el('tr',null,$('#points'));[q.id,g.id,q.x,q.z,q.tipo==='perfil'?'Sob aéreo · '+q.baseDoPiso+' cm':q.tipo==='pendente'?'Pendente · base '+q.baseDoPiso+' cm':'Teto · embutido','Estudo'].forEach(v=>el('td',v,tr));
   }
  }
+ for(const c of p.cenas||[]){const b=el('button',c.nome,$('#cenas'));b.onclick=()=>{for(const g of p.grupos){const on=c.grupos.includes(g.id);on?active.add(g.id):active.delete(g.id);groupNodes.get(g.id).style.display=on?'':'none';groupButtons.get(g.id).classList.toggle('on',on);groupButtons.get(g.id).setAttribute('aria-pressed',String(on));}};}
  for(const q of p.cargas){const tr=el('tr',null,$('#loads'));[q.id,q.uso,q.local,q.pendencia].forEach(v=>el('td',v,tr));}
  for(const q of p.pendencias)el('li',q,$('#pending'));
 }catch(e){$('#status').textContent='Não foi possível carregar o estudo: '+e.message;}

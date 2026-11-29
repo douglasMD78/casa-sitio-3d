@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Casa do Sítio — maquete</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%232f6f5e%27/%3E%3Cpath d=%27M6 17 16 8l10 9v8H6z%27 fill=%27%23fff%27/%3E%3C/svg%3E">
-<link rel="stylesheet" href="motor/estilo.css?v=primeira29">
+<link rel="stylesheet" href="motor/estilo.css?v=luzes35">
 <script type="importmap">{ "imports": { "three": "./vendor/three/three.min.js", "three/addons/": "./vendor/three/addons/" } }</script>
 </head>
 <body>
@@ -22,7 +22,7 @@
     </div>
     <div class="walk-cross" aria-hidden="true"></div>
     <div class="walk-joy" id="walkJoy" aria-label="Joystick de movimento"><div id="walkKnob"></div><span class="joy-n">↑</span><span class="joy-s">↓</span><span class="joy-w">←</span><span class="joy-e">→</span></div>
-    <div class="walk-actions"><button data-walk="interagir" class="walk-primary">Interagir</button><button data-walk="porta">Porta</button><button data-walk="nivel">Nivelar olhar</button></div>
+    <div class="walk-actions"><button data-walk="interagir" class="walk-primary">Interagir</button><button data-walk="porta">Porta</button><button data-walk="nivel">Nivelar olhar</button><button data-acao="cenas-coz">Luzes</button></div>
     <div class="walk-options"><label for="walkDestino">Ir para</label><select id="walkDestino" aria-label="Ir para cômodo"></select><button data-walk="altura">Luiza · 1,57 m</button></div>
     <div class="walk-help">Arraste a cena para olhar · WASD / setas · E interagir · F porta · Esc sair</div>
   </div>
@@ -51,6 +51,7 @@
 <div id="resultadoRegua" role="status" style="margin:6px 0;font-variant-numeric:tabular-nums">Marque o ponto A.</div><small>Laranja: medida. Azul: projeção do clique no eixo.</small><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button id="marcarRegua" style="min-height:44px" title="Marcar ponto no centro da tela">Marcar centro</button><button style="min-height:44px" data-acao="regua-limpar">Limpar</button><button style="min-height:44px" data-acao="regua">Fechar</button></div></div>
       <button data-acao="abrir-camadas">Camadas</button>
       <button id="btSolar" data-acao="solar" aria-pressed="false">Sol e Lua</button>
+      <button data-acao="cenas-coz" title="Testar grupos de luz da cozinha">Luzes da cozinha</button>
       <button data-acao="projeto-eletrico" title="Planta técnica e inventário elétrico">Projeto elétrico</button>
       <button id="btLuzNatural" data-acao="luz-natural" aria-pressed="false">Iluminação</button>
       <button id="btNoite" data-acao="noite">Noite</button>
@@ -105,6 +106,7 @@
     <p id="luzStatus" role="status"></p><small>Estimativa de luz direta, difusa e reflexão média. Sem arquivo IES, clima real ou radiosidade espacial. Não substitui projeto luminotécnico.</small>
   </section>
   <nav id="lista" class="painel" aria-label="Cômodos"></nav>
+  <section id="pCenasCoz" class="painel flutuante" hidden></section>
   <section id="pCamadas" class="painel flutuante" hidden></section>
   <section id="pConf" class="painel flutuante" hidden></section>
   <section id="pTex" class="painel flutuante" hidden>
@@ -149,6 +151,6 @@
   <datalist id="lista-campos"><option value="daEsquerda"><option value="daDireita"><option value="dosFundos"><option value="daFrente"><option value="doPiso"><option value="afastamento"><option value="largura"><option value="profundidade"><option value="altura"><option value="material"><option value="status"><option value="obs"><option value="nome"></datalist>
 </div>
 <noscript>Esta maquete precisa de JavaScript.</noscript>
-<script type="module" src="motor/app.js?v=forro34"></script>
+<script type="module" src="motor/app.js?v=luzes35"></script>
 </body>
 </html>
