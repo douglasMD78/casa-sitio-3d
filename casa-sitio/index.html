@@ -58,7 +58,7 @@
     <div class="luz-grid">
     <label>Fontes<select id="luzFonte"><option value="natural">Somente natural</option><option value="artificial">Somente artificial</option><option value="combinada">Natural + artificial</option></select></label>
     <label>Ambiente<select id="luzAmbiente"><option value="social">Cozinha + salas</option><option value="cozinha">Cozinha</option><option value="jantar">Sala de jantar</option><option value="estar">Sala de estar</option><option value="todos">Todos os interiores</option></select></label>
-    <label>Mapa<select id="luzModo"><option value="lux">Iluminância estimada</option><option value="direto">Sol direto</option><option value="sombras">Sombras dos vidros · 3 cm</option><option value="ceu">Acesso ao céu</option><option value="artificial">Luz artificial direta</option><option value="reflexo">Reflexão estimada</option></select></label>
+    <label>Mapa<select id="luzModo"><option value="lux">Iluminância estimada</option><option value="direto">Sol direto</option><option value="sombras">Sombras solares · alta precisão</option><option value="ceu">Acesso ao céu</option><option value="artificial">Luz artificial direta</option><option value="reflexo">Reflexão estimada</option></select></label>
     <label>Plano de análise<select id="luzAltura"><option value="80">80 cm · mesas</option><option value="90">90 cm · bancada</option><option value="3">Piso</option><option value="120">120 cm</option></select></label>
     <label>Resolução<select id="luzPasso"><option value="30">30 cm · rápida</option><option value="20">20 cm · detalhada</option><option value="15">15 cm · fina</option></select></label>
     <label>P1 · Entrada<select id="luzP1"><option value="original">A · madeira original</option><option value="vidro" selected>B · vidro quadriculado</option></select></label>
@@ -69,6 +69,7 @@
     <label>Meta de análise<select id="luzMeta"><option value="300">300 lx</option><option value="100">100 lx</option><option value="500">500 lx</option></select></label></div>
     <div class="solar-options"><label><input id="luzMoveis" type="checkbox"> Considerar móveis (volumes simplificados)</label><label><input id="luzMapa" type="checkbox" checked> Mostrar mapa colorido</label></div>
     <div class="solar-options"><label><input id="luzAlpendre" type="checkbox" checked> Considerar cobertura e estrutura do alpendre</label><label><input id="luzJ6" type="checkbox" checked> Admitir luz pela janela J6</label></div><small>Opção B de estudo: 8 vidros por folha, travessas 3,5 cm. Desmarcar alpendre/J6 muda o cálculo, não a obra nem a geometria visível. Para ver as sombras, selecione o mapa de sombras e plano Piso. Portas abertas = vãos livres ideais.</small>
+    <details class="luz-detalhes" open><summary>Sombras solares — detalhe</summary><div class="luz-grid"><label>Resolução da sombra<select id="luzSombraPasso"><option value="1">1 cm · detalhe</option><option value="2">2 cm · equilíbrio</option><option value="3">3 cm · rápida</option></select></label><label>Origem da luz<select id="luzSombraOrigem"><option value="todas">Todas · sol × sombra</option><option value="origens">Colorir por abertura</option><option value="P1">Somente P1 · entrada</option><option value="P2">Somente P2 · jantar</option><option value="J6">Somente J6 · cozinha</option></select></label></div><div id="luzSombraDetalhe" hidden><canvas id="luzSombraCanvas" style="width:100%;height:auto;max-height:60vh;object-fit:contain;background:#f4f4f0;image-rendering:pixelated" aria-label="Mapa calculado de sol direto e sombras, fundos no topo"></canvas><small id="luzSombraResumo"></small></div><small>Selecione mapa Sombras solares. O desenho usa raios calculados, não o sombreamento do WebGL. Escuro significa ausência de sol direto, não escuridão total. Origem mostra as aberturas efetivamente atravessadas. A resolução é de amostragem, não garantia de exatidão geométrica.</small></details>
     <div class="luz-gradiente"></div><small id="luzLegenda"></small><p id="luzFora"></p>
     <div class="luz-tabela"><table><thead><tr><th>Ambiente</th><th>Média lx</th><th>Sol direto</th><th>≥ meta</th><th>Alcance*</th><th>Mín. lx</th><th>Máx. lx</th><th>Uniform.</th></tr></thead><tbody id="luzTabela"></tbody></table></div>
     <small>*Maior distância horizontal de um ponto iluminado até um vão externo, na direção solar.</small>
@@ -127,6 +128,6 @@
   <datalist id="lista-campos"><option value="daEsquerda"><option value="daDireita"><option value="dosFundos"><option value="daFrente"><option value="doPiso"><option value="afastamento"><option value="largura"><option value="profundidade"><option value="altura"><option value="material"><option value="status"><option value="obs"><option value="nome"></datalist>
 </div>
 <noscript>Esta maquete precisa de JavaScript.</noscript>
-<script type="module" src="motor/app.js?v=revisao43b"></script>
+<script type="module" src="motor/app.js?v=revisao44"></script>
 </body>
 </html>
