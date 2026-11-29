@@ -13,7 +13,8 @@ import { matrizAbertura, construirAbertura } from './esquadrias.js?v=p9opcoes30'
 import { TIPOS, tipoDe, materialPrincipal } from './catalogo.js?v=perfis35';
 import { validar } from './validar.js';
 import * as UI from './ui.js?v=menu36';
-import { criarMenu } from './menu.js?v=36';
+import { criarMenu } from './menu.js?v=37';
+import { criarDesempenho } from './desempenho.js?v=37';
 import { criarEstudoSolar } from './estudo-solar.js?v=1';
 import { criarLuzNatural } from './luz-natural.js?v=3';
 import { lerJSONTolerante, higienizar, combinar, pareceArquivoInteiro, vocabularioDe } from './protecao.js';
@@ -37,7 +38,7 @@ window.CASA = { P, E };                      // para inspeção e testes (as fun
 // ---------- cena ----------
 const tela = $('#tela');
 const renderer = new THREE.WebGLRenderer({ canvas: tela, antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1));
 renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.0;
 renderer.shadowMap.enabled = true; renderer.shadowMap.autoUpdate = false;
 const cena = new THREE.Scene(); cena.background = new THREE.Color(0xe9eee6);
@@ -69,9 +70,14 @@ function limpar(g) {
 // ---------- quadro a quadro (só desenha quando algo muda) ----------
 let pedido = false, sombraSuja = true, tween = null;
 const animando = new Set();
+let orbitando=false,ultimoFrame=0,ultimoRotulo=0,ultimaVerificacaoWalk=0;
+const desempenho=criarDesempenho({mobile:matchMedia('(pointer:coarse)').matches||innerWidth<=900,dpr:window.devicePixelRatio||1,modo:ler('casa-sitio/qualidade')||'auto',onChange:aplicarQualidade});
+function aplicarQualidade(q=desempenho.config()){const w=tela.clientWidth||1,h=tela.clientHeight||1;if(renderer.getPixelRatio()!==q.pixelRatio){renderer.setPixelRatio(q.pixelRatio);renderer.setSize(w,h,false);}if(sol.shadow.mapSize.x!==q.sombras){sol.shadow.map?.dispose();sol.shadow.map=null;sol.shadow.mapSize.set(q.sombras,q.sombras);sombraSuja=true;}const b=$('#btQualidade');if(b)b.textContent='Qualidade: '+({auto:'automática',rapido:'rápida',alta:'alta'}[q.modo]);pedir();}
 function pedir() { if (!pedido) { pedido = true; requestAnimationFrame(quadro); } }
 function quadro(t) {
   pedido = false;
+  const movendo=!!tween||orbitando||animando.size>0||!!caminhada?.ativo;
+  desempenho.sample(t,movendo&&ultimoFrame>0&&t-ultimoFrame<160);ultimoFrame=t;
   if (tween) {
     const k = Math.min(1, (t - tween.t0) / tween.dur), e = k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
     camera.position.lerpVectors(tween.p0, tween.p1, e); controles.target.lerpVectors(tween.a0, tween.a1, e);
@@ -82,15 +88,16 @@ function quadro(t) {
     for (const a of animando) { a.v += (a.alvo - a.v) * 0.2; if (Math.abs(a.alvo - a.v) < 0.004) { a.v = a.alvo; animando.delete(a); } a.aplicar(a.v); }
     sombraSuja = true; pedir();
   }
-  if(caminhada?.ativo){caminhada.tick(t);if(alvoWalk&&!pertoWalk(alvoWalk))painelWalk(null);}else controles.update();
+  if(caminhada?.ativo){caminhada.tick(t);if(alvoWalk&&t-ultimaVerificacaoWalk>150){ultimaVerificacaoWalk=t;if(!pertoWalk(alvoWalk))painelWalk(null);}}else controles.update();
   atualizarLados();
   if (sombraSuja) { renderer.shadowMap.needsUpdate = true; sombraSuja = false; }
   renderer.render(cena, camera);
-  posicionarRotulos();
-  posicionarRegua();
+  if(E.mostrarEtiquetas&&!caminhada?.ativo&&(!pedido||t-ultimoRotulo>65)){ultimoRotulo=t;posicionarRotulos();}
+  if(regua.ativa)posicionarRegua();
 }
 controles.addEventListener('change', pedir);
-controles.addEventListener('start', () => { tween = null; });
+controles.addEventListener('start', () => { tween = null;orbitando=true; });
+controles.addEventListener('end',()=>{orbitando=false;pedir();});
 
 // Área da tela coberta pelos painéis: a maquete é centralizada no espaço livre.
 let livre = { fw: 1, fh: 1 };
@@ -106,7 +113,7 @@ function margens() {
 }
 function redimensionar() {
   const w = tela.clientWidth || 1, h = tela.clientHeight || 1;
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,w<=900?1.5:2));
+  aplicarQualidade();
   renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = fovAtual(w); margens(); camera.updateProjectionMatrix(); pedir();
 }
 new ResizeObserver(redimensionar).observe(tela);
@@ -338,6 +345,7 @@ function construirCasca() {
 
 // ---------- portas, vãos e janelas ----------
 function construirEsquadrias(preservar=false) {
+  ultimoLado='';
   const estados=new Map();for(const ab of P.aberturas){if(preservar)estados.set(ab.a.id,ab.g.userData.acoes.map(a=>a.alvo));for(const a of ab.g.userData.acoes)animando.delete(a);}
   limpar(G.esquadrias); limpar(G.arcos); P.aberturas = [];
   const t = P.casa.espessuraParede, ladosDe = {};
@@ -434,7 +442,7 @@ const conjuntoDe=id=>conjunto(id,E.vistaServico,P.malha.salas,P.malha.t);
 const cortaDivisoria=f=>!!chaveDivisoria(f);
 function agruparDivisorias(fs){const m=new Map();for(const f of fs){const k=chaveDivisoria(f);if(k){if(!m.has(k))m.set(k,[]);m.get(k).push(f);}}return Object.fromEntries([...m].map(([k,v])=>[k,lotear(v)]));}
 function atualizarVisibilidade() {
-  desenharEixos(); G.ref.visible = !!E.foco && E.ref && E.mostrarEtiquetas; if (!E.foco) { elFixa.hidden = true; elSonda.hidden = true; }
+  ultimoLado='';desenharEixos(); G.ref.visible = !!E.foco && E.ref && E.mostrarEtiquetas; if (!E.foco) { elFixa.hidden = true; elSonda.hidden = true; }
   const emSala = !!E.foco, modo = E.paredes, andando=!!caminhada?.ativo, temVaranda = E.ids.some(i => P.malha.porId[i].aberto);
   G.muro.visible = !emSala && modo !== 'ocultas';
   G.telhado.visible = andando||(!emSala && E.telhado);
@@ -450,7 +458,8 @@ function atualizarVisibilidade() {
   for (const id in P.detalhe) {
     const d = P.detalhe[id], on = emSala && E.ids.includes(id);
     d.g.visible = on;
-    if (!on) continue;
+    if (!on) {if(d.g.parent===G.detalhes)G.detalhes.remove(d.g);continue;}
+    if(d.g.parent!==G.detalhes)G.detalhes.add(d.g);
     for (const pg of d.pecas) pg.visible = !!E.cam[pg.userData.camada];
     if(d.forroBaixo)d.forroBaixo.visible=andando||!!E.cam.forro;
     if (d.forroCima) d.forroCima.visible = !andando&&!!E.cam.forro;
@@ -464,10 +473,12 @@ function atualizarVisibilidade() {
 // Paredes entre a câmera e o cômodo somem sozinhas (as faces internas só existem do lado de dentro).
 // Aqui escondemos também o topo e as laterais dos vãos dessas paredes, e as esquadrias delas.
 const v3 = new THREE.Vector3();
+let ultimoLado='';
 function atualizarLados() {
-  if(caminhada?.ativo){for(const ab of P.aberturas)ab.g.visible=true;return;}
-  if (!E.foco) return;
+  if(caminhada?.ativo){if(ultimoLado!=='walk'){ultimoLado='walk';for(const ab of P.aberturas)ab.g.visible=true;}return;}
+  if (!E.foco) {ultimoLado='';return;}
   const cx = camera.position.x / U, cz = camera.position.z / U, vis = {};
+  const chave=E.foco+'|'+E.ids.join(',')+'|'+E.paredes+'|'+E.corteServico+'|'+E.vistaServico+'|'+E.ids.map(id=>{const s=P.malha.porId[id];return [cz>s.z0,cz<s.z1,cx>s.x0,cx<s.x1].map(Number).join('');}).join(';');if(chave===ultimoLado)return;ultimoLado=chave;
   for (const id of E.ids) {
     const s = P.malha.porId[id], cs = P.cascaSala[id];
     vis[id] = { fundos: cz > s.z0, frente: cz < s.z1, esquerda: cx > s.x0, direita: cx < s.x1 };
@@ -496,7 +507,7 @@ function aplicarLuzes() {
     for (const pg of d.pecas) {
       const ls = pg.userData.luzes; if (!ls.length) continue;
       const on = luzLigada(pg.userData.peca) && pg.visible && !(estudoAtivo&&estudoSolar.natural) && !luzNatural?.ativo;
-      for (const l of ls) { l.luz.intensity = on ? l.base * (n ? 1 : 0.12) : 0; for (const m of l.emissivos) m.emissiveIntensity = on ? (n ? 2.4 : 0.9) : 0; }
+      for (const l of ls) { l.luz.visible=on;l.luz.intensity = on ? l.base * (n ? 1 : 0.12) : 0; for (const m of l.emissivos) m.emissiveIntensity = on ? (n ? 2.4 : 0.9) : 0; }
     }
   }
   luzNatural?.update();
@@ -599,6 +610,7 @@ const raioRot = new THREE.Raycaster();
 function refazerRotulos() {
   for (const r of rotulos) r.el.remove();
   rotulos = [];
+  if(!E.mostrarEtiquetas||caminhada?.ativo)return;
   const m = P.malha;
   if (!E.foco) {
     for (const s of m.salas) novoRotulo(`${UI.esc(s.nome)}<small>${metros(s.largura)} × ${metros(s.profundidade)}</small>`, (s.x0 + s.x1) / 2, 30, (s.z0 + s.z1) / 2, 'sala');
@@ -924,7 +936,7 @@ function lerPonto(px, py) {
   }
   return ref;
 }
-let sondaPend = null, sondaAtual = null;
+let sondaPend = null, sondaAtual = null,ultimaSonda=0;
 function mostrarSonda(ref, px, py) {
   if(!E.mostrarEtiquetas)ref=null;
   sondaAtual = ref;
@@ -951,6 +963,7 @@ function fixarSonda(ref, px, py) {
 const textoRef = ref => `${ref.copia}  [${ref.json}]`;
 tela.addEventListener('pointermove', e => {
   if (!E.mostrarEtiquetas || regua.ativa || !E.ref || !E.foco || e.pointerType !== 'mouse' || e.buttons) { if (!elSonda.hidden) mostrarSonda(null); return; }
+  if(orbitando||tween||caminhada?.ativo||performance.now()-ultimaSonda<100)return;ultimaSonda=performance.now();
   const novo = !sondaPend; sondaPend = { x: e.clientX, y: e.clientY };
   if (novo) requestAnimationFrame(() => { const q = sondaPend; sondaPend = null; if (q && E.ref && E.foco) mostrarSonda(lerPonto(q.x, q.y), q.x, q.y); });
 });
@@ -1094,6 +1107,8 @@ function contagem() {
   for (const p of P.problemas) if (p.comodo && c[p.comodo]) { if (p.nivel === 'erro') c[p.comodo].erros++; else if (p.nivel === 'aviso') c[p.comodo].avisos++; }
   return c;
 }
+const cachePainel=new Map();
+function atualizarPainel(id,markup){if(cachePainel.get(id)!==markup){$(id).innerHTML=markup;cachePainel.set(id,markup);}}
 function atualizarUI() {
   document.body.classList.toggle('sem-etiquetas',!E.mostrarEtiquetas);
   $('#btEtiquetas').classList.toggle('ativo',E.mostrarEtiquetas);
@@ -1111,14 +1126,15 @@ function atualizarUI() {
   $('#btCorteServico').title='Ocultar divisórias do cômodo em foco com vizinhos visíveis; preserva aberturas.';
   $('#btCorteServico').classList.toggle('ativo',E.corteServico&&integrada());
   $('#btCorteServico').setAttribute('aria-pressed',String(E.corteServico&&integrada()));
-  menus.renderRooms(UI.listaComodos(m.salas, E.foco, contagem()));
-  $('#pCamadas').innerHTML = UI.painelCamadas(E);
-  $('#pConf').innerHTML = UI.painelConferencia(P.problemas, nomes);
+  if(menus.current==='comodos')menus.renderRooms(UI.listaComodos(m.salas,E.foco,contagem()));
+  if(!$('#pCamadas').hidden)atualizarPainel('#pCamadas',UI.painelCamadas(E));
+  if(!$('#pConf').hidden)atualizarPainel('#pConf',UI.painelConferencia(P.problemas,nomes));
   const er = P.problemas.filter(p => p.nivel === 'erro').length, av = P.problemas.filter(p => p.nivel === 'aviso').length;
   $('#nConf').textContent = er + av ? String(er + av) : ''; $('#nConf').className = er ? 'erro' : av ? 'aviso' : '';
   $('#btNoite').classList.toggle('ativo', E.noite);$('#btTelhado').classList.toggle('ativo',E.telhado);$('#btTelhado').setAttribute('aria-pressed',String(E.telhado)); $('#btEditar').classList.toggle('ativo', E.editar); $('#btRef').classList.toggle('ativo', E.ref); $('#btCasa')?.classList.toggle('ativo', !E.foco);
   document.body.classList.toggle('editando', E.editar);
-  // ficha
+  // Não gera HTML, folgas nem inventário quando a ficha está fechada.
+  if(!E.fichaMin){
   let h;
   const r = achar(E.sel);
   if (r && r.env) {
@@ -1130,7 +1146,8 @@ function atualizarUI() {
   } else if (s) {
     h = [E.foco].map(id => UI.fichaComodo({ sala: m.porId[id], dados: P.dados[id] || {}, res: P.res[id] || [], forro: P.forroDe(id), problemas: P.problemas.filter(p => p.comodo === id), editar: E.editar && id === E.foco, sujo: sujo(id), alteracoes: sujo(id) ? alteracoes(id) : [], servidor: P.servidor })).join('<hr>');
   } else h = UI.fichaCasa({ casa: P.casa, salas: m.salas, total: Object.values(P.res).reduce((t, l) => t + l.length, 0), problemas: P.problemas, editar: E.editar, servidor: P.servidor });
-  $('#fichaCorpo').innerHTML = h;
+  atualizarPainel('#fichaCorpo',h);
+  }
   $('#ficha').hidden=E.fichaMin;$('#btFichaMenu').classList.toggle('ativo',!E.fichaMin);$('#btFichaMenu').setAttribute('aria-expanded',String(!E.fichaMin));$('#fichaTitulo').textContent=E.sel?'Objeto selecionado':s?'Detalhes · '+s.nome:'Detalhes da casa';margens();camera.updateProjectionMatrix();
   const partes = [E.foco || '', E.visao !== 'completa' ? E.visao : ''].filter(Boolean);
   try { history.replaceState(null, '', partes.length ? '#' + partes.join('/') : location.pathname + location.search); } catch (e) { /* */ }
@@ -1152,7 +1169,8 @@ document.addEventListener('click', ev => {
     case 'etiquetas-geral': E.mostrarEtiquetas=!E.mostrarEtiquetas; guardar('casa-sitio/mostrar-etiquetas',String(E.mostrarEtiquetas)); if(!E.mostrarEtiquetas){sondaPend=null;mostrarSonda(null);elFixa.hidden=true;} G.ref.visible=!!E.foco&&E.ref&&E.mostrarEtiquetas; desenharEixos();refazerRotulos();atualizarUI();pedir();break;
     case 'regua': ativarRegua(!regua.ativa); break;
     case 'regua-limpar': limparRegua(); break;
-    case 'menu-categoria': for(const p of PAINEIS_UI)$(p).hidden=true;menus.toggle(id);break;
+    case 'menu-categoria': for(const p of PAINEIS_UI)$(p).hidden=true;menus.toggle(id);if(menus.current==='comodos')menus.renderRooms(UI.listaComodos(P.malha.salas,E.foco,contagem()));break;
+    case 'qualidade': {const modos=['auto','rapido','alta'],q=desempenho.config().modo,novo=modos[(modos.indexOf(q)+1)%modos.length];desempenho.setMode(novo);guardar('casa-sitio/qualidade',novo);aviso('Qualidade '+({auto:'automática',rapido:'rápida',alta:'alta'}[novo]));break;}
     case 'menu-fechar': menus.close();break;
     case 'casa': fecharPaineis(); focar(null); break;
     case 'comodo': fecharPaineis(); focar(id); break;
@@ -1170,8 +1188,8 @@ document.addEventListener('click', ev => {
       if(!integrada())break;
       E.corteServico=!E.corteServico;atualizarVisibilidade();atualizarLados();atualizarUI();pedir();break;
     }
-    case 'abrir-camadas': { const el = $('#pCamadas'), aberto = !el.hidden; fecharPaineis(); el.hidden = aberto; break; }
-    case 'conferencia': { const el = $('#pConf'), aberto = !el.hidden; fecharPaineis(); el.hidden = aberto; break; }
+    case 'abrir-camadas': {const el=$('#pCamadas'),aberto=!el.hidden;fecharPaineis();el.hidden=aberto;if(!aberto)atualizarPainel('#pCamadas',UI.painelCamadas(E));break;}
+    case 'conferencia': {const el=$('#pConf'),aberto=!el.hidden;fecharPaineis();el.hidden=aberto;if(!aberto)atualizarPainel('#pConf',UI.painelConferencia(P.problemas,Object.fromEntries(P.malha.salas.map(s=>[s.id,s.nome]))));break;}
     case 'visao': E.visao = id; E.cam = { ...UI.VISOES[id].cam }; atualizarVisibilidade(); refazerRotulos(); atualizarUI(); break;
     case 'camada': E.cam[id] = E.cam[id] ? 0 : 1; E.visao = 'personalizada'; atualizarVisibilidade(); refazerRotulos(); atualizarUI(); break;
     case 'paredes': E.paredes = id; atualizarVisibilidade(); atualizarUI(); break;
@@ -1385,10 +1403,8 @@ function iaCopiarErros() {
 // ---------- início ----------
 async function iniciar() {
   E.mostrarEtiquetas=ler('casa-sitio/mostrar-etiquetas')==='true';
-  const casa = await lerJSON('dados/casa.json'), defsMat = await lerJSON('dados/materiais.json');
-  try { P.catalogoEquipamentos = await lerJSON('dados/catalogo-equipamentos.json'); }
-  catch (e) { console.warn('Inventário de equipamentos indisponível:', e); }
-  try{P.eletricaCozinha=await lerJSON('dados/eletrica/cozinha-estudo.json');}catch(e){console.warn('Estudo elétrico indisponível',e);}
+  const [casa,defsMat]=await Promise.all([lerJSON('dados/casa.json'),lerJSON('dados/materiais.json')]);
+  const extras=Promise.all([lerJSON('dados/catalogo-equipamentos.json').then(v=>P.catalogoEquipamentos=v).catch(e=>console.warn('Inventário indisponível',e)),lerJSON('dados/eletrica/cozinha-estudo.json').then(v=>P.eletricaCozinha=v).catch(e=>console.warn('Estudo elétrico indisponível',e))]);
   P.casa = casa; P.mats = new Materiais(defsMat, () => { P.problemas = conferir(); atualizarUI(); pedir(); });
   P.malha = malhaCasa(casa);
   try { const fontes = await Promise.all(['catalogo.js', 'base.js', 'validar.js'].map(f => fetch('motor/' + f).then(r => (r.ok ? r.text() : '')))); if (fontes[0]) P.vocab = vocabularioDe(...fontes); } catch (e) { P.vocab = null; }
@@ -1405,6 +1421,7 @@ async function iniciar() {
     if (rasc) { try { const rj = JSON.parse(rasc); if (rj && Array.isArray(rj.pecas)) P.dados[c.id] = rj; else throw 0; } catch (e) { guardar(chaveRascunho(c.id), null); } }
     P.instantaneo[c.id] = JSON.stringify(P.dados[c.id]);
   }));
+  await extras;
   try { const r = await fetch('api/estado', { cache: 'no-store' }); if (r.ok) { const j = await r.json(); P.servidor = !!j.edicao; } } catch (e) { P.servidor = false; }
   for (const c of casa.comodos) resolverSala(c.id);
   construirCasca(); construirEsquadrias(); construirBlocos();
