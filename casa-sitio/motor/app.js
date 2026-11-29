@@ -304,11 +304,13 @@ function construirCasca() {
     const g = new THREE.Group(), extras = {};
     const peles=fa.filter(f => (f.classe === 'pele' || f.classe === 'fachada') && f.sala === s.id);
     g.add(lotear(peles.filter(f=>!cortaDivisoria(f))));
-    const divisoria=lotear(peles.filter(cortaDivisoria));g.add(divisoria);
+    const divisoria=Object.fromEntries(['servico','corredor'].map(k=>[k,lotear(peles.filter(f=>tipoDivisoria(f)===k))]));g.add(...Object.values(divisoria));
     const extrasDiv={};
     for (const lado of LADOS) {
       const fs=fa.filter(f => ['vao', 'topo', 'peitoril', 'verga'].includes(f.classe) && f.lados.some(l => l.sala === s.id && l.lado === lado));
-      extras[lado]=lotear(fs.filter(f=>!cortaDivisoria(f)));extrasDiv[lado]=lotear(fs.filter(cortaDivisoria));g.add(extras[lado],extrasDiv[lado]);
+      extras[lado]=lotear(fs.filter(f=>!cortaDivisoria(f)));
+      extrasDiv[lado]=Object.fromEntries(['servico','corredor'].map(k=>[k,lotear(fs.filter(f=>tipoDivisoria(f)===k))]));
+      g.add(extras[lado],...Object.values(extrasDiv[lado]));
     }
     g.visible = false; G.salas.add(g); P.cascaSala[s.id] = { g, extras, divisoria, extrasDiv };
   }
@@ -416,15 +418,23 @@ function construirDetalhe(id) {
 // ---------- o que aparece ----------
 // Vistas de serviço: apenas apresentação, sem alterar a geometria da casa.
 const SERVICO=['despensa','lavanderia'], VARANDAS=['varanda-lateral','varanda-frente'];
-const focoServico=id=>SERVICO.includes(id)||VARANDAS.includes(id);
+const focoServico=id=>SERVICO.includes(id)||VARANDAS.includes(id)||id==='corredor';
+const SOCIAL=['cozinha','jantar','estar'];
+const INTIMOS=['quarto1','quarto2','banho-social','suite-entrada','banho-suite','suite','closet'];
 const integrada=()=>focoServico(E.foco)&&E.vistaServico!=='isolada';
 function fovAtual(w=tela.clientWidth){return integrada()?(w<640?66:60):(w<640?50:42);}
 const conjuntoDe = id => {
   const s=P.malha.porId[id];if(!s)return [];
+  if(id==='corredor'&&E.vistaServico!=='isolada')return ['corredor',...SOCIAL,...(E.vistaServico==='ampla'?INTIMOS:[])].filter(i=>P.malha.porId[i]);
   if(focoServico(id)&&E.vistaServico!=='isolada')return [...SERVICO,...(E.vistaServico==='ampla'||VARANDAS.includes(id)?VARANDAS:['varanda-lateral'])].filter(i=>P.malha.porId[i]);
   return s.conjunto&&!focoServico(id)?P.malha.salas.filter(q=>q.conjunto===s.conjunto).map(q=>q.id):[id];
 };
-const cortaDivisoria=f=>f.lados.some(l=>l.sala==='despensa'&&l.lado==='fundos')&&f.lados.some(l=>l.sala==='lavanderia'&&l.lado==='frente');
+const tipoDivisoria=f=>{
+  if(f.lados.some(l=>l.sala==='despensa'&&l.lado==='fundos')&&f.lados.some(l=>l.sala==='lavanderia'&&l.lado==='frente'))return 'servico';
+  if(f.lados.some(l=>l.sala==='corredor'&&l.lado==='direita')&&f.lados.some(l=>SOCIAL.includes(l.sala)&&l.lado==='esquerda'))return 'corredor';
+  return null;
+};
+const cortaDivisoria=f=>!!tipoDivisoria(f);
 function atualizarVisibilidade() {
   desenharEixos(); G.ref.visible = !!E.foco && E.ref && E.mostrarEtiquetas; if (!E.foco) { elFixa.hidden = true; elSonda.hidden = true; }
   const emSala = !!E.foco, modo = E.paredes, temVaranda = E.ids.some(i => P.malha.porId[i].aberto);
@@ -460,13 +470,13 @@ function atualizarLados() {
   for (const id of E.ids) {
     const s = P.malha.porId[id], cs = P.cascaSala[id];
     vis[id] = { fundos: cz > s.z0, frente: cz < s.z1, esquerda: cx > s.x0, direita: cx < s.x1 };
-    const corte=integrada()&&E.corteServico;
-    cs.divisoria.visible=!corte;
-    for (const lado of LADOS) {cs.extras[lado].visible=vis[id][lado];cs.extrasDiv[lado].visible=vis[id][lado]&&!corte;}
+    const corte=integrada()&&E.corteServico?(E.foco==='corredor'?'corredor':'servico'):null;
+    for(const k of ['servico','corredor'])cs.divisoria[k].visible=k!==corte;
+    for (const lado of LADOS) {cs.extras[lado].visible=vis[id][lado];for(const k of ['servico','corredor'])cs.extrasDiv[lado][k].visible=vis[id][lado]&&k!==corte;}
   }
   for (const ab of P.aberturas) {
     const ls=ab.lados.filter(l=>vis[l.sala]);
-    ab.g.visible=E.paredes!=='ocultas'&&ls.length>0&&(ls.some(l=>vis[l.sala][l.lado])||(integrada()&&ab.a.id==='P9'));
+    ab.g.visible=E.paredes!=='ocultas'&&ls.length>0&&(ls.some(l=>vis[l.sala][l.lado])||(integrada()&&(E.foco==='corredor'?ab.a.id==='V4':ab.a.id==='P9')));
   }
 }
 
@@ -522,13 +532,17 @@ function enquadrar(vista, instantaneo) {
   if(integrada()&&E.vistaServico==='integrada'&&SERVICO.includes(E.foco)&&vista!=='cima'){
     const v=P.malha.porId['varanda-lateral'];if(v)b.z1=Math.min(b.z1,v.z0+220);
   }
+  if(E.foco==='corredor'&&integrada()&&E.vistaServico==='integrada'&&vista!=='cima'){
+    // Aproxima a ligação corredor/jantar, sem ocultar a cozinha ou o estar.
+    const c=P.malha.porId.corredor;b.z0=Math.max(b.z0,c.z0-180);b.z1=Math.min(b.z1,c.z1+30);
+  }
   camera.fov=fovAtual();
   const cx = ((b.x0 + b.x1) / 2) * U, cz = ((b.z0 + b.z1) / 2) * U, w = (b.x1 - b.x0) * U, d = (b.z1 - b.z0) * U;
   const alt = E.foco ? Math.max(...E.ids.map(i => P.forroDe(i))) * U : 1.1;
   const alvo = new THREE.Vector3(cx, E.foco ? alt * 0.4 : 0.4, cz), raio = (Math.hypot(w, d, E.foco ? alt : 0) / 2) * (E.foco ? 1 : 0.86) + 0.2;
   margens(); camera.updateProjectionMatrix();
   const tv = Math.tan((camera.fov * Math.PI) / 360), fv = 2 * Math.atan(tv * livre.fh), fh = 2 * Math.atan(tv * camera.aspect * livre.fw), dist = raio / Math.sin(Math.min(fv, fh) / 2);
-  const dir=integrada()?[1,.34]:direcaoCamera(), el=(integrada()?43:E.foco?50:54)*Math.PI/180,n=Math.hypot(dir[0],dir[1]);
+  const dir=integrada()?(E.foco==='corredor'?[1,.45]:[1,.34]):direcaoCamera(), el=(integrada()?43:E.foco?50:54)*Math.PI/180,n=Math.hypot(dir[0],dir[1]);
   const pos = vista === 'cima' ? new THREE.Vector3(cx, alvo.y + dist * 0.92, cz + 0.01)
     : new THREE.Vector3(cx + (dir[0] / n) * Math.cos(el) * dist, alvo.y + Math.sin(el) * dist, cz + (dir[1] / n) * Math.cos(el) * dist);
   // o sol vem do lado da câmera, um pouco de lado, para iluminar as faces que estão à vista
@@ -1053,6 +1067,7 @@ function atualizarUI() {
   $('#btVistaServico').classList.toggle('ativo',serv&&E.vistaServico!=='isolada');
   $('#btCorteServico').hidden=!integrada();
   $('#btCorteServico').textContent=E.corteServico?'Restaurar divisória':'Cortar divisória';
+  $('#btCorteServico').title=E.foco==='corredor'?'Ocultar visualmente a parede entre o corredor e a área social; manter a porta V4':'Ocultar visualmente a divisória entre despensa e lavanderia';
   $('#btCorteServico').classList.toggle('ativo',E.corteServico&&integrada());
   $('#btCorteServico').setAttribute('aria-pressed',String(E.corteServico&&integrada()));
   $('#lista').innerHTML = UI.listaComodos(m.salas, E.foco, contagem());
