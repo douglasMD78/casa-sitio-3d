@@ -7,15 +7,15 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { U, EIXO, num, cm, metros, resolver, matrizLocal } from './base.js';
 import { Materiais } from './materiais.js';
-import { Montagem, Lote, faceY, fundir } from './montagem.js?v=luzes38';
+import { Montagem, Lote, faceY, fundir } from './montagem.js?v=luzes42';
 import { malhaCasa, facesParedes, aberturasDaSala } from './paredes.js';
 import { matrizAbertura, construirAbertura } from './esquadrias.js?v=p9opcoes30';
-import { TIPOS, tipoDe, materialPrincipal } from './catalogo.js?v=luzes38b';
+import { TIPOS, tipoDe, materialPrincipal } from './catalogo.js?v=luzes42';
 import { validar } from './validar.js';
 import * as UI from './ui.js?v=luzes38';
 import { criarMenu } from './menu.js?v=38';
 import { criarDesempenho } from './desempenho.js?v=37';
-import { idsComando, estadoLuz, zonasAbertas, gruposLuz } from './luzes.js?v=38';
+import { idsComando, estadoLuz, zonasAbertas, gruposLuz } from './luzes.js?v=42';
 import { criarEstudoSolar } from './estudo-solar.js?v=1';
 import { criarLuzNatural } from './luz-natural.js?v=38';
 import { lerJSONTolerante, higienizar, combinar, pareceArquivoInteiro, vocabularioDe } from './protecao.js';
@@ -499,7 +499,7 @@ let salaWalk=null,salaLuzes=null,zonaLuz=new Set(),chaveZona='';
 const luzLigada=p=>estadoLuz(p,E.luz,!!caminhada?.ativo&&(P.dados[salaWalk]?.pecas||[]).some(q=>q.id===p.id));
 function estadoPortas(){return P.aberturas.map(ab=>({id:ab.a.id,tipo:ab.a.tipo,aberta:ab.a.tipo==='porta'&&(ab.g.userData.acoes||[]).some(ac=>ac.v>.15),lados:ab.lados.map(l=>l.sala)}));}
 function atualizarZonaLuz(){const portas=estadoPortas(),origem=caminhada?.ativo?salaWalk:null,key=JSON.stringify([origem,portas.map(p=>[p.id,p.aberta])]);if(chaveZona===key)return false;chaveZona=key;zonaLuz=zonasAbertas(P.malha.salas,portas,origem);return true;}
-function luminarias(id){return gruposLuz(id,P.dados[id]?.pecas||[],P.eletricaCozinha);}
+function luminarias(id){return gruposLuz(id,P.dados[id]?.pecas||[],{grupos:[...(P.eletricaCozinha?.grupos||[]),...(P.eletricaSocial?.grupos||[])]});}
 function ambienteLuz(){return salaLuzes||salaWalk||E.foco||'cozinha';}
 function aplicarLuzes() {
   if(P.malha)atualizarZonaLuz();
@@ -1213,8 +1213,8 @@ document.addEventListener('click', ev => {
     case 'luzes-casa': alternarLuz(P.malha.salas.flatMap(s=>luminarias(s.id).flatMap(g=>g.pecas.map(p=>p.id))),id==='on');break;
     case 'luz-auto': delete E.luz[id];aplicarLuzes();break;
     case 'preset-coz': {const cena=P.eletricaCozinha?.cenas.find(c=>c.id===id);if(cena){for(const g of P.eletricaCozinha.grupos)for(const p of g.pontos)E.luz[p.id]=cena.grupos.includes(g.id);aplicarLuzes();renderCenasCoz();}break;}
-    case 'decisao-luz': window.location.href='decisao-luz.html?v=41';break;
-    case 'projeto-eletrico': window.location.href='eletrica.html?v=41';break;
+    case 'decisao-luz': window.location.href='decisao-luz.html?v=42';break;
+    case 'projeto-eletrico': window.location.href='eletrica.html?v=42';break;
     case 'luz-natural': fecharPaineis();luzNatural?.toggle();break;
     case 'solar': fecharPaineis();if(luzNatural?.ativo)luzNatural.toggle();else estudoSolar?.toggle();break;
     case 'noite': if(luzNatural?.ativo)luzNatural.toggle(); if(estudoSolar?.ativo)estudoSolar.toggle(); E.noite = !E.noite; aplicarLuzes(); atualizarUI(); break;
@@ -1421,7 +1421,7 @@ function iaCopiarErros() {
 async function iniciar() {
   E.mostrarEtiquetas=ler('casa-sitio/mostrar-etiquetas')==='true';
   const [casa,defsMat]=await Promise.all([lerJSON('dados/casa.json'),lerJSON('dados/materiais.json')]);
-  const extras=Promise.all([lerJSON('dados/catalogo-equipamentos.json').then(v=>P.catalogoEquipamentos=v).catch(e=>console.warn('Inventário indisponível',e)),lerJSON('dados/eletrica/cozinha-estudo.json').then(v=>P.eletricaCozinha=v).catch(e=>console.warn('Estudo elétrico indisponível',e))]);
+  const extras=Promise.all([lerJSON('dados/catalogo-equipamentos.json').then(v=>P.catalogoEquipamentos=v).catch(e=>console.warn('Inventário indisponível',e)),lerJSON('dados/eletrica/cozinha-estudo.json').then(v=>P.eletricaCozinha=v).catch(e=>console.warn('Estudo elétrico indisponível',e)),lerJSON('dados/eletrica/social-estudo.json').then(v=>P.eletricaSocial=v).catch(e=>console.warn('Estudo social indisponível',e))]);
   P.casa = casa; P.mats = new Materiais(defsMat, () => { P.problemas = conferir(); atualizarUI(); pedir(); });
   P.malha = malhaCasa(casa);
   try { const fontes = await Promise.all(['catalogo.js', 'base.js', 'validar.js'].map(f => fetch('motor/' + f).then(r => (r.ok ? r.text() : '')))); if (fontes[0]) P.vocab = vocabularioDe(...fontes); } catch (e) { P.vocab = null; }

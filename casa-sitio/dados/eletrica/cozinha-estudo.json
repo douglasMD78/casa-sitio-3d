@@ -1,7 +1,7 @@
 {
   "comodo": "cozinha",
-  "revisao": "E05",
-  "status": "conceito B escolhido — embutidos + pendentes; posições e especificações em estudo, NÃO EXECUTAR",
+  "revisao": "E06",
+  "status": "S03 · proposta revisada sincronizada com 3D — NÃO EXECUTAR",
   "referencia": "Centímetros a partir das faces internas acabadas. X desde a esquerda; Z desde os fundos; Y desde o piso acabado.",
   "forro": {
     "altura": 280,
@@ -16,26 +16,38 @@
       "pontos": [
         {
           "id": "COZ-L01",
-          "x": 110,
-          "z": 120
+          "x": 155,
+          "z": 155,
+          "lumens": 1800,
+          "abertura": 90,
+          "temperatura": 4000
         },
         {
           "id": "COZ-L02",
-          "x": 350,
-          "z": 120
+          "x": 325,
+          "z": 155,
+          "lumens": 1800,
+          "abertura": 90,
+          "temperatura": 4000
         },
         {
           "id": "COZ-L03",
-          "x": 110,
-          "z": 285
+          "x": 155,
+          "z": 275,
+          "lumens": 1800,
+          "abertura": 90,
+          "temperatura": 4000
         },
         {
           "id": "COZ-L04",
-          "x": 350,
-          "z": 285
+          "x": 325,
+          "z": 275,
+          "lumens": 1800,
+          "abertura": 90,
+          "temperatura": 4000
         }
       ],
-      "tipo": "Embutido difuso, modelo e fluxo a definir"
+      "tipo": "Embutido de distribuição ampla, fluxo-alvo 1800 lm por unidade, 90°; diâmetro e recorte a definir. Não olho de boi de facho estreito."
     },
     {
       "id": "G2",
@@ -46,20 +58,29 @@
         {
           "id": "COZ-L05",
           "x": 85,
-          "z": 45
+          "z": 45,
+          "lumens": 1800,
+          "abertura": 90,
+          "temperatura": 4000
         },
         {
           "id": "COZ-L06",
           "x": 225,
-          "z": 45
+          "z": 45,
+          "lumens": 1800,
+          "abertura": 90,
+          "temperatura": 4000
         },
         {
           "id": "COZ-L07",
           "x": 300,
-          "z": 45
+          "z": 45,
+          "lumens": 1800,
+          "abertura": 90,
+          "temperatura": 4000
         }
       ],
-      "tipo": "Embutido de feixe amplo, modelo a definir"
+      "tipo": "Embutido difuso de feixe amplo, fluxo-alvo 1800 lm por unidade, 90°; recorte a definir."
     },
     {
       "id": "G3",
@@ -73,7 +94,10 @@
           "z": 220,
           "tipo": "pendente",
           "diametro": 28,
-          "baseDoPiso": 175
+          "baseDoPiso": 175,
+          "lumens": 720,
+          "abertura": 90,
+          "temperatura": 4000
         },
         {
           "id": "COZ-L09",
@@ -81,7 +105,10 @@
           "z": 220,
           "tipo": "pendente",
           "diametro": 28,
-          "baseDoPiso": 175
+          "baseDoPiso": 175,
+          "lumens": 720,
+          "abertura": 90,
+          "temperatura": 4000
         }
       ],
       "tipo": "Pendente farmhouse de referência, cúpula de 28 cm; base a 175 cm do piso (85 cm sobre tampo), queda de 105 cm desde o forro de 280 cm. Modelo e altura de suspensão finais em estudo."
@@ -98,7 +125,10 @@
           "z": 25,
           "tipo": "perfil",
           "comprimento": 28,
-          "baseDoPiso": 169.7
+          "baseDoPiso": 169.7,
+          "lumens": 336,
+          "abertura": 100,
+          "temperatura": 4000
         },
         {
           "id": "COZ-L11",
@@ -106,7 +136,10 @@
           "z": 75,
           "tipo": "perfil",
           "comprimento": 48,
-          "baseDoPiso": 169.7
+          "baseDoPiso": 169.7,
+          "lumens": 576,
+          "abertura": 100,
+          "temperatura": 4000
         },
         {
           "id": "COZ-L12",
@@ -114,10 +147,13 @@
           "z": 255,
           "tipo": "perfil",
           "comprimento": 48,
-          "baseDoPiso": 169.7
+          "baseDoPiso": 169.7,
+          "lumens": 576,
+          "abertura": 100,
+          "temperatura": 4000
         }
       ],
-      "tipo": "Perfis lineares de LED com difusor opalino, embutidos ou ocultos no acabamento inferior dos armários. Posição provisória; validar marcenaria, driver acessível e calor do cooktop."
+      "tipo": "Três perfis lineares sob os aéreos, difusor opalino; fluxo instalado alvo 1200 lm/m. Não são olhos de boi."
     }
   ],
   "cargas": [
@@ -179,7 +215,9 @@
     "Os 7 embutidos, 2 pendentes e 3 perfis sob aéreos estão no 3D como estudo visual. G4 não inclui depurador; fotometria, modelos e furação pendentes.",
     "G4: definir perfil opalino, posição/recorte com marceneiro, dissipação, driver acessível e ligação. Não passar conduítes ou cabos perto de superfícies quentes. Comando do depurador depende do manual.",
     "As cenas são simulações de grupos ligados/desligados, não indicam automação instalada nem circuitos dimensionados.",
-    "Laboratório de decisão V39: cálculo de luz artificial direta por superfície e comparação de cenários. Fluxos e posições editados no laboratório não alteram o projeto oficial. Fotometria completa, reflexões, ofuscamento, ensaio em obra e aprovação pendentes."
+    "Laboratório de decisão V39: cálculo de luz artificial direta por superfície e comparação de cenários. Fluxos e posições editados no laboratório não alteram o projeto oficial. Fotometria completa, reflexões, ofuscamento, ensaio em obra e aprovação pendentes.",
+    "S03: pontos e fluxos revisados sincronizados com 3D. G8 (futura luz do depurador) não está instalado na maquete nem conta nas cenas normais. Se modelo não fornecer luz suficiente, rever iluminação do cooktop, sem improvisar LED perto do calor.",
+    "Confirmar dimensões reais dos embutidos difusos, fluxo útil, fotometria, IRC e cintilação, compatibilidade do forro e elétrica. Nenhuma furação autorizada."
   ],
   "cenas": [
     {

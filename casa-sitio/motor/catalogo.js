@@ -953,14 +953,14 @@ reg('plafon', { rotulo: 'Plafon', camada: 'iluminacao', colide: false, fixacao: 
     M.luz({ tipo: ['DES-L1','LAV-ILUM-TETO'].includes(p.id)?'foco':'ponto', x: L / 2, y: -6, z: P / 2, potencia: num(p.potencia, 18), temperatura: p.temperatura, abertura: 140, sombra: ['DES-L1','LAV-ILUM-TETO'].includes(p.id), emissivos: [em] }); } });
 reg('spot', { rotulo: 'Spot embutido', camada: 'iluminacao', colide: false, fixacao: 'teto', etiqueta: 'S',
   dimensoes: p => ({ largura: num(p.diametro, 9), profundidade: num(p.diametro, 9), altura: 1.2 }),
-  construir(M, p, { L, P, A }) { const em = M.emissivo(p.temperatura); M.cil(L / 2, P / 2, 0.4, A - 0.4, L / 2, 'placa-branca', { seg: 20, sombra: false }); M.cil(L / 2, P / 2, 0, 0.5, L * 0.36, em, { seg: 20, sombra: false });
-    M.luz({ tipo: 'foco', x: L / 2, y: -1, z: P / 2, potencia: num(p.potencia, 7), temperatura: p.temperatura, abertura: p.abertura, emissivos: [em] }); } });
+  construir(M, p, { L, P, A }) { const em = M.emissivo(p.temperatura); M.cil(L / 2, P / 2, 0.4, A - 0.4, L / 2, 'placa-branca', { seg: 20, sombra: false }); M.cil(L / 2, P / 2, 0, 0.5, L * (p.lumens>=1400?.46:.36), em, { seg: 20, sombra: false });
+    M.luz({ tipo: 'foco', x: L / 2, y: -1, z: P / 2, potencia: num(p.potencia, 7), lumens:p.lumens, temperatura: p.temperatura, abertura: p.abertura, emissivos: [em] }); } });
 reg('pendente', { rotulo: 'Pendente', camada: 'iluminacao', colide: false, fixacao: 'teto', etiqueta: 'L',
   dimensoes: p => ({ largura: num(p.diametro, 32), profundidade: num(p.diametro, 32), altura: num(p.queda, 90) }),
   construir(M, p, { L, P, A }) { const em = M.emissivo(p.temperatura), hc = Math.min(24, A * 0.4);
     M.cil(L / 2, P / 2, A - 2, 2, 5, 'metal-preto', { seg: 14, sombra: false }); M.cil(L / 2, P / 2, hc, A - hc - 2, 0.35, 'metal-preto', { seg: 6, sombra: false });
     M.cil(L / 2, P / 2, 0, hc, L / 2, p.material || 'metal-preto', { rTopo: L * 0.16, seg: 28 }); M.esfera(L / 2, 3.5, P / 2, Math.min(5, L * 0.2), em, { sombra: false });
-    M.luz({ tipo: 'ponto', x: L / 2, y: -4, z: P / 2, potencia: num(p.potencia, 12), temperatura: p.temperatura, emissivos: [em] }); } });
+    M.luz({ tipo: p.lumens?'foco':'ponto', x: L / 2, y: -4, z: P / 2, potencia: num(p.potencia, 12), lumens:p.lumens, abertura:p.abertura, temperatura: p.temperatura, emissivos: [em] }); } });
 reg('arandela', { rotulo: 'Arandela', camada: 'iluminacao', colide: false, fixacao: 'parede', ponto: true, etiqueta: 'L',
   dimensoes: () => ({ largura: 12, profundidade: 10, altura: 18, doPiso: 190 }),
   construir(M, p, { L, P, A }) { const em = M.emissivo(p.temperatura); M.cx(2, L - 2, 3, A - 3, 0, 2, p.material || 'metal-preto'); M.cx(0, L, 0, A, 2, P, em, { sombra: false });
@@ -973,7 +973,7 @@ reg('fita-led', { rotulo: 'Fita de LED', camada: 'iluminacao', colide: false, fi
 // Luz de tarefa com difusor opalino sob armário, sem diodos aparentes.
 reg('perfil-embutido', {rotulo:'Perfil com difusor oculto',camada:'iluminacao',colide:false,fixacao:'parede',etiqueta:'L',
  dimensoes:p=>({largura:num(p.largura,40),profundidade:2,altura:.3,doPiso:169.7}),
- construir(M,p,{L,P,A}){const em=M.emissivo(p.temperatura);M.cx(0,L,0,A,0,P,'placa-branca',{sombra:false});M.cx(.4,L-.4,-.06,.05,.2,P-.2,em,{sombra:false});const n=Math.max(2,Math.ceil(L/18));for(let i=0;i<n;i++)M.luz({tipo:'foco',x:L*(i+.5)/n,y:-1,z:P/2,potencia:num(p.potencia,4)/n,temperatura:p.temperatura,abertura:100,emissivos:i?[]:[em]});}
+ construir(M,p,{L,P,A}){const em=M.emissivo(p.temperatura);M.cx(0,L,0,A,0,P,'placa-branca',{sombra:false});M.cx(.4,L-.4,-.06,.05,.2,P-.2,em,{sombra:false});const n=Math.max(2,Math.ceil(L/18));for(let i=0;i<n;i++)M.luz({tipo:'foco',x:L*(i+.5)/n,y:-1,z:P/2,potencia:num(p.potencia,4)/n,lumens:p.lumens==null?undefined:p.lumens/n,temperatura:p.temperatura,abertura:100,emissivos:i?[]:[em]});}
 });
 // ---------- HIDRÁULICA ----------
 reg('ponto-agua', { rotulo: 'Ponto de água', camada: 'hidraulica', colide: false, ponto: true, fixacao: 'parede', etiqueta: 'A',

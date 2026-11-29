@@ -12,6 +12,6 @@ export function zonasAbertas(salas,aberturas,origem){
 }
 export function gruposLuz(sala,pecas,estudo){
  const all=pecas.filter(p=>['plafon','spot','pendente','arandela','fita-led','perfil-embutido'].includes(p.tipo)),used=new Set(),out=[];
- if(sala==='cozinha')for(const g of estudo?.grupos||[]){const ps=g.pontos.map(q=>all.find(p=>p.id===q.id)).filter(Boolean);if(!ps.length)continue;ps.forEach(p=>used.add(p.id));out.push({id:g.id,nome:g.nome,pecas:ps});}
+ for(const g of (estudo?.grupos||[]).filter(g=>(g.ambiente||'cozinha')===sala)){const ps=g.pontos.map(q=>all.find(p=>p.id===q.id)).filter(Boolean);if(!ps.length)continue;ps.forEach(p=>used.add(p.id));out.push({id:g.id,nome:g.nome,pecas:ps});}
  for(const p of all)if(!used.has(p.id))out.push({id:p.id,nome:p.nome||p.id,pecas:[p]});return out;
 }

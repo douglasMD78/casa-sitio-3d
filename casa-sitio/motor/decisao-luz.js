@@ -75,14 +75,22 @@ export function socialGeometry(casa,coz,jan,est){
  if([coz,jan,est].some(d=>d.forro.altura!==coz.forro.altura))throw Error('Alturas de forro divergentes.');
  const geo=geometry(k,coz),offJ=j.z-k.z,offE=e.z-k.z,mesa=jan.pecas.find(p=>p.id==='JAN-MESA-6-OPCOES'),sofa=est.pecas.find(p=>p.id==='EST-SOFA-BIBLIOTECA'),rack=est.pecas.find(p=>p.id==='EST-RACK'),tv=est.pecas.find(p=>p.id==='EST-PAINEL-TV');
  if(!mesa||!sofa||!rack||!tv)throw Error('Mobiliário social ausente.');
- const f=(p,off)=>p.parede==='direita'?box(k.largura-p.profundidade,off+p.dosFundos,p.profundidade,p.largura,p.doPiso||0,p.altura):box(p.daEsquerda,off+p.dosFundos,p.largura,p.profundidade,p.doPiso||0,p.altura);
+ const f=(p,off)=>p.parede==='direita'?box(k.largura-p.profundidade,off+p.dosFundos,p.profundidade,p.largura,p.doPiso||0,p.altura):box(p.daEsquerda,off+p.dosFundos,['direita','esquerda'].includes(p.frentePara)?p.profundidade:p.largura,['direita','esquerda'].includes(p.frentePara)?p.largura:p.profundidade,p.doPiso||0,p.altura);
  const mt=f(mesa,offJ),sf=f(sofa,offE),rk=f(rack,offE),tvb=f(tv,offE);
  geo.furniture.push({name:'Mesa de jantar (posição de referência)',b:mt},{name:'Sofá (envelope de estudo)',b:sf},{name:'Rack',b:rk},{name:'TV',b:tvb,upper:true});
  const rect=b=>[b[0],b[4],b[1]-b[0],b[5]-b[4]];
  geo.zones.push({id:'mesa',name:'Jantar · mesa',rect:rect(mt),y:mesa.altura+1,target:200},{id:'jantar-piso',name:'Jantar · circulação',rect:[5,offJ+5,k.largura-10,j.profundidade-10],exclude:[rect(mt)],y:1,target:150},{id:'estar-piso',name:'Estar · circulação',rect:[5,offE+5,k.largura-10,e.profundidade-10],exclude:[rect(sf),rect(rk)],y:1,target:100},{id:'estar-sofa',name:'Estar · plano de leitura (referência)',rect:[sf[0]+10,sf[4]+10,sf[1]-sf[0]-20,sf[5]-sf[4]-20],y:sofa.altura+1,target:150});
+ // Rotas internas: somente áreas livres, excluindo os envelopes de mobiliário.
+ const excl=geo.furniture.filter(f=>!f.upper).map(f=>rect(f.b));
+ const route=(id,name,r)=>({id,name,rect:r,y:1,target:100,exclude:excl});
+ geo.zones.push(route('rota-esq','Estar · atrás do sofá',[10,offE+10,85,e.profundidade-25]),route('rota-dir','Estar · frente do sofá',[305,offE+10,100,e.profundidade-25]));
+ for(const [id,n] of [['P1','Entrada principal'],['P2','Acesso varanda'],['V4','Acesso corredor'],['P9','Acesso despensa']]){
+ const a=casa.aberturas.find(a=>a.id===id),owner=casa.comodos.find(s=>s.id===a.comodo);if(!a||!owner)continue;const off=owner.z-k.z;
+ let r;if(id==='P1')r=[a.daEsquerda,off+owner.profundidade-95,a.largura,90];else if(id==='P2')r=[k.largura-85,off+a.dosFundos,80,a.largura];else if(id==='V4')r=[5,off+a.dosFundos,80,a.largura];else r=[k.largura-80,off+a.dosFundos,75,a.largura];geo.zones.push(route(id,n,r));}
  geo.d=e.z+e.profundidade-k.z;geo.rooms=rooms.map(s=>({id:s.id,name:s.nome,z:s.z-k.z,d:s.profundidade}));return geo;
 }
 export function socialLights(kitchen,coz,social,geo){
+ if(social.baselineV40)return social.baselineV40.map(l=>({...l}));
  const lights=initialLights(kitchen,coz);
  for(const g of social.grupos){const off=geo.rooms.find(r=>r.id===g.ambiente).z;for(const q of g.pontos)lights.push({id:q.id,group:g.id,x:q.x,z:q.z+off,y:q.y,type:q.tipo,length:0,lm:q.lm,angle:q.angle,source:'fluxo hipotético de estudo',on:true,ies:null});}
  return lights;
@@ -91,6 +99,6 @@ export function socialLights(kitchen,coz,social,geo){
 export function alternativaFuncional(initial,social,geo){
  const b=social.alternativaB,changes=new Map(b.alteracoes.map(q=>[q.id,q]));
  const out=initial.map(l=>changes.has(l.id)?{...l,...changes.get(l.id),source:'fluxo de projeto em estudo'}:{...l});
- for(const g of b.grupos){const off=geo.rooms.find(r=>r.id===g.ambiente).z;for(const q of g.pontos)out.push({id:q.id,group:g.id,x:q.x,z:q.z+off,y:q.y,type:q.tipo,length:q.length||0,lm:q.lm,angle:q.angle,source:'hipótese: iluminação própria do depurador',on:true,ies:null});}
+ for(const g of b.grupos){const off=geo.rooms.find(r=>r.id===g.ambiente).z;for(const q of g.pontos)out.push({id:q.id,group:g.id,x:q.x,z:q.z+off,y:q.y,type:q.tipo,length:q.length||0,lm:q.lm,angle:q.angle,source:'hipótese: iluminação própria do depurador',on:false,ies:null});}
  return out;
 }

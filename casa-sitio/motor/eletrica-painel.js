@@ -32,7 +32,7 @@ try{
    const lab=svg('text',{x:q.x,y:q.z+24,fill:g.cor,'font-size':11,'text-anchor':'middle','font-weight':700},node);lab.textContent=q.id.replace('COZ-','');
    const show=()=>{$('#point').replaceChildren();el('strong',q.id+' · '+g.nome,$('#point'));el('p','Eixo: '+q.x+' cm da esquerda, '+q.z+' cm dos fundos. '+(q.tipo==='perfil'?'Sob aéreo; base a '+q.baseDoPiso+' cm. ':'Teto; forro a '+p.forro.altura+' cm do piso acabado. ')+g.tipo+'. Proposta não aprovada.',$('#point'));};
    node.onclick=show;node.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();show();}};
-   const tr=el('tr',null,$('#points'));[q.id,g.id,q.x,q.z,q.tipo==='perfil'?'Sob aéreo · '+q.baseDoPiso+' cm':q.tipo==='pendente'?'Pendente · base '+q.baseDoPiso+' cm':'Teto · embutido','Estudo'].forEach(v=>el('td',v,tr));
+   const tr=el('tr',null,$('#points'));[q.id,g.id,q.x,q.z,q.tipo==='perfil'?'Perfil linear · '+q.comprimento+' cm / base '+q.baseDoPiso+' cm':q.tipo==='pendente'?'Pendente · base '+q.baseDoPiso+' cm':'Teto · embutido difuso',q.lumens+' lm · estudo'].forEach(v=>el('td',v,tr));
   }
  }
  for(const c of p.cenas||[]){const b=el('button',c.nome,$('#cenas'));b.onclick=()=>{for(const g of p.grupos){const on=c.grupos.includes(g.id);on?active.add(g.id):active.delete(g.id);groupNodes.get(g.id).style.display=on?'':'none';groupButtons.get(g.id).classList.toggle('on',on);groupButtons.get(g.id).setAttribute('aria-pressed',String(on));}};}
