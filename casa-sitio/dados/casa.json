@@ -531,7 +531,7 @@
   },
   "telhado": {
     "status": "proposta",
-    "obs": "Maquete visual, não projeto executivo. Cotas do madeiramento e das telhas provisórias; conferir apoios na obra.",
+    "obs": "Maquete visual, não projeto executivo. Cotas do madeiramento e das telhas provisórias; conferir apoios na obra. Revisão visual: água social elevada 10 cm sem mudar sua inclinação; apoio superior da varanda reduzido 5 cm. Topo da viga da varanda mantido em 270 cm.",
     "beiral": 50,
     "dormitorios": {
       "alvenariaExterna": 310,
@@ -542,8 +542,8 @@
     "social": {
       "alvenariaCentral": 440,
       "alvenariaExterna": 340,
-      "planoCentral": 475,
-      "planoExterno": 400
+      "planoCentral": 485,
+      "planoExterno": 410
     },
     "servico": {
       "alturaApoioInterno": 370,
@@ -555,7 +555,7 @@
     },
     "varanda": {
       "alvenariaApoio": 370,
-      "alturaApoioInterno": 380,
+      "alturaApoioInterno": 375,
       "alturaPlanoCantoExterno": 258,
       "alturaTopoViga": 270,
       "alturaViga": 20,
