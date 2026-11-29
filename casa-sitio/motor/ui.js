@@ -29,18 +29,19 @@ const rot = k => ROTULOS[k] || k;
 const val = (k, v) => (typeof v === 'number' ? cm(v) + (EM_CM.has(k) ? ' cm' : '') : typeof v === 'boolean' ? (v ? 'sim' : 'não') : Array.isArray(v) && v.every(x => typeof x !== 'object') ? v.map(x => (typeof x === 'number' ? cm(x) : x)).join(', ') : typeof v === 'object' ? JSON.stringify(v) : String(v));
 const chip = st => (st ? `<span class="chip st-${esc(st)}">${esc(STATUS[st] || st)}</span>` : '');
 
-export function listaComodos(salas, foco, contagem) {
-  return `<button class="item ${!foco ? 'ativo' : ''}" data-acao="casa"><span>Casa inteira</span></button>` + salas.map(s => {
-    const c = contagem[s.id] || {};
-    return `<button class="item ${foco === s.id ? 'ativo' : ''}" data-acao="comodo" data-id="${esc(s.id)}"><span>${esc(s.nome)}${c.erros ? ` <i class="pt erro" title="${c.erros} erro(s)"></i>` : c.avisos ? ' <i class="pt aviso"></i>' : ''}</span><small>${c.pecas ? c.pecas + ' peças' : metros(s.largura) + ' × ' + metros(s.profundidade)}</small></button>`;
-  }).join('');
+export function listaComodos(salas,foco,contagem){
+ const grupos=[['Social',['cozinha','jantar','estar']],['Íntimo',['suite','suite-entrada','closet','banho-suite','banho-social','quarto1','quarto2','corredor']],['Serviço',['despensa','lavanderia']],['Externo',['varanda-frente','varanda-lateral']]],used=new Set();
+ const item=s=>{used.add(s.id);const c=contagem[s.id]||{};return '<button class="item '+(foco===s.id?'ativo':'')+'" data-acao="comodo" data-id="'+esc(s.id)+'" '+(foco===s.id?'aria-current="true"':'')+'><span>'+esc(s.nome)+'</span><small>'+metros(s.largura)+' × '+metros(s.profundidade)+' m'+(c.erros?' · ⚠ '+c.erros:'')+'</small></button>';};
+ let h='<button class="item room-all '+(!foco?'ativo':'')+'" id="btCasa" data-acao="casa"><span>Casa inteira</span></button>';
+ for(const [name,ids] of grupos){const ss=ids.map(id=>salas.find(s=>s.id===id)).filter(Boolean);if(ss.length)h+='<section class="room-group"><h3>'+name+'</h3>'+ss.map(item).join('')+'</section>';}
+ const outros=salas.filter(s=>!used.has(s.id));if(outros.length)h+='<section class="room-group"><h3>Outros ambientes</h3>'+outros.map(item).join('')+'</section>';
+ return h+'<p id="semComodos" hidden class="sub">Nenhum cômodo encontrado.</p>';
 }
-
 export function painelCamadas(E) {
   return `<h3>Visão por profissional</h3><div class="grade">${Object.entries(VISOES).map(([k, v]) => `<button class="${E.visao === k ? 'ativo' : ''}" data-acao="visao" data-id="${k}">${v.nome}</button>`).join('')}</div>
   <h3>Camadas</h3><div class="grade">${CAMADAS.map(([k, n]) => `<button class="${E.cam[k] ? 'ativo' : ''}" data-acao="camada" data-id="${k}">${n}</button>`).join('')}</div>
   <h3>Paredes</h3><div class="grade">${[['auto', 'Maquete'], ['inteiras', 'Inteiras'], ['ocultas', 'Ocultas']].map(([k, n]) => `<button class="${E.paredes === k ? 'ativo' : ''}" data-acao="paredes" data-id="${k}">${n}</button>`).join('')}</div>
-  <h3>Apoio</h3><div class="grade"><button class="${E.pessoa ? 'ativo' : ''}" data-acao="pessoa">Pessoa em escala</button><button class="${E.noite ? 'ativo' : ''}" data-acao="noite">Modo noite</button></div>`;
+  <h3>Apoio</h3><div class="grade"><button class="${E.pessoa ? 'ativo' : ''}" data-acao="pessoa">Pessoa em escala</button></div><div class="botoes"><button data-acao="fechar-paineis">Fechar</button></div>`;
 }
 
 export function painelConferencia(problemas, nomes) {

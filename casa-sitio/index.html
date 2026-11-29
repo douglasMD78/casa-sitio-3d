@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Casa do Sítio — maquete</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%232f6f5e%27/%3E%3Cpath d=%27M6 17 16 8l10 9v8H6z%27 fill=%27%23fff%27/%3E%3C/svg%3E">
-<link rel="stylesheet" href="motor/estilo.css?v=luzes35">
+<link rel="stylesheet" href="motor/estilo.css?v=menu36">
 <script type="importmap">{ "imports": { "three": "./vendor/three/three.min.js", "three/addons/": "./vendor/three/addons/" } }</script>
 </head>
 <body>
@@ -30,40 +30,16 @@
   <div id="sonda" hidden></div>
   <div id="sondaFixa" class="painel" hidden></div>
 
-  <header id="topo">
-    <button class="so-celular" data-acao="menu" aria-label="Lista de cômodos">Cômodos</button>
-    <div class="titulo"><small id="tProjeto">Carregando…</small><strong id="tLocal">Casa inteira</strong></div>
-    <button class="so-celular" id="btFerramentas" data-acao="ferramentas-mobile" aria-expanded="false" aria-label="Mais ferramentas">Ferramentas ☰</button>
-    <nav class="acoes" aria-label="Ferramentas">
-      <button id="btCasa" data-acao="casa">Casa</button>
-      <button data-acao="cima">De cima</button>
-      <button data-acao="recentrar">Recentrar</button>
-      <button data-acao="girar-vista" title="Girar a maquete 90 graus">Girar 90°</button>
-      <button id="btWalk" data-acao="walk" title="Visitar a casa na altura dos olhos">Caminhar</button>
-      <button id="btVistaServico" data-acao="vista-servico" hidden title="Alternar vista integrada, ampla e isolada">Vista: integrada</button>
-      <button id="btCorteServico" data-acao="corte-servico" hidden aria-pressed="false" title="Ocultar a divisória do conjunto em foco para inspeção visual">Cortar divisória</button>
-      <button id="btTelhado" data-acao="telhado" aria-pressed="false">Telhado</button>
-      <button id="btEtiquetas" data-acao="etiquetas-geral" aria-pressed="false" title="Mostrar ou ocultar todas as etiquetas da maquete">Etiquetas</button>
-      <button id="btRegua" data-acao="regua" aria-pressed="false" title="Medir entre dois pontos da maquete">Régua</button>
-      <div id="painelRegua" class="painel" hidden style="position:fixed;bottom:max(12px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(480px,92vw);box-sizing:border-box;max-height:42vh;overflow:auto;padding:10px;z-index:50;background:#fff;color:#22332c;border:1px solid #aaa;border-radius:10px;box-shadow:0 2px 12px #0002;text-align:left">
+  <header id="topo"><div class="titulo"><small id="tProjeto">Carregando…</small><strong id="tLocal">Casa inteira</strong></div><nav class="barra-menu" aria-label="Navegação principal"><button data-acao="menu-categoria" data-id="comodos" aria-expanded="false" aria-controls="lista">Cômodos</button><button id="btWalk" data-acao="walk" title="Visitar a casa na altura dos olhos">Visitar</button><button data-acao="menu-categoria" data-id="vista" aria-expanded="false" aria-controls="menuFerramentas">Vista</button><button data-acao="menu-categoria" data-id="instalacoes" aria-expanded="false" aria-controls="menuFerramentas">Instalações</button><button data-acao="menu-categoria" data-id="projeto" aria-expanded="false" aria-controls="menuFerramentas">Projeto</button><button id="btFichaMenu" data-acao="ficha-min" aria-expanded="false" aria-controls="ficha">Detalhes</button></nav></header>
+  <nav id="menuFerramentas" class="painel menu-ferramentas" aria-label="Ferramentas por categoria" hidden>
+<section data-menu-group="vista" hidden><div class="menu-heading"><strong>Visualização</strong><button data-acao="menu-fechar" aria-label="Fechar">×</button></div><p class="sub">Enquadramento e elementos visíveis.</p><div class="menu-grade"><button data-acao="cima">Planta superior</button><button data-acao="recentrar">Recentrar</button><button data-acao="girar-vista" title="Girar a maquete 90 graus">Girar 90°</button><button id="btVistaServico" data-acao="vista-servico" hidden title="Alternar vista integrada, ampla e isolada">Vista: integrada</button><button id="btCorteServico" data-acao="corte-servico" hidden aria-pressed="false" title="Ocultar a divisória do conjunto em foco para inspeção visual">Cortar divisória</button><button id="btTelhado" data-acao="telhado" aria-pressed="false">Telhado</button><button id="btEtiquetas" data-acao="etiquetas-geral" aria-pressed="false" title="Mostrar ou ocultar todas as etiquetas da maquete">Etiquetas</button><button id="btRef" data-acao="ref" title="Mostra medidas sob o cursor">Referência</button><button data-acao="abrir-camadas">Camadas e paredes</button><button id="btRegua" data-acao="regua" aria-pressed="false" title="Medir entre dois pontos da maquete">Régua</button></div></section>
+<section data-menu-group="instalacoes" hidden><div class="menu-heading"><strong>Instalações e iluminação</strong><button data-acao="menu-fechar" aria-label="Fechar">×</button></div><p class="sub">Controles de luz e documentação técnica.</p><div class="menu-grade"><button data-acao="cenas-coz" title="Testar grupos de luz da cozinha">Comandos da cozinha</button><button id="btLuzNatural" data-acao="luz-natural" aria-pressed="false">Estudo luminotécnico</button><button id="btSolar" data-acao="solar" aria-pressed="false">Estudo solar e lunar</button><button id="btNoite" data-acao="noite">Modo dia / noite</button><button data-acao="projeto-eletrico" title="Planta técnica e inventário elétrico">Planta elétrica 2D</button></div></section>
+<section data-menu-group="projeto" hidden><div class="menu-heading"><strong>Projeto e edição</strong><button data-acao="menu-fechar" aria-label="Fechar">×</button></div><p class="sub">Conferência e alterações.</p><div class="menu-grade"><button data-acao="conferencia">Conferência <b id="nConf"></b></button><button id="btEditar" data-acao="editar">Modo de edição</button><button class="so-edicao" data-acao="desfazer" title="Ctrl+Z">Desfazer</button><button class="so-edicao" data-acao="refazer" title="Ctrl+Y">Refazer</button><button data-acao="abrir-ia">Editar com IA</button></div></section>
+</nav>
+<div id="painelRegua" class="painel" hidden style="position:fixed;bottom:max(12px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(480px,92vw);box-sizing:border-box;max-height:42vh;overflow:auto;padding:10px;z-index:50;background:#fff;color:#22332c;border:1px solid #aaa;border-radius:10px;box-shadow:0 2px 12px #0002;text-align:left">
 <strong>Régua de precisão</strong><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0"><label for="modoRegua">Direção</label><select id="modoRegua" style="min-height:40px;flex:1"><option value="auto">Reta automática X/Z</option><option value="x">Largura — X</option><option value="z">Comprimento — Z</option><option value="y">Altura — Y</option><option value="planta">Horizontal livre (planta)</option><option value="livre">Livre 3D</option></select></div>
 <div style="display:flex;gap:14px;flex-wrap:wrap"><label style="padding:5px 0"><input id="snapRegua" type="checkbox" checked> Ímã de vértices</label><label style="padding:5px 0"><input id="centroRegua" type="checkbox"> Mira central</label></div>
 <div id="resultadoRegua" role="status" style="margin:6px 0;font-variant-numeric:tabular-nums">Marque o ponto A.</div><small>Laranja: medida. Azul: projeção do clique no eixo.</small><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button id="marcarRegua" style="min-height:44px" title="Marcar ponto no centro da tela">Marcar centro</button><button style="min-height:44px" data-acao="regua-limpar">Limpar</button><button style="min-height:44px" data-acao="regua">Fechar</button></div></div>
-      <button data-acao="abrir-camadas">Camadas</button>
-      <button id="btSolar" data-acao="solar" aria-pressed="false">Sol e Lua</button>
-      <button data-acao="cenas-coz" title="Testar grupos de luz da cozinha">Luzes da cozinha</button>
-      <button data-acao="projeto-eletrico" title="Planta técnica e inventário elétrico">Projeto elétrico</button>
-      <button id="btLuzNatural" data-acao="luz-natural" aria-pressed="false">Iluminação</button>
-      <button id="btNoite" data-acao="noite">Noite</button>
-      <button data-acao="conferencia">Conferência <b id="nConf"></b></button>
-      <button id="btEditar" data-acao="editar">Editar</button>
-      <button id="btRef" data-acao="ref" title="Mostra medidas sob o cursor">Referência</button>
-      <button data-acao="abrir-ia">IA</button>
-      <button class="so-edicao" data-acao="desfazer" title="Ctrl+Z">Desfazer</button>
-      <button class="so-edicao" data-acao="refazer" title="Ctrl+Y">Refazer</button>
-    </nav>
-  </header>
-
   <section id="pSolar" class="painel solar-painel" hidden aria-label="Estudo solar e lunar">
     <div class="solar-head"><strong>Estudo solar e lunar</strong><button data-solar="fechar" aria-label="Fechar estudo">×</button></div>
     <small>Alagoinhas · horário local (UTC−3) · céu limpo estimado</small>
@@ -105,7 +81,7 @@
     <div id="luzComparacao" class="luz-tabela"></div><div id="luzPerfil" class="luz-tabela"></div>
     <p id="luzStatus" role="status"></p><small>Estimativa de luz direta, difusa e reflexão média. Sem arquivo IES, clima real ou radiosidade espacial. Não substitui projeto luminotécnico.</small>
   </section>
-  <nav id="lista" class="painel" aria-label="Cômodos"></nav>
+  <nav id="lista" class="painel" aria-label="Cômodos" hidden><div class="menu-heading"><strong>Escolher ambiente</strong><button data-acao="menu-fechar" aria-label="Fechar lista">×</button></div><input id="buscaComodo" type="search" placeholder="Buscar cômodo…" aria-label="Buscar cômodo" autocomplete="off"><div id="listaComodos"></div></nav>
   <section id="pCenasCoz" class="painel flutuante" hidden></section>
   <section id="pCamadas" class="painel flutuante" hidden></section>
   <section id="pConf" class="painel flutuante" hidden></section>
@@ -139,8 +115,8 @@
     <div id="iaResultado"></div>
   </section>
 
-  <aside id="ficha" class="painel">
-    <button id="fichaMin" class="mini" data-acao="ficha-min">Fechar</button>
+  <aside id="ficha" class="painel" hidden>
+    <div class="inspector-head"><strong id="fichaTitulo">Detalhes</strong><button id="fichaMin" class="mini" data-acao="ficha-min" aria-label="Fechar detalhes">×</button></div>
     <div id="fichaCorpo"></div>
   </aside>
 
@@ -151,6 +127,6 @@
   <datalist id="lista-campos"><option value="daEsquerda"><option value="daDireita"><option value="dosFundos"><option value="daFrente"><option value="doPiso"><option value="afastamento"><option value="largura"><option value="profundidade"><option value="altura"><option value="material"><option value="status"><option value="obs"><option value="nome"></datalist>
 </div>
 <noscript>Esta maquete precisa de JavaScript.</noscript>
-<script type="module" src="motor/app.js?v=luzes35"></script>
+<script type="module" src="motor/app.js?v=menu36"></script>
 </body>
 </html>

@@ -12,7 +12,8 @@ import { malhaCasa, facesParedes, aberturasDaSala } from './paredes.js';
 import { matrizAbertura, construirAbertura } from './esquadrias.js?v=p9opcoes30';
 import { TIPOS, tipoDe, materialPrincipal } from './catalogo.js?v=perfis35';
 import { validar } from './validar.js';
-import * as UI from './ui.js?v=interacoes28';
+import * as UI from './ui.js?v=menu36';
+import { criarMenu } from './menu.js?v=36';
 import { criarEstudoSolar } from './estudo-solar.js?v=1';
 import { criarLuzNatural } from './luz-natural.js?v=3';
 import { lerJSONTolerante, higienizar, combinar, pareceArquivoInteiro, vocabularioDe } from './protecao.js';
@@ -28,7 +29,8 @@ const LADOS = ['fundos', 'frente', 'esquerda', 'direita'];
 // ---------- estado ----------
 const P = { casa: null, mats: null, malha: null, dados: {}, originais: {}, res: {}, detalhe: {}, cascaSala: {}, aberturas: [], problemas: [], servidor: false,
   forroDe(id) { const s = this.malha.porId[id]; return s && s.aberto ? this.casa.peDireito : num(((this.dados[id] || {}).forro || {}).altura, this.casa.peDireito); } };
-const E = { mostrarEtiquetas: false, telhado: false, foco: null, ids: [], vistaServico: 'integrada', corteServico: false, visao: 'completa', cam: { ...UI.VISOES.completa.cam }, paredes: 'auto', noite: false, ref: true, editar: false, sel: null, pessoa: false, luz: {}, fichaMin: false };
+const menus=criarMenu();
+const E = { mostrarEtiquetas: false, telhado: false, foco: null, ids: [], vistaServico: 'integrada', corteServico: false, visao: 'completa', cam: { ...UI.VISOES.completa.cam }, paredes: 'auto', noite: false, ref: true, editar: false, sel: null, pessoa: false, luz: {}, fichaMin: true };
 P.notas = {}; P.instantaneo = {}; P.vocab = null; P.catalogoEquipamentos = { categorias: {} };
 window.CASA = { P, E };                      // para inspeção e testes (as funções entram no fim do arquivo)
 
@@ -94,10 +96,10 @@ controles.addEventListener('start', () => { tween = null; });
 let livre = { fw: 1, fh: 1 };
 function margens() {
   const W = tela.clientWidth || 1, H = tela.clientHeight || 1, caixa = id => { const el = $(id); return el && !el.hidden ? el.getBoundingClientRect() : null; };
-  const topo = caixa('#topo'), lista = caixa('#lista'), ficha = caixa('#ficha');
+  const topo = caixa('#topo'), ficha = caixa('#ficha');
   if(caminhada?.ativo){camera.clearViewOffset();livre={fw:1,fh:1};return;}
   let l = 0, r = 0, t = topo ? topo.bottom : 0, b = 0;
-  if (W > 900) { if (lista) l = lista.right; if (ficha && ficha.height > 80) r = W - ficha.left; }
+  if (W > 900) { if (ficha) r = W - ficha.left; }
   else if (ficha) b = H - ficha.top;
   if(caminhada?.ativo)camera.clearViewOffset();else camera.setViewOffset(W, H, -(l - r) / 2, -(t - b) / 2, W, H);
   livre = { fw: Math.max(0.3, (W - l - r) / W), fh: Math.max(0.3, (H - t - b) / H) };
@@ -564,7 +566,7 @@ function focar(id, o = {}) {
   if(caminhada?.ativo&&!o.entrarCaminhada)sairCaminhada(false);
   if (id && !P.malha.porId[id]) id = null;
   if(id!==E.foco&&!o.manterVista){E.vistaServico=VARANDAS.includes(id)?'ampla':'integrada';E.corteServico=false;}
-  E.foco = id || null; E.ids = id ? conjuntoDe(id) : []; E.sel = null;
+  E.foco = id || null; E.ids = id ? conjuntoDe(id) : []; E.sel = null;if(!E.editar&&!o.entrarCaminhada)E.fichaMin=true;
   camera.fov=fovAtual();camera.updateProjectionMatrix();
   for (const i of E.ids) if (!P.detalhe[i]) construirDetalhe(i);
   posicionarPessoa(); atualizarVisibilidade(); desenharSelecao(); refazerRotulos(); atualizarUI(); enquadrar(o.vista, o.instantaneo);
@@ -1100,7 +1102,7 @@ function atualizarUI() {
   $('#tProjeto').textContent = `${P.casa.projeto} · rev. ${P.casa.revisao}`;
   $('#tLocal').textContent = s ? (E.ids.length > 1 ? s.nome+' · '+E.ids.length+' ambientes' : s.nome) : 'Casa inteira';
   const serv=focoServico(E.foco)&&!caminhada?.ativo;
-  $('#btWalk').textContent=caminhada?.ativo?'Sair da caminhada':'Caminhar';$('#btWalk').classList.toggle('ativo',!!caminhada?.ativo);
+  $('#btWalk').textContent=caminhada?.ativo?'Sair da visita':'Visitar';$('#btWalk').classList.toggle('ativo',!!caminhada?.ativo);
   $('#btVistaServico').hidden=!serv;
   $('#btVistaServico').textContent=E.vistaServico==='isolada'?'Vista: isolada':E.vistaServico==='ampla'?'Vista: ampla':E.vistaServico==='casa'?'Vista: casa detalhada':'Vista: integrada';
   $('#btVistaServico').classList.toggle('ativo',serv&&E.vistaServico!=='isolada');
@@ -1109,12 +1111,12 @@ function atualizarUI() {
   $('#btCorteServico').title='Ocultar divisórias do cômodo em foco com vizinhos visíveis; preserva aberturas.';
   $('#btCorteServico').classList.toggle('ativo',E.corteServico&&integrada());
   $('#btCorteServico').setAttribute('aria-pressed',String(E.corteServico&&integrada()));
-  $('#lista').innerHTML = UI.listaComodos(m.salas, E.foco, contagem());
+  menus.renderRooms(UI.listaComodos(m.salas, E.foco, contagem()));
   $('#pCamadas').innerHTML = UI.painelCamadas(E);
   $('#pConf').innerHTML = UI.painelConferencia(P.problemas, nomes);
   const er = P.problemas.filter(p => p.nivel === 'erro').length, av = P.problemas.filter(p => p.nivel === 'aviso').length;
   $('#nConf').textContent = er + av ? String(er + av) : ''; $('#nConf').className = er ? 'erro' : av ? 'aviso' : '';
-  $('#btNoite').classList.toggle('ativo', E.noite); $('#btEditar').classList.toggle('ativo', E.editar); $('#btRef').classList.toggle('ativo', E.ref); $('#btCasa').classList.toggle('ativo', !E.foco);
+  $('#btNoite').classList.toggle('ativo', E.noite);$('#btTelhado').classList.toggle('ativo',E.telhado);$('#btTelhado').setAttribute('aria-pressed',String(E.telhado)); $('#btEditar').classList.toggle('ativo', E.editar); $('#btRef').classList.toggle('ativo', E.ref); $('#btCasa')?.classList.toggle('ativo', !E.foco);
   document.body.classList.toggle('editando', E.editar);
   // ficha
   let h;
@@ -1126,11 +1128,10 @@ function atualizarUI() {
     const ab = P.aberturas.find(a => a.a.id === E.sel.id);
     h = ab ? UI.fichaAbertura({ a: ab.a, acoes: ab.g.userData.acoes, salas: m.porId }) : '';
   } else if (s) {
-    h = [E.foco,...E.ids.filter(id=>id!==E.foco)].map(id => UI.fichaComodo({ sala: m.porId[id], dados: P.dados[id] || {}, res: P.res[id] || [], forro: P.forroDe(id), problemas: P.problemas.filter(p => p.comodo === id), editar: E.editar && id === E.foco, sujo: sujo(id), alteracoes: sujo(id) ? alteracoes(id) : [], servidor: P.servidor })).join('<hr>');
+    h = [E.foco].map(id => UI.fichaComodo({ sala: m.porId[id], dados: P.dados[id] || {}, res: P.res[id] || [], forro: P.forroDe(id), problemas: P.problemas.filter(p => p.comodo === id), editar: E.editar && id === E.foco, sujo: sujo(id), alteracoes: sujo(id) ? alteracoes(id) : [], servidor: P.servidor })).join('<hr>');
   } else h = UI.fichaCasa({ casa: P.casa, salas: m.salas, total: Object.values(P.res).reduce((t, l) => t + l.length, 0), problemas: P.problemas, editar: E.editar, servidor: P.servidor });
   $('#fichaCorpo').innerHTML = h;
-  $('#ficha').classList.toggle('min', E.fichaMin); margens(); camera.updateProjectionMatrix();
-  $('#fichaMin').textContent = E.fichaMin ? 'Abrir' : 'Fechar';
+  $('#ficha').hidden=E.fichaMin;$('#btFichaMenu').classList.toggle('ativo',!E.fichaMin);$('#btFichaMenu').setAttribute('aria-expanded',String(!E.fichaMin));$('#fichaTitulo').textContent=E.sel?'Objeto selecionado':s?'Detalhes · '+s.nome:'Detalhes da casa';margens();camera.updateProjectionMatrix();
   const partes = [E.foco || '', E.visao !== 'completa' ? E.visao : ''].filter(Boolean);
   try { history.replaceState(null, '', partes.length ? '#' + partes.join('/') : location.pathname + location.search); } catch (e) { /* */ }
 }
@@ -1138,25 +1139,26 @@ function renderCenasCoz(){
  const el=$('#pCenasCoz'),p=P.eletricaCozinha;if(!p)return;
  el.innerHTML='<h3>Iluminação · cozinha</h3><p class="sub">Teste visual dos grupos. Não representa interruptores instalados nem lux calculado.</p><div class="grade">'+p.grupos.map(g=>{const ids=g.pontos.map(q=>q.id),on=ids.length&&ids.every(id=>luzLigada((P.dados.cozinha?.pecas||[]).find(q=>q.id===id)||{id}));return '<button class="'+(on?'ativo':'')+'" data-acao="grupo-coz" data-id="'+UI.esc(g.id)+'">'+UI.esc(g.id+' · '+g.nome)+' '+(on?'• ligada':'• desligada')+'</button>';}).join('')+'</div><h3>Cenas de teste</h3><div class="grade">'+p.cenas.map(c=>'<button data-acao="preset-coz" data-id="'+UI.esc(c.id)+'">'+UI.esc(c.nome)+'</button>').join('')+'</div><p class="sub">Gravação: pendentes desligados; use luz frontal difusa complementar. Para ver luz artificial, use também o modo Noite.</p><div class="botoes"><button data-acao="noite">Alternar dia / noite</button><button data-acao="fechar-paineis">Fechar</button></div>';
 }
-function fecharPaineis() { for (const id of ['#pCamadas', '#pConf', '#pTex', '#pIA','#pCenasCoz']) $(id).hidden = true; document.body.classList.remove('menu','ferramentas-abertas');$('#btFerramentas').setAttribute('aria-expanded','false'); }
+const PAINEIS_UI=['#pCamadas','#pConf','#pTex','#pIA','#pCenasCoz'];
+function fecharPaineis(){for(const id of PAINEIS_UI)$(id).hidden=true;menus.close();}
 
 document.addEventListener('click', ev => {
   const b = ev.target.closest('[data-acao]');
-  if (!b) { if (!ev.target.closest('.flutuante') && !ev.target.closest('#topo')) fecharPaineis(); return; }
+  if (!b) { if(!menus.contains(ev.target)&&!ev.target.closest('.flutuante,.solar-painel,#ficha,#hudWalk,#walkAcoes,#painelRegua'))fecharPaineis();return; }
   const acao = b.dataset.acao, id = b.dataset.id, sel = E.sel, com = sel && sel.tipo === 'peca' ? sel.comodo : E.foco, p = pecaSel();
-  if(b.closest('.acoes')&&acao!=='ferramentas-mobile'){document.body.classList.remove('ferramentas-abertas');$('#btFerramentas').setAttribute('aria-expanded','false');}
+  if(menus.isAction(b)&&acao!=='menu-fechar')menus.close();
   switch (acao) {
     case 'telhado': E.telhado=!E.telhado; if(E.foco && E.telhado) focar(null); else {atualizarVisibilidade();refazerRotulos();atualizarUI();} break;
     case 'etiquetas-geral': E.mostrarEtiquetas=!E.mostrarEtiquetas; guardar('casa-sitio/mostrar-etiquetas',String(E.mostrarEtiquetas)); if(!E.mostrarEtiquetas){sondaPend=null;mostrarSonda(null);elFixa.hidden=true;} G.ref.visible=!!E.foco&&E.ref&&E.mostrarEtiquetas; desenharEixos();refazerRotulos();atualizarUI();pedir();break;
     case 'regua': ativarRegua(!regua.ativa); break;
     case 'regua-limpar': limparRegua(); break;
-    case 'menu': document.body.classList.remove('ferramentas-abertas');$('#btFerramentas').setAttribute('aria-expanded','false');document.body.classList.toggle('menu'); break;
-    case 'ferramentas-mobile': {document.body.classList.remove('menu');const on=document.body.classList.toggle('ferramentas-abertas');$('#btFerramentas').setAttribute('aria-expanded',String(on));break;}
+    case 'menu-categoria': for(const p of PAINEIS_UI)$(p).hidden=true;menus.toggle(id);break;
+    case 'menu-fechar': menus.close();break;
     case 'casa': fecharPaineis(); focar(null); break;
     case 'comodo': fecharPaineis(); focar(id); break;
     case 'cima': enquadrar(b.classList.toggle('ativo') ? 'cima' : null); break;
     case 'recentrar': enquadrar(); break;
-    case 'walk': if(caminhada?.ativo)sairCaminhada(true);else entrarCaminhada();break;
+    case 'walk': fecharPaineis();if(caminhada?.ativo)sairCaminhada(true);else entrarCaminhada();break;
     case 'girar-vista': if(!caminhada?.ativo){const off=camera.position.clone().sub(controles.target);off.applyAxisAngle(new THREE.Vector3(0,1,0),Math.PI/2);tween=null;camera.position.copy(controles.target).add(off);pedir();}break;
     case 'vista-servico': {
       if(!focoServico(E.foco))break;
@@ -1178,11 +1180,11 @@ document.addEventListener('click', ev => {
     case 'grupo-coz': {const g=P.eletricaCozinha?.grupos.find(g=>g.id===id);if(g?.pontos.length){alternarLuz(g.pontos.map(p=>p.id));renderCenasCoz();}break;}
     case 'preset-coz': {const cena=P.eletricaCozinha?.cenas.find(c=>c.id===id);if(cena){for(const g of P.eletricaCozinha.grupos)for(const p of g.pontos)E.luz[p.id]=cena.grupos.includes(g.id);aplicarLuzes();renderCenasCoz();}break;}
     case 'projeto-eletrico': window.location.href='eletrica.html?v=35';break;
-    case 'luz-natural': luzNatural?.toggle(); break;
-    case 'solar': if(luzNatural?.ativo)luzNatural.toggle(); else estudoSolar?.toggle(); break;
+    case 'luz-natural': fecharPaineis();luzNatural?.toggle();break;
+    case 'solar': fecharPaineis();if(luzNatural?.ativo)luzNatural.toggle();else estudoSolar?.toggle();break;
     case 'noite': if(luzNatural?.ativo)luzNatural.toggle(); if(estudoSolar?.ativo)estudoSolar.toggle(); E.noite = !E.noite; aplicarLuzes(); atualizarUI(); break;
-    case 'editar': E.editar = !E.editar; E.fichaMin = false; atualizarUI(); if (E.editar) aviso('Modo de edição: toque numa peça e altere as medidas.'); break;
-    case 'ficha-min': E.fichaMin = !E.fichaMin; atualizarUI(); break;
+    case 'editar': E.editar = !E.editar; E.fichaMin = !E.editar; atualizarUI(); if (E.editar) aviso('Modo de edição: toque numa peça e altere as medidas.'); break;
+    case 'ficha-min': menus.close();E.fichaMin=!E.fichaMin;atualizarUI();pedir();break;
     case 'ir': fecharPaineis(); if (b.dataset.comodo) { if (E.foco !== b.dataset.comodo && !E.ids.includes(b.dataset.comodo)) focar(b.dataset.comodo); if (id) selecionar({ tipo: 'peca', comodo: b.dataset.comodo, id }); } break;
     case 'trocar-equipamento': {
       if (!p || !p.categoriaInventario) break;
@@ -1256,7 +1258,7 @@ window.addEventListener('keydown', e => {
   if ((e.ctrlKey || e.metaKey) && k === 'z') { e.preventDefault(); desfazer(!e.shiftKey); }
   else if ((e.ctrlKey || e.metaKey) && k === 'y') { e.preventDefault(); desfazer(false); }
 });
-window.addEventListener('keydown', e => { if (e.key === 'Escape') { if(caminhada?.ativo){sairCaminhada(true);return;} if (regua.ativa) ativarRegua(false); else if (E.sel) selecionar(null); else if (E.foco) focar(null); } });
+window.addEventListener('keydown', e => { if (e.key === 'Escape') { if(menus.close())return;if(PAINEIS_UI.some(p=>!$(p).hidden)){fecharPaineis();return;}if(caminhada?.ativo){sairCaminhada(true);return;}if(!E.fichaMin){E.fichaMin=true;atualizarUI();pedir();return;} if (regua.ativa) ativarRegua(false); else if (E.sel) selecionar(null); else if (E.foco) focar(null); } });
 window.addEventListener('hashchange', () => { const [c] = location.hash.slice(1).split('/'); if ((c || null) !== E.foco) focar(c || null); });
 
 // ---------- editar com IA: pedido pronto, colagem conferida, aplicação segura ----------
