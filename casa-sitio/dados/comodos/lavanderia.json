@@ -157,8 +157,8 @@
       "dosFundos": 160,
       "doPiso": 125,
       "amperagem": 10,
-      "status": "proposta",
-      "obs": "Não diretamente sobre a cuba nem sujeita a respingos."
+      "status": "a-confirmar",
+      "obs": "Não diretamente sobre a cuba nem sujeita a respingos. Rev24: possível interferência com folha de P9 no novo teste interno para lavanderia. Não instalar sem revisar posição e folgas."
     },
     {
       "id": "LAV-RALO",
