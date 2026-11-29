@@ -6,9 +6,9 @@ function transmission(p,l,w,open,glass){const d=l.pos.map((v,i)=>v-p[i]);for(con
 function directLux(p,l,w,open,glass){const dx=l.pos[0]-p[0],dy=l.pos[1]-p[1],dz=l.pos[2]-p[2],dist=Math.hypot(dx,dy,dz);if(dy<=0||dist<2)return 0;const cos=dy/dist,cd=intensidade(l,cos);if(cd<.01)return 0;return cd*cos/(dist/100)**2*transmission(p,l,w,open,glass);}
 
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),num=(v,d)=>v!==''&&Number.isFinite(+v)?+v:d;
-const defaults={spot:[7,40],plafon:[18,110],pendente:[12,90],arandela:[7,180],'fita-led':[10,180]};
+const defaults={spot:[7,40],plafon:[18,110],pendente:[12,90],arandela:[7,180],'fita-led':[10,180],'perfil-embutido':[4,100]};
 const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-export function criarArtificial({P,scene,pedir,onChange,ligada}){
+export function criarArtificial({P,scene,pedir,onChange,ligada,comandar}){
   const $=id=>document.getElementById(id),group=new THREE.Group();group.name='Prévia luminotécnica';scene.add(group);
   let tests=[],overrides={},serial=0,signature='',active=false,editing=null;
   try{const data=JSON.parse(localStorage.getItem('casa-sitio/testes-luz')||'[]');if(Array.isArray(data))tests=data.filter(l=>P.malha.porId[l.room]&&Array.isArray(l.pos)&&l.pos.every(Number.isFinite)&&l.lm>0).slice(0,100);serial=tests.length+Date.now();}catch{}
@@ -18,10 +18,10 @@ export function criarArtificial({P,scene,pedir,onChange,ligada}){
     const out=[];
     if($('luzUsarProjeto').checked)for(const s of P.malha.salas)for(const r of P.res[s.id]||[]){
       const p=r.p,e=r.env;if(!e||r.def?.camada!=='iluminacao'||!defaults[p.tipo])continue;
-      const [w,a]=defaults[p.tipo],lm=clamp(num(p.lumens??p.fluxoLuminoso,num(p.potencia,w)*90),0,50000),wall=r.def.fixacao==='parede';
+      const [w,a]=defaults[p.tipo],lm=clamp(num(p.lumens??p.fluxoLuminoso,num(p.potencia,w)*90),0,50000),wall=r.def.fixacao==='parede'&&p.tipo!=='perfil-embutido';
       let pos=[s.x+(e.x0+e.x1)/2,wall?(e.y0+e.y1)/2:e.y0-2,s.z+(e.z0+e.z1)/2];
       if(wall){if(p.parede==='esquerda')pos[0]=s.x+e.x1+6;if(p.parede==='direita')pos[0]=s.x+e.x0-6;if(p.parede==='fundos')pos[2]=s.z+e.z1+6;if(p.parede==='frente')pos[2]=s.z+e.z0-6;}
-      out.push({id:p.id,room:s.id,pos,lm,ang:clamp(num(p.abertura,a),5,170),kelvin:clamp(num(p.temperatura,3000),1800,7500),tipo:wall?'omni':'cone',on:overrides[p.id]??ligada(p),circuit:p.circuito||'Projeto',name:p.nome||p.id,estimated:p.lumens==null&&p.fluxoLuminoso==null});
+      out.push({id:p.id,room:s.id,pos,lm,ang:clamp(num(p.abertura,a),5,170),kelvin:clamp(num(p.temperatura,3000),1800,7500),tipo:wall?'omni':'cone',on:ligada(p),circuit:p.circuito||'Projeto',name:p.nome||p.id,estimated:p.lumens==null&&p.fluxoLuminoso==null});
     }
     if($('luzUsarTestes').checked)for(const l of tests)out.push({...l,on:overrides[l.id]??l.on!==false});
     return out;
@@ -50,16 +50,16 @@ export function criarArtificial({P,scene,pedir,onChange,ligada}){
       const marker=new THREE.Mesh(new THREE.SphereGeometry(.055,10,8),new THREE.MeshBasicMaterial({color:col}));marker.position.set(...l.pos.map(x=>x/100));group.add(marker);
       if(group.children.filter(o=>o.isLight).length>=24)continue;
       const light=l.tipo==='omni'?new THREE.PointLight(col,intensidade(l,1),0,2):new THREE.SpotLight(col,intensidade(l,1),0,l.ang*Math.PI/360,.45,2);
-      light.position.copy(marker.position);if(light.isSpotLight){light.target.position.copy(light.position);light.target.position.y-=1;group.add(light.target);}group.add(light);
+      light.position.copy(marker.position);if(light.isSpotLight){light.target.position.copy(light.position);light.target.position.y-=1;group.add(light.target);}if(['DES-L1','LAV-ILUM-TETO'].includes(l.id)&&light.isSpotLight){light.castShadow=true;light.shadow.mapSize.set(512,512);light.shadow.camera.near=.04;light.shadow.camera.far=7;light.shadow.bias=-.0005;light.shadow.normalBias=.025;light.shadow.needsUpdate=true;}group.add(light);
     }
   }
   function changed(){list();preview();onChange();pedir();}
   $('luzLampRoom').replaceChildren(...P.malha.salas.filter(s=>!s.aberto).map(s=>new Option(s.nome,s.id)));$('luzLampRoom').value='cozinha';
   $('luzLampRoom').addEventListener('change',()=>{const s=P.malha.porId[$('luzLampRoom').value];$('luzLampX').value=Math.round(s.largura/2);$('luzLampZ').value=Math.round(s.profundidade/2);$('luzLampY').value=P.forroDe(s.id)-3;});$('luzLampRoom').dispatchEvent(new Event('change'));
   $('luzLampAdd').addEventListener('click',()=>add(false));$('luzLampGrid').addEventListener('click',()=>add(true));$('luzLampClear').addEventListener('click',()=>{tests=[];editing=null;$('luzLampUpdate').disabled=true;$('luzLampUpdate').textContent='Salvar edição';save();changed();});$('luzLampUpdate').addEventListener('click',updateTest);
-  $('luzLampList').addEventListener('change',e=>{if(e.target.dataset.lampOn){overrides[e.target.dataset.lampOn]=e.target.checked;changed();}});
+  $('luzLampList').addEventListener('change',e=>{if(e.target.dataset.lampOn){const id=e.target.dataset.lampOn;if(id.startsWith('teste-'))overrides[id]=e.target.checked;else comandar?.(id,e.target.checked);changed();}});
   $('luzLampList').addEventListener('click',e=>{const editId=e.target.dataset.lampEdit;if(editId){edit(editId);return;}const id=e.target.dataset.lampDel;if(id){if(editing===id){editing=null;$('luzLampUpdate').disabled=true;$('luzLampUpdate').textContent='Salvar edição';}tests=tests.filter(l=>l.id!==id);delete overrides[id];save();changed();}});
-  for(const [id,on] of [['luzCircuitOn',true],['luzCircuitOff',false]])$(id).addEventListener('click',()=>{const c=$('luzCircuito').value;for(const l of sources())if(!c||c===l.circuit)overrides[l.id]=on;changed();});
+  for(const [id,on] of [['luzCircuitOn',true],['luzCircuitOff',false]])$(id).addEventListener('click',()=>{const c=$('luzCircuito').value;for(const l of sources())if(!c||c===l.circuit){if(l.id.startsWith('teste-'))overrides[l.id]=on;else comandar?.(l.id,on);}changed();});
   for(const id of ['luzFonte','luzUsarProjeto','luzUsarTestes','luzPrevia'])$(id).addEventListener('change',changed);
   return {sources,mode,preview,refresh:list,setActive(v){active=v;list();preview();},lux(p,lights,w,open,glass){return lights.reduce((n,l)=>n+(l.on?directLux(p,l,w,open,glass):0),0);}};
 }

@@ -7,16 +7,17 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { U, EIXO, num, cm, metros, resolver, matrizLocal } from './base.js';
 import { Materiais } from './materiais.js';
-import { Montagem, Lote, faceY, fundir } from './montagem.js';
+import { Montagem, Lote, faceY, fundir } from './montagem.js?v=luzes38';
 import { malhaCasa, facesParedes, aberturasDaSala } from './paredes.js';
 import { matrizAbertura, construirAbertura } from './esquadrias.js?v=p9opcoes30';
-import { TIPOS, tipoDe, materialPrincipal } from './catalogo.js?v=perfis35';
+import { TIPOS, tipoDe, materialPrincipal } from './catalogo.js?v=luzes38';
 import { validar } from './validar.js';
-import * as UI from './ui.js?v=menu36';
-import { criarMenu } from './menu.js?v=37';
+import * as UI from './ui.js?v=luzes38';
+import { criarMenu } from './menu.js?v=38';
 import { criarDesempenho } from './desempenho.js?v=37';
+import { idsComando, estadoLuz, zonasAbertas, gruposLuz } from './luzes.js?v=38';
 import { criarEstudoSolar } from './estudo-solar.js?v=1';
-import { criarLuzNatural } from './luz-natural.js?v=3';
+import { criarLuzNatural } from './luz-natural.js?v=38';
 import { lerJSONTolerante, higienizar, combinar, pareceArquivoInteiro, vocabularioDe } from './protecao.js';
 
 import { conjunto, chaveDivisoria, ocultarDivisoria, limitesProximos } from './vistas.js?v=27';
@@ -90,6 +91,7 @@ function quadro(t) {
   }
   if(caminhada?.ativo){caminhada.tick(t);if(alvoWalk&&t-ultimaVerificacaoWalk>150){ultimaVerificacaoWalk=t;if(!pertoWalk(alvoWalk))painelWalk(null);}}else controles.update();
   atualizarLados();
+  if(caminhada?.ativo&&P.malha&&atualizarZonaLuz())aplicarLuzes();
   if (sombraSuja) { renderer.shadowMap.needsUpdate = true; sombraSuja = false; }
   renderer.render(cena, camera);
   if(E.mostrarEtiquetas&&!caminhada?.ativo&&(!pedido||t-ultimoRotulo>65)){ultimoRotulo=t;posicionarRotulos();}
@@ -317,7 +319,7 @@ function construirCasca() {
   for (const s of m.salas) {
     const g = new THREE.Group(), extras = {};
     const peles=fa.filter(f => (f.classe === 'pele' || f.classe === 'fachada') && f.sala === s.id);
-    g.add(lotear(peles.filter(f=>!cortaDivisoria(f))));
+    g.add(lotear(peles.filter(f=>!cortaDivisoria(f)),true));
     const divisoria=agruparDivisorias(peles);g.add(...Object.values(divisoria));
     const extrasDiv={};
     for (const lado of LADOS) {
@@ -493,8 +495,14 @@ function atualizarLados() {
 }
 
 // ---------- luzes ----------
-const luzLigada = p => E.luz[p.id] ?? (p.ligada !== false);
+let salaWalk=null,salaLuzes=null,zonaLuz=new Set(),chaveZona='';
+const luzLigada=p=>estadoLuz(p,E.luz,!!caminhada?.ativo&&(P.dados[salaWalk]?.pecas||[]).some(q=>q.id===p.id));
+function estadoPortas(){return P.aberturas.map(ab=>({id:ab.a.id,tipo:ab.a.tipo,aberta:ab.a.tipo==='porta'&&(ab.g.userData.acoes||[]).some(ac=>ac.v>.15),lados:ab.lados.map(l=>l.sala)}));}
+function atualizarZonaLuz(){const portas=estadoPortas(),origem=caminhada?.ativo?salaWalk:null,key=JSON.stringify([origem,portas.map(p=>[p.id,p.aberta])]);if(chaveZona===key)return false;chaveZona=key;zonaLuz=zonasAbertas(P.malha.salas,portas,origem);return true;}
+function luminarias(id){return gruposLuz(id,P.dados[id]?.pecas||[],P.eletricaCozinha);}
+function ambienteLuz(){return salaLuzes||salaWalk||E.foco||'cozinha';}
 function aplicarLuzes() {
+  if(P.malha)atualizarZonaLuz();
   const estudoAtivo=!!estudoSolar?.ativo;
   const n = estudoAtivo?estudoSolar.noite:E.noite;
   hemi.intensity = n ? 0.07 : 0.52; sol.intensity = n ? 0 : 1.85; cena.environmentIntensity = n ? 0.02 : 0.22;
@@ -506,11 +514,13 @@ function aplicarLuzes() {
     const d = P.detalhe[id]; if (!d) continue;
     for (const pg of d.pecas) {
       const ls = pg.userData.luzes; if (!ls.length) continue;
-      const on = luzLigada(pg.userData.peca) && pg.visible && !(estudoAtivo&&estudoSolar.natural) && !luzNatural?.ativo;
-      for (const l of ls) { l.luz.visible=on;l.luz.intensity = on ? l.base * (n ? 1 : 0.12) : 0; for (const m of l.emissivos) m.emissiveIntensity = on ? (n ? 2.4 : 0.9) : 0; }
+      const on=luzLigada(pg.userData.peca)&&pg.visible&&!(estudoAtivo&&estudoSolar.natural)&&!luzNatural?.ativo;
+      // Corta contribuição direta de zonas separadas por portas fechadas, sem alterar o interruptor.
+      const chega=!caminhada?.ativo||!salaWalk||zonaLuz.has(id);
+      for(const l of ls){l.luz.visible=on&&chega;l.luz.intensity=on&&chega?l.base*(n?1:.12):0;for(const m of l.emissivos)m.emissiveIntensity=on?(n?2.4:.9):0;}
     }
   }
-  luzNatural?.update();
+  sombraSuja=true;luzNatural?.update();if(!$('#pCenasCoz').hidden)renderCenasCoz();
   pedir();
 }
 
@@ -562,14 +572,14 @@ function enquadrar(vista, instantaneo) {
 }
 
 function entrarCaminhada(){
- if(!P.malha||caminhada?.ativo)return;const id=E.foco||'estar';
+ if(!P.malha||caminhada?.ativo)return;const id=E.foco||'estar';if(luzNatural?.ativo)luzNatural.toggle();if(estudoSolar?.ativo)estudoSolar.toggle();
  voltaCaminhada={foco:E.foco,vista:E.vistaServico,corte:E.corteServico,ficha:E.fichaMin,paredes:E.paredes,telhado:E.telhado,cam:{...E.cam}};
  if(!caminhada.start(id)){voltaCaminhada=null;return;}
  tween=null;controles.enabled=false;fecharPaineis();if(regua.ativa)ativarRegua(false);E.vistaServico='casa';E.corteServico=false;E.paredes='inteiras';E.fichaMin=true;E.cam={...UI.VISOES.completa.cam};
  focar(id,{manterVista:true,entrarCaminhada:true});pedir();
 }
 function sairCaminhada(refocar=true){
- if(!caminhada?.ativo)return;caminhada.stop();painelWalk(null);controles.enabled=true;const v=voltaCaminhada;voltaCaminhada=null;
+ if(!caminhada?.ativo)return;caminhada.stop();salaWalk=null;salaLuzes=null;chaveZona='';fecharPaineis();painelWalk(null);controles.enabled=true;const v=voltaCaminhada;voltaCaminhada=null;
  if(v){E.vistaServico=v.vista;E.corteServico=v.corte;E.fichaMin=v.ficha;E.paredes=v.paredes;E.telhado=v.telhado;E.cam=v.cam;}
  if(refocar)focar(v?.foco||null,{manterVista:true});
 }
@@ -700,7 +710,7 @@ function desenharSelecao() {
 // Interação de caminhada: seleção por raio e distância; ações individuais, não em lote.
 function comandosWalk(g){
  if(!g)return [];const u=g.userData,p=u.peca,arr=(u.acoes||[]).map((a,i)=>({nome:a.alvo?(a.rotuloAberto||'Fechar · '+a.rotulo):(a.rotuloFechado||'Abrir · '+a.rotulo),fn:()=>acionar(a)}));
- if(p?.comanda?.length)arr.push({nome:'Acionar interruptor',fn:()=>alternarLuz(p.comanda)});
+ if(idsComando(p?.comanda).length)arr.push({nome:'Acionar interruptor',fn:()=>alternarLuz(p.comanda)});
  if(p&&u.luzes?.length)arr.push({nome:luzLigada(p)?'Apagar luz':'Acender luz',fn:()=>alternarLuz([p.id])});
  return arr;
 }
@@ -729,9 +739,8 @@ function selecionar(sel) { E.sel = sel; if (sel&&!caminhada?.ativo) E.fichaMin =
 
 function acionar(a) { a.alvo = a.alvo ? 0 : 1; animando.add(a); pedir(); }
 function alternarLuz(ids, forcar) {
-  const acha = i => E.ids.map(c => (P.res[c] || []).find(q => q.p.id === i)).find(Boolean);
-  const todas = ids.every(i => { const r = acha(i); return r ? luzLigada(r.p) : false; });
-  for (const i of ids) E.luz[i] = forcar ?? !todas;
+  ids=idsComando(ids);const acha=i=>Object.values(P.res).flat().find(q=>q.p.id===i);const valid=ids.filter(i=>acha(i));if(!valid.length)return;
+  const todas=valid.every(i=>luzLigada(acha(i).p));for(const i of valid)E.luz[i]=forcar??!todas;
   aplicarLuzes();
 }
 
@@ -848,7 +857,7 @@ tela.addEventListener('pointerup', e => {
     if(caminhada?.ativo){if(pertoWalk(o)&&comandosWalk(o).length)painelWalk(o);else aviso('Aproxime-se de um objeto interativo.');return;}
     if (o.userData.abertura) { for (const a of o.userData.acoes) acionar(a); selecionar({ tipo: 'abertura', id: o.userData.abertura.id }); return; }
     const p = o.userData.peca;
-    if (!E.editar) { if (p.tipo === 'interruptor' && (p.comanda || []).length) alternarLuz(p.comanda); else if (o.userData.luzes.length) alternarLuz([p.id]); }
+    if (!E.editar) { if (idsComando(p.comanda).length) alternarLuz(p.comanda); else if (o.userData.luzes.length) alternarLuz([p.id]); }
     selecionar({ tipo: 'peca', comodo: o.userData.comodo, id: p.id }); return;
   }
   selecionar(null);
@@ -1153,12 +1162,16 @@ function atualizarUI() {
   try { history.replaceState(null, '', partes.length ? '#' + partes.join('/') : location.pathname + location.search); } catch (e) { /* */ }
 }
 function renderCenasCoz(){
- const el=$('#pCenasCoz'),p=P.eletricaCozinha;if(!p)return;
- el.innerHTML='<h3>Iluminação · cozinha</h3><p class="sub">Teste visual dos grupos. Não representa interruptores instalados nem lux calculado.</p><div class="grade">'+p.grupos.map(g=>{const ids=g.pontos.map(q=>q.id),on=ids.length&&ids.every(id=>luzLigada((P.dados.cozinha?.pecas||[]).find(q=>q.id===id)||{id}));return '<button class="'+(on?'ativo':'')+'" data-acao="grupo-coz" data-id="'+UI.esc(g.id)+'">'+UI.esc(g.id+' · '+g.nome)+' '+(on?'• ligada':'• desligada')+'</button>';}).join('')+'</div><h3>Cenas de teste</h3><div class="grade">'+p.cenas.map(c=>'<button data-acao="preset-coz" data-id="'+UI.esc(c.id)+'">'+UI.esc(c.nome)+'</button>').join('')+'</div><p class="sub">Gravação: pendentes desligados; use luz frontal difusa complementar. Para ver luz artificial, use também o modo Noite.</p><div class="botoes"><button data-acao="noite">Alternar dia / noite</button><button data-acao="fechar-paineis">Fechar</button></div>';
+ const el=$('#pCenasCoz'),id=ambienteLuz(),rooms=P.malha.salas.filter(s=>luminarias(s.id).length||s.id===id),gr=luminarias(id),all=gr.flatMap(g=>g.pecas);
+ el.innerHTML='<div class="menu-heading"><strong>Luzes · '+UI.esc(P.malha.porId[id]?.nome||'Casa')+'</strong><button data-acao="fechar-paineis" aria-label="Fechar">×</button></div><label class="luz-room">Ambiente<select id="luzRoomControl">'+rooms.map(s=>'<option value="'+UI.esc(s.id)+'" '+(s.id===id?'selected':'')+'>'+UI.esc(s.nome)+'</option>').join('')+'</select></label><div class="luz-main"><button data-acao="luzes-ambiente" data-id="on">Ligar ambiente</button><button data-acao="luzes-ambiente" data-id="off">Apagar ambiente</button></div>'+
+ (all.length?gr.map(g=>{const on=g.pecas.filter(luzLigada).length;return '<div class="luz-control-row"><button class="luz-control '+(on?'ativo':'')+'" data-acao="grupo-coz" data-id="'+UI.esc(g.id)+'" aria-pressed="'+(on===g.pecas.length)+'"><span>'+UI.esc(g.nome)+'</span><b>'+(on===0?'Desligada':on===g.pecas.length?'Ligada':'Parcial')+'</b></button>'+g.pecas.filter(p=>p.sensor).map(p=>'<button data-acao="luz-auto" data-id="'+UI.esc(p.id)+'" class="'+(E.luz[p.id]===undefined?'ativo':'')+'" title="Voltar ao sensor de presença">Auto</button>').join('')+'</div>';}).join(''):'<p class="sub">Não há luminárias cadastradas neste ambiente.</p>')+
+ (id==='cozinha'?'<details class="luz-extra"><summary>Cenas da cozinha</summary><div class="grade">'+(P.eletricaCozinha?.cenas||[]).map(c=>'<button data-acao="preset-coz" data-id="'+UI.esc(c.id)+'">'+UI.esc(c.nome)+'</button>').join('')+'</div></details>':'')+
+ '<details class="luz-extra"><summary>Casa inteira</summary><div class="luz-main"><button data-acao="luzes-casa" data-id="on">Ligar todas</button><button data-acao="luzes-casa" data-id="off">Apagar todas</button></div></details><button class="luz-dia" data-acao="noite">'+(E.noite?'Ver de dia':'Ver à noite')+'</button><p class="sub">Controle de prévia, não interruptores de obra. Auto: sensor simulado por presença na visita.</p>';
 }
 const PAINEIS_UI=['#pCamadas','#pConf','#pTex','#pIA','#pCenasCoz'];
 function fecharPaineis(){for(const id of PAINEIS_UI)$(id).hidden=true;menus.close();}
 
+document.addEventListener('change',ev=>{if(ev.target.id==='luzRoomControl'){salaLuzes=ev.target.value;renderCenasCoz();}});
 document.addEventListener('click', ev => {
   const b = ev.target.closest('[data-acao]');
   if (!b) { if(!menus.contains(ev.target)&&!ev.target.closest('.flutuante,.solar-painel,#ficha,#hudWalk,#walkAcoes,#painelRegua'))fecharPaineis();return; }
@@ -1194,10 +1207,13 @@ document.addEventListener('click', ev => {
     case 'camada': E.cam[id] = E.cam[id] ? 0 : 1; E.visao = 'personalizada'; atualizarVisibilidade(); refazerRotulos(); atualizarUI(); break;
     case 'paredes': E.paredes = id; atualizarVisibilidade(); atualizarUI(); break;
     case 'pessoa': E.pessoa = !E.pessoa; atualizarVisibilidade(); refazerRotulos(); atualizarUI(); break;
-    case 'cenas-coz': {const el=$('#pCenasCoz'),abrir=el.hidden;fecharPaineis();if(abrir){if(!P.eletricaCozinha){aviso('Estudo elétrico indisponível.');break;}if(!caminhada?.ativo&&!E.ids.includes('cozinha'))focar('cozinha');renderCenasCoz();el.hidden=false;}break;}
-    case 'grupo-coz': {const g=P.eletricaCozinha?.grupos.find(g=>g.id===id);if(g?.pontos.length){alternarLuz(g.pontos.map(p=>p.id));renderCenasCoz();}break;}
+    case 'cenas-coz': {const el=$('#pCenasCoz'),abrir=el.hidden;fecharPaineis();if(abrir){if(luzNatural?.ativo)luzNatural.toggle();if(estudoSolar?.ativo)estudoSolar.toggle();salaLuzes=salaWalk||E.foco||'cozinha';renderCenasCoz();el.hidden=false;}break;}
+    case 'grupo-coz': {const g=luminarias(ambienteLuz()).find(g=>g.id===id);if(g)alternarLuz(g.pecas.map(p=>p.id));break;}
+    case 'luzes-ambiente': alternarLuz(luminarias(ambienteLuz()).flatMap(g=>g.pecas.map(p=>p.id)),id==='on');break;
+    case 'luzes-casa': alternarLuz(P.malha.salas.flatMap(s=>luminarias(s.id).flatMap(g=>g.pecas.map(p=>p.id))),id==='on');break;
+    case 'luz-auto': delete E.luz[id];aplicarLuzes();break;
     case 'preset-coz': {const cena=P.eletricaCozinha?.cenas.find(c=>c.id===id);if(cena){for(const g of P.eletricaCozinha.grupos)for(const p of g.pontos)E.luz[p.id]=cena.grupos.includes(g.id);aplicarLuzes();renderCenasCoz();}break;}
-    case 'projeto-eletrico': window.location.href='eletrica.html?v=35';break;
+    case 'projeto-eletrico': window.location.href='eletrica.html?v=38';break;
     case 'luz-natural': fecharPaineis();luzNatural?.toggle();break;
     case 'solar': fecharPaineis();if(luzNatural?.ativo)luzNatural.toggle();else estudoSolar?.toggle();break;
     case 'noite': if(luzNatural?.ativo)luzNatural.toggle(); if(estudoSolar?.ativo)estudoSolar.toggle(); E.noite = !E.noite; aplicarLuzes(); atualizarUI(); break;
@@ -1219,7 +1235,7 @@ document.addEventListener('click', ev => {
     }
     case 'acionar': { const g = grupoDa(sel); if (g) { acionar(g.userData.acoes[+b.dataset.i]); atualizarUI(); } break; }
     case 'luz': if (p) { alternarLuz([p.id]); atualizarUI(); } break;
-    case 'interruptor': if (p) { if ((p.comanda || []).length) alternarLuz(p.comanda); else aviso('Este interruptor ainda não comanda nenhuma luz ("comanda").'); atualizarUI(); } break;
+    case 'interruptor': if (p) { if (idsComando(p.comanda).length) alternarLuz(p.comanda); else aviso('Este interruptor ainda não comanda nenhuma luz ("comanda").'); atualizarUI(); } break;
     case 'passo': if (p) { p[b.dataset.k] = Math.round((num(p[b.dataset.k], 0) + (+b.dataset.d) * (ev.shiftKey ? 5 : 1)) * 10) / 10; aposEdicao(com); } break;
     case 'rem-campo': if (p) { delete p[b.dataset.k]; aposEdicao(com); } break;
     case 'add-campo': { const k = $('#novoK').value.trim(), v = $('#novoV').value.trim(); if (!p || !k) break; let val = v; try { val = JSON.parse(v); } catch (e) { /* texto */ } p[k] = val; aposEdicao(com); break; }
@@ -1425,10 +1441,10 @@ async function iniciar() {
   try { const r = await fetch('api/estado', { cache: 'no-store' }); if (r.ok) { const j = await r.json(); P.servidor = !!j.edicao; } } catch (e) { P.servidor = false; }
   for (const c of casa.comodos) resolverSala(c.id);
   construirCasca(); construirEsquadrias(); construirBlocos();
-  caminhada=criarCaminhada({THREE,P,raiz,camera,tela,U,pedir,acionar,onLocal:id=>{if(id&&id!==E.foco){E.foco=id;$('#tLocal').textContent=P.malha.porId[id].nome+' · caminhada';}},onAviso:aviso,onInteragir:interagirWalk});
+  caminhada=criarCaminhada({THREE,P,raiz,camera,tela,U,pedir,acionar,onLocal:id=>{salaWalk=id;if(id&&id!==E.foco){E.foco=id;$('#tLocal').textContent=P.malha.porId[id].nome+' · caminhada';}if(caminhada?.ativo){salaLuzes=id||'cozinha';chaveZona='';aplicarLuzes();}},onAviso:aviso,onInteragir:interagirWalk});
   estudoSolar=criarEstudoSolar({cena,sol,hemi,renderer,config:casa.estudoSolar,limites:()=>{const c=cantosTerreno();return c?{x0:Math.min(...c.map(p=>p[0])),x1:Math.max(...c.map(p=>p[0])),z0:Math.min(...c.map(p=>p[1])),z1:Math.max(...c.map(p=>p[1]))}:limites();},pedir,invalidar:()=>{sombraSuja=true;},atualizar:(modo)=>{if(modo===true){E.noite=false;E.telhado=true;if(E.foco)focar(null);else{atualizarVisibilidade();refazerRotulos();atualizarUI();}}else if(modo===false){enquadrar();aplicarLuzes();atualizarUI();}else aplicarLuzes();}});
   P.problemas = conferir();
-  luzNatural=criarLuzNatural({P,raiz,scene:cena,cantos:cantosTerreno,pedir,onClock:aplicarLuzes,ligada:luzLigada,onOpen:()=>{if(!estudoSolar.ativo)estudoSolar.toggle(); $('#pSolar').hidden=true; E.telhado=false; E.paredes='auto'; focar(null,{vista:'cima'});},onClose:()=>{if(estudoSolar.ativo)$('#pSolar').hidden=false;aplicarLuzes();}});
+  luzNatural=criarLuzNatural({P,raiz,scene:cena,cantos:cantosTerreno,pedir,onClock:aplicarLuzes,ligada:luzLigada,comandar:(id,on)=>alternarLuz(id,on),onOpen:()=>{if(!estudoSolar.ativo)estudoSolar.toggle(); $('#pSolar').hidden=true; E.telhado=false; E.paredes='auto'; focar(null,{vista:'cima'});},onClose:()=>{if(estudoSolar.ativo)$('#pSolar').hidden=false;aplicarLuzes();}});
   $('#lista-materiais').innerHTML = Object.keys(defsMat).map(k => `<option value="${UI.esc(k)}">`).join('');
   redimensionar();
   const [c, v] = location.hash.slice(1).split('/');

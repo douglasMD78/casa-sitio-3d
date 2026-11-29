@@ -106,6 +106,7 @@ export class Montagem {
       l = new THREE.PointLight(cor, 0, 0, 2);
       l.position.set(o.x, o.y, o.z);
     }
+    if(o.sombra&&l.isSpotLight){l.castShadow=true;l.shadow.mapSize.set(512,512);l.shadow.camera.near=.04;l.shadow.camera.far=7;l.shadow.bias=-.0005;l.shadow.normalBias=.025;l.shadow.radius=2;}
     this.g.add(l);
     this.raiz.luzes.push({ luz: l, base, emissivos: o.emissivos || [] });
     return l;

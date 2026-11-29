@@ -195,3 +195,10 @@ body.primeira-pessoa #pCenasCoz{z-index:48;top:76px;bottom:auto;max-height:calc(
 
 /* V37: evita animações de layout e filtros caros no menu durante navegação. */
 #topo,#menuFerramentas,#lista,#ficha,.flutuante{backdrop-filter:none;-webkit-backdrop-filter:none}#topo,.menu-ferramentas,#lista{transition:none} .menu-grade button:active,.barra-menu button:active{filter:none}
+
+/* V38 · acesso direto ao ambiente e à luz, ferramentas avançadas recolhidas */
+.menu-sub,.luz-extra{border:1px solid var(--linha);border-radius:10px;margin:8px 0;padding:8px}.menu-sub summary,.luz-extra summary{cursor:pointer;font-weight:650;font-size:13px;padding:7px 4px}.menu-sub .menu-grade,.luz-extra .grade{margin-top:6px}
+#pCenasCoz{width:min(370px,calc(100vw - 20px));padding:12px}#pCenasCoz .menu-heading{position:static}.luz-room{display:grid;gap:5px;font-size:12px;color:var(--suave)}.luz-room select{width:100%;min-height:44px;border:1px solid var(--linha);border-radius:9px;font-size:16px;padding:6px;background:white;color:#26352d}
+.luz-main{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}.luz-main button,.luz-dia,.luz-control-row button{min-height:44px;border:1px solid var(--linha);border-radius:9px;padding:7px 10px;font-size:13px;background:#f2f5f1;color:#25352d}.luz-control-row{display:flex;gap:6px;margin:6px 0}.luz-control-row .luz-control{flex:1;display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left}.luz-control b{font-size:11px;white-space:nowrap}.luz-control-row button.ativo{background:#286450;color:#fff}.luz-dia{width:100%}#hudWalk .walk-light{background:#285f50}
+@media(max-width:900px){.barra-menu{grid-template-columns:repeat(5,minmax(0,1fr))}.barra-menu button{font-size:11px}#pCenasCoz{width:auto}body.primeira-pessoa #pCenasCoz{top:max(68px,env(safe-area-inset-top));bottom:auto;left:8px;right:8px;max-height:calc(100dvh - 245px);width:auto;overflow:auto}}
+@media(max-height:480px){body.primeira-pessoa #pCenasCoz{top:8px;bottom:8px;left:25%;right:auto;width:50%;max-height:none}}
