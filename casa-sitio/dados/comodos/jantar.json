@@ -40,8 +40,8 @@
       "modulos": 2,
       "amperagem": 10,
       "uso": "aspirador e uso geral do jantar no trecho próximo à cozinha",
-      "status": "a-confirmar",
-      "obs": "Eixo z50cm a partir dos fundos da sala de jantar (limite com cozinha), h30cm do piso acabado. Fica antes da abertura V4 do corredor, que começa em z100cm do jantar. Conferir espaço de instalação e acabamento no trecho livre de 100cm. Revisão: INCOMPATIBILIDADE com a porta V4 de correr para os fundos; ponto fica na área de estacionamento/curso da folha. Posição não aprovada, revisar ou realocar no projeto elétrico; não instalar aqui."
+      "status": "proposta",
+      "obs": "Eixo z50cm a partir dos fundos da sala de jantar (limite com cozinha), h30cm do piso acabado. Fica antes da abertura V4 do corredor, que começa em z100cm do jantar. Conferir espaço de instalação e acabamento no trecho livre de 100cm. Revisão: INCOMPATIBILIDADE com a porta V4 de correr para os fundos; ponto fica na área de estacionamento/curso da folha. Posição não aprovada, revisar ou realocar no projeto elétrico; não instalar aqui. Rev23: no teste atual de porta V4 pelo lado interno do corredor, a folha não passa por esta tomada; incompatibilidade anterior suspensa enquanto o teste estiver ativo. Posição e instalação elétrica permanecem a validar."
     },
     {
       "id": "JAN-TUG-GERAL-02",
