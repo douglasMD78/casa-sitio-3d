@@ -10,7 +10,7 @@ import { Materiais } from './materiais.js';
 import { Montagem, Lote, faceY, fundir } from './montagem.js';
 import { malhaCasa, facesParedes, aberturasDaSala } from './paredes.js';
 import { matrizAbertura, construirAbertura } from './esquadrias.js?v=sanefa20';
-import { TIPOS, tipoDe, materialPrincipal } from './catalogo.js?v=interacoes28';
+import { TIPOS, tipoDe, materialPrincipal } from './catalogo.js?v=interacoes28b';
 import { validar } from './validar.js';
 import * as UI from './ui.js?v=interacoes28';
 import { criarEstudoSolar } from './estudo-solar.js?v=1';
@@ -18,7 +18,7 @@ import { criarLuzNatural } from './luz-natural.js?v=3';
 import { lerJSONTolerante, higienizar, combinar, pareceArquivoInteiro, vocabularioDe } from './protecao.js';
 
 import { conjunto, chaveDivisoria, ocultarDivisoria, limitesProximos } from './vistas.js?v=27';
-import { criarCaminhada } from './caminhada.js?v=28';
+import { criarCaminhada } from './caminhada.js?v=28b';
 const $ = s => document.querySelector(s);
 let caminhada=null,voltaCaminhada=null,alvoWalk=null;
 let estudoSolar=null,luzNatural=null;
@@ -702,7 +702,7 @@ function interagirWalk(){
  const alvos=E.ids.flatMap(id=>(P.detalhe[id]?.pecas||[]).filter(g=>g.visible));alvos.push(...P.aberturas.filter(a=>a.g.visible).map(a=>a.g));
  const walls=[];G.altas.traverseVisible(o=>{if(o.isMesh)walls.push(o);});const limite=ray.intersectObjects(walls,false)[0]?.distance??Infinity;
  for(const hit of ray.intersectObjects(alvos,true)){if(hit.distance>limite+.02)break;let vis=true;for(let o=hit.object;o;o=o.parent)if(!o.visible){vis=false;break;}if(!vis)continue;let g=hit.object;while(g&&!g.userData.peca&&!g.userData.abertura)g=g.parent;
-  if(g&&pertoWalk(g)&&comandosWalk(g).length){painelWalk(g);return;}
+  if(g&&pertoWalk(g)&&comandosWalk(g).length){painelWalk(g);return;}if(g)break;
  }
  aviso('Aproxime-se e mire no objeto, ou toque nele.');
 }

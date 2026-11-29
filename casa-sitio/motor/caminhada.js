@@ -62,6 +62,6 @@ export function criarCaminhada({THREE,P,raiz,camera,tela,U,pedir,acionar,onLocal
  const n=Math.hypot(f,l)||1,speed=keys.has('rapido')?205:120,dx=(Math.sin(yaw)*f-Math.cos(yaw)*l)*speed*dt/n,dz=(Math.cos(yaw)*f+Math.sin(yaw)*l)*speed*dt/n;
  const steps=Math.max(1,Math.ceil(Math.hypot(dx,dz)/4));let moved=0;
  for(let i=0;i<steps;i++){if(livre(P,x+dx/steps,z,RAIO,0,altura)){x+=dx/steps;moved+=Math.abs(dx/steps);}if(livre(P,x,z+dz/steps,RAIO,0,altura)){z+=dz/steps;moved+=Math.abs(dz/steps);}}
- if(moved)passo+=moved*.055;[legs,lu.legs].forEach(arr=>arr.forEach((p,i)=>p.rotation.x=moved?Math.sin(passo+i*Math.PI)*.36:0));[arms,lu.arms].forEach(arr=>arr.forEach((p,i)=>p.rotation.x=moved?-Math.sin(passo+i*Math.PI)*.28:0));cam();if(keys.size)pedir();
+ if(moved)passo+=moved*.055;[legs,lu.legs].forEach(arr=>arr.forEach((p,i)=>p.rotation.x=moved?Math.sin(passo+i*Math.PI)*.36:0));[arms,lu.arms].forEach(arr=>arr.forEach((p,i)=>p.rotation.x=moved?-Math.sin(passo+i*Math.PI)*.28:0));cam();if(keys.size)pedir();else ultimo=0;
  }};
 }

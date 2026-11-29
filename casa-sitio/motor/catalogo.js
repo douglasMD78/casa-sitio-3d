@@ -848,7 +848,7 @@ reg('tv-comparador', {
       g.cx(t.w*0.37,t.w*0.63,t.h*0.3,t.h*0.7,0,1.3,'metal-preto',{sombra:false});
     }
     let ligada=false;const screens=grupos.map((g,i)=>{const t=telas[i],s=g.sub();s.cx(1,t.w-1,1,t.h-1,4.8,5,'#597e97',{sombra:false});return s;});
-    const power=M.acao('TV — tela','Ligar TV','Desligar TV',v=>{ligada=v>.5;screens.forEach(s=>s.g.visible=ligada);},false);power.rotuloFechado='Ligar TV';power.rotuloAberto='Desligar TV';
+    const power=M.acao('TV — tela',v=>{ligada=v>.5;screens.forEach(s=>s.g.visible=ligada);},false);power.rotuloFechado='Ligar TV';power.rotuloAberto='Desligar TV';
     let b1=!!p.tvBit1,b2=!!p.tvBit2,grande=!!p.tv98,elevada=!!p.tvElevada;
     const atualizar=()=>{
       const i=grande?4:(b1?1:0)+(b2?2:0);
