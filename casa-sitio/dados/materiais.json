@@ -256,5 +256,23 @@
   "suvinil-ouro-branco": {
     "cor": "#dad8d0",
     "rugosidade": 0.93
+  },
+  "inox-cuba-escovado": {
+    "cor": "#c5cbce",
+    "metal": 0.82,
+    "rugosidade": 0.29,
+    "descricao": "Inox acetinado ilustrativo da cuba"
+  },
+  "cromado-torneira": {
+    "cor": "#d5dadd",
+    "metal": 0.92,
+    "rugosidade": 0.16,
+    "descricao": "Cromado polido ilustrativo da torneira"
+  },
+  "agua-ilustrativa": {
+    "cor": "#b9e8ef",
+    "metal": 0,
+    "rugosidade": 0.12,
+    "opacidade": 0.4
   }
 }

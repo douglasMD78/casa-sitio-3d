@@ -74,6 +74,12 @@ export function fichaPeca({ p, r, sala, acoes, luz, problemas, editar, mats, fol
     h += `<h4>Inventário · trocar equipamento</h4><div class="novo"><select id="inventarioModelo" aria-label="Modelo de equipamento">${inventario.modelos.map(m => `<option value="${esc(m.id)}" ${p.modelo === m.modelo ? 'selected' : ''}>${esc(m.nome)}</option>`).join('')}</select><button data-acao="trocar-equipamento">Trocar</button></div>`;
     h += '<p class="obs">Um equipamento por posição. A troca preserva parede e local, atualiza as dimensões e permite abrir a porta ou tampa no 3D.</p>';
   }
+  if(!editar && p.cuba?.detalhada){
+    const c=p.cuba,t=c.torneira,re=c.rebaixoItaliano;
+    h+='<section style="border:1px solid #9aafbc;border-radius:10px;padding:10px;margin:10px 0"><h4>Pia · cuba e torneira</h4>';
+    h+=linhas([['Cuba (L × P × fundo)',cm(c.largura)+' × '+cm(c.profundidade)+' × '+cm(c.fundura)+' cm'],['Eixo da cuba / janela',cm(c.daEsquerda+c.largura/2)+' cm da esquerda'],['Cantos',cm(c.raioCantos)+' cm de raio'],['Rebaixo italiano',cm(re.largura)+' × '+cm(re.profundidade)+' cm; '+cm(re.desnivel)+' cm abaixo do tampo'],['Válvula cesto','Ø '+cm(c.ralo.diametro)+' cm'],['Torneira',esc(t.modelo)],['Fixação',esc(t.fixacao)],['Eixo da torneira',cm(t.eixoDaEsquerda)+' cm da esquerda; '+cm(t.eixoDosFundos)+' cm da parede dos fundos'],['Altura / alcance',cm(t.altura)+' / '+cm(t.alcance)+' cm'],['Giro de estudo',cm(t.giroGraus)+'°']]);
+    h+='<p class="obs">'+esc(c.obs)+'</p><p class="obs">'+esc(re.status)+'</p></section>';
+  }
   if(!editar && p.fornoEstudo?.modelos?.length===2){
     const f=p.fornoEstudo,selected=acoes.find(a=>a.rotulo==='Modelo A/B')?.alvo?1:0,m=f.modelos[selected],gap=f.corredorNominal-m.projecaoPorta,top=m.base+m.altura;
     h+='<section style="border:1px solid #9aafbc;border-radius:10px;padding:10px;margin:10px 0"><h4>Comparativo de fornos · '+esc(m.id+' — '+m.nome)+'</h4>';

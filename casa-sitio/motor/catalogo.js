@@ -8,6 +8,7 @@
 //   dimensoes  medidas padrão quando o dado não informa
 //   construir  desenha a peça no sistema local (ver montagem.js)
 import { num, clamp, semente, naPeca, pontaFinal } from './base.js';
+import * as THREE from 'three';
 
 export const TIPOS = {};
 const APELIDOS = { ilha: 'bancada', 'guarda-roupa': 'armario', torre: 'estante', balcao: 'bancada', aparador: 'armario', nicho: 'prateleiras' };
@@ -104,8 +105,69 @@ function corpo(M, p, B, o = {}) {
   if (mov.length) M.acao('Abrir portas e gavetas', v => mov.forEach(f => f(v)), !!p.aberto);
 }
 
+// Cuba detalhada de bancada, coordenadas em cm. Ativada exclusivamente por cuba.detalhada.
+// Contornos paramétricos: pedras, paredes curvas da cuba, fundo em declive e bica tubular.
+function cubaDetalhada(M,L,y0,y1,z0,z1,mat,c){
+  const w=c.largura,d=c.profundidade,x=naPeca(c,L,w),cx=x+w/2,za=z0+c.dosFundos,cz=za+d/2,r=c.raioCantos||3.5;
+  const re=c.rebaixoItaliano,rw=re.largura,rd=re.profundidade,rx=cx-rw/2,rz=z0+re.dosFundos,ry=y1-re.desnivel,rcz=rz+rd/2,mi=c.material||'inox',t=c.torneira,by=ry-c.fundura;
+  // Todos os anéis usam a mesma quantidade e ordem de vértices.
+  const loop=(x,z,w,d,r,y)=>{
+    r=Math.max(.02,Math.min(r,w/2,d/2));const pts=[];
+    for(let k=0;k<4;k++){const a=k*Math.PI/2,sx=k===0||k===3?1:-1,sz=k<2?1:-1;
+      for(let n=0;n<=8;n++){const ang=a+n*Math.PI/16;pts.push([x+sx*(w/2-r)+r*Math.cos(ang),y,z+sz*(d/2-r)+r*Math.sin(ang)]);}
+    }return pts;
+  };
+  // Normais voltadas para cima no plano e para dentro nas paredes da cuba.
+  function surface(g,rings,material){
+    const N=rings[0].length,verts=rings.flat(),idx=[];
+    for(let k=0;k<rings.length-1;k++)for(let i=0;i<N;i++){const j=(i+1)%N,a=k*N+i,b=k*N+j,c=(k+1)*N+j,d=(k+1)*N+i;idx.push(a,c,b,a,d,c);}
+    const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(verts.flat(),3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(verts.flatMap(p=>[p[0],p[2]]),2));geo.setIndex(idx);geo.computeVertexNormals();geo.userData.descartavel=true;
+    const mesh=new THREE.Mesh(geo,g.mat(material));mesh.castShadow=true;mesh.receiveShadow=true;g.g.add(mesh);
+  }
+  // Pedra sem tampa escondendo o buraco, com rebaixo italiano de estudo.
+  M.cx(0,rx,y0,y1,z0,z1,mat);M.cx(rx+rw,L,y0,y1,z0,z1,mat);
+  M.cx(rx,rx+rw,y0,y1,z0,rz,mat);M.cx(rx,rx+rw,y0,y1,rz+rd,z1,mat);
+  const outer=loop(cx,rcz,rw,rd,.02,ry),rim=loop(cx,cz,w,d,r,ry);
+  surface(M,[outer,rim],mat);
+  // Fechamento das bordas inferiores do rebaixo: placas sob a faixa de granito.
+  M.cx(rx,x,y0,ry,rz,rz+rd,mat);M.cx(x+w,rx+rw,y0,ry,rz,rz+rd,mat);
+  M.cx(x,x+w,y0,ry,rz,za,mat);M.cx(x,x+w,y0,ry,za+d,rz+rd,mat);
+  // Fino aro inox embutido, sem ressalto grande no granito.
+  surface(M,[rim,loop(cx,cz,w-.55,d-.55,r-.15,ry-.10)],mi);
+  const bottom=loop(cx,cz,w-5,d-5,r+1,by+.65);
+  surface(M,[loop(cx,cz,w-.55,d-.55,r-.15,ry-.10),loop(cx,cz,w-1.4,d-1.4,r,ry-2),loop(cx,cz,w-3.5,d-3.5,r+.7,by+2),bottom],mi);
+  const radius=(c.ralo?.diametro||9)/2;
+  const drain=bottom.map(([px,_,pz])=>{const a=Math.atan2(pz-cz,px-cx);return [cx+radius*Math.cos(a),by,cz+radius*Math.sin(a)];});
+  surface(M,[bottom,drain],mi);
+  // Ralo com flange, cesto perfurado e pega central; as perfurações são detalhes visuais.
+  M.cil(cx,cz,by-.45,.45,radius,mi,{seg:48});M.cil(cx,cz,by-.02,.12,radius-.65,'#353c40',{seg:40,sombra:false});
+  M.cil(cx,cz,by+.1,.18,radius-1,mi,{seg:40,sombra:false});
+  for(const [n,rr] of [[12,2.8],[7,1.45]])for(let i=0;i<n;i++){const a=i*2*Math.PI/n;M.cil(cx+rr*Math.cos(a),cz+rr*Math.sin(a),by+.28,.05,.27,'#30363a',{seg:10,sombra:false});}
+  M.cil(cx,cz,by+.28,.9,.6,'cromado-torneira',{seg:20});M.cilX(cx-1.1,2.2,by+1.0,cz,.35,'cromado-torneira',{seg:16});
+  // Bica nasce no granito horizontal atrás da cuba, nunca na parede.
+  if(!t||t===false)return;
+  const tx=t.eixoDaEsquerda,tz=z0+t.eixoDosFundos,chrome=t.material||'inox',reach=t.alcance,H=t.altura,R=reach/2,neck=H-R-1.25;
+  M.cil(tx,tz,y1,.45,t.diametroBase/2,chrome,{seg:40});
+  M.cil(tx,tz,y1+.45,7.8,1.95,chrome,{seg:40});
+  M.cil(tx,tz,y1+8.25,.45,1.85,chrome,{seg:40});
+  const sp=M.sub(tx,y1,tz),points=[new THREE.Vector3(0,8.2,0),new THREE.Vector3(0,neck-2,0)];
+  for(let i=0;i<=24;i++){const a=Math.PI-i*Math.PI/24;points.push(new THREE.Vector3(0,neck+R*Math.sin(a),R+R*Math.cos(a)));}
+  points.push(new THREE.Vector3(0,neck-2,reach));
+  const path=new THREE.CatmullRomCurve3(points),geo=new THREE.TubeGeometry(path,80,1.05,18,false);geo.userData.descartavel=true;
+  const pipe=new THREE.Mesh(geo,sp.mat(chrome));pipe.castShadow=true;pipe.receiveShadow=true;sp.g.add(pipe);
+  sp.cil(0,reach,neck-3.3,1.5,1.14,chrome,{seg:32});sp.cil(0,reach,neck-3.45,.16,.83,'#434b50',{seg:24,sombra:false});
+  // Cartucho lateral e manípulo monocomando, abre e fecha visualmente.
+  M.cilX(tx+1.3,2.5,y1+5.2,tz,1.55,chrome,{seg:32});
+  const lever=M.sub(tx+3.8,y1+5.2,tz);lever.cilX(-.1,1.05,0,0,1.4,chrome,{seg:28});lever.cil(.6,0,0,7,.55,chrome,{seg:20});lever.esfera(.6,7,0,.55,chrome);
+  const jet=sp.sub(0,0,reach);jet.cil(0,0,by-y1+.6,neck-3.5-(by-y1+.6),.32,'agua-ilustrativa',{seg:12,sombra:false});
+  const action=(rot,off,on,fn)=>{const a=M.acao(rot,fn,false);a.rotuloFechado=off;a.rotuloAberto=on;};
+  action('Torneira — vazão','Abrir torneira','Fechar torneira',v=>{lever.g.rotation.z=-v*.65;jet.g.visible=v>.08;jet.g.scale.x=jet.g.scale.z=Math.max(.12,v);});
+  action('Torneira — giro','Girar bica 30°','Centralizar bica',v=>{sp.g.rotation.y=v*(t.giroGraus||30)*Math.PI/180;});
+}
+
 // Tampo com recorte de cuba.
 function tampo(M, L, y0, y1, z0, z1, mat, cuba) {
+  if(cuba?.detalhada){cubaDetalhada(M,L,y0,y1,z0,z1,mat,cuba);return;}
   if (!cuba) { M.cx(0, L, y0, y1, z0, z1, mat); return; }
   const w = num(cuba.largura, 50), d = num(cuba.profundidade, 40), x = clamp(naPeca(cuba, L, w), 2, L - w - 2), za = z0 + Math.max(6, (z1 - z0 - d) / 2 + 2), zb = za + d;
   M.cx(0, x, y0, y1, z0, z1, mat); M.cx(x + w, L, y0, y1, z0, z1, mat); M.cx(x, x + w, y0, y1, z0, za, mat); M.cx(x, x + w, y0, y1, zb, z1, mat);
