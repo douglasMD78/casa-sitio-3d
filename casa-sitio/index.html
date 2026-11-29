@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Casa do Sítio — maquete</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%232f6f5e%27/%3E%3Cpath d=%27M6 17 16 8l10 9v8H6z%27 fill=%27%23fff%27/%3E%3C/svg%3E">
-<link rel="stylesheet" href="motor/estilo.css?v=iluminacao2">
+<link rel="stylesheet" href="motor/estilo.css?v=primeira29">
 <script type="importmap">{ "imports": { "three": "./vendor/three/three.min.js", "three/addons/": "./vendor/three/addons/" } }</script>
 </head>
 <body>
@@ -15,25 +15,31 @@
   <canvas id="tela" aria-label="Maquete 3D da casa. Arraste para girar."></canvas>
   <div id="rotulos" aria-hidden="true"></div><div id="miraRegua" hidden aria-hidden="true" style="position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:48;color:#e55225;font:bold 32px/1 sans-serif;text-shadow:0 0 3px white">+</div>
   <div id="etiquetaRegua" hidden style="position:fixed;pointer-events:none;z-index:49;transform:translate(-50%,-120%);background:#a63816;color:white;padding:4px 8px;border-radius:5px;font-weight:bold;white-space:nowrap"></div>
-  <div id="hudWalk" hidden style="position:fixed;z-index:45;bottom:14px;left:50%;transform:translateX(-50%);max-width:94vw;padding:9px 12px;border-radius:12px;background:rgba(27,37,35,.92);color:#fff;text-align:center;touch-action:none;box-shadow:0 3px 16px #0004">
-    <strong id="walkLocal">Caminhada</strong><small style="display:block;margin:4px 0">WASD / setas · arraste para olhar · E: interagir · F: porta · Esc: sair</small>
-    <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:5px">
-      <button data-walk="frente">↑ Frente</button><button data-walk="tras">↓ Trás</button><button data-walk="esquerda">←</button><button data-walk="direita">→</button><button data-walk="giraE">↶</button><button data-walk="giraD">↷</button><button data-walk="cima">Olhar ↑</button><button data-walk="baixo">Olhar ↓</button><button data-walk="avatar">Luiza · 1,57 m</button><button data-walk="interagir">Interagir</button><button data-walk="porta">Porta</button><button data-walk="olhos">Olhos</button><button data-acao="walk">Sair</button>
+  <div id="hudWalk" hidden aria-label="Navegação em primeira pessoa">
+    <div class="walk-top">
+      <div class="walk-title"><small>VISITA À CASA</small><strong id="walkLocal">Caminhada</strong></div>
+      <button data-acao="walk" class="walk-exit" aria-label="Voltar à maquete">Sair ×</button>
     </div>
+    <div class="walk-cross" aria-hidden="true"></div>
+    <div class="walk-joy" id="walkJoy" aria-label="Joystick de movimento"><div id="walkKnob"></div><span class="joy-n">↑</span><span class="joy-s">↓</span><span class="joy-w">←</span><span class="joy-e">→</span></div>
+    <div class="walk-actions"><button data-walk="interagir" class="walk-primary">Interagir</button><button data-walk="porta">Porta</button><button data-walk="nivel">Nivelar olhar</button></div>
+    <div class="walk-options"><label for="walkDestino">Ir para</label><select id="walkDestino" aria-label="Ir para cômodo"></select><button data-walk="altura">Luiza · 1,57 m</button></div>
+    <div class="walk-help">Arraste a cena para olhar · WASD / setas · E interagir · F porta · Esc sair</div>
   </div>
-  <div id="walkAcoes" hidden style="position:fixed;z-index:46;bottom:145px;left:50%;transform:translateX(-50%);width:min(570px,92vw);padding:12px;border-radius:12px;background:#f7f7f2;color:#202925;box-shadow:0 3px 16px #0005"></div>
+  <div id="walkAcoes" hidden role="region" aria-label="Controles do objeto"></div>
   <div id="sonda" hidden></div>
   <div id="sondaFixa" class="painel" hidden></div>
 
   <header id="topo">
     <button class="so-celular" data-acao="menu" aria-label="Lista de cômodos">Cômodos</button>
     <div class="titulo"><small id="tProjeto">Carregando…</small><strong id="tLocal">Casa inteira</strong></div>
+    <button class="so-celular" id="btFerramentas" data-acao="ferramentas-mobile" aria-expanded="false" aria-label="Mais ferramentas">Ferramentas ☰</button>
     <nav class="acoes" aria-label="Ferramentas">
       <button id="btCasa" data-acao="casa">Casa</button>
       <button data-acao="cima">De cima</button>
       <button data-acao="recentrar">Recentrar</button>
       <button data-acao="girar-vista" title="Girar a maquete 90 graus">Girar 90°</button>
-      <button id="btWalk" data-acao="walk" title="Navegação em terceira pessoa, avatar de 1,75 m">Caminhar</button>
+      <button id="btWalk" data-acao="walk" title="Visitar a casa na altura dos olhos">Caminhar</button>
       <button id="btVistaServico" data-acao="vista-servico" hidden title="Alternar vista integrada, ampla e isolada">Vista: integrada</button>
       <button id="btCorteServico" data-acao="corte-servico" hidden aria-pressed="false" title="Ocultar a divisória do conjunto em foco para inspeção visual">Cortar divisória</button>
       <button id="btTelhado" data-acao="telhado" aria-pressed="false">Telhado</button>
@@ -142,6 +148,6 @@
   <datalist id="lista-campos"><option value="daEsquerda"><option value="daDireita"><option value="dosFundos"><option value="daFrente"><option value="doPiso"><option value="afastamento"><option value="largura"><option value="profundidade"><option value="altura"><option value="material"><option value="status"><option value="obs"><option value="nome"></datalist>
 </div>
 <noscript>Esta maquete precisa de JavaScript.</noscript>
-<script type="module" src="motor/app.js?v=interacoes28b"></script>
+<script type="module" src="motor/app.js?v=primeira29"></script>
 </body>
 </html>

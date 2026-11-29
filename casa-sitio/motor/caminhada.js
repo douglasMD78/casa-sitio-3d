@@ -1,4 +1,3 @@
-import { criarAvatarLu } from './avatar.js?v=28';
 // Caminhada: medidas em cm, corpo de 175 cm, colisões aproximadas.
 export const ALTURA=175,RAIO=18;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -23,45 +22,62 @@ export function nascimento(P,id,altura=ALTURA){
  pts.sort((a,b)=>Math.hypot(a.x-cx,a.z-cz)-Math.hypot(b.x-cx,b.z-cz));
  return pts.find(p=>livre(P,p.x,p.z,RAIO,0,altura))||null;
 }
-export function criarCaminhada({THREE,P,raiz,camera,tela,U,pedir,acionar,onLocal,onAviso,onInteragir}){
- const g=new THREE.Group();g.name='Avatar 175 cm';raiz.add(g);g.visible=false;
- const mats=[0x536b65,0x303b44,0xb68b70,0x292b2b].map(color=>new THREE.MeshStandardMaterial({color,roughness:.82}));
- function mesh(geo,mat,x,y,z,parent=g){const m=new THREE.Mesh(geo,mats[mat]);m.position.set(x,y,z);parent.add(m);return m;}
- const torso=mesh(new THREE.CylinderGeometry(20,16,49,16),0,0,117,0);torso.scale.z=.62;
- mesh(new THREE.CylinderGeometry(5.5,6,8,12),2,0,145,0);
- mesh(new THREE.SphereGeometry(1,20,16),2,0,162,0).scale.set(10,13,10);
- const legs=[],arms=[];
- for(const s of [-1,1]){const leg=new THREE.Group();leg.position.set(s*9,92,0);g.add(leg);mesh(new THREE.CylinderGeometry(8,5.5,84,12),1,0,-42,0,leg);mesh(new THREE.BoxGeometry(13,8,23),3,0,-88,4,leg);legs.push(leg);
- const arm=new THREE.Group();arm.position.set(s*22,136,0);g.add(arm);mesh(new THREE.CylinderGeometry(5.5,4.2,48,12),0,0,-24,0,arm);mesh(new THREE.SphereGeometry(4.5,12,8),2,0,-51,0,arm);arms.push(arm);}
- const original=new THREE.Group();for(const o of [...g.children])original.add(o);g.add(original);const lu=criarAvatarLu(THREE,g);
- const keys=new Set(),hud=document.querySelector('#hudWalk'),local=document.querySelector('#walkLocal');let ativo=false,x=0,z=0,yaw=0,pitch=0,ultimo=0,passo=0,drag=null,olhos=false,salaAtual=null,avatar='luiza',altura=157;
+// Primeira pessoa: nenhum avatar ou textura corporal é criado.
+export function eixoJoystick(dx,dy,r=42){
+ const len=Math.hypot(dx,dy),f=Math.min(1,len/r),mag=f<.12?0:(f-.12)/.88;
+ return {x:len?dx/len*mag:0,y:len?dy/len*mag:0,px:len?dx/len*Math.min(len,r):0,py:len?dy/len*Math.min(len,r):0};
+}
+export function deslocamento(yaw,f,l,speed,dt){
+ const n=Math.max(1,Math.hypot(f,l));return {dx:(Math.sin(yaw)*f-Math.cos(yaw)*l)*speed*dt/n,dz:(Math.cos(yaw)*f+Math.sin(yaw)*l)*speed*dt/n};
+}
+export function criarCaminhada({THREE,P,camera,tela,U,pedir,acionar,onLocal,onAviso,onInteragir}){
+ const keys=new Set(),hud=document.querySelector('#hudWalk'),local=document.querySelector('#walkLocal'),joy=document.querySelector('#walkJoy'),knob=document.querySelector('#walkKnob'),altBtn=hud.querySelector('[data-walk=altura]'),locSel=document.querySelector('#walkDestino');
+ let ativo=false,x=0,z=0,yaw=0,pitch=0,ultimo=0,drag=null,jid=null,jx=0,jy=0,altura=157,salaAtual=null;
  const map={w:'frente',arrowup:'frente',s:'tras',arrowdown:'tras',a:'esquerda',arrowleft:'esquerda',d:'direita',arrowright:'direita',q:'giraE',r:'giraD',e:'interagir',f:'porta',pageup:'cima',pagedown:'baixo',shift:'rapido'};
- function porta(){let melhor=null,dist=135;for(const ab of P.aberturas||[]){if(ab.a.tipo!=='porta'||!ab.g.userData.acoes?.length)continue;const r=ab.r,d=Math.hypot(x-(r.x0+r.x1)/2,z-(r.z0+r.z1)/2);if(d<dist){dist=d;melhor=ab;}}if(melhor){acionar(melhor.g.userData.acoes[0]);onAviso(melhor.a.nome||melhor.a.id);}else onAviso('Aproxime-se de uma porta.');}
- const campo=e=>/INPUT|TEXTAREA|SELECT/.test(e.target?.tagName)||e.target?.isContentEditable;
- window.addEventListener('keydown',e=>{if(!ativo||campo(e)||e.ctrlKey||e.metaKey||e.altKey)return;const k=map[e.key.toLowerCase()];if(!k)return;e.preventDefault();if(k==='porta'||k==='interagir'){if(!e.repeat)(k==='porta'?porta():onInteragir());return;}keys.add(k);pedir();});
- window.addEventListener('keyup',e=>keys.delete(map[e.key.toLowerCase()]));
- window.addEventListener('blur',()=>{keys.clear();drag=null;});document.addEventListener('visibilitychange',()=>{if(document.hidden){keys.clear();drag=null;}});
- tela.addEventListener('pointerdown',e=>{if(!ativo||e.button!==0)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY};try{tela.setPointerCapture(e.pointerId);}catch{}});
- tela.addEventListener('pointermove',e=>{if(!ativo||drag?.id!==e.pointerId)return;yaw-=(e.clientX-drag.x)*.005;pitch=clamp(pitch-(e.clientY-drag.y)*.005,-1.22,1.22);drag.x=e.clientX;drag.y=e.clientY;pedir();});
- for(const n of ['pointerup','pointercancel','lostpointercapture'])tela.addEventListener(n,()=>drag=null);
- for(const b of hud.querySelectorAll('[data-walk]')){const k=b.dataset.walk;if(k==='porta'||k==='olhos'||k==='interagir'||k==='avatar'){b.addEventListener('click',()=>{if(k==='porta')porta();else if(k==='interagir')onInteragir();else if(k==='avatar'){const novo=avatar==='luiza'?'douglas':'luiza',alt=novo==='luiza'?157:175;if(!livre(P,x,z,RAIO,0,alt)){onAviso('Sem espaço para trocar de avatar aqui.');return;}avatar=novo;altura=alt;b.textContent=avatar==='luiza'?'Luiza · 1,57 m':'Douglas · 1,75 m';pedir();}else{olhos=!olhos;b.textContent=olhos?'3ª pessoa':'Olhos';pedir();}});continue;}
- b.addEventListener('pointerdown',e=>{e.preventDefault();keys.add(k);b.setPointerCapture(e.pointerId);pedir();});for(const n of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(n,()=>keys.delete(k));}
- function cam(){
-  const dx=Math.sin(yaw),dz=Math.cos(yaw);let rec=olhos?0:145;const ey=altura-12,camY=altura+9;
-  for(let t=8;t<=rec;t+=8)if(!livre(P,x-dx*t,z-dz*t,8,camY-18,camY+9)){rec=t-8;break;}
-  const first=olhos||rec<42;g.visible=ativo&&!first;original.visible=avatar==='douglas';lu.g.visible=avatar==='luiza';
-  camera.position.set((x-dx*(first?0:rec))*U,(first?ey:camY)*U,(z-dz*(first?0:rec))*U);
-  const cp=Math.cos(pitch),dir=new THREE.Vector3(dx*cp,Math.sin(pitch),dz*cp);
-  camera.lookAt(camera.position.clone().add(dir));camera.updateMatrixWorld(true);g.position.set(x,0,z);g.rotation.y=yaw;
-  const s=P.malha.salas.find(s=>x>=s.x0&&x<=s.x1&&z>=s.z0&&z<=s.z1);
-  if((s?.id||null)!==salaAtual){salaAtual=s?.id||null;local.textContent=s?.nome||'Área externa';onLocal(salaAtual);}
+ function porta(){
+  let melhor=null,dist=135;for(const ab of P.aberturas||[]){if(ab.a.tipo!=='porta'||!ab.g.userData.acoes?.length)continue;
+   const r=ab.r,d=Math.hypot(x-(r.x0+r.x1)/2,z-(r.z0+r.z1)/2);if(d<dist){dist=d;melhor=ab;}}
+  if(melhor){acionar(melhor.g.userData.acoes[0]);onAviso(melhor.a.nome||melhor.a.id);}else onAviso('Aproxime-se de uma porta.');
  }
- return {get ativo(){return ativo;},get pos(){return {x,z,altura};},start(id){const p=nascimento(P,id,altura);if(!p){onAviso('Sem espaço livre para iniciar neste cômodo.');return false;}x=p.x;z=p.z;yaw=0;pitch=0;ultimo=0;passo=0;olhos=false;salaAtual=null;hud.querySelector('[data-walk=olhos]').textContent='Olhos';keys.clear();ativo=true;hud.hidden=false;cam();pedir();return true;},stop(){ativo=false;keys.clear();drag=null;g.visible=false;hud.hidden=true;ultimo=0;},tick(t){if(!ativo)return;const dt=ultimo?Math.min(.05,(t-ultimo)/1000):.016;ultimo=t;
- const f=+keys.has('frente')-+keys.has('tras'),l=+keys.has('direita')-+keys.has('esquerda');
- yaw+=(+keys.has('giraE')-+keys.has('giraD'))*1.65*dt;pitch=clamp(pitch+(+keys.has('cima')-+keys.has('baixo'))*dt,-1.22,1.22);
- const n=Math.hypot(f,l)||1,speed=keys.has('rapido')?205:120,dx=(Math.sin(yaw)*f-Math.cos(yaw)*l)*speed*dt/n,dz=(Math.cos(yaw)*f+Math.sin(yaw)*l)*speed*dt/n;
- const steps=Math.max(1,Math.ceil(Math.hypot(dx,dz)/4));let moved=0;
- for(let i=0;i<steps;i++){if(livre(P,x+dx/steps,z,RAIO,0,altura)){x+=dx/steps;moved+=Math.abs(dx/steps);}if(livre(P,x,z+dz/steps,RAIO,0,altura)){z+=dz/steps;moved+=Math.abs(dz/steps);}}
- if(moved)passo+=moved*.055;[legs,lu.legs].forEach(arr=>arr.forEach((p,i)=>p.rotation.x=moved?Math.sin(passo+i*Math.PI)*.36:0));[arms,lu.arms].forEach(arr=>arr.forEach((p,i)=>p.rotation.x=moved?-Math.sin(passo+i*Math.PI)*.28:0));cam();if(keys.size)pedir();else ultimo=0;
- }};
+ const campo=e=>/INPUT|TEXTAREA|SELECT/.test(e.target?.tagName)||e.target?.isContentEditable;
+ function zerar(){keys.clear();drag=null;jid=null;jx=jy=0;knob.style.transform='translate(-50%,-50%)';ultimo=0;}
+ window.addEventListener('keydown',e=>{if(!ativo||campo(e)||e.ctrlKey||e.metaKey||e.altKey)return;const k=map[e.key.toLowerCase()];if(!k)return;e.preventDefault();if(k==='porta'||k==='interagir'){if(!e.repeat)(k==='porta'?porta():onInteragir());return;}keys.add(k);pedir();});
+ window.addEventListener('keyup',e=>{keys.delete(map[e.key.toLowerCase()]);});
+ window.addEventListener('blur',zerar);document.addEventListener('visibilitychange',()=>{if(document.hidden)zerar();});
+ function joyMove(e){const r=joy.getBoundingClientRect(),j=eixoJoystick(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2,r.width*.33);jx=j.x;jy=j.y;knob.style.transform='translate(calc(-50% + '+j.px+'px),calc(-50% + '+j.py+'px))';pedir();}
+ joy.addEventListener('pointerdown',e=>{if(!ativo||jid!==null)return;e.preventDefault();jid=e.pointerId;joy.setPointerCapture(jid);joyMove(e);});
+ joy.addEventListener('pointermove',e=>{if(e.pointerId===jid)joyMove(e);});
+ for(const n of ['pointerup','pointercancel','lostpointercapture'])joy.addEventListener(n,e=>{if(e.pointerId!==jid)return;jid=null;jx=jy=0;knob.style.transform='translate(-50%,-50%)';pedir();});
+ // Um dedo no joystick e outro na cena: controles independentes.
+ tela.addEventListener('pointerdown',e=>{if(!ativo||drag||e.button!==0)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY};try{tela.setPointerCapture(e.pointerId);}catch{}});
+ tela.addEventListener('pointermove',e=>{if(!ativo||drag?.id!==e.pointerId)return;
+  const sens=e.pointerType==='touch'?.006:.0045;yaw-=(e.clientX-drag.x)*sens;pitch=clamp(pitch-(e.clientY-drag.y)*sens,-1.50,1.50);drag.x=e.clientX;drag.y=e.clientY;pedir();});
+ for(const n of ['pointerup','pointercancel','lostpointercapture'])tela.addEventListener(n,e=>{if(drag?.id===e.pointerId)drag=null;});
+ for(const b of hud.querySelectorAll('[data-walk]')){
+  b.addEventListener('click',()=>{if(!ativo)return;const k=b.dataset.walk;
+   if(k==='porta')porta();else if(k==='interagir')onInteragir();else if(k==='nivel'){pitch=0;pedir();}
+   else if(k==='altura'){const alt=altura===157?175:157;if(!livre(P,x,z,RAIO,0,alt)){onAviso('Sem espaço livre para essa altura.');return;}altura=alt;atualizaAltura();pedir();}
+  });
+ }
+ function atualizaAltura(){altBtn.textContent=altura===157?'Luiza · 1,57 m':'Douglas · 1,75 m';}
+ function cam(){
+  camera.position.set(x*U,(altura-12)*U,z*U);
+  const cp=Math.cos(pitch),dir=new THREE.Vector3(Math.sin(yaw)*cp,Math.sin(pitch),Math.cos(yaw)*cp);
+  camera.lookAt(camera.position.clone().add(dir));camera.updateMatrixWorld(true);
+  const s=P.malha.salas.find(s=>x>=s.x0&&x<=s.x1&&z>=s.z0&&z<=s.z1);
+  if((s?.id||null)!==salaAtual){salaAtual=s?.id||null;local.textContent=s?.nome||'Área externa';if(s)locSel.value=s.id;onLocal(salaAtual);}
+ }
+ function ir(id){const p=nascimento(P,id,altura);if(!p){onAviso('Sem espaço livre para iniciar neste cômodo.');return false;}zerar();x=p.x;z=p.z;pitch=0;yaw=0;salaAtual=null;cam();pedir();return true;}
+ locSel.addEventListener('change',()=>{if(ativo&&!ir(locSel.value)&&salaAtual)locSel.value=salaAtual;});
+ return {get ativo(){return ativo;},get pos(){return {x,z,altura};},
+  start(id){locSel.replaceChildren(...P.malha.salas.map(s=>{const o=document.createElement('option');o.value=s.id;o.textContent=s.nome;return o;}));
+   if(!ir(id))return false;ativo=true;hud.hidden=false;document.body.classList.add('primeira-pessoa');atualizaAltura();pedir();return true;},
+  stop(){ativo=false;zerar();hud.hidden=true;document.body.classList.remove('primeira-pessoa');},
+  tick(t){if(!ativo)return;const dt=ultimo?Math.min(.05,(t-ultimo)/1000):.016;ultimo=t;
+   const f=clamp(+keys.has('frente')-+keys.has('tras')-jy,-1,1),l=clamp(+keys.has('direita')-+keys.has('esquerda')+jx,-1,1);
+   yaw+=(+keys.has('giraE')-+keys.has('giraD'))*1.65*dt;pitch=clamp(pitch+(+keys.has('cima')-+keys.has('baixo'))*dt,-1.50,1.50);
+   const {dx,dz}=deslocamento(yaw,f,l,keys.has('rapido')?205:120,dt),steps=Math.max(1,Math.ceil(Math.hypot(dx,dz)/3));
+   for(let i=0;i<steps;i++){if(livre(P,x+dx/steps,z,RAIO,0,altura))x+=dx/steps;if(livre(P,x,z+dz/steps,RAIO,0,altura))z+=dz/steps;}
+   cam();if(keys.size||Math.abs(jx)+Math.abs(jy)>.001)pedir();else ultimo=0;
+  }};
 }

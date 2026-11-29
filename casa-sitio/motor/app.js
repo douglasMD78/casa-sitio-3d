@@ -18,7 +18,7 @@ import { criarLuzNatural } from './luz-natural.js?v=3';
 import { lerJSONTolerante, higienizar, combinar, pareceArquivoInteiro, vocabularioDe } from './protecao.js';
 
 import { conjunto, chaveDivisoria, ocultarDivisoria, limitesProximos } from './vistas.js?v=27';
-import { criarCaminhada } from './caminhada.js?v=28b';
+import { criarCaminhada } from './caminhada.js?v=29';
 const $ = s => document.querySelector(s);
 let caminhada=null,voltaCaminhada=null,alvoWalk=null;
 let estudoSolar=null,luzNatural=null;
@@ -95,6 +95,7 @@ let livre = { fw: 1, fh: 1 };
 function margens() {
   const W = tela.clientWidth || 1, H = tela.clientHeight || 1, caixa = id => { const el = $(id); return el && !el.hidden ? el.getBoundingClientRect() : null; };
   const topo = caixa('#topo'), lista = caixa('#lista'), ficha = caixa('#ficha');
+  if(caminhada?.ativo){camera.clearViewOffset();livre={fw:1,fh:1};return;}
   let l = 0, r = 0, t = topo ? topo.bottom : 0, b = 0;
   if (W > 900) { if (lista) l = lista.right; if (ficha && ficha.height > 80) r = W - ficha.left; }
   else if (ficha) b = H - ficha.top;
@@ -103,6 +104,7 @@ function margens() {
 }
 function redimensionar() {
   const w = tela.clientWidth || 1, h = tela.clientHeight || 1;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,w<=900?1.5:2));
   renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = fovAtual(w); margens(); camera.updateProjectionMatrix(); pedir();
 }
 new ResizeObserver(redimensionar).observe(tela);
@@ -423,7 +425,7 @@ function construirDetalhe(id) {
 const VARANDAS=['varanda-lateral','varanda-frente'];
 const focoServico=id=>!!id;
 const integrada=()=>!!E.foco&&E.vistaServico!=='isolada';
-function fovAtual(w=tela.clientWidth){return caminhada?.ativo?(w<640?78:72):integrada()?(w<640?66:60):(w<640?50:42);}
+function fovAtual(w=tela.clientWidth){return caminhada?.ativo?Math.max(65,Math.min(96,2*Math.atan(Math.tan(36*Math.PI/180)/Math.max(.35,w/(tela.clientHeight||1)))*180/Math.PI)):integrada()?(w<640?66:60):(w<640?50:42);}
 const conjuntoDe=id=>conjunto(id,E.vistaServico,P.malha.salas,P.malha.t);
 const cortaDivisoria=f=>!!chaveDivisoria(f);
 function agruparDivisorias(fs){const m=new Map();for(const f of fs){const k=chaveDivisoria(f);if(k){if(!m.has(k))m.set(k,[]);m.get(k).push(f);}}return Object.fromEntries([...m].map(([k,v])=>[k,lotear(v)]));}
@@ -548,7 +550,7 @@ function entrarCaminhada(){
  if(!P.malha||caminhada?.ativo)return;const id=E.foco||'estar';
  voltaCaminhada={foco:E.foco,vista:E.vistaServico,corte:E.corteServico,ficha:E.fichaMin,paredes:E.paredes,telhado:E.telhado,cam:{...E.cam}};
  if(!caminhada.start(id)){voltaCaminhada=null;return;}
- tween=null;controles.enabled=false;E.vistaServico='casa';E.corteServico=false;E.paredes='inteiras';E.fichaMin=true;E.cam={...UI.VISOES.completa.cam};
+ tween=null;controles.enabled=false;fecharPaineis();if(regua.ativa)ativarRegua(false);E.vistaServico='casa';E.corteServico=false;E.paredes='inteiras';E.fichaMin=true;E.cam={...UI.VISOES.completa.cam};
  focar(id,{manterVista:true,entrarCaminhada:true});pedir();
 }
 function sairCaminhada(refocar=true){
@@ -810,9 +812,10 @@ $('#centroRegua').addEventListener('change',e=>{$('#miraRegua').hidden=!e.target
 $('#marcarRegua').addEventListener('click',()=>{const b=tela.getBoundingClientRect();pontoRegua(b.left+b.width/2,b.top+b.height/2);});
 let ultimaPreviaRegua=0;
 tela.addEventListener('pointermove',e=>{if(regua.ativa&&e.pointerType==='mouse'&&!e.buttons&&performance.now()-ultimaPreviaRegua>45){ultimaPreviaRegua=performance.now();pontoRegua(e.clientX,e.clientY,true);}});
-tela.addEventListener('pointerdown', e => { toque = { x: e.clientX, y: e.clientY, t: performance.now() }; });
+tela.addEventListener('pointerdown', e => { if(caminhada?.ativo&&toque)return;toque = { x: e.clientX, y: e.clientY, t: performance.now(), id:e.pointerId }; });
+tela.addEventListener('pointercancel',e=>{if(toque?.id===e.pointerId)toque=null;});
 tela.addEventListener('pointerup', e => {
-  if (!toque) return;
+  if (!toque||toque.id!==e.pointerId) return;
   const d = Math.hypot(e.clientX - toque.x, e.clientY - toque.y), dt = performance.now() - toque.t; toque = null;
   if (d > 7 || dt > 700) return;
   const b = tela.getBoundingClientRect();
@@ -951,7 +954,7 @@ tela.addEventListener('pointerleave', () => { sondaPend = null; mostrarSonda(nul
 tela.addEventListener('dblclick', e => { if (E.mostrarEtiquetas && !regua.ativa && E.ref && E.foco) fixarSonda(lerPonto(e.clientX, e.clientY), e.clientX, e.clientY); });
 // toque ou caneta: segurar parado por meio segundo fixa a referência
 let segura = null;
-tela.addEventListener('pointerdown', e => { clearTimeout(segura); if (!E.mostrarEtiquetas || regua.ativa || e.pointerType === 'mouse' || !E.ref || !E.foco) return; const x = e.clientX, y = e.clientY; segura = setTimeout(() => { if (toque && Math.hypot(toque.x - x, toque.y - y) < 8) { const ref = lerPonto(x, y); mostrarSonda(ref, x, y); fixarSonda(ref, x, y); toque = null; } }, 520); });
+tela.addEventListener('pointerdown', e => { clearTimeout(segura); if (caminhada?.ativo || !E.mostrarEtiquetas || regua.ativa || e.pointerType === 'mouse' || !E.ref || !E.foco) return; const x = e.clientX, y = e.clientY; segura = setTimeout(() => { if (toque && Math.hypot(toque.x - x, toque.y - y) < 8) { const ref = lerPonto(x, y); mostrarSonda(ref, x, y); fixarSonda(ref, x, y); toque = null; } }, 520); });
 for (const ev of ['pointerup', 'pointercancel']) tela.addEventListener(ev, () => clearTimeout(segura));
 tela.addEventListener('pointermove', e => { if (segura && toque && Math.hypot(e.clientX - toque.x, e.clientY - toque.y) > 8) clearTimeout(segura); });
 controles.addEventListener('start', () => { elFixa.hidden = true; });
@@ -1129,18 +1132,20 @@ function atualizarUI() {
   const partes = [E.foco || '', E.visao !== 'completa' ? E.visao : ''].filter(Boolean);
   try { history.replaceState(null, '', partes.length ? '#' + partes.join('/') : location.pathname + location.search); } catch (e) { /* */ }
 }
-function fecharPaineis() { for (const id of ['#pCamadas', '#pConf', '#pTex', '#pIA']) $(id).hidden = true; document.body.classList.remove('menu'); }
+function fecharPaineis() { for (const id of ['#pCamadas', '#pConf', '#pTex', '#pIA']) $(id).hidden = true; document.body.classList.remove('menu','ferramentas-abertas');$('#btFerramentas').setAttribute('aria-expanded','false'); }
 
 document.addEventListener('click', ev => {
   const b = ev.target.closest('[data-acao]');
   if (!b) { if (!ev.target.closest('.flutuante') && !ev.target.closest('#topo')) fecharPaineis(); return; }
   const acao = b.dataset.acao, id = b.dataset.id, sel = E.sel, com = sel && sel.tipo === 'peca' ? sel.comodo : E.foco, p = pecaSel();
+  if(b.closest('.acoes')&&acao!=='ferramentas-mobile'){document.body.classList.remove('ferramentas-abertas');$('#btFerramentas').setAttribute('aria-expanded','false');}
   switch (acao) {
     case 'telhado': E.telhado=!E.telhado; if(E.foco && E.telhado) focar(null); else {atualizarVisibilidade();refazerRotulos();atualizarUI();} break;
     case 'etiquetas-geral': E.mostrarEtiquetas=!E.mostrarEtiquetas; guardar('casa-sitio/mostrar-etiquetas',String(E.mostrarEtiquetas)); if(!E.mostrarEtiquetas){sondaPend=null;mostrarSonda(null);elFixa.hidden=true;} G.ref.visible=!!E.foco&&E.ref&&E.mostrarEtiquetas; desenharEixos();refazerRotulos();atualizarUI();pedir();break;
     case 'regua': ativarRegua(!regua.ativa); break;
     case 'regua-limpar': limparRegua(); break;
-    case 'menu': document.body.classList.toggle('menu'); break;
+    case 'menu': document.body.classList.remove('ferramentas-abertas');$('#btFerramentas').setAttribute('aria-expanded','false');document.body.classList.toggle('menu'); break;
+    case 'ferramentas-mobile': {document.body.classList.remove('menu');const on=document.body.classList.toggle('ferramentas-abertas');$('#btFerramentas').setAttribute('aria-expanded',String(on));break;}
     case 'casa': fecharPaineis(); focar(null); break;
     case 'comodo': fecharPaineis(); focar(id); break;
     case 'cima': enquadrar(b.classList.toggle('ativo') ? 'cima' : null); break;
