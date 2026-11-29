@@ -113,8 +113,8 @@ export function criarEstudoSolar(ctx){
   function stop(){if(timer!==null){clearInterval(timer);timer=null;}$('solarPlay').textContent='Reproduzir dia';}
   function toggle(){
     active=!active;panel.hidden=!active;bt.classList.toggle('ativo',active);bt.setAttribute('aria-pressed',String(active));
-    if(active){sol.shadow.mapSize.set(2048,2048);atualizar(true);}
-    else{stop();markerGroup.visible=false;sol.color.set(0xfffaf1);hemi.color.set(0xfbfcff);hemi.groundColor.set(0xbdb9ae);sol.shadow.mapSize.set(initialShadowSize,initialShadowSize);atualizar(false);}
+    if(active){if(sol.shadow.mapSize.x!==2048){sol.shadow.map?.dispose();sol.shadow.map=null;sol.shadow.mapSize.set(2048,2048);}atualizar(true);}
+    else{stop();markerGroup.visible=false;sol.color.set(0xfffaf1);hemi.color.set(0xfbfcff);hemi.groundColor.set(0xbdb9ae);if(sol.shadow.mapSize.x!==initialShadowSize){sol.shadow.map?.dispose();sol.shadow.map=null;sol.shadow.mapSize.set(initialShadowSize,initialShadowSize);}atualizar(false);}
   }
   for(const el of [date,time,bearing,$('solarAstros'),$('solarNatural')])el.addEventListener('input',()=>{if(el===bearing){try{localStorage.setItem('casa-sitio/solar/frente',bearing.value);}catch{}}atualizar();});
   $('solarDiag').addEventListener('change',e=>{if(e.target.value!==''){bearing.value=e.target.value;bearing.dispatchEvent(new Event('input'));}});
