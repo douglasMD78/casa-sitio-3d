@@ -254,11 +254,10 @@ function construirTelhado(){
   agua([[905,A.limiteFrente+A.juntaVaranda],[1205+B,A.limiteFrente+A.juntaVaranda],[1205+B,1615+B],[905,1415]],lateral,'x',[2]);
   agua([[440-B,1415],[905,1415],[1205+B,1615+B],[440-B,1615+B]],frente,'z',[1]);
   barra([905,V.alturaApoioInterno+4,1415],[1205+B,V.alturaPlanoCantoExterno+4,1615+B],13,9,telha);
-  const arremate=new THREE.MeshStandardMaterial({color:0x8b735b,roughness:.95,side:THREE.DoubleSide});
-  arremate.userData.descartavel=true;
+  // Fechamento contínuo da fachada até a face inferior da cobertura.
+  // A faixa entre a alvenaria e as telhas é acabamento de parede, não madeira.
   function fecharAteTelha(a,b,p,h){
-    fechamento(a,b,(x,z)=>p(x,z)+5,290,fechamentoExterno);
-    const arr=[];triangulo(arr,[[a[0],p(...a),a[1]],[b[0],p(...b),b[1]],[b[0],h(...b)-3,b[1]],[a[0],h(...a)-3,a[1]]]);mesh(arr,arremate);
+    fechamento(a,b,(x,z)=>h(x,z)+2,290,fechamentoExterno);
   }
   for(const [a,b] of [[[-15,-15],[-15,1565]],[[-15,-15],[440,-15]],[[-15,1565],[440,1565]],[[440,-15],[440,355]],[[440,1415],[440,1565]]])fecharAteTelha(a,b,paredeQ,q);
   for(const [a,b] of [[[440,355],[905,355]],[[440,1415],[905,1415]],[[440,355],[440,1415]],[[905,355],[905,800]]])fecharAteTelha(a,b,paredeC,c);
