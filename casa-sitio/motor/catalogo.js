@@ -130,8 +130,8 @@ function cubaDetalhada(M,L,y0,y1,z0,z1,mat,c){
   const outer=loop(cx,rcz,rw,rd,.02,ry),rim=loop(cx,cz,w,d,r,ry);
   surface(M,[outer,rim],mat);
   // Fechamento das bordas inferiores do rebaixo: placas sob a faixa de granito.
-  M.cx(rx,x,y0,ry,rz,rz+rd,mat);M.cx(x+w,rx+rw,y0,ry,rz,rz+rd,mat);
-  M.cx(x,x+w,y0,ry,rz,za,mat);M.cx(x,x+w,y0,ry,za+d,rz+rd,mat);
+  M.cx(rx,x,y0,ry-.06,rz,rz+rd,mat);M.cx(x+w,rx+rw,y0,ry-.06,rz,rz+rd,mat);
+  M.cx(x,x+w,y0,ry-.06,rz,za,mat);M.cx(x,x+w,y0,ry-.06,za+d,rz+rd,mat);
   // Fino aro inox embutido, sem ressalto grande no granito.
   surface(M,[rim,loop(cx,cz,w-.55,d-.55,r-.15,ry-.10)],mi);
   const bottom=loop(cx,cz,w-5,d-5,r+1,by+.65);

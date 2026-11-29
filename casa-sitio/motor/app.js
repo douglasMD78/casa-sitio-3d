@@ -10,7 +10,7 @@ import { Materiais } from './materiais.js';
 import { Montagem, Lote, faceY, fundir } from './montagem.js';
 import { malhaCasa, facesParedes, aberturasDaSala } from './paredes.js';
 import { matrizAbertura, construirAbertura } from './esquadrias.js';
-import { TIPOS, tipoDe, materialPrincipal } from './catalogo.js?v=pia16';
+import { TIPOS, tipoDe, materialPrincipal } from './catalogo.js?v=pia16b';
 import { validar } from './validar.js';
 import * as UI from './ui.js?v=pia16';
 import { criarEstudoSolar } from './estudo-solar.js?v=1';
