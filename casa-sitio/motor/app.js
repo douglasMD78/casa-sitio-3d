@@ -335,7 +335,6 @@ function construirCasca() {
 }
 
 // ---------- portas, vãos e janelas ----------
-let p9Modo='correr';
 function construirEsquadrias(preservar=false) {
   const estados=new Map();for(const ab of P.aberturas){if(preservar)estados.set(ab.a.id,ab.g.userData.acoes.map(a=>a.alvo));for(const a of ab.g.userData.acoes)animando.delete(a);}
   limpar(G.esquadrias); limpar(G.arcos); P.aberturas = [];
@@ -343,12 +342,12 @@ function construirEsquadrias(preservar=false) {
   for (const s of P.malha.salas) for (const ab of aberturasDaSala(P.malha, s)) (ladosDe[ab.a.id] = ladosDe[ab.a.id] || []).push({ sala: s.id, lado: ab.parede });
   for (const v of P.malha.vaos) {
     if (!v.r) continue;
-    const a = v.a.id==='P9'&&p9Modo==='giro'?{...v.a,...v.a.alternativas.giro,nome:'Despensa · porta de giro para dentro',estado:'aberta'}:v.a, g = new THREE.Group(), mx = matrizAbertura(a, v.r, v.sala);
+    const a = v.a, g = new THREE.Group(), mx = matrizAbertura(a, v.r, v.sala);
     g.matrixAutoUpdate = false; g.matrix.copy(mx); g.matrixWorldNeedsUpdate = true;
     const M = new Montagem({ mats: P.mats }, g);
     let arcos = [];
     try { arcos = construirAbertura(M, a, a.largura, t); fundir(g); } catch (e) { console.error('Abertura', a.id, e); }
-    if(preservar&&a.id!=='P9'&&estados.has(a.id))M.acoes.forEach((ac,i)=>{const v=estados.get(a.id)[i];if(v!==undefined){ac.v=ac.alvo=v;ac.aplicar(v);}});
+    if(preservar&&estados.has(a.id))M.acoes.forEach((ac,i)=>{const v=estados.get(a.id)[i];if(v!==undefined){ac.v=ac.alvo=v;ac.aplicar(v);}});
     g.userData = { abertura: a, acoes: M.acoes };
     G.esquadrias.add(g);
     for (const pts of arcos) {
@@ -359,12 +358,6 @@ function construirEsquadrias(preservar=false) {
   }
 }
 
-function trocarP9(){
- const p=P.casa.aberturas.find(a=>a.id==='P9');if(!p?.alternativas?.giro)return;
- // Evita trocar a folha enquanto se está no vão ou na faixa de recolhimento.
- if(caminhada?.ativo){const {x,z}=caminhada.pos,s=P.malha.porId.despensa;if(x>s.x0-35&&x<s.x0+95&&z>s.z0-85&&z<s.z0+140){aviso('Afaste-se um pouco da porta para comparar os modelos.');return;}}
- p9Modo=p9Modo==='correr'?'giro':'correr';painelWalk(null);construirEsquadrias(true);atualizarVisibilidade();atualizarLados();refazerRotulos();desenharSelecao();atualizarUI();aviso(p9Modo==='giro'?'P9: giro interno · 180° de estudo':'P9: correr pelo lado interno');
-}
 // ---------- visão geral: blocos simples e pontos técnicos ----------
 let discoTex = null;
 function texturaDisco() {
@@ -1108,8 +1101,6 @@ function atualizarUI() {
   $('#tLocal').textContent = s ? (E.ids.length > 1 ? s.nome+' · '+E.ids.length+' ambientes' : s.nome) : 'Casa inteira';
   const serv=focoServico(E.foco)&&!caminhada?.ativo;
   $('#btWalk').textContent=caminhada?.ativo?'Sair da caminhada':'Caminhar';$('#btWalk').classList.toggle('ativo',!!caminhada?.ativo);
-  $('#btP9').hidden=!!caminhada?.ativo||!E.ids.includes('despensa');$('#btP9').textContent=p9Modo==='giro'?'P9: giro':'P9: correr';
-  $('#walkP9').textContent=p9Modo==='giro'?'P9: giro':'P9: correr';
   $('#btVistaServico').hidden=!serv;
   $('#btVistaServico').textContent=E.vistaServico==='isolada'?'Vista: isolada':E.vistaServico==='ampla'?'Vista: ampla':E.vistaServico==='casa'?'Vista: casa detalhada':'Vista: integrada';
   $('#btVistaServico').classList.toggle('ativo',serv&&E.vistaServico!=='isolada');
@@ -1133,7 +1124,7 @@ function atualizarUI() {
     h = UI.fichaPeca({ p: r.p, r, sala: m.porId[E.sel.comodo], acoes: ud.acoes, luz: ud.luzes.length ? luzLigada(r.p) : null, problemas: P.problemas.filter(p => p.id === r.p.id), editar: E.editar, folgas: folgasDe(E.sel.comodo, r), inventario: P.catalogoEquipamentos.categorias[r.p.categoriaInventario] });
   } else if (E.sel && E.sel.tipo === 'abertura') {
     const ab = P.aberturas.find(a => a.a.id === E.sel.id);
-    h = ab ? (ab.a.id==='P9'?'<div class="botoes"><button data-acao="trocar-p9">Comparar: '+(p9Modo==='giro'?'porta de correr':'porta de giro 180°')+'</button></div>':'')+UI.fichaAbertura({ a: ab.a, acoes: ab.g.userData.acoes, salas: m.porId }) : '';
+    h = ab ? UI.fichaAbertura({ a: ab.a, acoes: ab.g.userData.acoes, salas: m.porId }) : '';
   } else if (s) {
     h = [E.foco,...E.ids.filter(id=>id!==E.foco)].map(id => UI.fichaComodo({ sala: m.porId[id], dados: P.dados[id] || {}, res: P.res[id] || [], forro: P.forroDe(id), problemas: P.problemas.filter(p => p.comodo === id), editar: E.editar && id === E.foco, sujo: sujo(id), alteracoes: sujo(id) ? alteracoes(id) : [], servidor: P.servidor })).join('<hr>');
   } else h = UI.fichaCasa({ casa: P.casa, salas: m.salas, total: Object.values(P.res).reduce((t, l) => t + l.length, 0), problemas: P.problemas, editar: E.editar, servidor: P.servidor });
@@ -1162,7 +1153,6 @@ document.addEventListener('click', ev => {
     case 'cima': enquadrar(b.classList.toggle('ativo') ? 'cima' : null); break;
     case 'recentrar': enquadrar(); break;
     case 'walk': if(caminhada?.ativo)sairCaminhada(true);else entrarCaminhada();break;
-    case 'trocar-p9': trocarP9();break;
     case 'girar-vista': if(!caminhada?.ativo){const off=camera.position.clone().sub(controles.target);off.applyAxisAngle(new THREE.Vector3(0,1,0),Math.PI/2);tween=null;camera.position.copy(controles.target).add(off);pedir();}break;
     case 'vista-servico': {
       if(!focoServico(E.foco))break;
