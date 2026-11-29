@@ -24,7 +24,7 @@ const LADOS = ['fundos', 'frente', 'esquerda', 'direita'];
 // ---------- estado ----------
 const P = { casa: null, mats: null, malha: null, dados: {}, originais: {}, res: {}, detalhe: {}, cascaSala: {}, aberturas: [], problemas: [], servidor: false,
   forroDe(id) { const s = this.malha.porId[id]; return s && s.aberto ? this.casa.peDireito : num(((this.dados[id] || {}).forro || {}).altura, this.casa.peDireito); } };
-const E = { mostrarEtiquetas: true, telhado: false, foco: null, ids: [], visao: 'completa', cam: { ...UI.VISOES.completa.cam }, paredes: 'auto', noite: false, ref: true, editar: false, sel: null, pessoa: false, luz: {}, fichaMin: false };
+const E = { mostrarEtiquetas: false, telhado: false, foco: null, ids: [], visao: 'completa', cam: { ...UI.VISOES.completa.cam }, paredes: 'auto', noite: false, ref: true, editar: false, sel: null, pessoa: false, luz: {}, fichaMin: false };
 P.notas = {}; P.instantaneo = {}; P.vocab = null; P.catalogoEquipamentos = { categorias: {} };
 window.CASA = { P, E };                      // para inspeção e testes (as funções entram no fim do arquivo)
 
@@ -409,7 +409,7 @@ function construirDetalhe(id) {
 // ---------- o que aparece ----------
 const conjuntoDe = id => { const s = P.malha.porId[id]; return s && s.conjunto ? P.malha.salas.filter(q => q.conjunto === s.conjunto).map(q => q.id) : [id]; };
 function atualizarVisibilidade() {
-  desenharEixos(); G.ref.visible = !!E.foco && E.ref; if (!E.foco) { elFixa.hidden = true; elSonda.hidden = true; }
+  desenharEixos(); G.ref.visible = !!E.foco && E.ref && E.mostrarEtiquetas; if (!E.foco) { elFixa.hidden = true; elSonda.hidden = true; }
   const emSala = !!E.foco, modo = E.paredes, temVaranda = E.ids.some(i => P.malha.porId[i].aberto);
   G.muro.visible = !emSala && modo !== 'ocultas';
   G.telhado.visible = !emSala && E.telhado;
@@ -570,6 +570,7 @@ function refazerRotulos() {
   pedir();
 }
 function posicionarRotulos() {
+  if(!E.mostrarEtiquetas)return;
   const w = tela.clientWidth / 2, h = tela.clientHeight / 2, postos = [], peles = E.foco && E.paredes !== 'ocultas' ? E.ids.map(i => P.cascaSala[i].g.children[0]) : [];
   // os mais importantes primeiro; quem bater em um já colocado fica escondido
   for (const r of rotSel.concat(rotulos).sort((a, b) => a.pr - b.pr)) {
@@ -766,7 +767,7 @@ const linRef = new THREE.LineSegments(geoRef, matRef); linRef.renderOrder = 22; 
 const eixos = new THREE.Group(); G.ref.add(eixos);
 function desenharEixos() {
   limpar(eixos);
-  if (!E.foco || !E.ref) return;
+  if (!E.foco || !E.ref || !E.mostrarEtiquetas) return;
   for (const id of E.ids) {
     const s = P.malha.porId[id], c = 45, o = [s.x0 + 1, 1, s.z0 + 1];
     for (const [cor, d] of [[0xd0402c, [c, 0, 0]], [0x2f9e57, [0, c, 0]], [0x1f6fd6, [0, 0, c]]]) {
@@ -840,6 +841,7 @@ function lerPonto(px, py) {
 }
 let sondaPend = null, sondaAtual = null;
 function mostrarSonda(ref, px, py) {
+  if(!E.mostrarEtiquetas)ref=null;
   sondaAtual = ref;
   const pos = geoRef.attributes.position; let n = 0;
   if (ref) for (const [a, b2] of ref.guias) { pos.setXYZ(n++, ...a); pos.setXYZ(n++, ...b2); }
@@ -853,7 +855,7 @@ function mostrarSonda(ref, px, py) {
   pedir();
 }
 function fixarSonda(ref, px, py) {
-  if (!ref) return;
+  if (!ref || !E.mostrarEtiquetas) return;
   elFixa.innerHTML = `<strong>${UI.esc(ref.titulo)}</strong>${ref.linhas.map(l => `<span>${l}</span>`).join('')}<code>${UI.esc(ref.json)}</code>
     <div class="botoes"><button class="primario" data-acao="ref-pedido">Pôr no pedido da IA</button><button data-acao="ref-copiar">Copiar</button><button data-acao="ref-fechar">Fechar</button></div>`;
   elFixa.hidden = false; elFixa.ref = ref;
@@ -863,15 +865,15 @@ function fixarSonda(ref, px, py) {
 }
 const textoRef = ref => `${ref.copia}  [${ref.json}]`;
 tela.addEventListener('pointermove', e => {
-  if (regua.ativa || !E.ref || !E.foco || e.pointerType !== 'mouse' || e.buttons) { if (!elSonda.hidden) mostrarSonda(null); return; }
+  if (!E.mostrarEtiquetas || regua.ativa || !E.ref || !E.foco || e.pointerType !== 'mouse' || e.buttons) { if (!elSonda.hidden) mostrarSonda(null); return; }
   const novo = !sondaPend; sondaPend = { x: e.clientX, y: e.clientY };
   if (novo) requestAnimationFrame(() => { const q = sondaPend; sondaPend = null; if (q && E.ref && E.foco) mostrarSonda(lerPonto(q.x, q.y), q.x, q.y); });
 });
 tela.addEventListener('pointerleave', () => { sondaPend = null; mostrarSonda(null); });
-tela.addEventListener('dblclick', e => { if (!regua.ativa && E.ref && E.foco) fixarSonda(lerPonto(e.clientX, e.clientY), e.clientX, e.clientY); });
+tela.addEventListener('dblclick', e => { if (E.mostrarEtiquetas && !regua.ativa && E.ref && E.foco) fixarSonda(lerPonto(e.clientX, e.clientY), e.clientX, e.clientY); });
 // toque ou caneta: segurar parado por meio segundo fixa a referência
 let segura = null;
-tela.addEventListener('pointerdown', e => { clearTimeout(segura); if (regua.ativa || e.pointerType === 'mouse' || !E.ref || !E.foco) return; const x = e.clientX, y = e.clientY; segura = setTimeout(() => { if (toque && Math.hypot(toque.x - x, toque.y - y) < 8) { const ref = lerPonto(x, y); mostrarSonda(ref, x, y); fixarSonda(ref, x, y); toque = null; } }, 520); });
+tela.addEventListener('pointerdown', e => { clearTimeout(segura); if (!E.mostrarEtiquetas || regua.ativa || e.pointerType === 'mouse' || !E.ref || !E.foco) return; const x = e.clientX, y = e.clientY; segura = setTimeout(() => { if (toque && Math.hypot(toque.x - x, toque.y - y) < 8) { const ref = lerPonto(x, y); mostrarSonda(ref, x, y); fixarSonda(ref, x, y); toque = null; } }, 520); });
 for (const ev of ['pointerup', 'pointercancel']) tela.addEventListener(ev, () => clearTimeout(segura));
 tela.addEventListener('pointermove', e => { if (segura && toque && Math.hypot(e.clientX - toque.x, e.clientY - toque.y) > 8) clearTimeout(segura); });
 controles.addEventListener('start', () => { elFixa.hidden = true; });
@@ -1008,6 +1010,9 @@ function contagem() {
   return c;
 }
 function atualizarUI() {
+  document.body.classList.toggle('sem-etiquetas',!E.mostrarEtiquetas);
+  $('#btEtiquetas').classList.toggle('ativo',E.mostrarEtiquetas);
+  $('#btEtiquetas').setAttribute('aria-pressed',String(E.mostrarEtiquetas));
   const m = P.malha, s = E.foco ? m.porId[E.foco] : null, nomes = Object.fromEntries(m.salas.map(q => [q.id, q.nome]));
   $('#tProjeto').textContent = `${P.casa.projeto} · rev. ${P.casa.revisao}`;
   $('#tLocal').textContent = s ? (E.ids.length > 1 ? E.ids.map(i => nomes[i]).join(' + ') : s.nome) : 'Casa inteira';
@@ -1044,7 +1049,7 @@ document.addEventListener('click', ev => {
   const acao = b.dataset.acao, id = b.dataset.id, sel = E.sel, com = sel && sel.tipo === 'peca' ? sel.comodo : E.foco, p = pecaSel();
   switch (acao) {
     case 'telhado': E.telhado=!E.telhado; if(E.foco && E.telhado) focar(null); else {atualizarVisibilidade();refazerRotulos();atualizarUI();} break;
-    case 'etiquetas-geral': E.mostrarEtiquetas=!E.mostrarEtiquetas; elRot.style.visibility=E.mostrarEtiquetas?'visible':'hidden'; $('#btEtiquetas').classList.toggle('ativo',E.mostrarEtiquetas); $('#btEtiquetas').setAttribute('aria-pressed',String(E.mostrarEtiquetas)); pedir(); break;
+    case 'etiquetas-geral': E.mostrarEtiquetas=!E.mostrarEtiquetas; guardar('casa-sitio/mostrar-etiquetas',String(E.mostrarEtiquetas)); if(!E.mostrarEtiquetas){sondaPend=null;mostrarSonda(null);elFixa.hidden=true;} G.ref.visible=!!E.foco&&E.ref&&E.mostrarEtiquetas; desenharEixos();refazerRotulos();atualizarUI();pedir();break;
     case 'regua': ativarRegua(!regua.ativa); break;
     case 'regua-limpar': limparRegua(); break;
     case 'menu': document.body.classList.toggle('menu'); break;
@@ -1261,6 +1266,7 @@ function iaCopiarErros() {
 
 // ---------- início ----------
 async function iniciar() {
+  E.mostrarEtiquetas=ler('casa-sitio/mostrar-etiquetas')==='true';
   const casa = await lerJSON('dados/casa.json'), defsMat = await lerJSON('dados/materiais.json');
   try { P.catalogoEquipamentos = await lerJSON('dados/catalogo-equipamentos.json'); }
   catch (e) { console.warn('Inventário de equipamentos indisponível:', e); }

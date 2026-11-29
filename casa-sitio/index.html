@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Casa do Sítio — maquete</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%232f6f5e%27/%3E%3Cpath d=%27M6 17 16 8l10 9v8H6z%27 fill=%27%23fff%27/%3E%3C/svg%3E">
-<link rel="stylesheet" href="motor/estilo.css?v=solar1">
+<link rel="stylesheet" href="motor/estilo.css?v=etiquetas2">
 <script type="importmap">{ "imports": { "three": "./vendor/three/three.min.js", "three/addons/": "./vendor/three/addons/" } }</script>
 </head>
 <body>
@@ -26,7 +26,7 @@
       <button data-acao="cima">De cima</button>
       <button data-acao="recentrar">Recentrar</button>
       <button id="btTelhado" data-acao="telhado" aria-pressed="false">Telhado</button>
-      <button id="btEtiquetas" class="ativo" data-acao="etiquetas-geral" aria-pressed="true" title="Mostrar ou ocultar todas as etiquetas da maquete">Etiquetas</button>
+      <button id="btEtiquetas" data-acao="etiquetas-geral" aria-pressed="false" title="Mostrar ou ocultar todas as etiquetas da maquete">Etiquetas</button>
       <button id="btRegua" data-acao="regua" aria-pressed="false" title="Medir entre dois pontos da maquete">Régua</button>
       <div id="painelRegua" class="painel" hidden style="position:fixed;bottom:max(12px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(480px,92vw);box-sizing:border-box;max-height:42vh;overflow:auto;padding:10px;z-index:50;background:#fff;color:#22332c;border:1px solid #aaa;border-radius:10px;box-shadow:0 2px 12px #0002;text-align:left">
 <strong>Régua de precisão</strong><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0"><label for="modoRegua">Direção</label><select id="modoRegua" style="min-height:40px;flex:1"><option value="auto">Reta automática X/Z</option><option value="x">Largura — X</option><option value="z">Comprimento — Z</option><option value="y">Altura — Y</option><option value="planta">Horizontal livre (planta)</option><option value="livre">Livre 3D</option></select></div>
@@ -101,6 +101,6 @@
   <datalist id="lista-campos"><option value="daEsquerda"><option value="daDireita"><option value="dosFundos"><option value="daFrente"><option value="doPiso"><option value="afastamento"><option value="largura"><option value="profundidade"><option value="altura"><option value="material"><option value="status"><option value="obs"><option value="nome"></datalist>
 </div>
 <noscript>Esta maquete precisa de JavaScript.</noscript>
-<script type="module" src="motor/app.js?v=solar1"></script>
+<script type="module" src="motor/app.js?v=etiquetas2"></script>
 </body>
 </html>
