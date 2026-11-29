@@ -1,0 +1,149 @@
+{
+  "comodo": "cozinha",
+  "revisao": "E01",
+  "status": "estudo de iluminação — NÃO EXECUTAR",
+  "referencia": "Centímetros a partir das faces internas acabadas. X desde a esquerda; Z desde os fundos; Y desde o piso acabado.",
+  "forro": {
+    "altura": null,
+    "observacao": "Maquete usa 300 cm de pé-direito por ausência de forro cadastrado; intenção de 280 cm a confirmar."
+  },
+  "grupos": [
+    {
+      "id": "G1",
+      "nome": "Geral",
+      "cor": "#487b65",
+      "objetivo": "Iluminação difusa e uniforme; meta inicial 200–300 lx no ambiente.",
+      "pontos": [
+        {
+          "id": "COZ-L01",
+          "x": 110,
+          "z": 120
+        },
+        {
+          "id": "COZ-L02",
+          "x": 350,
+          "z": 120
+        },
+        {
+          "id": "COZ-L03",
+          "x": 110,
+          "z": 285
+        },
+        {
+          "id": "COZ-L04",
+          "x": 350,
+          "z": 285
+        }
+      ],
+      "tipo": "Embutido difuso, modelo e fluxo a definir"
+    },
+    {
+      "id": "G2",
+      "nome": "Pia e bancada dos fundos",
+      "cor": "#b67d2c",
+      "objetivo": "Reduzir sombras na pia e no preparo; meta inicial de 500 lx no tampo.",
+      "pontos": [
+        {
+          "id": "COZ-L05",
+          "x": 85,
+          "z": 45
+        },
+        {
+          "id": "COZ-L06",
+          "x": 225,
+          "z": 45
+        },
+        {
+          "id": "COZ-L07",
+          "x": 300,
+          "z": 45
+        }
+      ],
+      "tipo": "Embutido de feixe amplo, modelo a definir"
+    },
+    {
+      "id": "G3",
+      "nome": "Ilha / gravação",
+      "cor": "#695caa",
+      "objetivo": "Luz uniforme na ilha; testar sombras no rosto e nos alimentos; prever iluminação frontal de vídeo independente.",
+      "pontos": [
+        {
+          "id": "COZ-L08",
+          "x": 195,
+          "z": 220
+        },
+        {
+          "id": "COZ-L09",
+          "x": 285,
+          "z": 220
+        }
+      ],
+      "tipo": "Embutidos difusos; alternativa decorativa ainda não definida"
+    },
+    {
+      "id": "G4",
+      "nome": "Bancada lateral / cocção",
+      "cor": "#2479a6",
+      "objetivo": "Luz de tarefa sem LED aparente; avaliar embutidos sob aéreos e luz própria do depurador.",
+      "pontos": [],
+      "tipo": "Posições condicionadas à marcenaria e ao depurador"
+    }
+  ],
+  "cargas": [
+    {
+      "id": "COZ-TUE-01",
+      "uso": "Geladeira RM905",
+      "local": "Fundos, canto direito",
+      "pendencia": "Tensão e acesso à tomada conforme manual."
+    },
+    {
+      "id": "COZ-TUE-02",
+      "uso": "Lava-louças 14 serviços",
+      "local": "Bancada fundos, nicho x112–176",
+      "pendencia": "Modelo, corrente, tomada acessível fora do nicho e compatibilização hidráulica."
+    },
+    {
+      "id": "COZ-TUE-03",
+      "uso": "Forno elétrico",
+      "local": "Sob cooktop, eixo Z165",
+      "pendencia": "Modelo, potência, tensão, ventilação."
+    },
+    {
+      "id": "COZ-TUE-04",
+      "uso": "Cooktop a gás / acendimento",
+      "local": "Bancada esquerda",
+      "pendencia": "Conferir manual e afastamento do calor."
+    },
+    {
+      "id": "COZ-TUE-05",
+      "uso": "Depurador futuro",
+      "local": "Aéreo central, eixo Z165",
+      "pendencia": "Modelo, altura e acesso."
+    },
+    {
+      "id": "COZ-TUE-06",
+      "uso": "Micro-ondas Fischer 25 L",
+      "local": "Ilha, módulo superior esquerdo",
+      "pendencia": "Alimentação própria, acessível; ventilação pendente."
+    },
+    {
+      "id": "COZ-TUG-ILHA",
+      "uso": "Torre retrátil de tomadas",
+      "local": "Ilha, centro local x83,25 / z16,25",
+      "pendencia": "Modelo, circuito, passagem pelo piso e compatibilização com ventilação."
+    },
+    {
+      "id": "COZ-TUG-BANCADAS",
+      "uso": "Eletros portáteis e uso geral",
+      "local": "Bancadas fundos e esquerda, demais paredes",
+      "pendencia": "Quantidade, cotas, corrente e simultaneidade a definir."
+    }
+  ],
+  "pendencias": [
+    "Confirmar altura do forro e tipo de luminária sobre a ilha.",
+    "Confirmar posição e acessibilidade dos comandos, incluindo acesso pelo jantar e despensa.",
+    "Confirmar tensão disponível e modelos/placas de potência.",
+    "Definir posição do QD no corredor e rota de conduítes; verificar estrutura antes de rasgos.",
+    "Dimensionar circuitos, condutores, eletrodutos, DR, DPS, aterramento e proteções com profissional habilitado; não executar com este estudo."
+  ]
+}

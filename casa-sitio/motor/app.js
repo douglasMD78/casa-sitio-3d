@@ -1170,6 +1170,7 @@ document.addEventListener('click', ev => {
     case 'camada': E.cam[id] = E.cam[id] ? 0 : 1; E.visao = 'personalizada'; atualizarVisibilidade(); refazerRotulos(); atualizarUI(); break;
     case 'paredes': E.paredes = id; atualizarVisibilidade(); atualizarUI(); break;
     case 'pessoa': E.pessoa = !E.pessoa; atualizarVisibilidade(); refazerRotulos(); atualizarUI(); break;
+    case 'projeto-eletrico': window.location.href='eletrica.html?v=32';break;
     case 'luz-natural': luzNatural?.toggle(); break;
     case 'solar': if(luzNatural?.ativo)luzNatural.toggle(); else estudoSolar?.toggle(); break;
     case 'noite': if(luzNatural?.ativo)luzNatural.toggle(); if(estudoSolar?.ativo)estudoSolar.toggle(); E.noite = !E.noite; aplicarLuzes(); atualizarUI(); break;
