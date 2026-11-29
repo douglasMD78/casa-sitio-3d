@@ -1,7 +1,7 @@
 // Luz natural: traçado reverso de raios, cm, sem reflexões internas.
 import * as THREE from 'three';
 import { astronomia,direcao } from './estudo-solar.js?v=1';
-import { criarArtificial } from './luz-artificial.js?v=38';
+import { criarArtificial } from './luz-artificial.js?v=43b';
 function hitBox(p,d,b){let lo=.05,hi=1e8;for(let i=0;i<3;i++){let k=i*2;if(Math.abs(d[i])<1e-10){if(p[i]<b[k]||p[i]>b[k+1])return false;continue;}let a=(b[k]-p[i])/d[i],z=(b[k+1]-p[i])/d[i];lo=Math.max(lo,Math.min(a,z));hi=Math.min(hi,Math.max(a,z));if(hi<lo)return false;}return true;}
 function hitPlane(p,d,s){const den=d[1]-s.ax*d[0]-s.az*d[2];if(Math.abs(den)<1e-10)return false;const t=(s.k+s.ax*p[0]+s.az*p[2]-p[1])/den;if(t<=.05)return false;const x=p[0]+d[0]*t,z=p[2]+d[2]*t;for(let i=0;i<s.poly.length;i++){const a=s.poly[i],b=s.poly[(i+1)%s.poly.length];if((b[0]-a[0])*(z-a[1])-(b[1]-a[1])*(x-a[0])<-.001)return false;}return true;}
 function hitWall(p,d,w){const dx=w.b[0]-w.a[0],dz=w.b[1]-w.a[1],den=d[0]*dz-d[2]*dx;if(Math.abs(den)<1e-10)return false;const x=w.a[0]-p[0],z=w.a[1]-p[2],t=(x*dz-z*dx)/den,u=(x*d[2]-z*d[0])/den,y=p[1]+d[1]*t;return t>.05&&u>=0&&u<=1&&y>=w.bottom&&y<=w.h0+(w.h1-w.h0)*u;}
@@ -91,13 +91,13 @@ export function criarLuzNatural(ctx){
     return {values,o,outside};
   }
   function draw(c,r){const pos=[],rgb=[],mode=$('luzModo').value;
-  if(mode==='sombras'){
+  if(mode==='sombras'&&$('luzMapa').checked){
     const a=astronomia(Date.parse(day()+'T00:00:00Z')+(clock()-tz*60)*60000,lat,lon),d=direcao(a.sun.az,a.sun.alt,+$('solarNorte').value),id=$('luzAmbiente').value,y=+$('luzAltura').value;
     const visible=a.sun.alt>0&&$('luzCeu').value!=='nublado'&&artificial.mode()!=='artificial';
     const lit=new THREE.Color('#ffe2a0'),shade=new THREE.Color('#47536a');
     for(const s of P.malha.salas.filter(s=>!s.aberto&&(id==='todos'||id==='social'&&s.conjunto==='social'||s.id===id))){
       const n=Math.ceil(s.largura/3),m=Math.ceil(s.profundidade/3),dx=s.largura/n,dz=s.profundidade/m;
-      for(let i=0;i<n;i++)for(let j=0;j<m;j++){const x=s.x0+(i+.5)*dx,z=s.z0+(j+.5)*dz,p=[x,y,z];const col=visible&&trace(p,d,c.w,c.open,c.glass)[0]>0?lit:shade;
+      for(let i=0;i<n;i++)for(let j=0;j<m;j++){const x=s.x0+(i+.5)*dx,z=s.z0+(j+.5)*dz,p=[x,y,z];const blocked=$('luzMoveis').checked&&c.w.boxes.some(b=>x>b[0]&&x<b[1]&&y>b[2]&&y<b[3]&&z>b[4]&&z<b[5]);if(blocked)continue;const col=visible&&trace(p,d,c.w,c.open,c.glass)[0]>0?lit:shade;
         for(const [u,v] of [[-1,-1],[1,1],[1,-1],[-1,-1],[-1,1],[1,1]]){pos.push(x+u*dx/2,y+1,z+v*dz/2);rgb.push(col.r,col.g,col.b);}
       }
     }
@@ -110,6 +110,17 @@ export function criarLuzNatural(ctx){
   function invalidate(){version++;cache=null;update();}
   function toggle(){active=!active;panel.hidden=!active;$('btLuzNatural').classList.toggle('ativo',active);$('btLuzNatural').setAttribute('aria-pressed',String(active));if(active){artificial.setActive(true);onOpen();update();}else{clearTimeout(job);group.visible=false;artificial.setActive(false);onClose();pedir();}}
   function compare(){if(!active)return;const c=prepare(),a=calc(c,clock(),false,c.open?diffuse(c,false):c.df),b=calc(c,clock(),true,c.open?c.df:diffuse(c,true));$('luzComparacao').innerHTML='<strong>Média (lx): portas fechadas × abertas</strong><table><thead><tr><th>Ambiente</th><th>Fechadas</th><th>Abertas</th></tr></thead><tbody>'+Object.keys(a.o).map(id=>'<tr><td>'+P.malha.porId[id].nome+'</td><td>'+fmt(a.o[id].sum/a.o[id].area)+'</td><td>'+fmt(b.o[id].sum/b.o[id].area)+'</td></tr>').join('')+'</tbody></table>';}
+  function compareModels(){
+    if(!active)return;
+    const c=prepare(),ids=['P1','P2'];
+    const scenario=(kind)=>{
+      const w=kind==='semAlpendre'?world(P,cantos,$('luzMoveis').checked,{alpendre:false,janela:$('luzJ6').checked}):kind==='semJ6'?world(P,cantos,$('luzMoveis').checked,{alpendre:$('luzAlpendre').checked,janela:false}):c.w;
+      const portals=w.portals.map(p=>ids.includes(p.id)?{...p,glass:kind!=='A',grid:kind!=='A'}:p);
+      const cc={...c,w:{...w,portals},lampKey:null,lampLux:null};cc.df=diffuse(cc,false);return calc(cc,clock(),false,cc.df);
+    };
+    const rows=['A','B','semAlpendre','semJ6'].map(scenario);
+    $('luzComparacao').innerHTML='<strong>Comparação no horário selecionado · portas fechadas</strong><small>Média estimada da fonte selecionada. A/B com alpendre e J6 conforme seleção; duas últimas colunas isolam a obstrução.</small><table><thead><tr><th>Ambiente</th><th>A opaca</th><th>B vidro</th><th>B sem alpendre</th><th>B sem J6</th></tr></thead><tbody>'+Object.keys(rows[0].o).map(id=>'<tr><td>'+P.malha.porId[id].nome+'</td>'+rows.map(r=>'<td>'+fmt(r.o[id].sum/r.o[id].area)+' lx</td>').join('')+'</tr>').join('')+'</tbody></table>';
+  }
   function profile(){if(!active)return;const c=prepare(),samples=[];for(let m=0;m<=1440;m+=60){const v=Object.values(calc(c,m).o),a=v.reduce((n,x)=>n+x.area,0);samples.push({m,lux:a?v.reduce((n,x)=>n+x.sum,0)/a:0,direct:a?100*v.reduce((n,x)=>n+x.direct,0)/a:0});}const max=Math.max(1,...samples.map(s=>s.lux)),pts=samples.map((s,i)=>(12+i*11.5)+','+(90-70*s.lux/max)).join(' ');$('luzPerfil').innerHTML='<strong>Perfil diário da seleção</strong><svg viewBox="0 0 300 110" width="100%"><path d="M12 15V90H288" fill="none" stroke="#888"/><polyline points="'+pts+'" fill="none" stroke="#2f6f5e" stroke-width="2.5"/><g font-size="9" fill="currentColor"><text x="12" y="10">'+fmt(max)+' lx</text><text x="12" y="105">00h</text><text x="137" y="105">12h</text><text x="270" y="105">24h</text></g></svg><table><thead><tr><th>Hora</th><th>Média lx</th><th>Sol direto</th></tr></thead><tbody>'+samples.map(s=>'<tr><td>'+String(s.m/60).padStart(2,'0')+'h</td><td>'+fmt(s.lux)+'</td><td>'+fmt(s.direct)+'%</td></tr>').join('')+'</tbody></table>';}
   const clear=()=>{$('luzComparacao').innerHTML='';$('luzPerfil').innerHTML='';};
   for(const id of ['luzAmbiente','luzAltura','luzPasso','luzPortas','luzVidro','luzMoveis','luzCeu','luzModo','luzMeta','luzMapa','luzReflexo','luzRefParede','luzRefPiso','luzRefTeto','luzAlpendre','luzJ6'])$(id).addEventListener('change',()=>{clear();update();});
@@ -118,6 +129,6 @@ export function criarLuzNatural(ctx){
   let playback=null;
   $('luzReproduzir').onclick=()=>{if(playback!==null){clearInterval(playback);playback=null;$('luzReproduzir').textContent='Reproduzir 24h';return;} $('luzReproduzir').textContent='Pausar';playback=setInterval(()=>{if(!active){clearInterval(playback);playback=null;$('luzReproduzir').textContent='Reproduzir 24h';return;} $('luzHora').value=(clock()+15)%1440;$('luzHora').dispatchEvent(new Event('input'));},400);};
   for(const b of panel.querySelectorAll('[data-luz-hora]'))b.onclick=()=>{$('luzHora').value=b.dataset.luzHora;$('luzHora').dispatchEvent(new Event('input'));};
-  $('luzFechar').addEventListener('click',toggle);$('luzComparar').addEventListener('click',()=>setTimeout(compare,20));$('luzDia').addEventListener('click',()=>setTimeout(profile,20));
+  $('luzFechar').addEventListener('click',toggle);$('luzComparar').addEventListener('click',()=>setTimeout(compare,20));$('luzDia').addEventListener('click',()=>setTimeout(profile,20));$('luzCompararModelos').addEventListener('click',()=>setTimeout(compareModels,20));
   return {toggle,update,invalidate,get ativo(){return active;},get fonte(){return artificial.mode();}};
 }
