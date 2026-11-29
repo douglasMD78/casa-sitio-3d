@@ -230,6 +230,53 @@ function fornoComparativo(M,p,{L,P,A,y0},esp,rec){
   control('Projeção da porta','Mostrar alcance no piso','Ocultar alcance no piso',v=>{mark=v;});
 }
 
+// Lava-louças genérica em vão livre da bancada. Nenhum corte real da alvenaria.
+function lavaLoucasDetalhada(M,p,L,P,A){
+  const f=p.lavaLoucas,x=f.daEsquerda,w=f.largura,h=f.altura,front=f.frenteDosFundos,back=front-f.profundidade,hinge=14,door=f.porta.projecaoNominal,top=hinge+door,inner0=x+3,inner1=x+w-3,mid=x+w/2;
+  const g=M.sub(),inox='eletro-inox',wire='inox',dark='#3c4246';
+  g.cx(x,x+2,0,h,back,front-1,inox);g.cx(x+w-2,x+w,0,h,back,front-1,inox);
+  g.cx(x+2,x+w-2,0,h,back,back+2,inox);g.cx(x+2,x+w-2,h-3,h,back,front-1,inox);
+  g.cx(x+2,x+w-2,0,hinge,back,front-1,dark);g.cx(x+2,x+w-2,top,h,back,front-1,inox);
+  g.cx(x,x+w,top,h,front-1,front+.5,inox);
+  g.cx(mid-13,mid+13,h-7,h-3,front+.5,front+.8,'#20292d',{sombra:false});
+  for(let i=0;i<6;i++)g.cilZ(x+5+i*9,h-9,front+.5,.3,.65,'#51595e',{seg:12,sombra:false});
+  g.cx(inner0,inner1,hinge,hinge+1.5,back+2,front-2,wire);
+  g.cil(mid,back+f.profundidade/2,hinge+1.5,.45,4.5,'metal-preto',{seg:28});
+  g.cx(mid-19,mid+19,hinge+2,hinge+3,back+f.profundidade/2-1.5,back+f.profundidade/2+1.5,dark);
+  const leaf=g.sub(x,hinge,front);
+  leaf.cx(0,w,0,door,-1.2,0,inox);leaf.cx(1,w-1,1,door-1,-2,-1.2,wire);
+  leaf.cx(5,w-5,door-5,door-3,0,1.8,'metal-preto');
+  leaf.cx(w*.63,w*.88,door*.65,door*.85,-3,-2,'#626b70');
+  leaf.cx(w*.65,w*.86,door*.68,door*.8,-3.4,-3,'#b5babd');
+  const baskets=[];
+  for(const y of [hinge+7,hinge+32]){
+    const rack=g.sub(0,y,0),zA=back+5,zB=front-5;
+    // Rails and wire basket base.
+    g.cx(inner0-.6,inner0,y,y+1.2,zA,zB,wire);g.cx(inner1,inner1+.6,y,y+1.2,zA,zB,wire);
+    for(let i=0;i<=12;i++){let xx=inner0+1+i*(inner1-inner0-2)/12;rack.cx(xx-.15,xx+.15,0,.3,zA,zB,wire);}
+    for(let i=0;i<=9;i++){let zz=zA+i*(zB-zA)/9;rack.cx(inner0+1,inner1-1,0,.35,zz-.15,zz+.15,wire);}
+    for(const xx of [inner0+1,inner1-1]){rack.cx(xx-.3,xx+.3,0,10,zA,zA+.6,wire);rack.cx(xx-.3,xx+.3,0,10,zB-.6,zB,wire);rack.cx(xx-.3,xx+.3,9.5,10,zA,zB,wire);}
+    for(let i=0;i<9;i++){let xx=inner0+4+i*5.3;for(const zz of [zA+14,zA+27])rack.cx(xx-.22,xx+.22,.3,8,zz,zz+.44,wire);}
+    rack.cx(inner0+1,inner1-1,8,9,zB-.6,zB,wire);rack.cx(inner0+1,inner1-1,8,9,zA,zA+.6,wire);
+    rack.cx(mid-6,mid+6,8,10,zB-.4,zB+.6,dark);baskets.push(rack);
+  }
+  const guide=M.sub(),zEnd=front+door;
+  guide.cx(x,x+w,.25,.65,front,front+.5,'#32a477',{sombra:false});guide.cx(x,x+w,.25,.65,zEnd-.5,zEnd,'#32a477',{sombra:false});
+  guide.cx(x,x+.5,.25,.65,front,zEnd,'#32a477',{sombra:false});guide.cx(x+w-.5,x+w,.25,.65,front,zEnd,'#32a477',{sombra:false});
+  // Visualização técnica: contorno no plano da alvenaria, não cavidade nem cota de instalação.
+  const niche=M.sub(),n=f.nichoAlvenaria,nx=n.eixoDaEsquerda-n.largura/2,ny=15,nh=n.altura,nw=n.largura,mc='#d08c38';
+  niche.cx(nx,nx+nw,ny,ny+.8,.15,.8,mc,{sombra:false});niche.cx(nx,nx+nw,ny+nh-.8,ny+nh,.15,.8,mc,{sombra:false});
+  niche.cx(nx,nx+.8,ny,ny+nh,.15,.8,mc,{sombra:false});niche.cx(nx+nw-.8,nx+nw,ny,ny+nh,.15,.8,mc,{sombra:false});
+  let open=0,slides=[0,0],mark=0,inspect=0;
+  const render=()=>{g.g.visible=inspect<.5;niche.g.visible=inspect>=.5;guide.g.visible=mark>.5&&inspect<.5;leaf.g.rotation.x=open*Math.PI/2;baskets.forEach((b,i)=>b.g.position.z=slides[i]*Math.max(0,Math.min(1,(open-.8)*5))*43);};
+  const control=(name,off,on,fn)=>{const a=M.acao(name,v=>{fn(v);render();},false);a.rotuloFechado=off;a.rotuloAberto=on;};
+  control('Lava-louças — porta','Abrir lava-louças','Fechar lava-louças',v=>open=v);
+  control('Lava-louças — cesto inferior','Puxar cesto inferior (porta aberta)','Recolher cesto inferior',v=>slides[0]=v);
+  control('Lava-louças — cesto superior','Puxar cesto superior (porta aberta)','Recolher cesto superior',v=>slides[1]=v);
+  control('Lava-louças — projeção','Mostrar alcance da porta','Ocultar alcance da porta',v=>mark=v);
+  control('Lava-louças — reserva técnica','Inspecionar nicho na alvenaria','Voltar à lava-louças',v=>inspect=v);
+}
+
 // ---------- MÓVEIS ----------
 reg('caixa', { rotulo: 'Caixa (peça genérica)', construir(M, p, { L, P, A }) { M.cx(0, L, 0, A, 0, P, p.material || 'mdf-branco'); } });
 reg('objeto', { rotulo: 'Objeto decorativo', camada: 'decoracao', colide: false, dimensoes: () => ({ largura: 20, profundidade: 20, altura: 20 }),
@@ -245,6 +292,7 @@ reg('bancada', { rotulo: 'Bancada / ilha', dimensoes: () => ({ largura: 120, pro
     if (num(p.frontao, 0) > 0) M.cx(0, L, A, A + p.frontao, 0, 2, mt);
     if (r > 0) M.cx(0, L, 0, r, 0, P - rec - 5, p.corRodape || 'mdf-preto');
     if (p.fornoEstudo?.modelos?.length===2) fornoComparativo(M,p,{L,P,A,y0},esp,rec);
+    else if(p.lavaLoucas){corpo(M,p,{x0:0,x1:L,y0:r,y1:A-esp,z0:0,z1:P-rec},{semTopo:true,y0mundo:y0});lavaLoucasDetalhada(M,p,L,P,A);}
     else if (p.base !== 'aberta') corpo(M, p, { x0: 0, x1: L, y0: r, y1: A - esp, z0: 0, z1: P - rec }, { semTopo: true, y0mundo: y0 });
     else for (const [x, z] of [[3, 3], [L - 9, 3], [3, P - 9], [L - 9, P - 9]]) M.cx(x, x + 6, 0, A - esp, z, z + 6, p.corpo || 'madeira-clara');
   } });
