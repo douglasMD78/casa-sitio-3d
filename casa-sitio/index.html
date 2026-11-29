@@ -16,11 +16,12 @@
   <div id="rotulos" aria-hidden="true"></div><div id="miraRegua" hidden aria-hidden="true" style="position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:48;color:#e55225;font:bold 32px/1 sans-serif;text-shadow:0 0 3px white">+</div>
   <div id="etiquetaRegua" hidden style="position:fixed;pointer-events:none;z-index:49;transform:translate(-50%,-120%);background:#a63816;color:white;padding:4px 8px;border-radius:5px;font-weight:bold;white-space:nowrap"></div>
   <div id="hudWalk" hidden style="position:fixed;z-index:45;bottom:14px;left:50%;transform:translateX(-50%);max-width:94vw;padding:9px 12px;border-radius:12px;background:rgba(27,37,35,.92);color:#fff;text-align:center;touch-action:none;box-shadow:0 3px 16px #0004">
-    <strong id="walkLocal">Caminhada</strong><small style="display:block;margin:4px 0">1,75 m · WASD / setas · arraste para olhar · E: porta · Esc: sair</small>
+    <strong id="walkLocal">Caminhada</strong><small style="display:block;margin:4px 0">WASD / setas · arraste para olhar · E: interagir · F: porta · Esc: sair</small>
     <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:5px">
-      <button data-walk="frente">↑ Frente</button><button data-walk="tras">↓ Trás</button><button data-walk="esquerda">←</button><button data-walk="direita">→</button><button data-walk="giraE">↶</button><button data-walk="giraD">↷</button><button data-walk="cima">Olhar ↑</button><button data-walk="baixo">Olhar ↓</button><button data-walk="porta">Porta</button><button data-walk="olhos">Olhos</button><button data-acao="walk">Sair</button>
+      <button data-walk="frente">↑ Frente</button><button data-walk="tras">↓ Trás</button><button data-walk="esquerda">←</button><button data-walk="direita">→</button><button data-walk="giraE">↶</button><button data-walk="giraD">↷</button><button data-walk="cima">Olhar ↑</button><button data-walk="baixo">Olhar ↓</button><button data-walk="avatar">Luiza · 1,57 m</button><button data-walk="interagir">Interagir</button><button data-walk="porta">Porta</button><button data-walk="olhos">Olhos</button><button data-acao="walk">Sair</button>
     </div>
   </div>
+  <div id="walkAcoes" hidden style="position:fixed;z-index:46;bottom:145px;left:50%;transform:translateX(-50%);width:min(570px,92vw);padding:12px;border-radius:12px;background:#f7f7f2;color:#202925;box-shadow:0 3px 16px #0005"></div>
   <div id="sonda" hidden></div>
   <div id="sondaFixa" class="painel" hidden></div>
 
@@ -141,6 +142,6 @@
   <datalist id="lista-campos"><option value="daEsquerda"><option value="daDireita"><option value="dosFundos"><option value="daFrente"><option value="doPiso"><option value="afastamento"><option value="largura"><option value="profundidade"><option value="altura"><option value="material"><option value="status"><option value="obs"><option value="nome"></datalist>
 </div>
 <noscript>Esta maquete precisa de JavaScript.</noscript>
-<script type="module" src="motor/app.js?v=visao27"></script>
+<script type="module" src="motor/app.js?v=interacoes28"></script>
 </body>
 </html>

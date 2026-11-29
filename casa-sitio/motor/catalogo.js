@@ -194,6 +194,16 @@ function tampo(M, L, y0, y1, z0, z1, mat, cuba) {
 
 // Comparação de forno sob cooktop: uma alternativa visível por vez.
 // Só habilitada pelo campo fornoEstudo; medidas de referência nos dados.
+// Efeitos ilustrativos de funcionamento, sem cálculo de energia, calor ou vazão.
+function estadoVisual(M,rotulo,off,on,x0,x1,y0,y1,z0,z1,cor='#74d5f0'){
+ const g=M.sub();g.cx(x0,x1,y0,y1,z0,z1,cor,{sombra:false});
+ const a=M.acao(rotulo,v=>{g.g.visible=v>.5;},false);a.rotuloFechado=off;a.rotuloAberto=on;return a;
+}
+function jatoSimulado(M,rotulo,x,z,y0,y1,r=.35,n=1){
+ const g=M.sub();for(let i=0;i<n;i++){const a=i*2.39996,d=n===1?0:Math.sqrt(i/n)*6;g.cil(x+Math.cos(a)*d,z+Math.sin(a)*d,y0,y1-y0,r,'agua-ilustrativa',{seg:8,sombra:false});}
+ const a=M.acao(rotulo,v=>{g.g.visible=v>.08;g.g.scale.x=1;},false);a.rotuloFechado='Ligar '+rotulo;a.rotuloAberto='Desligar '+rotulo;
+}
+
 function fornoComparativo(M,p,{L,P,A,y0},esp,rec){
   const f=p.fornoEstudo,center=f.eixoLocal,m0=f.modulo.inicio,m1=m0+f.modulo.largura,e=1.8,mc=p.corpo||'mdf-branco',mf=p.frente||mc;
   // Módulos laterais preservam o acabamento da bancada. Vão central sem portas sobre o forno.
@@ -233,15 +243,17 @@ function fornoComparativo(M,p,{L,P,A,y0},esp,rec){
     const guide=g.sub(),color=model.id==='A'?'#32a477':'#d98436',zEnd=front+door;
     guide.cx(x0,x1,.5,1,front,front+.65,color,{sombra:false});guide.cx(x0,x1,.5,1,zEnd-.65,zEnd,color,{sombra:false});
     guide.cx(x0,x0+.65,.5,1,front,zEnd,color,{sombra:false});guide.cx(x1-.65,x1,.5,1,front,zEnd,color,{sombra:false});
-    entries.push({g,leaf,rack,guide,model});
+    const led=g.sub();led.cx(center-6,center+6,(doorTop+top)/2-1.3,(doorTop+top)/2+1.3,front+1.2,front+1.4,'#f9a84e',{sombra:false});
+    entries.push({g,leaf,rack,guide,model,led});
   }
-  let which=0,open=0,slide=0,mark=0;
-  function render(){for(let i=0;i<entries.length;i++){const e=entries[i];e.g.g.visible=i===which;e.leaf.g.rotation.x=open*(e.model.anguloPorta||90)*Math.PI/180;e.rack.g.position.z=slide*e.model.cursoGrade*Math.max(0,Math.min(1,(open-.75)*4));e.guide.g.visible=mark>.5;}}
+  let which=0,open=0,slide=0,mark=0,power=0;
+  function render(){for(let i=0;i<entries.length;i++){const e=entries[i];e.g.g.visible=i===which;e.leaf.g.rotation.x=open*(e.model.anguloPorta||90)*Math.PI/180;e.rack.g.position.z=slide*e.model.cursoGrade*Math.max(0,Math.min(1,(open-.75)*4));e.guide.g.visible=mark>.5;e.led.g.visible=power>.5;}}
   function control(rotulo,off,on,fn){const a=M.acao(rotulo,v=>{fn(v);render();},false);a.rotuloFechado=off;a.rotuloAberto=on;return a;}
   control('Modelo A/B','Trocar para grande (B)','Voltar ao compacto (A)',v=>{which=v>=.5?1:0;});
   control('Porta do forno','Abrir porta do forno','Fechar porta do forno',v=>{open=v;});
   control('Grade do forno','Puxar grade (porta aberta)','Recolher grade',v=>{slide=v;});
   control('Projeção da porta','Mostrar alcance no piso','Ocultar alcance no piso',v=>{mark=v;});
+  control('Forno — funcionamento simulado','Ligar forno (simulação)','Desligar forno',v=>{power=v;});
 }
 
 // Lava-louças genérica em vão livre da bancada. Nenhum corte real da alvenaria.
@@ -289,6 +301,7 @@ function lavaLoucasDetalhada(M,p,L,P,A){
   control('Lava-louças — cesto superior','Puxar cesto superior (porta aberta)','Recolher cesto superior',v=>slides[1]=v);
   control('Lava-louças — projeção','Mostrar alcance da porta','Ocultar alcance da porta',v=>mark=v);
   control('Lava-louças — reserva técnica','Inspecionar nicho na alvenaria','Voltar à lava-louças',v=>inspect=v);
+  estadoVisual(g,'Lava-louças — ciclo simulado','Iniciar ciclo (simulação)','Parar ciclo',mid-11,mid+11,h-6.4,h-3.6,front+.8,front+1,'#79d4b0');
 }
 
 // ---------- MÓVEIS ----------
@@ -302,7 +315,7 @@ reg('bancada', { rotulo: 'Bancada / ilha', dimensoes: () => ({ largura: 120, pro
     const t = p.tampo || {}, esp = num(t.espessura, 3), mt = t.material || 'granito-cinza', r = num(p.rodape, 0), rec = num(p.recuo, 0);
     tampo(M, L, A - esp, A, 0, P, mt, p.cuba);
     if (p.cooktop) { const w = num(p.cooktop.largura, 60), d = num(p.cooktop.profundidade, 45), x = naPeca(p.cooktop, L, w), z = (P - d) / 2 + 1; M.cx(x, x + w, A, A + 0.8, z, z + d, 'vidro-escuro', { sombra: false });
-      const n = num(p.cooktop.bocas, 4); for (let i = 0; i < n; i++) { const bx = x + w * (n > 4 && i === 4 ? 0.5 : i % 2 ? 0.74 : 0.26), bz = z + d * (n > 4 && i === 4 ? 0.5 : i < 2 ? 0.28 : 0.72); M.cil(bx, bz, A + 0.8, 1.2, i === 4 ? 6.5 : 4.8, 'metal-preto', { seg: 16, sombra: false }); } }
+      const n = num(p.cooktop.bocas, 4); for (let i = 0; i < n; i++) { const bx = x + w * (n > 4 && i === 4 ? 0.5 : i % 2 ? 0.74 : 0.26), bz = z + d * (n > 4 && i === 4 ? 0.5 : i < 2 ? 0.28 : 0.72); M.cil(bx, bz, A + 0.8, 1.2, i === 4 ? 6.5 : 4.8, 'metal-preto', { seg: 16, sombra: false }); const flame=M.sub();const rr=i===4?5.7:4;for(let k=0;k<12;k++){const a=k*Math.PI/6;flame.cil(bx+rr*Math.cos(a),bz+rr*Math.sin(a),A+2,1.8,.65,'#54a8ff',{seg:8,rTopo:.12,sombra:false});}const ac=M.acao('Cooktop — boca '+(i+1),v=>{flame.g.visible=v>.5;},false);ac.rotuloFechado='Acender boca '+(i+1)+' (simulação)';ac.rotuloAberto='Apagar boca '+(i+1); } }
     if (num(p.frontao, 0) > 0) M.cx(0, L, A, A + p.frontao, 0, 2, mt);
     if (r > 0) M.cx(0, L, 0, r, 0, P - rec - 5, p.corRodape || 'mdf-preto');
     if (p.fornoEstudo?.modelos?.length===2) fornoComparativo(M,p,{L,P,A,y0},esp,rec);
@@ -371,6 +384,7 @@ reg('ilha-gravacao', { rotulo: 'Ilha de gravação · MDF e Fischer 25L', dimens
     portaMicro.cx(0,wFace-3.6,0,28,-1.2,0.9,'vidro-escuro',{sombra:false});
     portaMicro.cx(5,wFace-8,25.8,27.5,-1.8,-1.1,'inox',{sombra:false});
     M.acao('Abrir porta do micro-ondas para baixo (ilustrativo)',v=>{portaMicro.g.rotation.x=-v*1.48;},false);
+    estadoVisual(M,'Micro-ondas — funcionamento simulado','Ligar micro-ondas (simulação)','Desligar micro-ondas',xFace+26,xFace+37,frontY+35.4,frontY+37.2,-2.6,-2.4,'#b1f0ff');
     // Volume interno do micro: exato apenas em caixa externa, não instalação definitiva.
     M.cx(xFace+3,xFace+55,frontY+1,frontY+35,4,42,'#3b4149',{sombra:false});
     // Alternativa de ventilação LATERAL ESQUERDA: caminho conceitual, ainda NÃO homologado.
@@ -554,6 +568,7 @@ reg('eletro', { rotulo: 'Eletrodoméstico',
   material: p => p.material || (ELETROS[p.modelo] || ELETROS.generico)[3],
   construir(M, p, { L, P, A }) {
     const m = p.material || (ELETROS[p.modelo] || ELETROS.generico)[3], fim = pontaFinal(p.dobradica), dir = fim ? -1 : 1;
+    if(['lavadora-frontal','lavadora-superior','tanquinho','tanquinho-suggar-eco20','lava-roupas','microondas','forno','airfryer','liquidificador','cafeteira','lava-loucas'].includes(p.modelo))estadoVisual(M,'Funcionamento simulado','Ligar / iniciar (simulação)','Desligar / parar',L*.42,L*.58,A-7,A-5,P+.9,P+1.1,'#79d4b0');
     switch (p.modelo) {
       case 'geladeira': case 'freezer-vertical': {
         const pe = 2, cz = P - 4.5, mov = [];
@@ -832,6 +847,8 @@ reg('tv-comparador', {
       g.cx(1,t.w-1,1,t.h-1,4.5,4.8,'vidro-escuro',{sombra:false});
       g.cx(t.w*0.37,t.w*0.63,t.h*0.3,t.h*0.7,0,1.3,'metal-preto',{sombra:false});
     }
+    let ligada=false;const screens=grupos.map((g,i)=>{const t=telas[i],s=g.sub();s.cx(1,t.w-1,1,t.h-1,4.8,5,'#597e97',{sombra:false});return s;});
+    const power=M.acao('TV — tela','Ligar TV','Desligar TV',v=>{ligada=v>.5;screens.forEach(s=>s.g.visible=ligada);},false);power.rotuloFechado='Ligar TV';power.rotuloAberto='Desligar TV';
     let b1=!!p.tvBit1,b2=!!p.tvBit2,grande=!!p.tv98,elevada=!!p.tvElevada;
     const atualizar=()=>{
       const i=grande?4:(b1?1:0)+(b2?2:0);
@@ -846,7 +863,7 @@ reg('tv-comparador', {
   }
 });
 reg('tv', { rotulo: 'TV', fixacao: 'parede', colide: false, dimensoes: () => ({ largura: 123, profundidade: 5, altura: 71, doPiso: 105 }), material: () => 'vidro-escuro',
-  construir(M, p, { L, P, A }) { M.cx(0, L, 0, A, 1.5, P, 'metal-preto'); M.cx(1, L - 1, 1, A - 1, P, P + 0.2, 'vidro-escuro', { sombra: false }); M.cx(L * 0.3, L * 0.7, A * 0.3, A * 0.7, 0, 1.5, 'metal-preto'); } });
+  construir(M, p, { L, P, A }) { M.cx(0, L, 0, A, 1.5, P, 'metal-preto'); M.cx(1, L - 1, 1, A - 1, P, P + 0.2, 'vidro-escuro', { sombra: false }); M.cx(L * 0.3, L * 0.7, A * 0.3, A * 0.7, 0, 1.5, 'metal-preto'); estadoVisual(M,'TV — tela','Ligar TV','Desligar TV',1,L-1,1,A-1,P+.2,P+.4,'#597e97'); } });
 reg('espelho', { rotulo: 'Espelho', fixacao: 'parede', camada: 'decoracao', colide: false, dimensoes: () => ({ largura: 60, profundidade: 2, altura: 80, doPiso: 100 }), material: () => 'espelho',
   construir(M, p, { L, P, A }) { M.cx(0, L, 0, A, 0, P - 0.4, p.moldura || 'mdf-preto'); M.cx(1.5, L - 1.5, 1.5, A - 1.5, P - 0.4, P, 'espelho', { sombra: false }); } });
 reg('quadro', { rotulo: 'Quadro', fixacao: 'parede', camada: 'decoracao', colide: false, dimensoes: () => ({ largura: 60, profundidade: 3, altura: 80, doPiso: 110 }),
@@ -892,9 +909,9 @@ reg('revestimento-tijolinho', { rotulo: 'Azulejo branco tipo tijolinho', fixacao
 reg('vaso-sanitario', { rotulo: 'Vaso sanitário', dimensoes: () => ({ largura: 38, profundidade: 66, altura: 78 }), material: () => 'louca-branca',
   construir(M, p, { L, P }) { const m = 'louca-branca'; M.cx(0, L, 36, 78, 0, 18, m); M.cx(4, L - 4, 0, 36, 6, 40, m); M.cil(L / 2, 42, 0, 36, L * 0.36, m, { seg: 22 }); M.cil(L / 2, 44, 36, 4, L * 0.5, m, { seg: 26 }).scale.set(1, 1, 1.25); M.cx(L / 2 - 3, L / 2 + 3, 78, 79.5, 6, 12, 'inox', { sombra: false }); } });
 reg('lavatorio', { rotulo: 'Lavatório', fixacao: 'parede', dimensoes: () => ({ largura: 46, profundidade: 38, altura: 86 }), material: () => 'louca-branca',
-  construir(M, p, { L, P, A }) { const m = 'louca-branca'; M.cx(0, L, A - 16, A, 0, P, m); M.cx(4, L - 4, A - 1.5, A + 0.2, 6, P - 4, '#dfe6e6', { sombra: false }); if (p.coluna !== false) M.cx(L / 2 - 8, L / 2 + 8, 0, A - 16, 3, 19, m); M.cil(L / 2, 4, A, 14, 1.1, 'inox', { seg: 10 }); M.cx(L / 2 - 1, L / 2 + 1, A + 12, A + 14, 4, 15, 'inox'); } });
+  construir(M, p, { L, P, A }) { const m = 'louca-branca'; M.cx(0, L, A - 16, A, 0, P, m); M.cx(4, L - 4, A - 1.5, A + 0.2, 6, P - 4, '#dfe6e6', { sombra: false }); if (p.coluna !== false) M.cx(L / 2 - 8, L / 2 + 8, 0, A - 16, 3, 19, m); M.cil(L / 2, 4, A, 14, 1.1, 'inox', { seg: 10 }); M.cx(L / 2 - 1, L / 2 + 1, A + 12, A + 14, 4, 15, 'inox'); jatoSimulado(M,'torneira do lavatório',L/2,14,A+.3,A+12); } });
 reg('tanque', { rotulo: 'Tanque', dimensoes: () => ({ largura: 60, profundidade: 52, altura: 86 }), material: () => 'louca-branca',
-  construir(M, p, { L, P, A }) { const m = 'louca-branca'; M.cx(0, L, A - 30, A, 0, P, m); M.cx(4, L - 4, A - 1.5, A + 0.2, 10, P - 4, '#dfe6e6', { sombra: false }); M.cx(L / 2 - 10, L / 2 + 10, 0, A - 30, 6, 26, m); M.cil(L / 2, 5, A, 16, 1.1, 'inox', { seg: 10 }); M.cx(L / 2 - 1, L / 2 + 1, A + 14, A + 16, 5, 18, 'inox'); } });
+  construir(M, p, { L, P, A }) { const m = 'louca-branca'; M.cx(0, L, A - 30, A, 0, P, m); M.cx(4, L - 4, A - 1.5, A + 0.2, 10, P - 4, '#dfe6e6', { sombra: false }); M.cx(L / 2 - 10, L / 2 + 10, 0, A - 30, 6, 26, m); M.cil(L / 2, 5, A, 16, 1.1, 'inox', { seg: 10 }); M.cx(L / 2 - 1, L / 2 + 1, A + 14, A + 16, 5, 18, 'inox'); jatoSimulado(M,'torneira do tanque',L/2,17,A+.3,A+14); } });
 reg('box', { rotulo: 'Box de vidro', dimensoes: () => ({ largura: 120, profundidade: 90, altura: 190 }), material: () => 'vidro',
   construir(M, p, { L, P, A }) {
     const lados = Array.isArray(p.vidros) ? p.vidros : ['frente'];
@@ -965,7 +982,7 @@ reg('registro', { rotulo: 'Registro', camada: 'hidraulica', colide: false, ponto
   construir(M, p, { L, P, A }) { M.cilZ(L / 2, A / 2, 0, 1, L / 2, 'inox', { seg: 18, sombra: false }); M.cilZ(L / 2, A / 2, 1, P - 3, 1.2, 'inox', { seg: 10, sombra: false }); M.cx(L / 2 - 3, L / 2 + 3, A / 2 - 0.8, A / 2 + 0.8, P - 2, P, 'inox', { sombra: false }); M.cx(L / 2 - 0.8, L / 2 + 0.8, A / 2 - 3, A / 2 + 3, P - 2, P, 'inox', { sombra: false }); } });
 reg('chuveiro', { rotulo: 'Chuveiro', camada: 'hidraulica', colide: false, ponto: true, fixacao: 'parede', etiqueta: 'CH',
   dimensoes: () => ({ largura: 18, profundidade: 34, altura: 12, doPiso: 210 }),
-  construir(M, p, { L, P, A }) { M.cilZ(L / 2, A / 2, 0, P - 9, 1, 'inox', { seg: 10 }); M.cil(L / 2, P - 9, A / 2 - 4, 3, 9, 'inox', { seg: 22 }); } });
+  construir(M, p, { L, P, A }) { M.cilZ(L / 2, A / 2, 0, P - 9, 1, 'inox', { seg: 10 }); M.cil(L / 2, P - 9, A / 2 - 4, 3, 9, 'inox', { seg: 22 }); jatoSimulado(M,'chuveiro',L/2,P-9,-190,A/2-4,.12,24); } });
 reg('ralo', { rotulo: 'Ralo', camada: 'hidraulica', colide: false, fixacao: 'pontoPiso', etiqueta: 'RL',
   dimensoes: () => ({ largura: 10, profundidade: 10, altura: 0.6 }),
   construir(M, p, { L, P, A }) { M.cx(0, L, 0, A, 0, P, 'inox', { sombra: false }); for (let i = 1; i < 4; i++) M.cx(1, L - 1, A, A + 0.05, (P * i) / 4 - 0.4, (P * i) / 4 + 0.4, '#222222', { sombra: false }); } });

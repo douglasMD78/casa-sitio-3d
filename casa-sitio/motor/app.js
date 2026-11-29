@@ -10,17 +10,17 @@ import { Materiais } from './materiais.js';
 import { Montagem, Lote, faceY, fundir } from './montagem.js';
 import { malhaCasa, facesParedes, aberturasDaSala } from './paredes.js';
 import { matrizAbertura, construirAbertura } from './esquadrias.js?v=sanefa20';
-import { TIPOS, tipoDe, materialPrincipal } from './catalogo.js?v=armarios22';
+import { TIPOS, tipoDe, materialPrincipal } from './catalogo.js?v=interacoes28';
 import { validar } from './validar.js';
-import * as UI from './ui.js?v=farmhouse18';
+import * as UI from './ui.js?v=interacoes28';
 import { criarEstudoSolar } from './estudo-solar.js?v=1';
 import { criarLuzNatural } from './luz-natural.js?v=3';
 import { lerJSONTolerante, higienizar, combinar, pareceArquivoInteiro, vocabularioDe } from './protecao.js';
 
 import { conjunto, chaveDivisoria, ocultarDivisoria, limitesProximos } from './vistas.js?v=27';
-import { criarCaminhada } from './caminhada.js?v=27';
+import { criarCaminhada } from './caminhada.js?v=28';
 const $ = s => document.querySelector(s);
-let caminhada=null,voltaCaminhada=null;
+let caminhada=null,voltaCaminhada=null,alvoWalk=null;
 let estudoSolar=null,luzNatural=null;
 const ACENTO = 0x2f6f5e;
 const LADOS = ['fundos', 'frente', 'esquerda', 'direita'];
@@ -80,7 +80,7 @@ function quadro(t) {
     for (const a of animando) { a.v += (a.alvo - a.v) * 0.2; if (Math.abs(a.alvo - a.v) < 0.004) { a.v = a.alvo; animando.delete(a); } a.aplicar(a.v); }
     sombraSuja = true; pedir();
   }
-  if(caminhada?.ativo)caminhada.tick(t);else controles.update();
+  if(caminhada?.ativo){caminhada.tick(t);if(alvoWalk&&!pertoWalk(alvoWalk))painelWalk(null);}else controles.update();
   atualizarLados();
   if (sombraSuja) { renderer.shadowMap.needsUpdate = true; sombraSuja = false; }
   renderer.render(cena, camera);
@@ -552,7 +552,7 @@ function entrarCaminhada(){
  focar(id,{manterVista:true,entrarCaminhada:true});pedir();
 }
 function sairCaminhada(refocar=true){
- if(!caminhada?.ativo)return;caminhada.stop();controles.enabled=true;const v=voltaCaminhada;voltaCaminhada=null;
+ if(!caminhada?.ativo)return;caminhada.stop();painelWalk(null);controles.enabled=true;const v=voltaCaminhada;voltaCaminhada=null;
  if(v){E.vistaServico=v.vista;E.corteServico=v.corte;E.fichaMin=v.ficha;E.paredes=v.paredes;E.telhado=v.telhado;E.cam=v.cam;}
  if(refocar)focar(v?.foco||null,{manterVista:true});
 }
@@ -679,6 +679,34 @@ function desenharSelecao() {
   }
   pedir();
 }
+// Interação de caminhada: seleção por raio e distância; ações individuais, não em lote.
+function comandosWalk(g){
+ if(!g)return [];const u=g.userData,p=u.peca,arr=(u.acoes||[]).map((a,i)=>({nome:a.alvo?(a.rotuloAberto||'Fechar · '+a.rotulo):(a.rotuloFechado||'Abrir · '+a.rotulo),fn:()=>acionar(a)}));
+ if(p?.comanda?.length)arr.push({nome:'Acionar interruptor',fn:()=>alternarLuz(p.comanda)});
+ if(p&&u.luzes?.length)arr.push({nome:luzLigada(p)?'Apagar luz':'Acender luz',fn:()=>alternarLuz([p.id])});
+ return arr;
+}
+function pertoWalk(g){if(!caminhada?.ativo||!g)return false;const p=caminhada.pos,box=new THREE.Box3().setFromObject(g);if(box.isEmpty())return false;
+ const x=p.x*U,z=p.z*U;return Math.hypot(x-Math.max(box.min.x,Math.min(x,box.max.x)),z-Math.max(box.min.z,Math.min(z,box.max.z)))<=1.25;
+}
+function painelWalk(g){
+ alvoWalk=g;const el=$('#walkAcoes');el.replaceChildren();el.hidden=!g;if(!g)return;
+ const nome=document.createElement('strong');nome.textContent=g.userData.peca?.nome||g.userData.peca?.id||g.userData.abertura?.nome||g.userData.abertura?.id||'Objeto';el.append(nome);
+ const lista=document.createElement('div');lista.style.cssText='display:flex;gap:5px;flex-wrap:wrap;max-height:132px;overflow:auto;margin-top:6px';el.append(lista);
+ for(const ac of comandosWalk(g)){const b=document.createElement('button');b.textContent=ac.nome;b.addEventListener('click',()=>{if(!pertoWalk(g)){painelWalk(null);aviso('Aproxime-se do objeto.');return;}ac.fn();painelWalk(g);});lista.append(b);}
+ const close=document.createElement('button');close.textContent='Fechar controles';close.addEventListener('click',()=>painelWalk(null));lista.append(close);
+}
+function interagirWalk(){
+ if(!caminhada?.ativo)return;
+ const ray=new THREE.Raycaster();ray.setFromCamera(new THREE.Vector2(0,0),camera);ray.far=3.5;
+ const alvos=E.ids.flatMap(id=>(P.detalhe[id]?.pecas||[]).filter(g=>g.visible));alvos.push(...P.aberturas.filter(a=>a.g.visible).map(a=>a.g));
+ const walls=[];G.altas.traverseVisible(o=>{if(o.isMesh)walls.push(o);});const limite=ray.intersectObjects(walls,false)[0]?.distance??Infinity;
+ for(const hit of ray.intersectObjects(alvos,true)){if(hit.distance>limite+.02)break;let vis=true;for(let o=hit.object;o;o=o.parent)if(!o.visible){vis=false;break;}if(!vis)continue;let g=hit.object;while(g&&!g.userData.peca&&!g.userData.abertura)g=g.parent;
+  if(g&&pertoWalk(g)&&comandosWalk(g).length){painelWalk(g);return;}
+ }
+ aviso('Aproxime-se e mire no objeto, ou toque nele.');
+}
+
 function selecionar(sel) { E.sel = sel; if (sel&&!caminhada?.ativo) E.fichaMin = false; desenharSelecao(); atualizarUI(); }
 
 function acionar(a) { a.alvo = a.alvo ? 0 : 1; animando.add(a); pedir(); }
@@ -798,6 +826,7 @@ tela.addEventListener('pointerup', e => {
   for (const hit of raio.intersectObjects(alvos, true)) {if(!visivel(hit.object)||hit.distance>paredeDist+.02)continue;
     let o = hit.object; while (o && !(o.userData.peca || o.userData.abertura)) o = o.parent;
     if (!o) continue;
+    if(caminhada?.ativo){if(pertoWalk(o)&&comandosWalk(o).length)painelWalk(o);else aviso('Aproxime-se de um objeto interativo.');return;}
     if (o.userData.abertura) { for (const a of o.userData.acoes) acionar(a); selecionar({ tipo: 'abertura', id: o.userData.abertura.id }); return; }
     const p = o.userData.peca;
     if (!E.editar) { if (p.tipo === 'interruptor' && (p.comanda || []).length) alternarLuz(p.comanda); else if (o.userData.luzes.length) alternarLuz([p.id]); }
@@ -1361,7 +1390,7 @@ async function iniciar() {
   try { const r = await fetch('api/estado', { cache: 'no-store' }); if (r.ok) { const j = await r.json(); P.servidor = !!j.edicao; } } catch (e) { P.servidor = false; }
   for (const c of casa.comodos) resolverSala(c.id);
   construirCasca(); construirEsquadrias(); construirBlocos();
-  caminhada=criarCaminhada({THREE,P,raiz,camera,tela,U,pedir,acionar,onLocal:id=>{if(id&&id!==E.foco){E.foco=id;$('#tLocal').textContent=P.malha.porId[id].nome+' · caminhada';}},onAviso:aviso});
+  caminhada=criarCaminhada({THREE,P,raiz,camera,tela,U,pedir,acionar,onLocal:id=>{if(id&&id!==E.foco){E.foco=id;$('#tLocal').textContent=P.malha.porId[id].nome+' · caminhada';}},onAviso:aviso,onInteragir:interagirWalk});
   estudoSolar=criarEstudoSolar({cena,sol,hemi,renderer,config:casa.estudoSolar,limites:()=>{const c=cantosTerreno();return c?{x0:Math.min(...c.map(p=>p[0])),x1:Math.max(...c.map(p=>p[0])),z0:Math.min(...c.map(p=>p[1])),z1:Math.max(...c.map(p=>p[1]))}:limites();},pedir,invalidar:()=>{sombraSuja=true;},atualizar:(modo)=>{if(modo===true){E.noite=false;E.telhado=true;if(E.foco)focar(null);else{atualizarVisibilidade();refazerRotulos();atualizarUI();}}else if(modo===false){enquadrar();aplicarLuzes();atualizarUI();}else aplicarLuzes();}});
   P.problemas = conferir();
   luzNatural=criarLuzNatural({P,raiz,scene:cena,cantos:cantosTerreno,pedir,onClock:aplicarLuzes,ligada:luzLigada,onOpen:()=>{if(!estudoSolar.ativo)estudoSolar.toggle(); $('#pSolar').hidden=true; E.telhado=false; E.paredes='auto'; focar(null,{vista:'cima'});},onClose:()=>{if(estudoSolar.ativo)$('#pSolar').hidden=false;aplicarLuzes();}});
