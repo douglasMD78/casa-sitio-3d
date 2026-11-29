@@ -69,7 +69,7 @@ export function criarEstudoSolar(ctx){
     const key=date.value+'|'+bearing.value+'|'+center.x+'|'+center.z;
     if(last===key)return;last=key;const pts=[];
     for(let i=0;i<=1440;i+=10){const a=astronomia(Date.parse(date.value+'T00:00:00Z')+(i-tz*60)*60000,lat,lon).sun;if(a.alt>=0)pts.push(center.clone().addScaledVector(new THREE.Vector3(...direcao(a.az,a.alt,+bearing.value)),30));}
-    pathGeo.setFromPoints(pts);pathGeo.computeBoundingSphere();
+    pathGeo.setAttribute('position',new THREE.Float32BufferAttribute(pts.flatMap(p=>[p.x,p.y,p.z]),3));pathGeo.computeBoundingSphere();
   }
   const smooth=(a,b,x)=>{let t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t);};
   function aplicar(){
@@ -103,7 +103,6 @@ export function criarEstudoSolar(ctx){
     const fase=['Nova','Crescente','Quarto crescente','Gibosa crescente','Cheia','Gibosa minguante','Quarto minguante','Minguante'][Math.round(a.phase/45)%8];
     $('solarFase').textContent=fase+' · '+Math.round(a.illum*100)+'% iluminada';
     $('solarAz').textContent=v+'°';
-    const arrow=(id,az)=>$(id).setAttribute('transform','rotate('+norm(v-az)*-1+' 50 50)');
     // No diagrama, frente aponta para baixo; direita da casa é a direita da tela.
     const pin=(id,az,alt)=>{const angle=(v-az)*Math.PI/180;const radius=36*(1-Math.max(0,alt)/90);$(id).setAttribute('cx',50+Math.sin(angle)*radius);$(id).setAttribute('cy',50+Math.cos(angle)*radius);$(id).style.opacity=alt>=0?'1':'.25';};
     pin('solarPinSol',a.sun.az,a.sun.alt);pin('solarPinLua',a.moon.az,a.moon.alt);pin('solarPinNorte',0,0);
