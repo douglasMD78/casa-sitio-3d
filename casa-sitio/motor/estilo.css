@@ -140,3 +140,5 @@ body:not(.editando) .so-edicao { display:none; }
 
 /* Controle geral de rótulos, inclusive medidas e referências sobre a cena. */
 body.sem-etiquetas #rotulos,body.sem-etiquetas #sonda,body.sem-etiquetas #sondaFixa,body.sem-etiquetas #etiquetaRegua{visibility:hidden!important;pointer-events:none!important}
+
+.luz-painel{width:min(420px,calc(100vw - 24px));gap:7px}.luz-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}.luz-grid select{width:100%;min-width:0}.luz-gradiente{height:12px;border-radius:4px;background:linear-gradient(90deg,#182b6b,#2855a4,#239fb6,#57b879,#ead75d,#ff963e,#d93c29)}.luz-tabela{overflow-x:auto}.luz-tabela table{width:100%;border-collapse:collapse;font-size:11px;text-align:right;font-variant-numeric:tabular-nums}.luz-tabela td,.luz-tabela th{padding:5px 3px;border-bottom:1px solid var(--linha)}.luz-tabela td:first-child,.luz-tabela th:first-child{text-align:left}.luz-tabela strong{display:block;margin:5px 0}.luz-painel p{font-size:11px}@media(max-width:700px){.luz-painel{max-height:56dvh}}

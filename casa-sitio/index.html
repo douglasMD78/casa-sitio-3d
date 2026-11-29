@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Casa do Sítio — maquete</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%232f6f5e%27/%3E%3Cpath d=%27M6 17 16 8l10 9v8H6z%27 fill=%27%23fff%27/%3E%3C/svg%3E">
-<link rel="stylesheet" href="motor/estilo.css?v=etiquetas2">
+<link rel="stylesheet" href="motor/estilo.css?v=luznatural1">
 <script type="importmap">{ "imports": { "three": "./vendor/three/three.min.js", "three/addons/": "./vendor/three/addons/" } }</script>
 </head>
 <body>
@@ -34,6 +34,7 @@
 <div id="resultadoRegua" role="status" style="margin:6px 0;font-variant-numeric:tabular-nums">Marque o ponto A.</div><small>Laranja: medida. Azul: projeção do clique no eixo.</small><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button id="marcarRegua" style="min-height:44px" title="Marcar ponto no centro da tela">Marcar centro</button><button style="min-height:44px" data-acao="regua-limpar">Limpar</button><button style="min-height:44px" data-acao="regua">Fechar</button></div></div>
       <button data-acao="abrir-camadas">Camadas</button>
       <button id="btSolar" data-acao="solar" aria-pressed="false">Sol e Lua</button>
+      <button id="btLuzNatural" data-acao="luz-natural" aria-pressed="false">Luz interna</button>
       <button id="btNoite" data-acao="noite">Noite</button>
       <button data-acao="conferencia">Conferência <b id="nConf"></b></button>
       <button id="btEditar" data-acao="editar">Editar</button>
@@ -55,6 +56,29 @@
     <p id="solarEventos"></p><p id="solarPos"></p><p id="solarFase"></p>
     <div class="solar-options"><label><input id="solarAstros" type="checkbox" checked> Mostrar astros e trajetória</label><label><input id="solarNatural" type="checkbox" checked> Somente luz natural</label></div>
     <small>Sombras geométricas aproximadas. Não calcula lux, nuvens ou reflexão real dos materiais. Ajuste a orientação com a bússola da planta.</small>
+  </section>
+  <section id="pLuzNatural" class="painel solar-painel luz-painel" hidden aria-label="Estudo de luz natural interna">
+    <div class="solar-head"><strong>Luz natural interna</strong><button id="luzFechar" aria-label="Fechar">×</button></div>
+    <small>Traçado de raios · paredes, forros, beirais e muros mesmo quando ocultos</small>
+    <div class="solar-grid"><label>Data<input id="luzData" type="date"></label><strong id="luzRelogio">12:00</strong></div>
+    <input id="luzHora" type="range" min="0" max="1439" step="1" aria-label="Horário"><div class="solar-scale"><span>00h</span><span>06h</span><span>12h</span><span>18h</span><span>24h</span></div>
+    <label>Orientação da frente <b id="luzAz"></b><input id="luzNorte" type="range" min="0" max="359" step="1"></label>
+    <div class="luz-grid">
+    <label>Ambiente<select id="luzAmbiente"><option value="social">Cozinha + salas</option><option value="cozinha">Cozinha</option><option value="jantar">Sala de jantar</option><option value="estar">Sala de estar</option><option value="todos">Todos os interiores</option></select></label>
+    <label>Mapa<select id="luzModo"><option value="lux">Iluminância estimada</option><option value="direto">Sol direto</option><option value="ceu">Acesso ao céu</option></select></label>
+    <label>Plano de análise<select id="luzAltura"><option value="80">80 cm · mesas</option><option value="90">90 cm · bancada</option><option value="3">Piso</option><option value="120">120 cm</option></select></label>
+    <label>Resolução<select id="luzPasso"><option value="30">30 cm · rápida</option><option value="20">20 cm · detalhada</option><option value="15">15 cm · fina</option></select></label>
+    <label>Portas<select id="luzPortas"><option value="fechadas">Fechadas</option><option value="abertas">Abertas (vão livre)</option></select></label>
+    <label>Céu<select id="luzCeu"><option value="limpo">Limpo</option><option value="nublado">Nublado</option></select></label>
+    <label>Transmissão vidro<select id="luzVidro"><option value="75">75% · vidro claro</option><option value="90">90%</option><option value="55">55%</option><option value="30">30%</option><option value="100">100% · ideal</option></select></label>
+    <label>Meta de análise<select id="luzMeta"><option value="300">300 lx</option><option value="100">100 lx</option><option value="500">500 lx</option></select></label></div>
+    <div class="solar-options"><label><input id="luzMoveis" type="checkbox"> Considerar móveis (volumes simplificados)</label><label><input id="luzMapa" type="checkbox" checked> Mostrar mapa colorido</label></div>
+    <div class="luz-gradiente"></div><small id="luzLegenda"></small><p id="luzFora"></p>
+    <div class="luz-tabela"><table><thead><tr><th>Ambiente</th><th>Média lx</th><th>Sol direto</th><th>≥ meta</th><th>Alcance*</th></tr></thead><tbody id="luzTabela"></tbody></table></div>
+    <small>*Maior distância horizontal de um ponto iluminado até um vão externo, na direção solar.</small>
+    <div class="solar-btns"><button id="luzComparar">Comparar portas</button><button id="luzDia">Perfil 06–18h</button></div>
+    <div id="luzComparacao" class="luz-tabela"></div><div id="luzPerfil" class="luz-tabela"></div>
+    <p id="luzStatus" role="status"></p><small>Estimativa de luz direta e difusa, sem reflexões internas, clima real ou fotometria certificada. Não substitui medição ou simulação normativa.</small>
   </section>
   <nav id="lista" class="painel" aria-label="Cômodos"></nav>
   <section id="pCamadas" class="painel flutuante" hidden></section>
@@ -101,6 +125,6 @@
   <datalist id="lista-campos"><option value="daEsquerda"><option value="daDireita"><option value="dosFundos"><option value="daFrente"><option value="doPiso"><option value="afastamento"><option value="largura"><option value="profundidade"><option value="altura"><option value="material"><option value="status"><option value="obs"><option value="nome"></datalist>
 </div>
 <noscript>Esta maquete precisa de JavaScript.</noscript>
-<script type="module" src="motor/app.js?v=etiquetas2"></script>
+<script type="module" src="motor/app.js?v=luznatural1"></script>
 </body>
 </html>

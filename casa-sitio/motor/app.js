@@ -14,10 +14,11 @@ import { TIPOS, tipoDe, materialPrincipal } from './catalogo.js';
 import { validar } from './validar.js';
 import * as UI from './ui.js';
 import { criarEstudoSolar } from './estudo-solar.js?v=1';
+import { criarLuzNatural } from './luz-natural.js?v=1';
 import { lerJSONTolerante, higienizar, combinar, pareceArquivoInteiro, vocabularioDe } from './protecao.js';
 
 const $ = s => document.querySelector(s);
-let estudoSolar=null;
+let estudoSolar=null,luzNatural=null;
 const ACENTO = 0x2f6f5e;
 const LADOS = ['fundos', 'frente', 'esquerda', 'direita'];
 
@@ -465,6 +466,7 @@ function aplicarLuzes() {
       for (const l of ls) { l.luz.intensity = on ? l.base * (n ? 1 : 0.12) : 0; for (const m of l.emissivos) m.emissiveIntensity = on ? (n ? 2.4 : 0.9) : 0; }
     }
   }
+  luzNatural?.update();
   pedir();
 }
 
@@ -911,7 +913,7 @@ function aposEdicao(id, casca) {
   registrar(id);
   resolverSala(id);
   if (casca) { construirCasca(); }
-  construirDetalhe(id); construirBlocos(); P.problemas = conferir();
+  construirDetalhe(id); construirBlocos(); P.problemas = conferir(); luzNatural?.invalidate();
   guardar(chaveRascunho(id), sujo(id) ? JSON.stringify(P.dados[id]) : null);
   posicionarPessoa(); atualizarVisibilidade(); desenharSelecao(); refazerRotulos(); atualizarUI();
 }
@@ -1063,7 +1065,8 @@ document.addEventListener('click', ev => {
     case 'camada': E.cam[id] = E.cam[id] ? 0 : 1; E.visao = 'personalizada'; atualizarVisibilidade(); refazerRotulos(); atualizarUI(); break;
     case 'paredes': E.paredes = id; atualizarVisibilidade(); atualizarUI(); break;
     case 'pessoa': E.pessoa = !E.pessoa; atualizarVisibilidade(); refazerRotulos(); atualizarUI(); break;
-    case 'solar': estudoSolar?.toggle(); break;
+    case 'luz-natural': luzNatural?.toggle(); break;
+    case 'solar': if(luzNatural?.ativo)luzNatural.toggle(); else estudoSolar?.toggle(); break;
     case 'noite': if(estudoSolar?.ativo)estudoSolar.toggle(); E.noite = !E.noite; aplicarLuzes(); atualizarUI(); break;
     case 'editar': E.editar = !E.editar; E.fichaMin = false; atualizarUI(); if (E.editar) aviso('Modo de edição: toque numa peça e altere as medidas.'); break;
     case 'ficha-min': E.fichaMin = !E.fichaMin; atualizarUI(); break;
@@ -1291,6 +1294,7 @@ async function iniciar() {
   construirCasca(); construirEsquadrias(); construirBlocos();
   estudoSolar=criarEstudoSolar({cena,sol,hemi,renderer,config:casa.estudoSolar,limites:()=>{const c=cantosTerreno();return c?{x0:Math.min(...c.map(p=>p[0])),x1:Math.max(...c.map(p=>p[0])),z0:Math.min(...c.map(p=>p[1])),z1:Math.max(...c.map(p=>p[1]))}:limites();},pedir,invalidar:()=>{sombraSuja=true;},atualizar:(modo)=>{if(modo===true){E.noite=false;E.telhado=true;if(E.foco)focar(null);else{atualizarVisibilidade();refazerRotulos();atualizarUI();}}else if(modo===false){enquadrar();aplicarLuzes();atualizarUI();}else aplicarLuzes();}});
   P.problemas = conferir();
+  luzNatural=criarLuzNatural({P,raiz,cantos:cantosTerreno,pedir,onOpen:()=>{if(!estudoSolar.ativo)estudoSolar.toggle(); $('#pSolar').hidden=true; E.telhado=false; E.paredes='auto'; focar(null,{vista:'cima'});},onClose:()=>{if(estudoSolar.ativo)$('#pSolar').hidden=false;}});
   $('#lista-materiais').innerHTML = Object.keys(defsMat).map(k => `<option value="${UI.esc(k)}">`).join('');
   redimensionar();
   const [c, v] = location.hash.slice(1).split('/');
