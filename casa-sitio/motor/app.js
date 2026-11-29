@@ -9,7 +9,7 @@ import { U, EIXO, num, cm, metros, resolver, matrizLocal } from './base.js';
 import { Materiais } from './materiais.js';
 import { Montagem, Lote, faceY, fundir } from './montagem.js?v=luzes42';
 import { malhaCasa, facesParedes, aberturasDaSala } from './paredes.js';
-import { matrizAbertura, construirAbertura } from './esquadrias.js?v=p9opcoes30';
+import { matrizAbertura, construirAbertura } from './esquadrias.js?v=43';
 import { TIPOS, tipoDe, materialPrincipal } from './catalogo.js?v=luzes42';
 import { validar } from './validar.js';
 import * as UI from './ui.js?v=luzes38';
@@ -17,7 +17,7 @@ import { criarMenu } from './menu.js?v=38';
 import { criarDesempenho } from './desempenho.js?v=37';
 import { idsComando, estadoLuz, zonasAbertas, gruposLuz } from './luzes.js?v=42';
 import { criarEstudoSolar } from './estudo-solar.js?v=1';
-import { criarLuzNatural } from './luz-natural.js?v=38';
+import { criarLuzNatural } from './luz-natural.js?v=43';
 import { lerJSONTolerante, higienizar, combinar, pareceArquivoInteiro, vocabularioDe } from './protecao.js';
 
 import { conjunto, chaveDivisoria, ocultarDivisoria, limitesProximos } from './vistas.js?v=27';
@@ -466,7 +466,7 @@ function atualizarVisibilidade() {
     if(d.forroBaixo)d.forroBaixo.visible=andando||!!E.cam.forro;
     if (d.forroCima) d.forroCima.visible = !andando&&!!E.cam.forro;
   }
-  if (!emSala) for (const ab of P.aberturas) ab.g.visible = E.telhado || modo === 'inteiras';
+  if (!emSala) for (const ab of P.aberturas) ab.g.visible = E.telhado || modo === 'inteiras' || !!luzNatural?.ativo&&['P1','P2','J6'].includes(ab.a.id);
   G.pessoa.visible = !andando&&emSala && E.pessoa;
   G.arcos.visible=!andando;
   aplicarLuzes();
@@ -1445,7 +1445,16 @@ async function iniciar() {
   caminhada=criarCaminhada({THREE,P,raiz,camera,tela,U,pedir,acionar,onLocal:id=>{salaWalk=id;if(id&&id!==E.foco){E.foco=id;$('#tLocal').textContent=P.malha.porId[id].nome+' · caminhada';}if(caminhada?.ativo){salaLuzes=id||'cozinha';chaveZona='';aplicarLuzes();}},onAviso:aviso,onInteragir:interagirWalk});
   estudoSolar=criarEstudoSolar({cena,sol,hemi,renderer,config:casa.estudoSolar,limites:()=>{const c=cantosTerreno();return c?{x0:Math.min(...c.map(p=>p[0])),x1:Math.max(...c.map(p=>p[0])),z0:Math.min(...c.map(p=>p[1])),z1:Math.max(...c.map(p=>p[1]))}:limites();},pedir,invalidar:()=>{sombraSuja=true;},atualizar:(modo)=>{if(modo===true){E.noite=false;E.telhado=true;if(E.foco)focar(null);else{atualizarVisibilidade();refazerRotulos();atualizarUI();}}else if(modo===false){enquadrar();aplicarLuzes();atualizarUI();}else aplicarLuzes();}});
   P.problemas = conferir();
-  luzNatural=criarLuzNatural({P,raiz,scene:cena,cantos:cantosTerreno,pedir:()=>{sombraSuja=true;pedir();},onClock:aplicarLuzes,ligada:luzLigada,comandar:(id,on)=>alternarLuz(id,on),onOpen:()=>{if(!estudoSolar.ativo)estudoSolar.toggle(); $('#pSolar').hidden=true; E.telhado=false; E.paredes='auto'; focar(null,{vista:'cima'});},onClose:()=>{if(estudoSolar.ativo)$('#pSolar').hidden=false;aplicarLuzes();}});
+  // Modelos alternativos apenas neste estudo; sem modificar JSON da arquitetura.
+  const modelosOriginais=new Map(P.malha.vaos.filter(v=>['P1','P2'].includes(v.a.id)).map(v=>[v.a.id,v.a.modelo]));
+  function atualizarPortasEstudo(){
+    for(const v of P.malha.vaos){if(!modelosOriginais.has(v.a.id))continue;v.a.modelo=$('#luz'+v.a.id).value==='vidro'?'vidro-quadriculado':modelosOriginais.get(v.a.id);}
+    construirEsquadrias(true);
+    const aberto=$('#luzPortas').value==='abertas'?1:0;
+    for(const ab of P.aberturas.filter(q=>q.a.tipo==='porta'))for(const ac of ab.g.userData.acoes){ac.v=ac.alvo=aberto;ac.aplicar(aberto);}
+    atualizarVisibilidade();sombraSuja=true;pedir();
+  }
+  luzNatural=criarLuzNatural({onDoors:atualizarPortasEstudo,P,raiz,scene:cena,cantos:cantosTerreno,pedir:()=>{sombraSuja=true;pedir();},onClock:aplicarLuzes,ligada:luzLigada,comandar:(id,on)=>alternarLuz(id,on),onOpen:()=>{if(!estudoSolar.ativo)estudoSolar.toggle(); $('#pSolar').hidden=true; E.telhado=false; E.paredes='auto'; focar(null,{vista:'cima'});atualizarPortasEstudo();},onClose:()=>{if(estudoSolar.ativo)$('#pSolar').hidden=false;aplicarLuzes();}});
   $('#lista-materiais').innerHTML = Object.keys(defsMat).map(k => `<option value="${UI.esc(k)}">`).join('');
   redimensionar();
   const [c, v] = location.hash.slice(1).split('/');
