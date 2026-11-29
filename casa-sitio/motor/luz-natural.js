@@ -1,6 +1,7 @@
 // Luz natural: traçado reverso de raios, cm, sem reflexões internas.
 import * as THREE from 'three';
 import { astronomia,direcao } from './estudo-solar.js?v=1';
+import { criarArtificial } from './luz-artificial.js?v=1';
 function hitBox(p,d,b){let lo=.05,hi=1e8;for(let i=0;i<3;i++){let k=i*2;if(Math.abs(d[i])<1e-10){if(p[i]<b[k]||p[i]>b[k+1])return false;continue;}let a=(b[k]-p[i])/d[i],z=(b[k+1]-p[i])/d[i];lo=Math.max(lo,Math.min(a,z));hi=Math.min(hi,Math.max(a,z));if(hi<lo)return false;}return true;}
 function hitPlane(p,d,s){const den=d[1]-s.ax*d[0]-s.az*d[2];if(Math.abs(den)<1e-10)return false;const t=(s.k+s.ax*p[0]+s.az*p[2]-p[1])/den;if(t<=.05)return false;const x=p[0]+d[0]*t,z=p[2]+d[2]*t;for(let i=0;i<s.poly.length;i++){const a=s.poly[i],b=s.poly[(i+1)%s.poly.length];if((b[0]-a[0])*(z-a[1])-(b[1]-a[1])*(x-a[0])<-.001)return false;}return true;}
 function hitWall(p,d,w){const dx=w.b[0]-w.a[0],dz=w.b[1]-w.a[1],den=d[0]*dz-d[2]*dx;if(Math.abs(den)<1e-10)return false;const x=w.a[0]-p[0],z=w.a[1]-p[2],t=(x*dz-z*dx)/den,u=(x*d[2]-z*d[0])/den,y=p[1]+d[1]*t;return t>.05&&u>=0&&u<=1&&y>=w.bottom&&y<=w.h0+(w.h1-w.h0)*u;}
@@ -29,10 +30,11 @@ function world(P,cantos,moveis){
 const colors=['#182b6b','#2855a4','#239fb6','#57b879','#ead75d','#ff963e','#d93c29'].map(c=>new THREE.Color(c));
 function cor(v){const n=Math.max(0,Math.min(1,v))*(colors.length-1),i=Math.min(colors.length-2,Math.floor(n));return colors[i].clone().lerp(colors[i+1],n-i);}
 export function criarLuzNatural(ctx){
-  const {P,raiz,cantos,pedir,onOpen,onClose}=ctx,$=id=>document.getElementById(id),panel=$('pLuzNatural');
+  const {P,raiz,cantos,pedir,onOpen,onClose,scene,onClock,ligada}=ctx,$=id=>document.getElementById(id),panel=$('pLuzNatural');
   const group=new THREE.Group();group.name='Mapa de luz natural';group.visible=false;raiz.add(group);
   const mesh=new THREE.Mesh(new THREE.BufferGeometry(),new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.83,side:THREE.DoubleSide,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));mesh.renderOrder=30;group.add(mesh);
   let active=false,job=null,cache=null,version=0;
+  const artificial=criarArtificial({P,scene,pedir,ligada,onChange:()=>{clear();onClock();update();}});
   const cfg=P.casa.estudoSolar||{},lat=cfg.latitude??-12.14,lon=cfg.longitude??-38.42,tz=cfg.utcOffset??-3;
   const clock=()=>+$('solarHora').value,day=()=>$('solarData').value,fmt=n=>Math.round(n).toLocaleString('pt-BR');
   function prepare(){
@@ -42,24 +44,45 @@ export function criarLuzNatural(ctx){
     const c={key,w,pts,open,glass,df:null};c.df=diffuse(c,open);cache=c;return c;
   }
   function diffuse(c,open){return Float32Array.from(c.pts,p=>p.blocked?0:skyDirs.reduce((n,d)=>n+trace(p.p,d,c.w,open,c.glass)[0],0)/skyDirs.length);}
+  // Aproximação de cavidade difusa: contribuição média uniforme por ambiente.
+  // Usa área de superfícies e refletâncias informadas, não é radiosidade espacial.
+  function refletir(s,media){
+    if(!$('luzReflexo').checked)return 0;
+    const a=s.largura*s.profundidade/10000,h=P.forroDe(s.id)/100,wall=2*(s.largura+s.profundidade)/100*h;
+    const total=2*a+wall,r=id=>Math.max(0,Math.min(.95,(Number($(id).value)||0)/100)),rf=r('luzRefPiso'),rw=r('luzRefParede'),rc=r('luzRefTeto');
+    const rho=(a*(rf+rc)+wall*rw)/total;
+    return media*(a/total)*rho/Math.max(.1,1-rho);
+  }
   function calc(c,m,open=c.open,df=c.df){
     const a=astronomia(Date.parse(day()+'T00:00:00Z')+(m-tz*60)*60000,lat,lon),up=Math.max(0,Math.sin(a.sun.alt*Math.PI/180)),cloud=$('luzCeu').value==='nublado',outside={direct:cloud?0:85000*up*Math.min(1,up*5),diffuse:(cloud?16000:12000)*Math.pow(up,.5)};
-    const bearing=+$('solarNorte').value,ds=direcao(a.sun.az,a.sun.alt,bearing),dm=direcao(a.moon.az,a.moon.alt,bearing),moon=a.sun.alt<0?.22*a.illum*Math.max(0,Math.sin(a.moon.alt*Math.PI/180)):0,o={},values=[];
-    c.pts.forEach((p,i)=>{const hit=outside.direct>0&&!p.blocked?trace(p.p,ds,c.w,open,c.glass):[0,0],lux=p.blocked?0:hit[0]*outside.direct+df[i]*outside.diffuse+(moon?trace(p.p,dm,c.w,open,c.glass)[0]*moon:0);values.push({lux,hit:hit[0],sky:df[i]});if(p.blocked)return;const v=o[p.id]??(o[p.id]={area:0,sum:0,min:Infinity,max:0,direct:0,meta:0,dist:0});v.area+=p.area;v.sum+=lux*p.area;v.min=Math.min(v.min,lux);v.max=Math.max(v.max,lux);if(hit[0]>0){v.direct+=p.area;v.dist=Math.max(v.dist,hit[1]);}if(lux>=+$('luzMeta').value)v.meta+=p.area;});
+    const fonte=artificial.mode(),natural=fonte!=='artificial',eletrica=fonte!=='natural',lights=eletrica?artificial.sources().filter(l=>l.on):[];
+    const bearing=+$('solarNorte').value,ds=direcao(a.sun.az,a.sun.alt,bearing),dm=direcao(a.moon.az,a.moon.alt,bearing),moon=a.sun.alt<0?.22*a.illum*Math.max(0,Math.sin(a.moon.alt*Math.PI/180)):0,o={},values=[],groups={};
+    const lampKey=JSON.stringify([open,lights]);if(c.lampKey!==lampKey){c.lampKey=lampKey;c.lampLux=Float32Array.from(c.pts,p=>p.blocked?0:artificial.lux(p.p,lights,c.w,open,c.glass));}
+    c.pts.forEach((p,i)=>{
+      const hit=natural&&outside.direct>0&&!p.blocked?trace(p.p,ds,c.w,open,c.glass):[0,0];
+      const nat=p.blocked||!natural?0:hit[0]*outside.direct+df[i]*outside.diffuse+(moon?trace(p.p,dm,c.w,open,c.glass)[0]*moon:0);
+      const art=p.blocked||!eletrica?0:c.lampLux[i];values.push({lux:nat+art,nat,art,ref:0,hit:hit[0],dist:hit[1],sky:df[i]});
+      if(p.blocked)return;const s=P.malha.porId[p.id],id=s.conjunto==='social'?'social':p.id,g=groups[id]??(groups[id]={area:0,nat:0,art:0});g.area+=p.area;g.nat+=nat*p.area;g.art+=art*p.area;
+    });
+    const social=P.malha.salas.filter(s=>s.conjunto==='social'),ss= social.length?{...social[0],largura:social[0].largura,profundidade:social.reduce((n,s)=>n+s.profundidade,0)}:null;
+    const refs={};for(const [id,g] of Object.entries(groups)){const s=id==='social'?ss:P.malha.porId[id];if(s&&g.area){refs[id]={nat:refletir(s,g.nat/g.area),art:refletir(s,g.art/g.area)};}}
+    c.pts.forEach((p,i)=>{if(p.blocked)return;const v=values[i],s=P.malha.porId[p.id],ref=refs[s.conjunto==='social'?'social':p.id]||{nat:0,art:0};v.ref=ref.nat+ref.art;v.lux+=v.ref;
+      const z=o[p.id]??(o[p.id]={area:0,sum:0,min:Infinity,max:0,direct:0,meta:0,dist:0,nat:0,art:0,ref:0});z.area+=p.area;z.sum+=v.lux*p.area;z.nat+=v.nat*p.area;z.art+=v.art*p.area;z.ref+=v.ref*p.area;z.min=Math.min(z.min,v.lux);z.max=Math.max(z.max,v.lux);if(v.hit>0){z.direct+=p.area;z.dist=Math.max(z.dist,v.dist);}if(v.lux>=+$('luzMeta').value)z.meta+=p.area;
+    });
     return {values,o,outside};
   }
-  function draw(c,r){const pos=[],rgb=[],mode=$('luzModo').value;c.pts.forEach((p,i)=>{const v=r.values[i],[x,y,z]=p.p,dx=p.dx*.495,dz=p.dz*.495,col=p.blocked?new THREE.Color('#777'):cor(mode==='direto'?(v.hit>0?1:0):mode==='ceu'?v.sky:Math.log1p(v.lux/30)/Math.log1p(3000/30));for(const [a,b] of [[-1,-1],[1,1],[1,-1],[-1,-1],[-1,1],[1,1]]){pos.push(x+a*dx,y+1,z+b*dz);rgb.push(col.r,col.g,col.b);}});const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(rgb,3));g.computeBoundingSphere();mesh.geometry.dispose();mesh.geometry=g;group.visible=active&&$('luzMapa').checked;}
-  const row=(id,v)=>'<tr><td>'+P.malha.porId[id].nome+'</td><td>'+fmt(v.sum/v.area)+'</td><td>'+fmt(100*v.direct/v.area)+'%</td><td>'+fmt(100*v.meta/v.area)+'%</td><td>'+(v.dist/100).toFixed(1)+' m</td></tr>';
+  function draw(c,r){const pos=[],rgb=[],mode=$('luzModo').value;c.pts.forEach((p,i)=>{const v=r.values[i],[x,y,z]=p.p,dx=p.dx*.495,dz=p.dz*.495,col=p.blocked?new THREE.Color('#777'):cor(mode==='direto'?(v.hit>0?1:0):mode==='ceu'?v.sky:Math.log1p((mode==='artificial'?v.art:mode==='reflexo'?v.ref:v.lux)/30)/Math.log1p(3000/30));for(const [a,b] of [[-1,-1],[1,1],[1,-1],[-1,-1],[-1,1],[1,1]]){pos.push(x+a*dx,y+1,z+b*dz);rgb.push(col.r,col.g,col.b);}});const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(rgb,3));g.computeBoundingSphere();mesh.geometry.dispose();mesh.geometry=g;group.visible=active&&$('luzMapa').checked;}
+  const row=(id,v)=>'<tr><td>'+P.malha.porId[id].nome+'</td><td>'+fmt(v.sum/v.area)+'</td><td>'+fmt(100*v.direct/v.area)+'%</td><td>'+fmt(100*v.meta/v.area)+'%</td><td>'+(v.dist/100).toFixed(1)+' m</td><td>'+fmt(v.min)+'</td><td>'+fmt(v.max)+'</td><td>'+(v.sum>0?(v.min/(v.sum/v.area)).toFixed(2):'—')+'</td></tr>';
   function sync(){$('luzHora').value=clock();$('luzData').value=day();$('luzNorte').value=$('solarNorte').value;$('luzRelogio').textContent=String(Math.floor(clock()/60)).padStart(2,'0')+':'+String(clock()%60).padStart(2,'0');$('luzAz').textContent=$('solarNorte').value+'°';}
-  function render(){if(!active)return;try{sync();const c=prepare(),r=calc(c,clock());draw(c,r);$('luzTabela').innerHTML=Object.entries(r.o).map(([id,v])=>row(id,v)).join('');$('luzFora').textContent='Exterior horizontal estimado: '+fmt(r.outside.direct+r.outside.diffuse)+' lx';$('luzLegenda').textContent=$('luzModo').value==='lux'?'Escala logarítmica: 0 · 30 · 100 · 300 · 1.000 · 3.000+ lx':$('luzModo').value==='direto'?'Azul: sem sol direto · vermelho: sol direto':'Azul: pouco acesso ao céu · vermelho: céu aberto';$('luzStatus').textContent=c.pts.length+' pontos · 64 direções de céu por ponto';pedir();}catch(e){console.error(e);$('luzStatus').textContent='Erro de cálculo: '+e.message;}}
+  function render(){if(!active)return;try{sync();const c=prepare(),r=calc(c,clock());draw(c,r);$('luzTabela').innerHTML=Object.entries(r.o).map(([id,v])=>row(id,v)).join('');$('luzComponentes').innerHTML=Object.entries(r.o).map(([id,v])=>'<tr><td>'+P.malha.porId[id].nome+'</td><td>'+fmt(v.nat/v.area)+'</td><td>'+fmt(v.art/v.area)+'</td><td>'+fmt(v.ref/v.area)+'</td></tr>').join('');artificial.preview();$('luzFora').textContent='Exterior horizontal estimado: '+fmt(r.outside.direct+r.outside.diffuse)+' lx';$('luzLegenda').textContent=['lux','artificial','reflexo'].includes($('luzModo').value)?'Escala logarítmica: 0 · 30 · 100 · 300 · 1.000 · 3.000+ lx':$('luzModo').value==='direto'?'Azul: sem sol direto · vermelho: sol direto':'Azul: pouco acesso ao céu · vermelho: céu aberto';$('luzStatus').textContent=c.pts.length+' pontos · 64 direções de céu por ponto';pedir();}catch(e){console.error(e);$('luzStatus').textContent='Erro de cálculo: '+e.message;}}
   function update(){if(!active)return;sync();clearTimeout(job);job=setTimeout(render,100);}
   function invalidate(){version++;cache=null;update();}
-  function toggle(){active=!active;panel.hidden=!active;$('btLuzNatural').classList.toggle('ativo',active);$('btLuzNatural').setAttribute('aria-pressed',String(active));if(active){onOpen();update();}else{clearTimeout(job);group.visible=false;onClose();pedir();}}
+  function toggle(){active=!active;panel.hidden=!active;$('btLuzNatural').classList.toggle('ativo',active);$('btLuzNatural').setAttribute('aria-pressed',String(active));if(active){artificial.setActive(true);onOpen();update();}else{clearTimeout(job);group.visible=false;artificial.setActive(false);onClose();pedir();}}
   function compare(){if(!active)return;const c=prepare(),a=calc(c,clock(),false,c.open?diffuse(c,false):c.df),b=calc(c,clock(),true,c.open?c.df:diffuse(c,true));$('luzComparacao').innerHTML='<strong>Média (lx): portas fechadas × abertas</strong><table><thead><tr><th>Ambiente</th><th>Fechadas</th><th>Abertas</th></tr></thead><tbody>'+Object.keys(a.o).map(id=>'<tr><td>'+P.malha.porId[id].nome+'</td><td>'+fmt(a.o[id].sum/a.o[id].area)+'</td><td>'+fmt(b.o[id].sum/b.o[id].area)+'</td></tr>').join('')+'</tbody></table>';}
   function profile(){if(!active)return;const c=prepare(),samples=[];for(let m=360;m<=1080;m+=60){const v=Object.values(calc(c,m).o),a=v.reduce((n,x)=>n+x.area,0);samples.push({m,lux:a?v.reduce((n,x)=>n+x.sum,0)/a:0,direct:a?100*v.reduce((n,x)=>n+x.direct,0)/a:0});}const max=Math.max(1,...samples.map(s=>s.lux)),pts=samples.map((s,i)=>(12+i*23)+','+(90-70*s.lux/max)).join(' ');$('luzPerfil').innerHTML='<strong>Perfil diário da seleção</strong><svg viewBox="0 0 300 110" width="100%"><path d="M12 15V90H288" fill="none" stroke="#888"/><polyline points="'+pts+'" fill="none" stroke="#2f6f5e" stroke-width="2.5"/><g font-size="9" fill="currentColor"><text x="12" y="10">'+fmt(max)+' lx</text><text x="12" y="105">06h</text><text x="137" y="105">12h</text><text x="270" y="105">18h</text></g></svg><table><thead><tr><th>Hora</th><th>Média lx</th><th>Sol direto</th></tr></thead><tbody>'+samples.map(s=>'<tr><td>'+String(s.m/60).padStart(2,'0')+'h</td><td>'+fmt(s.lux)+'</td><td>'+fmt(s.direct)+'%</td></tr>').join('')+'</tbody></table>';}
   const clear=()=>{$('luzComparacao').innerHTML='';$('luzPerfil').innerHTML='';};
-  for(const id of ['luzAmbiente','luzAltura','luzPasso','luzPortas','luzVidro','luzMoveis','luzCeu','luzModo','luzMeta','luzMapa'])$(id).addEventListener('change',()=>{clear();update();});
+  for(const id of ['luzAmbiente','luzAltura','luzPasso','luzPortas','luzVidro','luzMoveis','luzCeu','luzModo','luzMeta','luzMapa','luzReflexo','luzRefParede','luzRefPiso','luzRefTeto'])$(id).addEventListener('change',()=>{clear();update();});
   for(const [id,other] of [['luzHora','solarHora'],['luzData','solarData'],['luzNorte','solarNorte']])$(id).addEventListener('input',()=>{$(other).value=$(id).value;$(other).dispatchEvent(new Event('input'));clear();update();});
   $('luzFechar').addEventListener('click',toggle);$('luzComparar').addEventListener('click',()=>setTimeout(compare,20));$('luzDia').addEventListener('click',()=>setTimeout(profile,20));
-  return {toggle,update,invalidate,get ativo(){return active;}};
+  return {toggle,update,invalidate,get ativo(){return active;},get fonte(){return artificial.mode();}};
 }

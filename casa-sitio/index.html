@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Casa do Sítio — maquete</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%232f6f5e%27/%3E%3Cpath d=%27M6 17 16 8l10 9v8H6z%27 fill=%27%23fff%27/%3E%3C/svg%3E">
-<link rel="stylesheet" href="motor/estilo.css?v=luznatural1">
+<link rel="stylesheet" href="motor/estilo.css?v=iluminacao2">
 <script type="importmap">{ "imports": { "three": "./vendor/three/three.min.js", "three/addons/": "./vendor/three/addons/" } }</script>
 </head>
 <body>
@@ -34,7 +34,7 @@
 <div id="resultadoRegua" role="status" style="margin:6px 0;font-variant-numeric:tabular-nums">Marque o ponto A.</div><small>Laranja: medida. Azul: projeção do clique no eixo.</small><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button id="marcarRegua" style="min-height:44px" title="Marcar ponto no centro da tela">Marcar centro</button><button style="min-height:44px" data-acao="regua-limpar">Limpar</button><button style="min-height:44px" data-acao="regua">Fechar</button></div></div>
       <button data-acao="abrir-camadas">Camadas</button>
       <button id="btSolar" data-acao="solar" aria-pressed="false">Sol e Lua</button>
-      <button id="btLuzNatural" data-acao="luz-natural" aria-pressed="false">Luz interna</button>
+      <button id="btLuzNatural" data-acao="luz-natural" aria-pressed="false">Iluminação</button>
       <button id="btNoite" data-acao="noite">Noite</button>
       <button data-acao="conferencia">Conferência <b id="nConf"></b></button>
       <button id="btEditar" data-acao="editar">Editar</button>
@@ -58,14 +58,15 @@
     <small>Sombras geométricas aproximadas. Não calcula lux, nuvens ou reflexão real dos materiais. Ajuste a orientação com a bússola da planta.</small>
   </section>
   <section id="pLuzNatural" class="painel solar-painel luz-painel" hidden aria-label="Estudo de luz natural interna">
-    <div class="solar-head"><strong>Luz natural interna</strong><button id="luzFechar" aria-label="Fechar">×</button></div>
+    <div class="solar-head"><strong>Estudo de iluminação</strong><button id="luzFechar" aria-label="Fechar">×</button></div>
     <small>Traçado de raios · paredes, forros, beirais e muros mesmo quando ocultos</small>
     <div class="solar-grid"><label>Data<input id="luzData" type="date"></label><strong id="luzRelogio">12:00</strong></div>
     <input id="luzHora" type="range" min="0" max="1439" step="1" aria-label="Horário"><div class="solar-scale"><span>00h</span><span>06h</span><span>12h</span><span>18h</span><span>24h</span></div>
     <label>Orientação da frente <b id="luzAz"></b><input id="luzNorte" type="range" min="0" max="359" step="1"></label>
     <div class="luz-grid">
+    <label>Fontes<select id="luzFonte"><option value="natural">Somente natural</option><option value="artificial">Somente artificial</option><option value="combinada">Natural + artificial</option></select></label>
     <label>Ambiente<select id="luzAmbiente"><option value="social">Cozinha + salas</option><option value="cozinha">Cozinha</option><option value="jantar">Sala de jantar</option><option value="estar">Sala de estar</option><option value="todos">Todos os interiores</option></select></label>
-    <label>Mapa<select id="luzModo"><option value="lux">Iluminância estimada</option><option value="direto">Sol direto</option><option value="ceu">Acesso ao céu</option></select></label>
+    <label>Mapa<select id="luzModo"><option value="lux">Iluminância estimada</option><option value="direto">Sol direto</option><option value="ceu">Acesso ao céu</option><option value="artificial">Luz artificial direta</option><option value="reflexo">Reflexão estimada</option></select></label>
     <label>Plano de análise<select id="luzAltura"><option value="80">80 cm · mesas</option><option value="90">90 cm · bancada</option><option value="3">Piso</option><option value="120">120 cm</option></select></label>
     <label>Resolução<select id="luzPasso"><option value="30">30 cm · rápida</option><option value="20">20 cm · detalhada</option><option value="15">15 cm · fina</option></select></label>
     <label>Portas<select id="luzPortas"><option value="fechadas">Fechadas</option><option value="abertas">Abertas (vão livre)</option></select></label>
@@ -74,11 +75,16 @@
     <label>Meta de análise<select id="luzMeta"><option value="300">300 lx</option><option value="100">100 lx</option><option value="500">500 lx</option></select></label></div>
     <div class="solar-options"><label><input id="luzMoveis" type="checkbox"> Considerar móveis (volumes simplificados)</label><label><input id="luzMapa" type="checkbox" checked> Mostrar mapa colorido</label></div>
     <div class="luz-gradiente"></div><small id="luzLegenda"></small><p id="luzFora"></p>
-    <div class="luz-tabela"><table><thead><tr><th>Ambiente</th><th>Média lx</th><th>Sol direto</th><th>≥ meta</th><th>Alcance*</th></tr></thead><tbody id="luzTabela"></tbody></table></div>
+    <div class="luz-tabela"><table><thead><tr><th>Ambiente</th><th>Média lx</th><th>Sol direto</th><th>≥ meta</th><th>Alcance*</th><th>Mín. lx</th><th>Máx. lx</th><th>Uniform.</th></tr></thead><tbody id="luzTabela"></tbody></table></div>
     <small>*Maior distância horizontal de um ponto iluminado até um vão externo, na direção solar.</small>
+    <div class="luz-tabela"><table><thead><tr><th>Ambiente</th><th>Natural lx</th><th>Artificial lx</th><th>Reflexão lx</th></tr></thead><tbody id="luzComponentes"></tbody></table></div>
+    <small>Uniformidade = mínimo / média no plano selecionado.</small>
+    <details class="luz-detalhes"><summary>Reflexões das superfícies</summary><label><input type="checkbox" id="luzReflexo" checked> Incluir estimativa indireta</label><div class="luz-grid"><label>Paredes Ouro Branco (%)<input id="luzRefParede" type="number" min="0" max="95" value="75"></label><label>Forro (%)<input id="luzRefTeto" type="number" min="0" max="95" value="85"></label><label>Piso (%)<input id="luzRefPiso" type="number" min="0" max="95" value="45"></label></div><small>Refletâncias provisórias, não medidas. Modelo médio de cavidade, não calcula a distribuição espacial das reflexões.</small></details>
+    <details class="luz-detalhes" open><summary>Luminárias e circuitos</summary><div class="solar-options"><label><input id="luzUsarProjeto" type="checkbox" checked> Usar luminárias do projeto</label><label><input id="luzUsarTestes" type="checkbox" checked> Usar luminárias de teste</label><label><input id="luzPrevia" type="checkbox" checked> Prévia de luzes no 3D (até 24 fontes)</label></div><div class="luz-grid"><label>Circuito<select id="luzCircuito"></select></label><div class="solar-btns"><button id="luzCircuitOn">Ligar</button><button id="luzCircuitOff">Desligar</button></div></div><p id="luzLampInfo"></p><div id="luzLampList" class="luz-lamp-list"></div><small>Fontes sem lúmens definidos usam 90 lm/W como aproximação.</small></details>
+    <details class="luz-detalhes" open><summary>Adicionar luminárias de teste</summary><div class="luz-grid"><label>Cômodo<select id="luzLampRoom"></select></label><label>Tipo<select id="luzLampTipo"><option value="cone">Facho para baixo</option><option value="omni">Omnidirecional</option></select></label><label>Fluxo (lm)<input id="luzLampLm" type="number" min="1" max="30000" value="800"></label><label>Abertura (°)<input id="luzLampAng" type="number" min="5" max="170" value="60"></label><label>Temperatura (K)<input id="luzLampK" type="number" min="1800" max="7500" value="3000"></label><label>Altura do emissor (cm)<input id="luzLampY" type="number" value="277"></label><label>Da esquerda (cm)<input id="luzLampX" type="number"></label><label>Dos fundos (cm)<input id="luzLampZ" type="number"></label><label>Quantidade na grade<input id="luzLampN" type="number" min="1" max="24" value="4"></label><label>Circuito de teste<input id="luzLampCircuit" type="text" value="Teste" maxlength="40"></label></div><div class="solar-btns"><button id="luzLampAdd">Adicionar 1</button><button id="luzLampGrid">Criar grade</button><button id="luzLampClear">Limpar testes</button></div><small>Testes salvos somente neste navegador, não alteram o projeto elétrico.</small></details>
     <div class="solar-btns"><button id="luzComparar">Comparar portas</button><button id="luzDia">Perfil 06–18h</button></div>
     <div id="luzComparacao" class="luz-tabela"></div><div id="luzPerfil" class="luz-tabela"></div>
-    <p id="luzStatus" role="status"></p><small>Estimativa de luz direta e difusa, sem reflexões internas, clima real ou fotometria certificada. Não substitui medição ou simulação normativa.</small>
+    <p id="luzStatus" role="status"></p><small>Estimativa de luz direta, difusa e reflexão média. Sem arquivo IES, clima real ou radiosidade espacial. Não substitui projeto luminotécnico.</small>
   </section>
   <nav id="lista" class="painel" aria-label="Cômodos"></nav>
   <section id="pCamadas" class="painel flutuante" hidden></section>
@@ -125,6 +131,6 @@
   <datalist id="lista-campos"><option value="daEsquerda"><option value="daDireita"><option value="dosFundos"><option value="daFrente"><option value="doPiso"><option value="afastamento"><option value="largura"><option value="profundidade"><option value="altura"><option value="material"><option value="status"><option value="obs"><option value="nome"></datalist>
 </div>
 <noscript>Esta maquete precisa de JavaScript.</noscript>
-<script type="module" src="motor/app.js?v=luznatural1"></script>
+<script type="module" src="motor/app.js?v=iluminacao2"></script>
 </body>
 </html>

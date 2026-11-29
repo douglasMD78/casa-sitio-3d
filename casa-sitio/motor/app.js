@@ -14,7 +14,7 @@ import { TIPOS, tipoDe, materialPrincipal } from './catalogo.js';
 import { validar } from './validar.js';
 import * as UI from './ui.js';
 import { criarEstudoSolar } from './estudo-solar.js?v=1';
-import { criarLuzNatural } from './luz-natural.js?v=1';
+import { criarLuzNatural } from './luz-natural.js?v=2';
 import { lerJSONTolerante, higienizar, combinar, pareceArquivoInteiro, vocabularioDe } from './protecao.js';
 
 const $ = s => document.querySelector(s);
@@ -458,11 +458,12 @@ function aplicarLuzes() {
   cena.background.set(n ? 0x14181a : 0xe9eee6);
   document.body.classList.toggle('noite', n);
   if(estudoAtivo)estudoSolar.aplicar();
+  if(luzNatural?.ativo&&luzNatural.fonte==='artificial'){sol.intensity=0;hemi.intensity=.025;cena.environmentIntensity=.01;cena.background.set(0x14181a);document.body.classList.add('noite');}
   for (const id of E.ids) {
     const d = P.detalhe[id]; if (!d) continue;
     for (const pg of d.pecas) {
       const ls = pg.userData.luzes; if (!ls.length) continue;
-      const on = luzLigada(pg.userData.peca) && pg.visible && !(estudoAtivo&&estudoSolar.natural);
+      const on = luzLigada(pg.userData.peca) && pg.visible && !(estudoAtivo&&estudoSolar.natural) && !luzNatural?.ativo;
       for (const l of ls) { l.luz.intensity = on ? l.base * (n ? 1 : 0.12) : 0; for (const m of l.emissivos) m.emissiveIntensity = on ? (n ? 2.4 : 0.9) : 0; }
     }
   }
@@ -1067,7 +1068,7 @@ document.addEventListener('click', ev => {
     case 'pessoa': E.pessoa = !E.pessoa; atualizarVisibilidade(); refazerRotulos(); atualizarUI(); break;
     case 'luz-natural': luzNatural?.toggle(); break;
     case 'solar': if(luzNatural?.ativo)luzNatural.toggle(); else estudoSolar?.toggle(); break;
-    case 'noite': if(estudoSolar?.ativo)estudoSolar.toggle(); E.noite = !E.noite; aplicarLuzes(); atualizarUI(); break;
+    case 'noite': if(luzNatural?.ativo)luzNatural.toggle(); if(estudoSolar?.ativo)estudoSolar.toggle(); E.noite = !E.noite; aplicarLuzes(); atualizarUI(); break;
     case 'editar': E.editar = !E.editar; E.fichaMin = false; atualizarUI(); if (E.editar) aviso('Modo de edição: toque numa peça e altere as medidas.'); break;
     case 'ficha-min': E.fichaMin = !E.fichaMin; atualizarUI(); break;
     case 'ir': fecharPaineis(); if (b.dataset.comodo) { if (E.foco !== b.dataset.comodo && !E.ids.includes(b.dataset.comodo)) focar(b.dataset.comodo); if (id) selecionar({ tipo: 'peca', comodo: b.dataset.comodo, id }); } break;
@@ -1294,7 +1295,7 @@ async function iniciar() {
   construirCasca(); construirEsquadrias(); construirBlocos();
   estudoSolar=criarEstudoSolar({cena,sol,hemi,renderer,config:casa.estudoSolar,limites:()=>{const c=cantosTerreno();return c?{x0:Math.min(...c.map(p=>p[0])),x1:Math.max(...c.map(p=>p[0])),z0:Math.min(...c.map(p=>p[1])),z1:Math.max(...c.map(p=>p[1]))}:limites();},pedir,invalidar:()=>{sombraSuja=true;},atualizar:(modo)=>{if(modo===true){E.noite=false;E.telhado=true;if(E.foco)focar(null);else{atualizarVisibilidade();refazerRotulos();atualizarUI();}}else if(modo===false){enquadrar();aplicarLuzes();atualizarUI();}else aplicarLuzes();}});
   P.problemas = conferir();
-  luzNatural=criarLuzNatural({P,raiz,cantos:cantosTerreno,pedir,onOpen:()=>{if(!estudoSolar.ativo)estudoSolar.toggle(); $('#pSolar').hidden=true; E.telhado=false; E.paredes='auto'; focar(null,{vista:'cima'});},onClose:()=>{if(estudoSolar.ativo)$('#pSolar').hidden=false;}});
+  luzNatural=criarLuzNatural({P,raiz,scene:cena,cantos:cantosTerreno,pedir,onClock:aplicarLuzes,ligada:luzLigada,onOpen:()=>{if(!estudoSolar.ativo)estudoSolar.toggle(); $('#pSolar').hidden=true; E.telhado=false; E.paredes='auto'; focar(null,{vista:'cima'});},onClose:()=>{if(estudoSolar.ativo)$('#pSolar').hidden=false;aplicarLuzes();}});
   $('#lista-materiais').innerHTML = Object.keys(defsMat).map(k => `<option value="${UI.esc(k)}">`).join('');
   redimensionar();
   const [c, v] = location.hash.slice(1).split('/');
