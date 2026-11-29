@@ -443,7 +443,16 @@ reg('armario', { rotulo: 'Armário', dimensoes: p => ({ largura: 80, profundidad
   construir(M, p, { L, P, A, y0 }) {
     const r = y0 < 1 ? num(p.rodape, 0) : 0;
     if (r > 0) M.cx(0, L, 0, r, 0, P - 5, p.corRodape || 'mdf-preto');
-    corpo(M, { base: 'portas', fundo: true, ...p }, { x0: 0, x1: L, y0: r, y1: A, z0: 0, z1: P }, { y0mundo: y0 });
+    const friso=p.estilo==='farmhouse-shaker'?Math.max(0,Math.min(5,num(p.molduraInferior?.altura,0))):0;
+    if(friso>0){
+      const m=p.frente||'mdf-branco';
+      // Acabamento inferior dentro do envelope; não ocupa o futuro recorte do depurador.
+      M.cx(0,L,0,friso*.35,P-2.4,P,m);
+      M.cx(0,L,friso*.35,friso*.7,P-1.9,P-.25,m);
+      M.cx(0,L,friso*.7,friso,P-1.4,P-.5,m);
+      for(const x of [0,L-1.8])M.cx(x,x+1.8,0,friso,0,P-2.4,m);
+    }
+    corpo(M, { base: 'portas', fundo: true, ...p }, { x0: 0, x1: L, y0: r+friso, y1: A, z0: 0, z1: P }, { y0mundo: y0 });
   } });
 
 reg('prateleiras', { rotulo: 'Prateleiras de parede', fixacao: 'parede', doPisoFixo: true,

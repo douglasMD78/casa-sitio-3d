@@ -10,7 +10,7 @@ import { Materiais } from './materiais.js';
 import { Montagem, Lote, faceY, fundir } from './montagem.js';
 import { malhaCasa, facesParedes, aberturasDaSala } from './paredes.js';
 import { matrizAbertura, construirAbertura } from './esquadrias.js?v=sanefa20';
-import { TIPOS, tipoDe, materialPrincipal } from './catalogo.js?v=farmhouse18';
+import { TIPOS, tipoDe, materialPrincipal } from './catalogo.js?v=armarios22';
 import { validar } from './validar.js';
 import * as UI from './ui.js?v=farmhouse18';
 import { criarEstudoSolar } from './estudo-solar.js?v=1';
