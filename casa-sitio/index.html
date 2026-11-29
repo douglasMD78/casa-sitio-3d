@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Casa do Sítio — maquete</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%232f6f5e%27/%3E%3Cpath d=%27M6 17 16 8l10 9v8H6z%27 fill=%27%23fff%27/%3E%3C/svg%3E">
-<link rel="stylesheet" href="motor/estilo.css">
+<link rel="stylesheet" href="motor/estilo.css?v=solar1">
 <script type="importmap">{ "imports": { "three": "./vendor/three/three.min.js", "three/addons/": "./vendor/three/addons/" } }</script>
 </head>
 <body>
@@ -33,6 +33,7 @@
 <div style="display:flex;gap:14px;flex-wrap:wrap"><label style="padding:5px 0"><input id="snapRegua" type="checkbox" checked> Ímã de vértices</label><label style="padding:5px 0"><input id="centroRegua" type="checkbox"> Mira central</label></div>
 <div id="resultadoRegua" role="status" style="margin:6px 0;font-variant-numeric:tabular-nums">Marque o ponto A.</div><small>Laranja: medida. Azul: projeção do clique no eixo.</small><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button id="marcarRegua" style="min-height:44px" title="Marcar ponto no centro da tela">Marcar centro</button><button style="min-height:44px" data-acao="regua-limpar">Limpar</button><button style="min-height:44px" data-acao="regua">Fechar</button></div></div>
       <button data-acao="abrir-camadas">Camadas</button>
+      <button id="btSolar" data-acao="solar" aria-pressed="false">Sol e Lua</button>
       <button id="btNoite" data-acao="noite">Noite</button>
       <button data-acao="conferencia">Conferência <b id="nConf"></b></button>
       <button id="btEditar" data-acao="editar">Editar</button>
@@ -43,6 +44,18 @@
     </nav>
   </header>
 
+  <section id="pSolar" class="painel solar-painel" hidden aria-label="Estudo solar e lunar">
+    <div class="solar-head"><strong>Estudo solar e lunar</strong><button data-solar="fechar" aria-label="Fechar estudo">×</button></div>
+    <small>Alagoinhas · horário local (UTC−3) · céu limpo estimado</small>
+    <div class="solar-grid"><label>Data<input id="solarData" type="date"></label><div><span id="solarPeriodo"></span><strong id="solarRelogio">12:00</strong></div></div>
+    <input id="solarHora" type="range" min="0" max="1439" step="1" value="720" aria-label="Horário do estudo">
+    <div class="solar-scale"><span>00h</span><span>06h</span><span>12h</span><span>18h</span><span>24h</span></div>
+    <div class="solar-btns"><button data-solar="nascer">Nascer do sol</button><button data-solar="meiodia">Meio-dia solar</button><button data-solar="por">Pôr do sol</button><button data-solar="noite">Meia-noite</button><button data-solar="luanascer">Nascer da Lua</button><button data-solar="luapor">Pôr da Lua</button><button data-solar="hoje">Hoje</button><button id="solarPlay" data-solar="play">Reproduzir dia</button></div>
+    <div class="solar-orient"><svg viewBox="0 0 100 100" aria-label="Orientação relativa à casa"><circle cx="50" cy="50" r="36" fill="none" stroke="#a5aaa5" stroke-dasharray="2 2"/><rect x="42" y="36" width="16" height="28" rx="2" fill="#e5ddd0" stroke="#71685c"/><path d="M42 64H58" stroke="#2f6f5e" stroke-width="3"/><g font-size="7" fill="currentColor" text-anchor="middle"><text x="50" y="7">FUNDOS</text><text x="50" y="98">RUA</text></g><circle id="solarPinNorte" r="3" fill="#2f6f5e"/><circle id="solarPinPoente" r="4" fill="none" stroke="#d16e2f" stroke-width="2"/><circle id="solarPinSol" r="5" fill="#f1aa36" stroke="#a76a11"/><circle id="solarPinLua" r="4" fill="#b6c9e8" stroke="#637fa8"/></svg><div><label>Azimute da frente: <b id="solarAz"></b><input id="solarNorte" type="range" min="0" max="359" step="1" aria-label="Azimute da frente"></label><label>Poente de referência<select id="solarDiag"><option value="">Ajuste livre</option><option value="45">Fundos à direita</option><option value="135">Fundos à esquerda</option><option value="90">Fundos centralizados</option></select></label><small>Norte verde · poente laranja vazado. Orientação inicial provisória.</small></div></div>
+    <p id="solarEventos"></p><p id="solarPos"></p><p id="solarFase"></p>
+    <div class="solar-options"><label><input id="solarAstros" type="checkbox" checked> Mostrar astros e trajetória</label><label><input id="solarNatural" type="checkbox" checked> Somente luz natural</label></div>
+    <small>Sombras geométricas aproximadas. Não calcula lux, nuvens ou reflexão real dos materiais. Ajuste a orientação com a bússola da planta.</small>
+  </section>
   <nav id="lista" class="painel" aria-label="Cômodos"></nav>
   <section id="pCamadas" class="painel flutuante" hidden></section>
   <section id="pConf" class="painel flutuante" hidden></section>
@@ -88,6 +101,6 @@
   <datalist id="lista-campos"><option value="daEsquerda"><option value="daDireita"><option value="dosFundos"><option value="daFrente"><option value="doPiso"><option value="afastamento"><option value="largura"><option value="profundidade"><option value="altura"><option value="material"><option value="status"><option value="obs"><option value="nome"></datalist>
 </div>
 <noscript>Esta maquete precisa de JavaScript.</noscript>
-<script type="module" src="motor/app.js?v=telhado10"></script>
+<script type="module" src="motor/app.js?v=solar1"></script>
 </body>
 </html>

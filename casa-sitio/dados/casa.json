@@ -563,5 +563,13 @@
       "status": "proposta",
       "obs": "Topo da viga 270 cm informado pelo dono; concreto 250 cm inferido. Cotas das telhas provisórias."
     }
+  },
+  "estudoSolar": {
+    "latitude": -12.14,
+    "longitude": -38.42,
+    "utcOffset": -3,
+    "azimuteFrente": 45,
+    "status": "a-confirmar",
+    "obs": "Coordenadas aproximadas da cidade de Alagoinhas. Frente 45 graus assume poente de equinócio na diagonal fundos-direita (vista da rua); calibrar orientação real no painel. Nenhuma coordenada precisa do lote usada."
   }
 }

@@ -126,3 +126,14 @@ body:not(.editando) .so-edicao { display:none; }
 #sondaFixa { z-index:7; padding:10px 12px; max-width:min(330px, calc(100vw - 16px)); }
 #sondaFixa b { font-size:13px; }
 #sondaFixa code { display:block; margin:6px 0; padding:5px 7px; border-radius:6px; background:#eef2ee; font-size:10.5px; white-space:normal; word-break:break-word; }
+
+/* Estudo solar independente dos painéis de edição. */
+.solar-painel{position:absolute;z-index:12;right:12px;top:76px;width:min(355px,calc(100vw - 24px));max-height:calc(100dvh - 92px);overflow:auto;padding:12px;display:grid;gap:8px;font-size:12px;color:var(--tinta)}
+.solar-head,.solar-grid,.solar-scale{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.solar-head strong{font-size:15px}.solar-head button{font-size:20px;line-height:1;width:35px;height:35px}
+.solar-painel button,.solar-painel select,.solar-painel input[type=date]{border:1px solid var(--linha);border-radius:7px;background:var(--chip);padding:6px;min-height:34px}
+.solar-painel label{display:grid;gap:3px}.solar-grid>div{text-align:right}.solar-grid>div strong{display:block;font-size:22px;font-variant-numeric:tabular-nums}
+.solar-painel input[type=range]{width:100%;accent-color:var(--verde);margin:0}.solar-scale{font-size:10px;color:var(--suave)}
+.solar-btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.solar-btns button{white-space:normal}
+.solar-orient{display:grid;grid-template-columns:105px 1fr;align-items:center;gap:8px}.solar-orient>div{display:grid;gap:5px}.solar-orient svg{width:105px;height:105px}.solar-painel p{margin:0;font-variant-numeric:tabular-nums}.solar-options{display:grid;gap:4px}.solar-options label{display:flex;align-items:center;gap:5px}.solar-painel small{color:var(--suave);font-size:10px}
+@media(max-width:700px){.solar-painel{top:auto;bottom:max(10px,env(safe-area-inset-bottom));right:10px;max-height:52dvh;width:min(355px,calc(100vw - 20px));}.solar-painel button{min-height:38px}}

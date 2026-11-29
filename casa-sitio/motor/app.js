@@ -13,9 +13,11 @@ import { matrizAbertura, construirAbertura } from './esquadrias.js';
 import { TIPOS, tipoDe, materialPrincipal } from './catalogo.js';
 import { validar } from './validar.js';
 import * as UI from './ui.js';
+import { criarEstudoSolar } from './estudo-solar.js?v=1';
 import { lerJSONTolerante, higienizar, combinar, pareceArquivoInteiro, vocabularioDe } from './protecao.js';
 
 const $ = s => document.querySelector(s);
+let estudoSolar=null;
 const ACENTO = 0x2f6f5e;
 const LADOS = ['fundos', 'frente', 'esquerda', 'direita'];
 
@@ -449,15 +451,17 @@ function atualizarLados() {
 // ---------- luzes ----------
 const luzLigada = p => E.luz[p.id] ?? (p.ligada !== false);
 function aplicarLuzes() {
-  const n = E.noite;
+  const estudoAtivo=!!estudoSolar?.ativo;
+  const n = estudoAtivo?estudoSolar.noite:E.noite;
   hemi.intensity = n ? 0.07 : 0.52; sol.intensity = n ? 0 : 1.85; cena.environmentIntensity = n ? 0.02 : 0.22;
   cena.background.set(n ? 0x14181a : 0xe9eee6);
   document.body.classList.toggle('noite', n);
+  if(estudoAtivo)estudoSolar.aplicar();
   for (const id of E.ids) {
     const d = P.detalhe[id]; if (!d) continue;
     for (const pg of d.pecas) {
       const ls = pg.userData.luzes; if (!ls.length) continue;
-      const on = luzLigada(pg.userData.peca) && pg.visible;
+      const on = luzLigada(pg.userData.peca) && pg.visible && !(estudoAtivo&&estudoSolar.natural);
       for (const l of ls) { l.luz.intensity = on ? l.base * (n ? 1 : 0.12) : 0; for (const m of l.emissivos) m.emissiveIntensity = on ? (n ? 2.4 : 0.9) : 0; }
     }
   }
@@ -501,6 +505,7 @@ function enquadrar(vista, instantaneo) {
   // o sol vem do lado da câmera, um pouco de lado, para iluminar as faces que estão à vista
   const sx = dir[0] / n, sz = dir[1] / n; sol.position.set(cx + (sx * 0.5 - sz * 0.75) * raio, raio * 1.9 + 5, cz + (sz * 0.5 + sx * 0.75) * raio); sol.target.position.set(cx, 0, cz);
   Object.assign(sol.shadow.camera, { left: -raio - 1, right: raio + 1, top: raio + 1, bottom: -raio - 1, near: 0.5, far: raio * 4 + 20 }); sol.shadow.camera.updateProjectionMatrix();
+  if(estudoSolar?.ativo)estudoSolar.aplicar();
   sombraSuja = true;
   if (instantaneo) { camera.position.copy(pos); controles.target.copy(alvo); tween = null; }
   else tween = { t0: performance.now(), dur: 750, p0: camera.position.clone(), p1: pos, a0: controles.target.clone(), a1: alvo };
@@ -1053,7 +1058,8 @@ document.addEventListener('click', ev => {
     case 'camada': E.cam[id] = E.cam[id] ? 0 : 1; E.visao = 'personalizada'; atualizarVisibilidade(); refazerRotulos(); atualizarUI(); break;
     case 'paredes': E.paredes = id; atualizarVisibilidade(); atualizarUI(); break;
     case 'pessoa': E.pessoa = !E.pessoa; atualizarVisibilidade(); refazerRotulos(); atualizarUI(); break;
-    case 'noite': E.noite = !E.noite; aplicarLuzes(); atualizarUI(); break;
+    case 'solar': estudoSolar?.toggle(); break;
+    case 'noite': if(estudoSolar?.ativo)estudoSolar.toggle(); E.noite = !E.noite; aplicarLuzes(); atualizarUI(); break;
     case 'editar': E.editar = !E.editar; E.fichaMin = false; atualizarUI(); if (E.editar) aviso('Modo de edição: toque numa peça e altere as medidas.'); break;
     case 'ficha-min': E.fichaMin = !E.fichaMin; atualizarUI(); break;
     case 'ir': fecharPaineis(); if (b.dataset.comodo) { if (E.foco !== b.dataset.comodo && !E.ids.includes(b.dataset.comodo)) focar(b.dataset.comodo); if (id) selecionar({ tipo: 'peca', comodo: b.dataset.comodo, id }); } break;
@@ -1277,6 +1283,7 @@ async function iniciar() {
   try { const r = await fetch('api/estado', { cache: 'no-store' }); if (r.ok) { const j = await r.json(); P.servidor = !!j.edicao; } } catch (e) { P.servidor = false; }
   for (const c of casa.comodos) resolverSala(c.id);
   construirCasca(); construirEsquadrias(); construirBlocos();
+  estudoSolar=criarEstudoSolar({cena,sol,hemi,renderer,config:casa.estudoSolar,limites:()=>{const c=cantosTerreno();return c?{x0:Math.min(...c.map(p=>p[0])),x1:Math.max(...c.map(p=>p[0])),z0:Math.min(...c.map(p=>p[1])),z1:Math.max(...c.map(p=>p[1]))}:limites();},pedir,invalidar:()=>{sombraSuja=true;},atualizar:(modo)=>{if(modo===true){E.noite=false;E.telhado=true;if(E.foco)focar(null);else{atualizarVisibilidade();refazerRotulos();atualizarUI();}}else if(modo===false){enquadrar();aplicarLuzes();atualizarUI();}else aplicarLuzes();}});
   P.problemas = conferir();
   $('#lista-materiais').innerHTML = Object.keys(defsMat).map(k => `<option value="${UI.esc(k)}">`).join('');
   redimensionar();
