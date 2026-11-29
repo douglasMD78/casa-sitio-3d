@@ -530,13 +530,38 @@
     "altura": 158
   },
   "telhado": {
+    "status": "proposta",
+    "obs": "Maquete visual, não projeto executivo. Cotas do madeiramento e das telhas provisórias; conferir apoios na obra.",
+    "beiral": 50,
+    "dormitorios": {
+      "alvenariaExterna": 310,
+      "alvenariaCentral": 440,
+      "planoExterno": 325,
+      "planoCentral": 457
+    },
+    "social": {
+      "alvenariaCentral": 440,
+      "alvenariaExterna": 340,
+      "planoCentral": 475,
+      "planoExterno": 400
+    },
     "servico": {
-      "alturaApoioInterno": 338,
-      "inclinacaoPercentual": 9.5,
+      "alturaApoioInterno": 370,
+      "inclinacaoPercentual": 20,
       "limiteFrente": 800,
-      "juntaVaranda": 8,
+      "juntaVaranda": 10,
       "status": "proposta",
-      "obs": "Cotas ilustrativas para separar visualmente o anexo do telhado social e da varanda; não correspondem a medidas executivas confirmadas. Beirais livres de 50 cm preservados; encontro interno sem sobreposição."
+      "obs": "Anexo independente. Junta provisória em planta junto à varanda; arremate a confirmar."
+    },
+    "varanda": {
+      "alvenariaApoio": 370,
+      "alturaApoioInterno": 380,
+      "alturaPlanoCantoExterno": 258,
+      "alturaTopoViga": 270,
+      "alturaViga": 20,
+      "pilarSecao": 20,
+      "status": "proposta",
+      "obs": "Topo da viga 270 cm informado pelo dono; concreto 250 cm inferido. Cotas das telhas provisórias."
     }
   }
 }
