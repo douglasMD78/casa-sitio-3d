@@ -28,11 +28,11 @@ try{
   const info=el('div',null,$('#groupDetails'));info.className='group';el('strong',g.id+' · '+g.nome,info);el('p',g.objetivo+' '+g.tipo,info);
   for(const q of g.pontos){
    const node=svg('g',{'data-id':q.id,tabindex:0,role:'button','aria-label':q.id+' '+g.nome},grp);
-   svg('circle',{cx:q.x,cy:q.z,r:10,fill:g.cor,stroke:'#fff','stroke-width':2},node);svg('path',{d:'M'+(q.x-5)+' '+q.z+'h10 M'+q.x+' '+(q.z-5)+'v10',stroke:'white','stroke-width':1.5},node);
+   if(q.tipo==='pendente'){svg('circle',{cx:q.x,cy:q.z,r:q.diametro/2,fill:'none',stroke:g.cor,'stroke-width':1.5,'stroke-dasharray':'3 2'},node);svg('rect',{x:q.x-8,y:q.z-8,width:16,height:16,rx:2,fill:g.cor,stroke:'#fff','stroke-width':2},node);}else svg('circle',{cx:q.x,cy:q.z,r:10,fill:g.cor,stroke:'#fff','stroke-width':2},node);svg('path',{d:'M'+(q.x-5)+' '+q.z+'h10 M'+q.x+' '+(q.z-5)+'v10',stroke:'white','stroke-width':1.5},node);
    const lab=svg('text',{x:q.x,y:q.z+24,fill:g.cor,'font-size':11,'text-anchor':'middle','font-weight':700},node);lab.textContent=q.id.replace('COZ-','');
    const show=()=>{$('#point').replaceChildren();el('strong',q.id+' · '+g.nome,$('#point'));el('p','Eixo: '+q.x+' cm da esquerda, '+q.z+' cm dos fundos. Teto; altura do forro a confirmar. '+g.tipo+'. Proposta não aprovada.',$('#point'));};
    node.onclick=show;node.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();show();}};
-   const tr=el('tr',null,$('#points'));[q.id,g.id,q.x,q.z,'Teto','Estudo'].forEach(v=>el('td',v,tr));
+   const tr=el('tr',null,$('#points'));[q.id,g.id,q.x,q.z,q.tipo==='pendente'?'Pendente · base '+q.baseDoPiso+' cm':'Teto · embutido','Estudo'].forEach(v=>el('td',v,tr));
   }
  }
  for(const q of p.cargas){const tr=el('tr',null,$('#loads'));[q.id,q.uso,q.local,q.pendencia].forEach(v=>el('td',v,tr));}

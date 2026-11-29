@@ -1,7 +1,7 @@
 {
   "comodo": "cozinha",
-  "revisao": "22",
-  "obs": "Bancada em L limitada à cozinha 450×330 cm. Parede dos fundos 450 cm; lateral esquerda do z=60 até z=330 cm, evitando sobreposição física no canto. A divisão invisível com a sala de jantar em z=330 cm deve ser respeitada. Moldura de madeira na janela J6 com peitoril 100 e topo 210 cm. Proposta inicial sem cuba/cooktop ou eletros, a definir em etapa posterior. Revisão 02: ambas as bancadas de pia receberam base visual em Branco Itaúnas no lugar dos pés de madeira. Cuba, torneira, cooktop e demais itens serão definidos na próxima etapa. Revisão 03: Midea RM905 no canto direito da parede dos fundos, com folgas propostas de 25 cm à direita, 10 cm à esquerda e 7,5 cm atrás. Bancada dos fundos reduzida a 331,5 cm para não invadir o vão. As portas da RM905 abrem até ~130 graus; verificar gabarito real antes da marcenaria. Render 3D de geladeira é genérico e não representa as 3 portas do modelo. Revisão 04: substituído modelo genérico por representação dedicada RM905 com ações de abertura individuais e interior ilustrativo. Manual Midea rev.04 maio 2026; detalhes internos não cotados são aproximações. Revisão 05: ilha de 150×75 cm com tampo Branco Itaúnas, bancada de apoio sem cooktop/cuba, estrutura recuada 30 cm para pernas, 3 banquetas compactas voltadas para sala de jantar, todos os volumes dentro da cozinha. Posicionamento provisório z155..230 cm e banquetas z233..271 cm. Verificar ergonomia/circulação real e suportes do balanço de pedra. Revisão 06: ilha alterada de 150×75 para 180×90 cm, recuada para z175 (115 cm de circulação até bancada da pia), x150 (90 cm da bancada esquerda), três banquetas compactas, acabamento MDF branco fechado nas laterais, micro-ondas Fischer Infinity Touch 25 L embutido como MOCKUP e torre de tomadas retrátil ilustrativa. Chaminé obrigatória do Fischer sob tampo de granito precisa de aprovação técnica antes de fabricar a marcenaria. Revisão 07: micro-ondas retirado da parte baixa da ilha e representado na parte superior de módulo suspenso na parede esquerda. Armário superior lateral usa porta articulada, não de correr. Laterais da ilha fechadas em MDF branco do piso ao tampo em toda profundidade 90 cm, sem vazios laterais. Micro e marcenaria são propostas técnicas preliminares, não nicho de execução homologado. Revisão 08: esclarecimento do usuário: Fischer pertence à própria ilha, na face voltada à cozinha, parte SUPERIOR ESQUERDA de seu gabinete, imediatamente abaixo do tampo. Removido módulo suspenso da parede esquerda; laterais MDF integrais e três banquetas preservadas. Ventilação é pendência crítica antes de executar. Revisão 09: ilha recebeu detalhamento 3D de MDF fechado até piso, nicho Fischer esquerdo superior, portas inferiores de abrir independentes, torre de tomadas e modelo de duto/grelha superior INSPECIONÁVEL por ação. Duto e furo em granito são hipóteses, condicionados à homologação Fischer e marmoraria; projeto não está liberado para execução. Revisão 10: tampo Itaúnas restaurado inteiro, grelha e percurso de ventilação ilustrativos na lateral esquerda da ilha, SEM homologação Fischer; portas dos armários corrigidas para abrir PARA FORA e porta do micro simulada basculando de cima para baixo. Revisão 11: torre de tomadas deslocada do extremo direito para área técnica à DIREITA do Fischer, sobre tampo Itaúnas, início x=79cm e z=12cm em coordenadas locais; nova posição a ser compatibilizada com ferragens e ventilação antes da fabricação. Registrar na etapa futura de elétrica em ETAPAS-PENDENTES.md. Revisão 12: torre de tomadas camuflada com tampa no mesmo Branco Itaúnas do tampo; sem acabamento metálico visível quando fechada. Validar mecanismo compatível com revestimento em pedra e corte técnico antes da execução. Revisão 13 (23/11/2026): bancada dos fundos confirmada com profundidade 65cm e altura final 90cm. Bancada lateral esquerda preserva profundidade 60cm, deslocada para z65..330cm, sem cruzar o tampo de fundos. Ilha continua 180×90×90cm. Cubas, louças e pontos ainda pendentes. A altura útil real do nicho de lava-louças e suas folgas deverão ser validadas com modelo e manual selecionados. Revisão 14: estudo de posição do cooktop Fischer 5Q Infinity inox na bancada esquerda; eixo 165 cm dos fundos, pia futura centrada em x225 cm na janela J6. Não altera a ilha, a geladeira nem a bancada dos fundos. Modelo de cooktop do motor é genérico; validar gabarito do produto adquirido antes de executar. Revisão 15: dois fornos genéricos alternáveis sob o cooktop, com estudo de porta, circulação e nicho. Não é projeto de marcenaria executiva. Revisão 16: pia detalhada com cuba, rebaixo italiano e torneira de bancada, centralizada na janela. Não executar marmoraria ou hidráulica a partir da geometria de estudo. Revisão 17: estudo de lava-louças 14 serviços à esquerda da cuba e reserva técnica 30×30 cm na alvenaria, ainda sem definição de instalação. Revisão 18: proposta modular farmhouse branca, frentes shaker e puxadores pretos; módulos inferiores dimensionados sem mover equipamentos. Aéreos separados por vão livre sobre cooktop; parede dos fundos somente à esquerda da janela. Medidas nominais, não catálogo comprado. Ilha preserva nicho e portas aprovadas com acabamento shaker. Não executar sem validar fornecedores, folgas, estrutura da pedra e ventilação. Revisão 19: bancada lateral reduzida a 235 cm, eliminado gaveteiro 30 e aéreo 40 finais. Mantidos os demais equipamentos. Abertura V4 de correr para cozinha, sem interferência nominal com bancada; confirmar ferragens e tomada da sala de jantar. Revisão 20: removidos os dois aéreos da parede da pia; composição concentrada na parede esquerda: módulo 40 cm em z5..45, módulo 60 cm em z45..105, módulo 60 cm em z225..285. Faixa livre de 120 cm centrada no cooktop (z105..225, eixo z165), reservada para futuro depurador slim; sem depurador ou alimentação elétrica definidos. Armários mantêm altura 80, profundidade 32 e base a 170 cm; bancada reduzida de 235 cm, porta V4 e eletrodomésticos preservados. Revisão 21: corrigida interpretação do proprietário: faixa central de 120 cm NÃO fica vazia; recebe armário farmhouse branco com portas shaker, alinhado aos demais, destinado a futuro depurador slim embutido. Sem aparelho, recorte ou pontos técnicos nesta etapa. Medidas de referência, compatibilidade a confirmar após seleção do depurador. Revisão 22: conforme foto de referência, armário central do cooktop encurtado de 80 para 55 cm (base 195, topo 250), profundidade de estudo 35 cm; laterais 80 cm (base 170, topo 250), profundidade 32 cm. Friso inferior nos quatro aéreos. Depurador ainda não instalado; altura, captação, furação, saída de ar e energia devem ser verificadas antes de executar. Mantém bancada, eletros e porta V4.",
+  "revisao": "23",
+  "obs": "Bancada em L limitada à cozinha 450×330 cm. Parede dos fundos 450 cm; lateral esquerda do z=60 até z=330 cm, evitando sobreposição física no canto. A divisão invisível com a sala de jantar em z=330 cm deve ser respeitada. Moldura de madeira na janela J6 com peitoril 100 e topo 210 cm. Proposta inicial sem cuba/cooktop ou eletros, a definir em etapa posterior. Revisão 02: ambas as bancadas de pia receberam base visual em Branco Itaúnas no lugar dos pés de madeira. Cuba, torneira, cooktop e demais itens serão definidos na próxima etapa. Revisão 03: Midea RM905 no canto direito da parede dos fundos, com folgas propostas de 25 cm à direita, 10 cm à esquerda e 7,5 cm atrás. Bancada dos fundos reduzida a 331,5 cm para não invadir o vão. As portas da RM905 abrem até ~130 graus; verificar gabarito real antes da marcenaria. Render 3D de geladeira é genérico e não representa as 3 portas do modelo. Revisão 04: substituído modelo genérico por representação dedicada RM905 com ações de abertura individuais e interior ilustrativo. Manual Midea rev.04 maio 2026; detalhes internos não cotados são aproximações. Revisão 05: ilha de 150×75 cm com tampo Branco Itaúnas, bancada de apoio sem cooktop/cuba, estrutura recuada 30 cm para pernas, 3 banquetas compactas voltadas para sala de jantar, todos os volumes dentro da cozinha. Posicionamento provisório z155..230 cm e banquetas z233..271 cm. Verificar ergonomia/circulação real e suportes do balanço de pedra. Revisão 06: ilha alterada de 150×75 para 180×90 cm, recuada para z175 (115 cm de circulação até bancada da pia), x150 (90 cm da bancada esquerda), três banquetas compactas, acabamento MDF branco fechado nas laterais, micro-ondas Fischer Infinity Touch 25 L embutido como MOCKUP e torre de tomadas retrátil ilustrativa. Chaminé obrigatória do Fischer sob tampo de granito precisa de aprovação técnica antes de fabricar a marcenaria. Revisão 07: micro-ondas retirado da parte baixa da ilha e representado na parte superior de módulo suspenso na parede esquerda. Armário superior lateral usa porta articulada, não de correr. Laterais da ilha fechadas em MDF branco do piso ao tampo em toda profundidade 90 cm, sem vazios laterais. Micro e marcenaria são propostas técnicas preliminares, não nicho de execução homologado. Revisão 08: esclarecimento do usuário: Fischer pertence à própria ilha, na face voltada à cozinha, parte SUPERIOR ESQUERDA de seu gabinete, imediatamente abaixo do tampo. Removido módulo suspenso da parede esquerda; laterais MDF integrais e três banquetas preservadas. Ventilação é pendência crítica antes de executar. Revisão 09: ilha recebeu detalhamento 3D de MDF fechado até piso, nicho Fischer esquerdo superior, portas inferiores de abrir independentes, torre de tomadas e modelo de duto/grelha superior INSPECIONÁVEL por ação. Duto e furo em granito são hipóteses, condicionados à homologação Fischer e marmoraria; projeto não está liberado para execução. Revisão 10: tampo Itaúnas restaurado inteiro, grelha e percurso de ventilação ilustrativos na lateral esquerda da ilha, SEM homologação Fischer; portas dos armários corrigidas para abrir PARA FORA e porta do micro simulada basculando de cima para baixo. Revisão 11: torre de tomadas deslocada do extremo direito para área técnica à DIREITA do Fischer, sobre tampo Itaúnas, início x=79cm e z=12cm em coordenadas locais; nova posição a ser compatibilizada com ferragens e ventilação antes da fabricação. Registrar na etapa futura de elétrica em ETAPAS-PENDENTES.md. Revisão 12: torre de tomadas camuflada com tampa no mesmo Branco Itaúnas do tampo; sem acabamento metálico visível quando fechada. Validar mecanismo compatível com revestimento em pedra e corte técnico antes da execução. Revisão 13 (23/11/2026): bancada dos fundos confirmada com profundidade 65cm e altura final 90cm. Bancada lateral esquerda preserva profundidade 60cm, deslocada para z65..330cm, sem cruzar o tampo de fundos. Ilha continua 180×90×90cm. Cubas, louças e pontos ainda pendentes. A altura útil real do nicho de lava-louças e suas folgas deverão ser validadas com modelo e manual selecionados. Revisão 14: estudo de posição do cooktop Fischer 5Q Infinity inox na bancada esquerda; eixo 165 cm dos fundos, pia futura centrada em x225 cm na janela J6. Não altera a ilha, a geladeira nem a bancada dos fundos. Modelo de cooktop do motor é genérico; validar gabarito do produto adquirido antes de executar. Revisão 15: dois fornos genéricos alternáveis sob o cooktop, com estudo de porta, circulação e nicho. Não é projeto de marcenaria executiva. Revisão 16: pia detalhada com cuba, rebaixo italiano e torneira de bancada, centralizada na janela. Não executar marmoraria ou hidráulica a partir da geometria de estudo. Revisão 17: estudo de lava-louças 14 serviços à esquerda da cuba e reserva técnica 30×30 cm na alvenaria, ainda sem definição de instalação. Revisão 18: proposta modular farmhouse branca, frentes shaker e puxadores pretos; módulos inferiores dimensionados sem mover equipamentos. Aéreos separados por vão livre sobre cooktop; parede dos fundos somente à esquerda da janela. Medidas nominais, não catálogo comprado. Ilha preserva nicho e portas aprovadas com acabamento shaker. Não executar sem validar fornecedores, folgas, estrutura da pedra e ventilação. Revisão 19: bancada lateral reduzida a 235 cm, eliminado gaveteiro 30 e aéreo 40 finais. Mantidos os demais equipamentos. Abertura V4 de correr para cozinha, sem interferência nominal com bancada; confirmar ferragens e tomada da sala de jantar. Revisão 20: removidos os dois aéreos da parede da pia; composição concentrada na parede esquerda: módulo 40 cm em z5..45, módulo 60 cm em z45..105, módulo 60 cm em z225..285. Faixa livre de 120 cm centrada no cooktop (z105..225, eixo z165), reservada para futuro depurador slim; sem depurador ou alimentação elétrica definidos. Armários mantêm altura 80, profundidade 32 e base a 170 cm; bancada reduzida de 235 cm, porta V4 e eletrodomésticos preservados. Revisão 21: corrigida interpretação do proprietário: faixa central de 120 cm NÃO fica vazia; recebe armário farmhouse branco com portas shaker, alinhado aos demais, destinado a futuro depurador slim embutido. Sem aparelho, recorte ou pontos técnicos nesta etapa. Medidas de referência, compatibilidade a confirmar após seleção do depurador. Revisão 22: conforme foto de referência, armário central do cooktop encurtado de 80 para 55 cm (base 195, topo 250), profundidade de estudo 35 cm; laterais 80 cm (base 170, topo 250), profundidade 32 cm. Friso inferior nos quatro aéreos. Depurador ainda não instalado; altura, captação, furação, saída de ar e energia devem ser verificadas antes de executar. Mantém bancada, eletros e porta V4. Revisão 23: conceito B de iluminação escolhido pelo proprietário, 7 embutidos e 2 pendentes de estudo sobre ilha, sincronizados com painel elétrico E02. Posições, altura final de forro, modelos, comandos e fotometria ainda não aprovados. Nenhuma tomada, interruptor, circuito ou conduíte definido.",
   "pecas": [
     {
       "id": "COZ-BANCADA-FUNDOS",
@@ -610,6 +610,125 @@
         "estilo": "friso farmhouse escalonado",
         "status": "proposta visual"
       }
+    },
+    {
+      "id": "COZ-L01",
+      "tipo": "spot",
+      "nome": "Geral · L01",
+      "daEsquerda": 110,
+      "dosFundos": 120,
+      "diametro": 12,
+      "abertura": 90,
+      "potencia": 9,
+      "temperatura": 4000,
+      "status": "proposta",
+      "obs": "Estudo E02 · G1; coordenadas do eixo sincronizadas com painel elétrico. Embutido difuso representado por spot genérico de feixe amplo. Potência e aparência ilustrativas; não executar furação, instalação ou circuito sem aprovação e especificação."
+    },
+    {
+      "id": "COZ-L02",
+      "tipo": "spot",
+      "nome": "Geral · L02",
+      "daEsquerda": 350,
+      "dosFundos": 120,
+      "diametro": 12,
+      "abertura": 90,
+      "potencia": 9,
+      "temperatura": 4000,
+      "status": "proposta",
+      "obs": "Estudo E02 · G1; coordenadas do eixo sincronizadas com painel elétrico. Embutido difuso representado por spot genérico de feixe amplo. Potência e aparência ilustrativas; não executar furação, instalação ou circuito sem aprovação e especificação."
+    },
+    {
+      "id": "COZ-L03",
+      "tipo": "spot",
+      "nome": "Geral · L03",
+      "daEsquerda": 110,
+      "dosFundos": 285,
+      "diametro": 12,
+      "abertura": 90,
+      "potencia": 9,
+      "temperatura": 4000,
+      "status": "proposta",
+      "obs": "Estudo E02 · G1; coordenadas do eixo sincronizadas com painel elétrico. Embutido difuso representado por spot genérico de feixe amplo. Potência e aparência ilustrativas; não executar furação, instalação ou circuito sem aprovação e especificação."
+    },
+    {
+      "id": "COZ-L04",
+      "tipo": "spot",
+      "nome": "Geral · L04",
+      "daEsquerda": 350,
+      "dosFundos": 285,
+      "diametro": 12,
+      "abertura": 90,
+      "potencia": 9,
+      "temperatura": 4000,
+      "status": "proposta",
+      "obs": "Estudo E02 · G1; coordenadas do eixo sincronizadas com painel elétrico. Embutido difuso representado por spot genérico de feixe amplo. Potência e aparência ilustrativas; não executar furação, instalação ou circuito sem aprovação e especificação."
+    },
+    {
+      "id": "COZ-L05",
+      "tipo": "spot",
+      "nome": "Pia e bancada dos fundos · L05",
+      "daEsquerda": 85,
+      "dosFundos": 45,
+      "diametro": 12,
+      "abertura": 90,
+      "potencia": 9,
+      "temperatura": 4000,
+      "status": "proposta",
+      "obs": "Estudo E02 · G2; coordenadas do eixo sincronizadas com painel elétrico. Embutido difuso representado por spot genérico de feixe amplo. Potência e aparência ilustrativas; não executar furação, instalação ou circuito sem aprovação e especificação."
+    },
+    {
+      "id": "COZ-L06",
+      "tipo": "spot",
+      "nome": "Pia e bancada dos fundos · L06",
+      "daEsquerda": 225,
+      "dosFundos": 45,
+      "diametro": 12,
+      "abertura": 90,
+      "potencia": 9,
+      "temperatura": 4000,
+      "status": "proposta",
+      "obs": "Estudo E02 · G2; coordenadas do eixo sincronizadas com painel elétrico. Embutido difuso representado por spot genérico de feixe amplo. Potência e aparência ilustrativas; não executar furação, instalação ou circuito sem aprovação e especificação."
+    },
+    {
+      "id": "COZ-L07",
+      "tipo": "spot",
+      "nome": "Pia e bancada dos fundos · L07",
+      "daEsquerda": 300,
+      "dosFundos": 45,
+      "diametro": 12,
+      "abertura": 90,
+      "potencia": 9,
+      "temperatura": 4000,
+      "status": "proposta",
+      "obs": "Estudo E02 · G2; coordenadas do eixo sincronizadas com painel elétrico. Embutido difuso representado por spot genérico de feixe amplo. Potência e aparência ilustrativas; não executar furação, instalação ou circuito sem aprovação e especificação."
+    },
+    {
+      "id": "COZ-L08",
+      "tipo": "pendente",
+      "nome": "Pendentes da ilha · L08",
+      "daEsquerda": 195,
+      "dosFundos": 220,
+      "diametro": 28,
+      "queda": 125,
+      "material": "metal-preto",
+      "potencia": 8,
+      "temperatura": 4000,
+      "status": "proposta",
+      "obs": "Estudo E02 · G3; coordenadas do eixo sincronizadas com painel elétrico. Cúpula preta genérica, base a 175 cm no forro provisório de 300 cm; ajustar queda após confirmar forro e modelo. Potência e aparência ilustrativas; não executar furação, instalação ou circuito sem aprovação e especificação."
+    },
+    {
+      "id": "COZ-L09",
+      "tipo": "pendente",
+      "nome": "Pendentes da ilha · L09",
+      "daEsquerda": 285,
+      "dosFundos": 220,
+      "diametro": 28,
+      "queda": 125,
+      "material": "metal-preto",
+      "potencia": 8,
+      "temperatura": 4000,
+      "status": "proposta",
+      "obs": "Estudo E02 · G3; coordenadas do eixo sincronizadas com painel elétrico. Cúpula preta genérica, base a 175 cm no forro provisório de 300 cm; ajustar queda após confirmar forro e modelo. Potência e aparência ilustrativas; não executar furação, instalação ou circuito sem aprovação e especificação."
     }
   ]
 }

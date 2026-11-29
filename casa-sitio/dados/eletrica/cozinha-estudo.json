@@ -1,7 +1,7 @@
 {
   "comodo": "cozinha",
-  "revisao": "E01",
-  "status": "estudo de iluminação — NÃO EXECUTAR",
+  "revisao": "E02",
+  "status": "conceito B escolhido — embutidos + pendentes; posições e especificações em estudo, NÃO EXECUTAR",
   "referencia": "Centímetros a partir das faces internas acabadas. X desde a esquerda; Z desde os fundos; Y desde o piso acabado.",
   "forro": {
     "altura": null,
@@ -63,22 +63,28 @@
     },
     {
       "id": "G3",
-      "nome": "Ilha / gravação",
+      "nome": "Pendentes da ilha",
       "cor": "#695caa",
-      "objetivo": "Luz uniforme na ilha; testar sombras no rosto e nos alimentos; prever iluminação frontal de vídeo independente.",
+      "objetivo": "Dois pendentes decorativos sobre o eixo longitudinal da ilha, com acionamento independente. Para gravações, desligar quando provocarem sombras, reflexos ou entrarem no enquadramento; prever iluminação frontal difusa separada.",
       "pontos": [
         {
           "id": "COZ-L08",
           "x": 195,
-          "z": 220
+          "z": 220,
+          "tipo": "pendente",
+          "diametro": 28,
+          "baseDoPiso": 175
         },
         {
           "id": "COZ-L09",
           "x": 285,
-          "z": 220
+          "z": 220,
+          "tipo": "pendente",
+          "diametro": 28,
+          "baseDoPiso": 175
         }
       ],
-      "tipo": "Embutidos difusos; alternativa decorativa ainda não definida"
+      "tipo": "Pendente farmhouse de referência, cúpula de 28 cm; base da cúpula a 175 cm do piso (85 cm sobre o tampo), altura ajustável após teste visual e confirmação do forro."
     },
     {
       "id": "G4",
@@ -140,10 +146,11 @@
     }
   ],
   "pendencias": [
-    "Confirmar altura do forro e tipo de luminária sobre a ilha.",
+    "Confirmar altura final do forro; selecionar pendentes reais e testar altura, diâmetro, fluxo, temperatura, sombras e enquadramento de gravação. Conceito B escolhido, furação ainda não aprovada.",
     "Confirmar posição e acessibilidade dos comandos, incluindo acesso pelo jantar e despensa.",
     "Confirmar tensão disponível e modelos/placas de potência.",
     "Definir posição do QD no corredor e rota de conduítes; verificar estrutura antes de rasgos.",
-    "Dimensionar circuitos, condutores, eletrodutos, DR, DPS, aterramento e proteções com profissional habilitado; não executar com este estudo."
+    "Dimensionar circuitos, condutores, eletrodutos, DR, DPS, aterramento e proteções com profissional habilitado; não executar com este estudo.",
+    "Os 7 embutidos de G1/G2 e os 2 pendentes G3 estão representados no 3D apenas como proposta visual. Potência e feixe ilustrativos, não dimensionamento luminotécnico. G4 continua pendente."
   ]
 }
