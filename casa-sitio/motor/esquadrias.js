@@ -24,11 +24,16 @@ export const comprimentoFolha = a => (a.largura - 6) / (num(a.folhas, 1) >= 2 ? 
 function folha(M, comp, dir, alt, a) {
   const m = a.material || 'madeira-mel', x0 = Math.min(0, dir * comp), x1 = Math.max(0, dir * comp), esp = 1.75;
   const modelo = a.modelo || 'lisa';
-  if (modelo === 'vidro') {
+  if (modelo === 'vidro' || modelo === 'vidro-quadriculado') {
     const q = 9;
     M.cx(x0, x0 + q, 0.8, alt, -esp, esp, m); M.cx(x1 - q, x1, 0.8, alt, -esp, esp, m);
     M.cx(x0 + q, x1 - q, 0.8, 0.8 + q * 1.6, -esp, esp, m); M.cx(x0 + q, x1 - q, alt - q, alt, -esp, esp, m);
     M.cx(x0 + q, x1 - q, 0.8 + q * 1.6, alt - q, -0.4, 0.4, 'vidro', { sombra: false });
+    if(modelo==='vidro-quadriculado'){
+      const xa=x0+q,xb=x1-q,ya=.8+q*1.6,yb=alt-q,b=1.75;
+      M.cx((xa+xb)/2-b,(xa+xb)/2+b,ya,yb,-esp,esp,m);
+      for(let i=1;i<4;i++){const y=ya+(yb-ya)*i/4;M.cx(xa,xb,y-b,y+b,-esp,esp,m);}
+    }
   } else {
     M.cx(x0, x1, 0.8, alt, -esp, esp, m);
     if (modelo === 'almofadada') {
