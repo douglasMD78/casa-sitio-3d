@@ -10,7 +10,7 @@ const defaults={spot:[7,40],plafon:[18,110],pendente:[12,90],arandela:[7,180],'f
 const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function criarArtificial({P,scene,pedir,onChange,ligada}){
   const $=id=>document.getElementById(id),group=new THREE.Group();group.name='Prévia luminotécnica';scene.add(group);
-  let tests=[],overrides={},serial=0,signature='',active=false;
+  let tests=[],overrides={},serial=0,signature='',active=false,editing=null;
   try{const data=JSON.parse(localStorage.getItem('casa-sitio/testes-luz')||'[]');if(Array.isArray(data))tests=data.filter(l=>P.malha.porId[l.room]&&Array.isArray(l.pos)&&l.pos.every(Number.isFinite)&&l.lm>0).slice(0,100);serial=tests.length+Date.now();}catch{}
   const save=()=>{try{localStorage.setItem('casa-sitio/testes-luz',JSON.stringify(tests));}catch{}};
   const mode=()=>$('luzFonte').value;
@@ -34,9 +34,11 @@ export function criarArtificial({P,scene,pedir,onChange,ligada}){
     for(let i=0;i<n;i++){let x=grid?(i%cols+.5)*s.largura/cols:clamp(num($('luzLampX').value,s.largura/2),2,s.largura-2),z=grid?(Math.floor(i/cols)+.5)*s.profundidade/rows:clamp(num($('luzLampZ').value,s.profundidade/2),2,s.profundidade-2);tests.push({id:'teste-'+(++serial),room:s.id,pos:[s.x+x,y,s.z+z],lm,ang,kelvin,tipo:type,on:true,circuit:$('luzLampCircuit').value.trim()||'Teste',name:'Teste '+(tests.length+1)});}
     save();$('luzUsarTestes').checked=true;changed();
   }
+  function edit(id){const l=tests.find(x=>x.id===id);if(!l)return;const s=P.malha.porId[l.room];editing=id;$('luzLampRoom').value=l.room;$('luzLampX').value=Math.round(l.pos[0]-s.x);$('luzLampY').value=Math.round(l.pos[1]);$('luzLampZ').value=Math.round(l.pos[2]-s.z);$('luzLampLm').value=l.lm;$('luzLampAng').value=l.ang;$('luzLampK').value=l.kelvin;$('luzLampTipo').value=l.tipo;$('luzLampCircuit').value=l.circuit;$('luzLampUpdate').disabled=false;$('luzLampUpdate').textContent='Salvar '+l.name;}
+  function updateTest(){const l=tests.find(x=>x.id===editing),s=P.malha.porId[$('luzLampRoom').value];if(!l||!s)return;l.room=s.id;l.pos=[s.x+clamp(num($('luzLampX').value,s.largura/2),2,s.largura-2),clamp(num($('luzLampY').value,P.forroDe(s.id)-3),5,P.forroDe(s.id)-2),s.z+clamp(num($('luzLampZ').value,s.profundidade/2),2,s.profundidade-2)];l.lm=clamp(num($('luzLampLm').value,800),1,30000);l.ang=clamp(num($('luzLampAng').value,60),5,170);l.kelvin=clamp(num($('luzLampK').value,3000),1800,7500);l.tipo=$('luzLampTipo').value;l.circuit=$('luzLampCircuit').value.trim()||'Teste';editing=null;$('luzLampUpdate').disabled=true;$('luzLampUpdate').textContent='Salvar edição';save();changed();}
   function list(){
     const all=sources();$('luzLampInfo').textContent=all.filter(l=>l.on).length+' ligadas · '+Math.round(all.filter(l=>l.on).reduce((n,l)=>n+l.lm,0)).toLocaleString('pt-BR')+' lm totais · '+all.filter(l=>l.estimated).length+' com fluxo estimado por watts';
-    $('luzLampList').innerHTML=all.length?all.map(l=>'<div class="luz-lamp-row"><label><input type="checkbox" data-lamp-on="'+escape(l.id)+'" '+(l.on?'checked':'')+'><span>'+escape(l.name)+' · '+escape(P.malha.porId[l.room].nome)+'<small>'+l.lm+' lm · '+l.ang+'° · '+l.kelvin+' K · '+escape(l.circuit)+'</small></span></label>'+(l.id.startsWith('teste-')?'<button data-lamp-del="'+escape(l.id)+'" title="Remover teste">×</button>':'')+'</div>').join(''):'<small>Nenhuma luminária nesta seleção de fontes. Adicione um teste abaixo.</small>';
+    $('luzLampList').innerHTML=all.length?all.map(l=>'<div class="luz-lamp-row"><label><input type="checkbox" data-lamp-on="'+escape(l.id)+'" '+(l.on?'checked':'')+'><span>'+escape(l.name)+' · '+escape(P.malha.porId[l.room].nome)+'<small>'+l.lm+' lm · '+l.ang+'° · '+l.kelvin+' K · '+escape(l.circuit)+'</small></span></label>'+(l.id.startsWith('teste-')?'<div><button data-lamp-edit="'+escape(l.id)+'">Editar</button> <button data-lamp-del="'+escape(l.id)+'" title="Remover teste">×</button></div>':'')+'</div>').join(''):'<small>Nenhuma luminária nesta seleção de fontes. Adicione um teste abaixo.</small>';
     const select=$('luzCircuito'),old=select.value;select.replaceChildren(new Option('Todos os circuitos',''));for(const c of new Set(all.map(l=>l.circuit)))select.add(new Option(c,c));select.value=[...select.options].some(o=>o.value===old)?old:'';
   }
   function preview(){
@@ -54,9 +56,9 @@ export function criarArtificial({P,scene,pedir,onChange,ligada}){
   function changed(){list();preview();onChange();pedir();}
   $('luzLampRoom').replaceChildren(...P.malha.salas.filter(s=>!s.aberto).map(s=>new Option(s.nome,s.id)));$('luzLampRoom').value='cozinha';
   $('luzLampRoom').addEventListener('change',()=>{const s=P.malha.porId[$('luzLampRoom').value];$('luzLampX').value=Math.round(s.largura/2);$('luzLampZ').value=Math.round(s.profundidade/2);$('luzLampY').value=P.forroDe(s.id)-3;});$('luzLampRoom').dispatchEvent(new Event('change'));
-  $('luzLampAdd').addEventListener('click',()=>add(false));$('luzLampGrid').addEventListener('click',()=>add(true));$('luzLampClear').addEventListener('click',()=>{tests=[];save();changed();});
+  $('luzLampAdd').addEventListener('click',()=>add(false));$('luzLampGrid').addEventListener('click',()=>add(true));$('luzLampClear').addEventListener('click',()=>{tests=[];editing=null;$('luzLampUpdate').disabled=true;$('luzLampUpdate').textContent='Salvar edição';save();changed();});$('luzLampUpdate').addEventListener('click',updateTest);
   $('luzLampList').addEventListener('change',e=>{if(e.target.dataset.lampOn){overrides[e.target.dataset.lampOn]=e.target.checked;changed();}});
-  $('luzLampList').addEventListener('click',e=>{const id=e.target.dataset.lampDel;if(id){tests=tests.filter(l=>l.id!==id);delete overrides[id];save();changed();}});
+  $('luzLampList').addEventListener('click',e=>{const editId=e.target.dataset.lampEdit;if(editId){edit(editId);return;}const id=e.target.dataset.lampDel;if(id){if(editing===id){editing=null;$('luzLampUpdate').disabled=true;$('luzLampUpdate').textContent='Salvar edição';}tests=tests.filter(l=>l.id!==id);delete overrides[id];save();changed();}});
   for(const [id,on] of [['luzCircuitOn',true],['luzCircuitOff',false]])$(id).addEventListener('click',()=>{const c=$('luzCircuito').value;for(const l of sources())if(!c||c===l.circuit)overrides[l.id]=on;changed();});
   for(const id of ['luzFonte','luzUsarProjeto','luzUsarTestes','luzPrevia'])$(id).addEventListener('change',changed);
   return {sources,mode,preview,refresh:list,setActive(v){active=v;list();preview();},lux(p,lights,w,open,glass){return lights.reduce((n,l)=>n+(l.on?directLux(p,l,w,open,glass):0),0);}};

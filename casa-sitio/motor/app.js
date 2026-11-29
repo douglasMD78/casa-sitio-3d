@@ -14,7 +14,7 @@ import { TIPOS, tipoDe, materialPrincipal } from './catalogo.js';
 import { validar } from './validar.js';
 import * as UI from './ui.js';
 import { criarEstudoSolar } from './estudo-solar.js?v=1';
-import { criarLuzNatural } from './luz-natural.js?v=2';
+import { criarLuzNatural } from './luz-natural.js?v=3';
 import { lerJSONTolerante, higienizar, combinar, pareceArquivoInteiro, vocabularioDe } from './protecao.js';
 
 const $ = s => document.querySelector(s);
@@ -508,7 +508,7 @@ function enquadrar(vista, instantaneo) {
   // o sol vem do lado da câmera, um pouco de lado, para iluminar as faces que estão à vista
   const sx = dir[0] / n, sz = dir[1] / n; sol.position.set(cx + (sx * 0.5 - sz * 0.75) * raio, raio * 1.9 + 5, cz + (sz * 0.5 + sx * 0.75) * raio); sol.target.position.set(cx, 0, cz);
   Object.assign(sol.shadow.camera, { left: -raio - 1, right: raio + 1, top: raio + 1, bottom: -raio - 1, near: 0.5, far: raio * 4 + 20 }); sol.shadow.camera.updateProjectionMatrix();
-  if(estudoSolar?.ativo)estudoSolar.aplicar();
+  if(estudoSolar?.ativo){if(luzNatural?.ativo)aplicarLuzes();else estudoSolar.aplicar();}
   sombraSuja = true;
   if (instantaneo) { camera.position.copy(pos); controles.target.copy(alvo); tween = null; }
   else tween = { t0: performance.now(), dur: 750, p0: camera.position.clone(), p1: pos, a0: controles.target.clone(), a1: alvo };
