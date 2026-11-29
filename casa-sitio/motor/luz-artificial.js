@@ -2,7 +2,25 @@
 import * as THREE from 'three';
 function intensidade(l,cos){if(cos<=0&&l.tipo!=="omni")return 0;if(l.tipo==="omni")return l.lm/(4*Math.PI);const half=Math.max(2.5,Math.min(85,l.ang/2))*Math.PI/180,n=Math.log(.5)/Math.log(Math.cos(half));return l.lm*(n+1)/(2*Math.PI)*Math.pow(Math.max(0,cos),n);}
 function segmentBox(p,d,b){let lo=.0001,hi=.9999;for(let i=0;i<3;i++){let k=i*2;if(Math.abs(d[i])<1e-10){if(p[i]<=b[k]||p[i]>=b[k+1])return false;continue;}let a=(b[k]-p[i])/d[i],z=(b[k+1]-p[i])/d[i];lo=Math.max(lo,Math.min(a,z));hi=Math.min(hi,Math.max(a,z));if(hi<=lo)return false;}return true;}
-function transmission(p,l,w,open,glass){const d=l.pos.map((v,i)=>v-p[i]);for(const b of w.boxes)if(segmentBox(p,d,b))return 0;let tr=1;for(const a of w.portals){if(Math.abs(d[a.axis])<1e-10)continue;const t=(a.center-p[a.axis])/d[a.axis];if(t<=.0001||t>=.9999)continue;const u=p[a.along]+d[a.along]*t,y=p[1]+d[1]*t;if(u<a.u0||u>a.u1||y<a.y0||y>a.y1)continue;if(a.type==="porta"&&!open){if(!a.glass)return 0;tr*=glass;}else if(a.type==="janela"){if(a.opaque)return 0;tr*=glass;}}return tr;}
+function portalTransmission(a,u,y,open,glass){
+  if(a.type==='porta'){
+    if(open)return 1;
+    if(!a.glass)return 0;
+    if(!a.grid)return glass;
+    const x=u-a.u0,h=y-a.y0,w=a.u1-a.u0,H=a.y1-a.y0,comp=(w-6)/2-.2;
+    const local=x<w/2?x-3:w-3-x,ya=15.2,yb=H-3-.4-9;
+    if(local<9||local>comp-9||h<ya||h>yb)return 0;
+    if(Math.abs(local-comp/2)<=1.75)return 0;
+    for(let i=1;i<4;i++)if(Math.abs(h-(ya+(yb-ya)*i/4))<=1.75)return 0;
+    return glass;
+  }
+  if(a.type==='janela'){
+    if(a.opaque||u<a.u0+4||u>a.u1-4||y<a.y0+4||y>a.y1-4||a.sliding&&Math.abs(u-(a.u0+a.u1)/2)<2)return 0;
+    return glass;
+  }
+  return 1;
+}
+function transmission(p,l,w,open,glass){const d=l.pos.map((v,i)=>v-p[i]);for(const b of w.boxes)if(segmentBox(p,d,b))return 0;let tr=1;for(const a of w.portals){if(Math.abs(d[a.axis])<1e-10)continue;const t=(a.center-p[a.axis])/d[a.axis];if(t<=.0001||t>=.9999)continue;const u=p[a.along]+d[a.along]*t,y=p[1]+d[1]*t;if(u<a.u0||u>a.u1||y<a.y0||y>a.y1)continue;const transmission=portalTransmission(a,u,y,open,glass);if(!transmission)return 0;tr*=transmission;}return tr;}
 function directLux(p,l,w,open,glass){const dx=l.pos[0]-p[0],dy=l.pos[1]-p[1],dz=l.pos[2]-p[2],dist=Math.hypot(dx,dy,dz);if(dy<=0||dist<2)return 0;const cos=dy/dist,cd=intensidade(l,cos);if(cd<.01)return 0;return cd*cos/(dist/100)**2*transmission(p,l,w,open,glass);}
 
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),num=(v,d)=>v!==''&&Number.isFinite(+v)?+v:d;
