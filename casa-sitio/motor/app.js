@@ -12,7 +12,7 @@ import { malhaCasa, facesParedes, aberturasDaSala } from './paredes.js';
 import { matrizAbertura, construirAbertura } from './esquadrias.js?v=43';
 import { TIPOS, tipoDe, materialPrincipal } from './catalogo.js?v=luzes42';
 import { validar } from './validar.js';
-import * as UI from './ui.js?v=luzes38';
+import * as UI from './ui.js?v=45';
 import { criarMenu } from './menu.js?v=38';
 import { criarDesempenho } from './desempenho.js?v=37';
 import { idsComando, estadoLuz, zonasAbertas, gruposLuz } from './luzes.js?v=42';
@@ -25,6 +25,8 @@ import { criarCaminhada } from './caminhada.js?v=29';
 const $ = s => document.querySelector(s);
 let caminhada=null,voltaCaminhada=null,alvoWalk=null;
 let estudoSolar=null,luzNatural=null;
+const modelosOriginais=new Map();
+const portaAlternativa=id=>id==='P1'||id==='P2';
 const ACENTO = 0x2f6f5e;
 const LADOS = ['fundos', 'frente', 'esquerda', 'direita'];
 
@@ -466,7 +468,7 @@ function atualizarVisibilidade() {
     if(d.forroBaixo)d.forroBaixo.visible=andando||!!E.cam.forro;
     if (d.forroCima) d.forroCima.visible = !andando&&!!E.cam.forro;
   }
-  if (!emSala) for (const ab of P.aberturas) ab.g.visible = E.telhado || modo === 'inteiras' || !!luzNatural?.ativo&&['P1','P2','J6'].includes(ab.a.id);
+  if (!emSala) for (const ab of P.aberturas) ab.g.visible = modo!=='ocultas'&&(E.telhado || modo === 'inteiras' || portaAlternativa(ab.a.id) || !!luzNatural?.ativo&&ab.a.id==='J6');
   G.pessoa.visible = !andando&&emSala && E.pessoa;
   G.arcos.visible=!andando;
   aplicarLuzes();
@@ -712,6 +714,7 @@ function comandosWalk(g){
  if(!g)return [];const u=g.userData,p=u.peca,arr=(u.acoes||[]).map((a,i)=>({nome:a.alvo?(a.rotuloAberto||'Fechar · '+a.rotulo):(a.rotuloFechado||'Abrir · '+a.rotulo),fn:()=>acionar(a)}));
  if(idsComando(p?.comanda).length)arr.push({nome:'Acionar interruptor',fn:()=>alternarLuz(p.comanda)});
  if(p&&u.luzes?.length)arr.push({nome:luzLigada(p)?'Apagar luz':'Acender luz',fn:()=>alternarLuz([p.id])});
+ if(portaAlternativa(u.abertura?.id)){const vidro=u.abertura.modelo==='vidro-quadriculado';arr.push({nome:vidro?'Modelo A · madeira':'Modelo B · vidro quadriculado',fn:()=>trocarModeloPorta(u.abertura.id,vidro?'original':'vidro')});}
  return arr;
 }
 function pertoWalk(g){if(!caminhada?.ativo||!g)return false;const p=caminhada.pos,box=new THREE.Box3().setFromObject(g);if(box.isEmpty())return false;
@@ -721,7 +724,7 @@ function painelWalk(g){
  alvoWalk=g;const el=$('#walkAcoes');el.replaceChildren();el.hidden=!g;if(!g)return;
  const nome=document.createElement('strong');nome.textContent=g.userData.peca?.nome||g.userData.peca?.id||g.userData.abertura?.nome||g.userData.abertura?.id||'Objeto';el.append(nome);
  const lista=document.createElement('div');lista.style.cssText='display:flex;gap:5px;flex-wrap:wrap;max-height:132px;overflow:auto;margin-top:6px';el.append(lista);
- for(const ac of comandosWalk(g)){const b=document.createElement('button');b.textContent=ac.nome;b.addEventListener('click',()=>{if(!pertoWalk(g)){painelWalk(null);aviso('Aproxime-se do objeto.');return;}ac.fn();painelWalk(g);});lista.append(b);}
+ for(const ac of comandosWalk(g)){const b=document.createElement('button');b.textContent=ac.nome;b.addEventListener('click',()=>{if(!pertoWalk(g)){painelWalk(null);aviso('Aproxime-se do objeto.');return;}ac.fn();painelWalk(g.userData.abertura?P.aberturas.find(ab=>ab.a.id===g.userData.abertura.id)?.g||null:g);});lista.append(b);}
  const close=document.createElement('button');close.textContent='Fechar controles';close.addEventListener('click',()=>painelWalk(null));lista.append(close);
 }
 function interagirWalk(){
@@ -737,6 +740,18 @@ function interagirWalk(){
 
 function selecionar(sel) { E.sel = sel; if (sel&&!caminhada?.ativo) E.fichaMin = false; desenharSelecao(); atualizarUI(); }
 
+function trocarModeloPorta(id,modelo){
+  if(!portaAlternativa(id)||!['original','vidro'].includes(modelo))return;
+  const v=P.malha.vaos.find(v=>v.a.id===id);
+  if(!v||!modelosOriginais.has(id))return;
+  const novo=modelo==='vidro'?'vidro-quadriculado':modelosOriginais.get(id);
+  $('#luz'+id).value=modelo;
+  if(v.a.modelo!==novo){
+    v.a.modelo=novo;construirEsquadrias(true);
+    luzNatural?.invalidate();atualizarVisibilidade();sombraSuja=true;pedir();
+  }
+  if(!caminhada?.ativo)selecionar({tipo:'abertura',id});
+}
 function acionar(a) { a.alvo = a.alvo ? 0 : 1; animando.add(a); pedir(); }
 function alternarLuz(ids, forcar) {
   ids=idsComando(ids);const acha=i=>Object.values(P.res).flat().find(q=>q.p.id===i);const valid=ids.filter(i=>acha(i));if(!valid.length)return;
@@ -846,7 +861,16 @@ tela.addEventListener('pointerup', e => {
   const b = tela.getBoundingClientRect();
   ndc.set(((e.clientX - b.left) / b.width) * 2 - 1, -((e.clientY - b.top) / b.height) * 2 + 1); raio.setFromCamera(ndc, camera);
   if (regua.ativa) { if(!$('#centroRegua').checked)pontoRegua(e.clientX,e.clientY); return; }
-  if (!E.foco) { const hit = raio.intersectObjects(G.pisos.children.filter(o => o.userData.comodo), false)[0]; if (hit) focar(hit.object.userData.comodo); return; }
+  if (!E.foco) {
+    const piso=raio.intersectObjects(G.pisos.children.filter(o=>o.userData.comodo),false)[0];
+    const alvos=P.aberturas.filter(ab=>portaAlternativa(ab.a.id)&&ab.g.visible).map(ab=>ab.g);
+    const hit=raio.intersectObjects(alvos,true).find(h=>{for(let o=h.object;o;o=o.parent)if(!o.visible)return false;return true;});
+    if(hit&&(!piso||hit.distance<=piso.distance+.02)){
+      let o=hit.object;while(o&&!o.userData.abertura)o=o.parent;
+      if(o){selecionar({tipo:'abertura',id:o.userData.abertura.id});return;}
+    }
+    if(piso)focar(piso.object.userData.comodo);return;
+  }
   const alvos = []; for (const id of E.ids) for (const pg of P.detalhe[id].pecas) if (pg.visible) alvos.push(pg);
   for (const ab of P.aberturas) if (ab.g.visible) alvos.push(ab.g);
   const visivel=o=>{for(let g=o;g;g=g.parent)if(!g.visible)return false;return true;};
@@ -855,7 +879,7 @@ tela.addEventListener('pointerup', e => {
     let o = hit.object; while (o && !(o.userData.peca || o.userData.abertura)) o = o.parent;
     if (!o) continue;
     if(caminhada?.ativo){if(pertoWalk(o)&&comandosWalk(o).length)painelWalk(o);else aviso('Aproxime-se de um objeto interativo.');return;}
-    if (o.userData.abertura) { for (const a of o.userData.acoes) acionar(a); selecionar({ tipo: 'abertura', id: o.userData.abertura.id }); return; }
+    if (o.userData.abertura) { if(!portaAlternativa(o.userData.abertura.id))for (const a of o.userData.acoes) acionar(a); selecionar({ tipo: 'abertura', id: o.userData.abertura.id }); return; }
     const p = o.userData.peca;
     if (!E.editar) { if (idsComando(p.comanda).length) alternarLuz(p.comanda); else if (o.userData.luzes.length) alternarLuz([p.id]); }
     selecionar({ tipo: 'peca', comodo: o.userData.comodo, id: p.id }); return;
@@ -1234,7 +1258,8 @@ document.addEventListener('click', ev => {
       aviso(`Equipamento alterado: ${escolhido.nome}. Confira as folgas e a abertura da tampa/porta.`);
       break;
     }
-    case 'acionar': { const g = grupoDa(sel); if (g) { acionar(g.userData.acoes[+b.dataset.i]); atualizarUI(); } break; }
+    case 'modelo-porta': if(sel?.tipo==='abertura')trocarModeloPorta(sel.id,id);break;
+    case 'acionar': { const g = grupoDa(sel),ac=g?.userData.acoes[+b.dataset.i]; if(ac){if(luzNatural?.ativo&&sel?.tipo==='abertura'&&g.userData.abertura?.tipo==='porta'){$('#luzPortas').value=ac.alvo?'fechadas':'abertas';$('#luzPortas').dispatchEvent(new Event('change'));}else acionar(ac);atualizarUI();} break; }
     case 'luz': if (p) { alternarLuz([p.id]); atualizarUI(); } break;
     case 'interruptor': if (p) { if (idsComando(p.comanda).length) alternarLuz(p.comanda); else aviso('Este interruptor ainda não comanda nenhuma luz ("comanda").'); atualizarUI(); } break;
     case 'passo': if (p) { p[b.dataset.k] = Math.round((num(p[b.dataset.k], 0) + (+b.dataset.d) * (ev.shiftKey ? 5 : 1)) * 10) / 10; aposEdicao(com); } break;
@@ -1446,7 +1471,7 @@ async function iniciar() {
   estudoSolar=criarEstudoSolar({cena,sol,hemi,renderer,config:casa.estudoSolar,limites:()=>{const c=cantosTerreno();return c?{x0:Math.min(...c.map(p=>p[0])),x1:Math.max(...c.map(p=>p[0])),z0:Math.min(...c.map(p=>p[1])),z1:Math.max(...c.map(p=>p[1]))}:limites();},pedir,invalidar:()=>{sombraSuja=true;},atualizar:(modo)=>{if(modo===true){E.noite=false;E.telhado=true;if(E.foco)focar(null);else{atualizarVisibilidade();refazerRotulos();atualizarUI();}}else if(modo===false){enquadrar();aplicarLuzes();atualizarUI();}else aplicarLuzes();}});
   P.problemas = conferir();
   // Modelos alternativos apenas neste estudo; sem modificar JSON da arquitetura.
-  const modelosOriginais=new Map(P.malha.vaos.filter(v=>['P1','P2'].includes(v.a.id)).map(v=>[v.a.id,v.a.modelo]));
+  for(const v of P.malha.vaos)if(portaAlternativa(v.a.id)){modelosOriginais.set(v.a.id,v.a.modelo);$('#luz'+v.a.id).value=v.a.modelo==='vidro-quadriculado'?'vidro':'original';}
   function atualizarPortasEstudo(){
     for(const v of P.malha.vaos){if(!modelosOriginais.has(v.a.id))continue;v.a.modelo=$('#luz'+v.a.id).value==='vidro'?'vidro-quadriculado':modelosOriginais.get(v.a.id);}
     construirEsquadrias(true);
