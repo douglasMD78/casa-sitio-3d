@@ -116,6 +116,58 @@ function tampo(M, L, y0, y1, z0, z1, mat, cuba) {
   if (cuba.torneira !== false) { const tx = x + w / 2, tz = za - 3.2; M.cil(tx, tz, y1, 24, 1.2, 'inox', { seg: 10 }); M.cx(tx - 1, tx + 1, y1 + 22, y1 + 24, tz, tz + 15, 'inox'); M.cil(tx, tz + 14, y1 + 19.5, 2.6, 1, 'inox', { seg: 10 }); }
 }
 
+// Comparação de forno sob cooktop: uma alternativa visível por vez.
+// Só habilitada pelo campo fornoEstudo; medidas de referência nos dados.
+function fornoComparativo(M,p,{L,P,A,y0},esp,rec){
+  const f=p.fornoEstudo,center=f.eixoLocal,m0=f.modulo.inicio,m1=m0+f.modulo.largura,e=1.8,mc=p.corpo||'mdf-branco',mf=p.frente||mc;
+  // Módulos laterais preservam o acabamento da bancada. Vão central sem portas sobre o forno.
+  corpo(M,{...p,modulos:[{tipo:'portas',largura:m0,portas:1},{tipo:'vazio',largura:m1-m0},{tipo:'portas',largura:L-m1,portas:2}]},{x0:0,x1:L,y0:0,y1:A-esp,z0:0,z1:P-rec},{semTopo:true,y0mundo:y0});
+  const entries=[];
+  for(const model of f.modelos){
+    const g=M.sub(),w=model.largura,h=model.altura,b=model.base,d=model.profundidade,x0=center-w/2,x1=center+w/2,top=b+h,door=model.projecaoPorta,hinge=b+2,doorTop=hinge+door,front=P,back=Math.max(0,P-d+3),inside0=x0+4,inside1=x1-4;
+    // Painéis de preenchimento da reserva central. Não são desenho executivo.
+    g.cx(m0,x0-1,0,A-esp,0,P-1,mc);g.cx(x1+1,m1,0,A-esp,0,P-1,mc);
+    g.cx(x0-1,x1+1,0,b-2,0,P-1,mf);g.cx(x0-1,x1+1,top+1,A-esp,0,P-1,mf);
+    // Apoio ilustrativo com canal traseiro aberto; cavidade esmaltada, sem bloco sólido.
+    g.cx(x0-1,x1+1,b-2,b,Math.max(4.5,back),P-2,mc);
+    g.cx(x0,x1,b,b+3,back,front-1,'#27282a');g.cx(x0,x1,doorTop-1,top,back,front-1,'#242526');
+    g.cx(x0,inside0,b+3,doorTop,back,front-1,'#343638');g.cx(inside1,x1,b+3,doorTop,back,front-1,'#343638');
+    g.cx(inside0,inside1,b+3,doorTop,back,back+2,'#353739');
+    // Painel fixo, comandos, visor e saídas de ventilação ilustrativas.
+    g.cx(x0,x1,doorTop+0.2,top,front-1,front+0.8,'eletro-inox');
+    g.cilZ(x0+10,(doorTop+top)/2,front+0.8,1.3,2.2,'metal-preto',{seg:20,sombra:false});
+    g.cilZ(x1-10,(doorTop+top)/2,front+0.8,1.3,2.2,'metal-preto',{seg:20,sombra:false});
+    g.cx(center-7,center+7,(doorTop+top)/2-2,(doorTop+top)/2+2,front+0.8,front+1.2,'#151c20',{sombra:false});
+    for(let i=0;i<7;i++)g.cx(center-17+i*5,center-14+i*5,top-2,top-1.2,front+0.8,front+1.1,'metal-preto',{sombra:false});
+    // Ventilador traseiro apenas como referência de opção com convecção.
+    g.cilZ(center,b+(doorTop-b)*.55,back+2,0.8,7,'metal-preto',{seg:24,sombra:false});
+    for(let i=0;i<4;i++){const blade=g.sub(center,b+(doorTop-b)*.55,back+3);blade.g.rotation.z=i*Math.PI/2;blade.cx(-1,1,0,5.4,0,.6,'inox',{sombra:false});}
+    const yy=b+6,hh=Math.max(6,doorTop-b-12),levels=model.gradeNiveis||4;
+    for(let i=0;i<levels;i++){let y=yy+i*hh/Math.max(1,levels-1);g.cx(inside0,inside0+1,y,y+.7,back+3,front-4,'inox',{sombra:false});g.cx(inside1-1,inside1,y,y+.7,back+3,front-4,'inox',{sombra:false});}
+    const rack=g.sub(0,yy+hh/3,0);
+    for(let i=0;i<=10;i++){const x=inside0+1+i*(inside1-inside0-2)/10;rack.cx(x-.18,x+.18,0,.35,back+4,front-3,'inox',{sombra:false});}
+    rack.cx(inside0,inside1,0,.55,front-4,front-3,'inox',{sombra:false});rack.cx(inside0,inside1,0,.55,back+4,back+5,'inox',{sombra:false});
+    // Porta com eixo horizontal INFERIOR: +90 graus leva o topo para fora (+z).
+    const leaf=g.sub(x0,hinge,front);
+    leaf.cx(0,w,0,door,0,2,'#202326');
+    leaf.cx(3,w-3,3,door-5,2,2.35,'#11191f',{sombra:false});
+    leaf.cx(2,w-2,door-3,door-.5,2.4,4.8,'eletro-inox',{sombra:false});
+    leaf.cx(3,w-3,3,door-5,-.45,0,'#333a3d',{sombra:false});
+    // Contorno no piso do alcance nominal (não confundir com área de trabalho).
+    const guide=g.sub(),color=model.id==='A'?'#32a477':'#d98436',zEnd=front+door;
+    guide.cx(x0,x1,.5,1,front,front+.65,color,{sombra:false});guide.cx(x0,x1,.5,1,zEnd-.65,zEnd,color,{sombra:false});
+    guide.cx(x0,x0+.65,.5,1,front,zEnd,color,{sombra:false});guide.cx(x1-.65,x1,.5,1,front,zEnd,color,{sombra:false});
+    entries.push({g,leaf,rack,guide,model});
+  }
+  let which=0,open=0,slide=0,mark=0;
+  function render(){for(let i=0;i<entries.length;i++){const e=entries[i];e.g.g.visible=i===which;e.leaf.g.rotation.x=open*(e.model.anguloPorta||90)*Math.PI/180;e.rack.g.position.z=slide*e.model.cursoGrade*Math.max(0,Math.min(1,(open-.75)*4));e.guide.g.visible=mark>.5;}}
+  function control(rotulo,off,on,fn){const a=M.acao(rotulo,v=>{fn(v);render();},false);a.rotuloFechado=off;a.rotuloAberto=on;return a;}
+  control('Modelo A/B','Trocar para grande (B)','Voltar ao compacto (A)',v=>{which=v>=.5?1:0;});
+  control('Porta do forno','Abrir porta do forno','Fechar porta do forno',v=>{open=v;});
+  control('Grade do forno','Puxar grade (porta aberta)','Recolher grade',v=>{slide=v;});
+  control('Projeção da porta','Mostrar alcance no piso','Ocultar alcance no piso',v=>{mark=v;});
+}
+
 // ---------- MÓVEIS ----------
 reg('caixa', { rotulo: 'Caixa (peça genérica)', construir(M, p, { L, P, A }) { M.cx(0, L, 0, A, 0, P, p.material || 'mdf-branco'); } });
 reg('objeto', { rotulo: 'Objeto decorativo', camada: 'decoracao', colide: false, dimensoes: () => ({ largura: 20, profundidade: 20, altura: 20 }),
@@ -130,7 +182,8 @@ reg('bancada', { rotulo: 'Bancada / ilha', dimensoes: () => ({ largura: 120, pro
       const n = num(p.cooktop.bocas, 4); for (let i = 0; i < n; i++) { const bx = x + w * (n > 4 && i === 4 ? 0.5 : i % 2 ? 0.74 : 0.26), bz = z + d * (n > 4 && i === 4 ? 0.5 : i < 2 ? 0.28 : 0.72); M.cil(bx, bz, A + 0.8, 1.2, i === 4 ? 6.5 : 4.8, 'metal-preto', { seg: 16, sombra: false }); } }
     if (num(p.frontao, 0) > 0) M.cx(0, L, A, A + p.frontao, 0, 2, mt);
     if (r > 0) M.cx(0, L, 0, r, 0, P - rec - 5, p.corRodape || 'mdf-preto');
-    if (p.base !== 'aberta') corpo(M, p, { x0: 0, x1: L, y0: r, y1: A - esp, z0: 0, z1: P - rec }, { semTopo: true, y0mundo: y0 });
+    if (p.fornoEstudo?.modelos?.length===2) fornoComparativo(M,p,{L,P,A,y0},esp,rec);
+    else if (p.base !== 'aberta') corpo(M, p, { x0: 0, x1: L, y0: r, y1: A - esp, z0: 0, z1: P - rec }, { semTopo: true, y0mundo: y0 });
     else for (const [x, z] of [[3, 3], [L - 9, 3], [3, P - 9], [L - 9, P - 9]]) M.cx(x, x + 6, 0, A - esp, z, z + 6, p.corpo || 'madeira-clara');
   } });
 

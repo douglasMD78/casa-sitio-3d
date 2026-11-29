@@ -68,11 +68,17 @@ export function fichaPeca({ p, r, sala, acoes, luz, problemas, editar, mats, fol
   const e = r.env, def = r.def, W = sala.largura, D = sala.profundidade, ponto = def && def.ponto;
   const cx = (e.x0 + e.x1) / 2, cz = (e.z0 + e.z1) / 2, cy = (e.y0 + e.y1) / 2;
   let h = `<div class="cab"><div><small>${esc(def ? def.rotulo : p.tipo)} · ${esc(p.id || 'sem id')}</small><strong>${esc(p.nome || (def ? def.rotulo : p.tipo))}</strong></div>${chip(p.status)}</div>`;
-  if (acoes.length || luz != null) h += `<div class="botoes">${acoes.map((a, i) => `<button data-acao="acionar" data-i="${i}">${a.alvo ? 'Fechar' : 'Abrir'}</button>`).join('')}${luz != null ? `<button data-acao="luz">${luz ? 'Apagar' : 'Acender'}</button>` : ''}${p.tipo === 'interruptor' ? '<button data-acao="interruptor">Acionar interruptor</button>' : ''}</div>`;
+  if (acoes.length || luz != null) h += `<div class="botoes">${acoes.map((a, i) => `<button data-acao="acionar" data-i="${i}">${esc(a.alvo ? (a.rotuloAberto || 'Fechar') : (a.rotuloFechado || 'Abrir'))}</button>`).join('')}${luz != null ? `<button data-acao="luz">${luz ? 'Apagar' : 'Acender'}</button>` : ''}${p.tipo === 'interruptor' ? '<button data-acao="interruptor">Acionar interruptor</button>' : ''}</div>`;
   else if (p.tipo === 'interruptor') h += '<div class="botoes"><button data-acao="interruptor">Acionar interruptor</button></div>';
   if (inventario && inventario.modelos && inventario.modelos.length) {
     h += `<h4>Inventário · trocar equipamento</h4><div class="novo"><select id="inventarioModelo" aria-label="Modelo de equipamento">${inventario.modelos.map(m => `<option value="${esc(m.id)}" ${p.modelo === m.modelo ? 'selected' : ''}>${esc(m.nome)}</option>`).join('')}</select><button data-acao="trocar-equipamento">Trocar</button></div>`;
     h += '<p class="obs">Um equipamento por posição. A troca preserva parede e local, atualiza as dimensões e permite abrir a porta ou tampa no 3D.</p>';
+  }
+  if(!editar && p.fornoEstudo?.modelos?.length===2){
+    const f=p.fornoEstudo,selected=acoes.find(a=>a.rotulo==='Modelo A/B')?.alvo?1:0,m=f.modelos[selected],gap=f.corredorNominal-m.projecaoPorta,top=m.base+m.altura;
+    h+='<section style="border:1px solid #9aafbc;border-radius:10px;padding:10px;margin:10px 0"><h4>Comparativo de fornos · '+esc(m.id+' — '+m.nome)+'</h4>';
+    h+=linhas([['Capacidade',esc(m.capacidade)],['L × A × P',esc(m.largura+' × '+m.altura+' × '+m.profundidade+' cm')],['Base / topo',cm(m.base)+' / '+cm(top)+' cm do piso'],['Abertura','90° · dobradiça inferior'],['Projeção nominal',cm(m.projecaoPorta)+' cm'],['Corredor com porta aberta*',cm(gap)+' cm'],['Folga vertical hipotética',cm(f.fundoCooktopHipoteseDoPiso-top)+' cm'],['Nicho de referência',esc(m.nichoReferencia)],['Ventilação',esc(m.ventilacao)],['Convecção',esc(m.conveccao)]]);
+    h+='<p class="obs">'+esc(m.parecer)+'</p><p class="obs">*Nos 20 cm em que o forno e a ilha se sobrepõem em planta. Sem pessoa ou assadeira. Abra a porta e puxe a grade para avaliar o uso. Medidas de estudo, não gabarito de fabricação.</p><p class="obs">'+esc(m.referencia)+'</p></section>';
   }
   for (const pr of problemas) h += `<p class="alerta ${pr.nivel}">${esc(pr.msg)}</p>`;
 

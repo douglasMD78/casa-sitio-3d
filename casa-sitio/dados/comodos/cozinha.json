@@ -1,7 +1,7 @@
 {
   "comodo": "cozinha",
-  "revisao": "14",
-  "obs": "Bancada em L limitada à cozinha 450×330 cm. Parede dos fundos 450 cm; lateral esquerda do z=60 até z=330 cm, evitando sobreposição física no canto. A divisão invisível com a sala de jantar em z=330 cm deve ser respeitada. Moldura de madeira na janela J6 com peitoril 100 e topo 210 cm. Proposta inicial sem cuba/cooktop ou eletros, a definir em etapa posterior. Revisão 02: ambas as bancadas de pia receberam base visual em Branco Itaúnas no lugar dos pés de madeira. Cuba, torneira, cooktop e demais itens serão definidos na próxima etapa. Revisão 03: Midea RM905 no canto direito da parede dos fundos, com folgas propostas de 25 cm à direita, 10 cm à esquerda e 7,5 cm atrás. Bancada dos fundos reduzida a 331,5 cm para não invadir o vão. As portas da RM905 abrem até ~130 graus; verificar gabarito real antes da marcenaria. Render 3D de geladeira é genérico e não representa as 3 portas do modelo. Revisão 04: substituído modelo genérico por representação dedicada RM905 com ações de abertura individuais e interior ilustrativo. Manual Midea rev.04 maio 2026; detalhes internos não cotados são aproximações. Revisão 05: ilha de 150×75 cm com tampo Branco Itaúnas, bancada de apoio sem cooktop/cuba, estrutura recuada 30 cm para pernas, 3 banquetas compactas voltadas para sala de jantar, todos os volumes dentro da cozinha. Posicionamento provisório z155..230 cm e banquetas z233..271 cm. Verificar ergonomia/circulação real e suportes do balanço de pedra. Revisão 06: ilha alterada de 150×75 para 180×90 cm, recuada para z175 (115 cm de circulação até bancada da pia), x150 (90 cm da bancada esquerda), três banquetas compactas, acabamento MDF branco fechado nas laterais, micro-ondas Fischer Infinity Touch 25 L embutido como MOCKUP e torre de tomadas retrátil ilustrativa. Chaminé obrigatória do Fischer sob tampo de granito precisa de aprovação técnica antes de fabricar a marcenaria. Revisão 07: micro-ondas retirado da parte baixa da ilha e representado na parte superior de módulo suspenso na parede esquerda. Armário superior lateral usa porta articulada, não de correr. Laterais da ilha fechadas em MDF branco do piso ao tampo em toda profundidade 90 cm, sem vazios laterais. Micro e marcenaria são propostas técnicas preliminares, não nicho de execução homologado. Revisão 08: esclarecimento do usuário: Fischer pertence à própria ilha, na face voltada à cozinha, parte SUPERIOR ESQUERDA de seu gabinete, imediatamente abaixo do tampo. Removido módulo suspenso da parede esquerda; laterais MDF integrais e três banquetas preservadas. Ventilação é pendência crítica antes de executar. Revisão 09: ilha recebeu detalhamento 3D de MDF fechado até piso, nicho Fischer esquerdo superior, portas inferiores de abrir independentes, torre de tomadas e modelo de duto/grelha superior INSPECIONÁVEL por ação. Duto e furo em granito são hipóteses, condicionados à homologação Fischer e marmoraria; projeto não está liberado para execução. Revisão 10: tampo Itaúnas restaurado inteiro, grelha e percurso de ventilação ilustrativos na lateral esquerda da ilha, SEM homologação Fischer; portas dos armários corrigidas para abrir PARA FORA e porta do micro simulada basculando de cima para baixo. Revisão 11: torre de tomadas deslocada do extremo direito para área técnica à DIREITA do Fischer, sobre tampo Itaúnas, início x=79cm e z=12cm em coordenadas locais; nova posição a ser compatibilizada com ferragens e ventilação antes da fabricação. Registrar na etapa futura de elétrica em ETAPAS-PENDENTES.md. Revisão 12: torre de tomadas camuflada com tampa no mesmo Branco Itaúnas do tampo; sem acabamento metálico visível quando fechada. Validar mecanismo compatível com revestimento em pedra e corte técnico antes da execução. Revisão 13 (23/11/2026): bancada dos fundos confirmada com profundidade 65cm e altura final 90cm. Bancada lateral esquerda preserva profundidade 60cm, deslocada para z65..330cm, sem cruzar o tampo de fundos. Ilha continua 180×90×90cm. Cubas, louças e pontos ainda pendentes. A altura útil real do nicho de lava-louças e suas folgas deverão ser validadas com modelo e manual selecionados. Revisão 14: estudo de posição do cooktop Fischer 5Q Infinity inox na bancada esquerda; eixo 165 cm dos fundos, pia futura centrada em x225 cm na janela J6. Não altera a ilha, a geladeira nem a bancada dos fundos. Modelo de cooktop do motor é genérico; validar gabarito do produto adquirido antes de executar.",
+  "revisao": "15",
+  "obs": "Bancada em L limitada à cozinha 450×330 cm. Parede dos fundos 450 cm; lateral esquerda do z=60 até z=330 cm, evitando sobreposição física no canto. A divisão invisível com a sala de jantar em z=330 cm deve ser respeitada. Moldura de madeira na janela J6 com peitoril 100 e topo 210 cm. Proposta inicial sem cuba/cooktop ou eletros, a definir em etapa posterior. Revisão 02: ambas as bancadas de pia receberam base visual em Branco Itaúnas no lugar dos pés de madeira. Cuba, torneira, cooktop e demais itens serão definidos na próxima etapa. Revisão 03: Midea RM905 no canto direito da parede dos fundos, com folgas propostas de 25 cm à direita, 10 cm à esquerda e 7,5 cm atrás. Bancada dos fundos reduzida a 331,5 cm para não invadir o vão. As portas da RM905 abrem até ~130 graus; verificar gabarito real antes da marcenaria. Render 3D de geladeira é genérico e não representa as 3 portas do modelo. Revisão 04: substituído modelo genérico por representação dedicada RM905 com ações de abertura individuais e interior ilustrativo. Manual Midea rev.04 maio 2026; detalhes internos não cotados são aproximações. Revisão 05: ilha de 150×75 cm com tampo Branco Itaúnas, bancada de apoio sem cooktop/cuba, estrutura recuada 30 cm para pernas, 3 banquetas compactas voltadas para sala de jantar, todos os volumes dentro da cozinha. Posicionamento provisório z155..230 cm e banquetas z233..271 cm. Verificar ergonomia/circulação real e suportes do balanço de pedra. Revisão 06: ilha alterada de 150×75 para 180×90 cm, recuada para z175 (115 cm de circulação até bancada da pia), x150 (90 cm da bancada esquerda), três banquetas compactas, acabamento MDF branco fechado nas laterais, micro-ondas Fischer Infinity Touch 25 L embutido como MOCKUP e torre de tomadas retrátil ilustrativa. Chaminé obrigatória do Fischer sob tampo de granito precisa de aprovação técnica antes de fabricar a marcenaria. Revisão 07: micro-ondas retirado da parte baixa da ilha e representado na parte superior de módulo suspenso na parede esquerda. Armário superior lateral usa porta articulada, não de correr. Laterais da ilha fechadas em MDF branco do piso ao tampo em toda profundidade 90 cm, sem vazios laterais. Micro e marcenaria são propostas técnicas preliminares, não nicho de execução homologado. Revisão 08: esclarecimento do usuário: Fischer pertence à própria ilha, na face voltada à cozinha, parte SUPERIOR ESQUERDA de seu gabinete, imediatamente abaixo do tampo. Removido módulo suspenso da parede esquerda; laterais MDF integrais e três banquetas preservadas. Ventilação é pendência crítica antes de executar. Revisão 09: ilha recebeu detalhamento 3D de MDF fechado até piso, nicho Fischer esquerdo superior, portas inferiores de abrir independentes, torre de tomadas e modelo de duto/grelha superior INSPECIONÁVEL por ação. Duto e furo em granito são hipóteses, condicionados à homologação Fischer e marmoraria; projeto não está liberado para execução. Revisão 10: tampo Itaúnas restaurado inteiro, grelha e percurso de ventilação ilustrativos na lateral esquerda da ilha, SEM homologação Fischer; portas dos armários corrigidas para abrir PARA FORA e porta do micro simulada basculando de cima para baixo. Revisão 11: torre de tomadas deslocada do extremo direito para área técnica à DIREITA do Fischer, sobre tampo Itaúnas, início x=79cm e z=12cm em coordenadas locais; nova posição a ser compatibilizada com ferragens e ventilação antes da fabricação. Registrar na etapa futura de elétrica em ETAPAS-PENDENTES.md. Revisão 12: torre de tomadas camuflada com tampa no mesmo Branco Itaúnas do tampo; sem acabamento metálico visível quando fechada. Validar mecanismo compatível com revestimento em pedra e corte técnico antes da execução. Revisão 13 (23/11/2026): bancada dos fundos confirmada com profundidade 65cm e altura final 90cm. Bancada lateral esquerda preserva profundidade 60cm, deslocada para z65..330cm, sem cruzar o tampo de fundos. Ilha continua 180×90×90cm. Cubas, louças e pontos ainda pendentes. A altura útil real do nicho de lava-louças e suas folgas deverão ser validadas com modelo e manual selecionados. Revisão 14: estudo de posição do cooktop Fischer 5Q Infinity inox na bancada esquerda; eixo 165 cm dos fundos, pia futura centrada em x225 cm na janela J6. Não altera a ilha, a geladeira nem a bancada dos fundos. Modelo de cooktop do motor é genérico; validar gabarito do produto adquirido antes de executar. Revisão 15: dois fornos genéricos alternáveis sob o cooktop, com estudo de porta, circulação e nicho. Não é projeto de marcenaria executiva.",
   "pecas": [
     {
       "id": "COZ-BANCADA-FUNDOS",
@@ -44,7 +44,7 @@
         "espessura": 2
       },
       "status": "proposta",
-      "obs": "Trecho de 270 cm após o canto ocupado pela bancada dos fundos (60 cm); termina em z=330 cm, sem invadir a sala de jantar. Comprimento total de bancada ao longo da parede esquerda, incluindo o canto, 330 cm. Revisão 02: removidos os pés de madeira; base revestida visualmente com granito Branco Itaúnas, como estrutura provisória de bancada de pia. Não representa detalhamento estrutural ou portas definitivas. Revisão 13: início recuado de z60 para z65cm e extensão ajustada de 270 para 265cm, preservando o limite da cozinha z330cm e evitando sobreposição da bancada dos fundos agora com 65cm de profundidade. Mantém 60cm de profundidade nesta lateral e 90cm de altura final. Revisão 14: cooktop Fischer Infinity inox posicionado como proposta no trecho lateral, eixo a 165 cm dos fundos da cozinha. Reserva indicativa de módulo de 110 cm (z110..220), sujeita a detalhamento e manual. Mantém tampo e base atuais apenas para visualização; recorte e divisórias não executados.",
+      "obs": "Trecho de 270 cm após o canto ocupado pela bancada dos fundos (60 cm); termina em z=330 cm, sem invadir a sala de jantar. Comprimento total de bancada ao longo da parede esquerda, incluindo o canto, 330 cm. Revisão 02: removidos os pés de madeira; base revestida visualmente com granito Branco Itaúnas, como estrutura provisória de bancada de pia. Não representa detalhamento estrutural ou portas definitivas. Revisão 13: início recuado de z60 para z65cm e extensão ajustada de 270 para 265cm, preservando o limite da cozinha z330cm e evitando sobreposição da bancada dos fundos agora com 65cm de profundidade. Mantém 60cm de profundidade nesta lateral e 90cm de altura final. Revisão 14: cooktop Fischer Infinity inox posicionado como proposta no trecho lateral, eixo a 165 cm dos fundos da cozinha. Reserva indicativa de módulo de 110 cm (z110..220), sujeita a detalhamento e manual. Mantém tampo e base atuais apenas para visualização; recorte e divisórias não executados. Revisão 15: módulo de cocção comparativo com fornos A 47–50 L e B 80–84 L alternáveis na mesma posição, porta basculante animada, grades e marcação de projeção no piso. A é candidato preferencial; B não liberado sob cooktop. Bases ilustrativas 12 e 10 cm. Nenhuma alteração nas bancadas, ilha, geladeira ou pontos técnicos.",
       "corpo": "granito-branco-itaunas",
       "frente": "granito-branco-itaunas",
       "puxador": "nenhum",
@@ -73,6 +73,58 @@
         "acabamento": "inox escovado, trempes de ferro fundido",
         "status": "proposta",
         "obs": "Posição de estudo: eixo a 165 cm da parede dos fundos da cozinha, ou 100 cm do início da bancada lateral. Contorno externo z126,65..203,35 cm. Tampo de 60 cm; desenho oficial de instalação indica recorte 62×36, 13 cm atrás do recorte e 20 cm no nicho, respeitar mínimo 15 cm sob o fundo do aparelho e 12 cm de bancada livre nas laterais, 5 cm atrás, 60 cm até armário superior. Gabarito real, alimentação GLP e tomada de acendimento a conferir por profissional. Não cortar granito nem fabricar módulos ainda. Render genérico preto, sem recorte real ou trempes fiéis."
+      },
+      "fornoEstudo": {
+        "status": "proposta — comparativo, não fabricar",
+        "eixoLocal": 100,
+        "modulo": {
+          "inicio": 45,
+          "largura": 110
+        },
+        "corredorNominal": 90,
+        "modeloInicial": "A",
+        "fundoCooktopHipoteseDoPiso": 78.5,
+        "modelos": [
+          {
+            "id": "A",
+            "nome": "Compacto 47–50 L",
+            "capacidade": "47–50 L",
+            "largura": 60,
+            "altura": 46,
+            "profundidade": 58,
+            "base": 12,
+            "projecaoPorta": 33.1,
+            "anguloPorta": 90,
+            "cursoGrade": 28,
+            "gradeNiveis": 4,
+            "conveccao": "opcional, preferível com resistência circular e modo desligável",
+            "potenciaReferenciaW": 2500,
+            "nichoReferencia": "57 × 46–47 cm de frente; profundidade interna depende do modelo, ventilação traseira e gabarito",
+            "ventilacao": "Fischer Infinity 50 L: recorte de saída traseira 4,5 × 56 cm e separação de 20 cm abaixo do fundo do cooktop até o forno; confirmar modelo exato.",
+            "referencia": "Consul COB47AR: projeção de porta 33,1 cm; Fischer Infinity 50 L: volume e referência de altura. Dimensões genéricas, não correspondem a uma única marca.",
+            "parecer": "Candidato preferencial, ainda depende dos manuais e da ventilação."
+          },
+          {
+            "id": "B",
+            "nome": "Grande 80–84 L",
+            "capacidade": "80–84 L",
+            "largura": 60,
+            "altura": 62,
+            "profundidade": 58.5,
+            "base": 10,
+            "projecaoPorta": 48.9,
+            "anguloPorta": 90,
+            "cursoGrade": 38,
+            "gradeNiveis": 5,
+            "conveccao": "opcional, conforme modelo; capacidade não garante convecção",
+            "potenciaReferenciaW": 2700,
+            "nichoReferencia": "Brastemp BOT84: frente 57 × 61 cm; interno 61 × 75 × 58 cm sob cooktop de referência",
+            "ventilacao": "Manual BOT84 prevê 5 cm até fundo do cooktop de referência, mas isso não substitui as exigências do cooktop Fischer adquirido.",
+            "referencia": "Brastemp BOT84, manual W11735744: profundidade da porta aberta 48,9 cm; volume 84 L.",
+            "parecer": "Somente comparativo visual sob este cooktop. Não aprovar sem comprovação de compatibilidade; pode exigir outra posição."
+          }
+        ],
+        "obs": "Um forno por vez; dobradiça horizontal inferior, porta abre para fora em 90 graus; projeção a partir da frente nominal da bancada, puxador e movimento das dobradiças são aproximações. Grade extraível ilustrativa. A ilha começa a 175 cm dos fundos e o forno ocupa 135–195 cm, portanto os últimos 20 cm de largura coincidem com o corredor estreito. Não contabiliza pessoa nem assadeira. A base do cooktop a 78,5 cm é hipótese conservadora usando altura externa total 11,5 cm, não medida de corpo embutido; confirmar em obra. Ventilação e ligações independentes ainda não detalhadas; mangueira metálica conforme manual do cooktop quando há forno abaixo. Sem recorte executivo."
       }
     },
     {
