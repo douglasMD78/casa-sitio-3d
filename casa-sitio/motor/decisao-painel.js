@@ -1,12 +1,13 @@
-import {socialGeometry,socialLights,evaluate,parseIES,clamp} from './decisao-luz.js?v=40';
+import {socialGeometry,socialLights,alternativaFuncional,evaluate,parseIES,clamp} from './decisao-luz.js?v=41';
 const $=id=>document.getElementById(id),ns='http://www.w3.org/2000/svg';
 const el=(t,txt,parent)=>{const o=document.createElement(t);if(txt!=null)o.textContent=txt;parent?.append(o);return o;},svg=(t,a,p)=>{const o=document.createElementNS(ns,t);Object.entries(a).forEach(([k,v])=>o.setAttribute(k,v));p.append(o);return o;};
 const clone=o=>JSON.parse(JSON.stringify(o)),fmt=v=>Math.round(v).toLocaleString('pt-BR');
 const load=async p=>{const r=await fetch(p,{cache:'no-store'});if(!r.ok)throw Error(p);return r.json();};
 try{
  const [plan,coz,casa,jan,est,social]=await Promise.all([load('dados/eletrica/cozinha-estudo.json'),load('dados/comodos/cozinha.json'),load('dados/casa.json'),load('dados/comodos/jantar.json'),load('dados/comodos/estar.json'),load('dados/eletrica/social-estudo.json')]),geo=socialGeometry(casa,coz,jan,est),initial=socialLights(plan,coz,social,geo);
- let baseline=clone(initial),current=clone(initial),baseOptions={body:'nenhum',factor:.8},opts={...baseOptions},selected='ilha',pending=null;
- const groups=[...plan.grupos,...social.grupos];const groupName=id=>groups.find(g=>g.id===id)?.nome||id;
+ const optimized=alternativaFuncional(initial,social,geo);
+ let baseline=clone(initial),current=clone(optimized),baseOptions={body:'nenhum',factor:.8},opts={...baseOptions},selected='ilha',pending=null;
+ const groups=[...plan.grupos,...social.grupos,...social.alternativaB.grupos];const groupName=id=>groups.find(g=>g.id===id)?.nome||id;
  function button(parent,label,fn){const b=el('button',label,parent);b.type='button';b.onclick=fn;return b;}
  function input(parent,label,value,min,max,step,change){const l=el('label',label,parent);const i=el('input',null,l);i.type='number';i.min=min;i.max=max;i.step=step;i.value=value;i.onchange=()=>{if(!i.value||!Number.isFinite(+i.value)){i.value=value;return;}i.value=clamp(+i.value,min,max);change(+i.value);};return i;}
  function redrawLater(){clearTimeout(pending);pending=setTimeout(render,30);}
@@ -48,11 +49,12 @@ try{
   $('message').textContent='';
  }
  $('zone').replaceChildren(...geo.zones.map(z=>new Option(z.name,z.id)));$('zone').value=selected;$('zone').onchange=()=>{selected=$('zone').value;render();};
- $('lamp').replaceChildren(...current.map(l=>new Option(l.id+' · '+groupName(l.group),l.id)));$('lamp').onchange=details;
+ function lamps(){const prev=$('lamp').value;$('lamp').replaceChildren(...current.map(l=>new Option(l.id+' · '+groupName(l.group),l.id)));if(current.some(l=>l.id===prev))$('lamp').value=prev;}lamps();$('lamp').onchange=details;
  $('body').onchange=()=>{opts.body=$('body').value;render();};$('factor').onchange=()=>{opts.factor=+$('factor').value;render();};
  for(const c of social.cenas)button($('presets'),c.nome,()=>{current.forEach(l=>l.on=c.grupos.includes(l.group));controls();details();render();});
  $('baseline').onclick=()=>{baseline=clone(current);baseOptions={...opts};render();};
- $('reset').onclick=()=>{current=clone(initial);opts={body:'nenhum',factor:.8};$('body').value=opts.body;$('factor').value=opts.factor;controls();details();render();};
+ function resetTo(source){current=clone(source);opts={body:'nenhum',factor:.8};$('body').value=opts.body;$('factor').value=opts.factor;lamps();controls();details();render();}
+ $('reset').onclick=()=>resetTo(optimized);$('original').onclick=()=>resetTo(initial);$('baseReset').onclick=()=>{baseline=clone(initial);baseOptions={body:'nenhum',factor:.8};render();};
  $('print').onclick=()=>window.print();$('export').onclick=()=>{const data={status:'estudo, não executar',referencia:'X desde a esquerda do vão; Z desde os fundos da cozinha; Y do piso acabado. Cotas em cm.',baseline,baseOptions,current,opts,result:evaluate(geo,current,opts)};const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download='social-estudo-luz.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);};
  controls();details();render();$('status').textContent='Vão social integrado · '+geo.w+' × '+geo.d+' cm · forro '+geo.h+' cm. Nenhuma edição altera o projeto oficial.';
 }catch(e){$('status').textContent='Erro: '+e.message;console.error(e);}

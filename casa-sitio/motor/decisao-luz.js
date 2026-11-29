@@ -87,3 +87,10 @@ export function socialLights(kitchen,coz,social,geo){
  for(const g of social.grupos){const off=geo.rooms.find(r=>r.id===g.ambiente).z;for(const q of g.pontos)lights.push({id:q.id,group:g.id,x:q.x,z:q.z+off,y:q.y,type:q.tipo,length:0,lm:q.lm,angle:q.angle,source:'fluxo hipotético de estudo',on:true,ies:null});}
  return lights;
 }
+
+export function alternativaFuncional(initial,social,geo){
+ const b=social.alternativaB,changes=new Map(b.alteracoes.map(q=>[q.id,q]));
+ const out=initial.map(l=>changes.has(l.id)?{...l,...changes.get(l.id),source:'fluxo de projeto em estudo'}:{...l});
+ for(const g of b.grupos){const off=geo.rooms.find(r=>r.id===g.ambiente).z;for(const q of g.pontos)out.push({id:q.id,group:g.id,x:q.x,z:q.z+off,y:q.y,type:q.tipo,length:q.length||0,lm:q.lm,angle:q.angle,source:'hipótese: iluminação própria do depurador',on:true,ies:null});}
+ return out;
+}

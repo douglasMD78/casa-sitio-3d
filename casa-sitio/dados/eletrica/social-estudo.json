@@ -1,5 +1,5 @@
 {
-  "revisao": "S01",
+  "revisao": "S02",
   "status": "Proposta para comparação, sem aprovação de luminárias, circuitos ou furação",
   "grupos": [
     {
@@ -119,7 +119,18 @@
         "G4",
         "G5",
         "G6",
-        "G7"
+        "G7",
+        "G8"
+      ]
+    },
+    {
+      "id": "social-preparo",
+      "nome": "Preparo sem pendentes",
+      "grupos": [
+        "G1",
+        "G2",
+        "G4",
+        "G8"
       ]
     },
     {
@@ -148,7 +159,8 @@
         "G2",
         "G4",
         "G5",
-        "G7"
+        "G7",
+        "G8"
       ]
     },
     {
@@ -157,7 +169,8 @@
       "grupos": [
         "G1",
         "G2",
-        "G4"
+        "G4",
+        "G8"
       ]
     },
     {
@@ -166,5 +179,164 @@
       "grupos": []
     }
   ],
-  "obs": "Propostas genéricas de fluxo, não produtos escolhidos. Cenas e posições experimentais; pendente da mesa a 162 cm do piso, 85 cm sobre o tampo de 77 cm. Luz ambiente da TV não é avaliação de reflexos nem ofuscamento. Temperatura de cor a decidir em conjunto."
+  "obs": "Propostas genéricas de fluxo, não produtos escolhidos. Cenas e posições experimentais; pendente da mesa a 162 cm do piso, 85 cm sobre o tampo de 77 cm. Luz ambiente da TV não é avaliação de reflexos nem ofuscamento. Temperatura de cor a decidir em conjunto.",
+  "alternativaB": {
+    "nome": "Funcional · mesma quantidade de pontos de teto",
+    "status": "Em estudo, não executar",
+    "orcamentoAlvo": 1500,
+    "observacoes": [
+      "18 pontos no teto, três perfis existentes em estudo e luz própria de futuro depurador (não é furação adicional).",
+      "Fluxo instalado hipotético de 1200 lm/m nos perfis; confirmar perdas do difusor e driver.",
+      "G1 e G2: 1800 lm, 90°; G5: 1440 lm, 120°; G7: 1800 lm, 90°. Produtos e preço final não selecionados.",
+      "Temperaturas propostas: 4000 K cozinha, 3000 K salas. Teste de cintilação e IRC alto na cozinha antes da compra.",
+      "Comandos físicos independentes; automação adiada. Não liberar furação nem marcação de caixas sem conferir posições, estrutura, cargas e instalação."
+    ],
+    "grupos": [
+      {
+        "id": "G8",
+        "nome": "Cooktop · luz do futuro depurador",
+        "cor": "#8c6a53",
+        "ambiente": "cozinha",
+        "pontos": [
+          {
+            "id": "COZ-EST-DEP",
+            "x": 24,
+            "z": 165,
+            "y": 193,
+            "lm": 450,
+            "angle": 100,
+            "tipo": "linear",
+            "length": 45
+          }
+        ]
+      }
+    ],
+    "alteracoes": [
+      {
+        "id": "COZ-L01",
+        "x": 155,
+        "z": 155,
+        "lm": 1800,
+        "angle": 90,
+        "watts": 18
+      },
+      {
+        "id": "COZ-L02",
+        "x": 325,
+        "z": 155,
+        "lm": 1800,
+        "angle": 90,
+        "watts": 18
+      },
+      {
+        "id": "COZ-L03",
+        "x": 155,
+        "z": 275,
+        "lm": 1800,
+        "angle": 90,
+        "watts": 18
+      },
+      {
+        "id": "COZ-L04",
+        "x": 325,
+        "z": 275,
+        "lm": 1800,
+        "angle": 90,
+        "watts": 18
+      },
+      {
+        "id": "COZ-L05",
+        "lm": 1800,
+        "angle": 90,
+        "watts": 18
+      },
+      {
+        "id": "COZ-L06",
+        "lm": 1800,
+        "angle": 90,
+        "watts": 18
+      },
+      {
+        "id": "COZ-L07",
+        "lm": 1800,
+        "angle": 90,
+        "watts": 18
+      },
+      {
+        "id": "COZ-L10",
+        "lm": 336,
+        "watts": null
+      },
+      {
+        "id": "COZ-L11",
+        "lm": 576,
+        "watts": null
+      },
+      {
+        "id": "COZ-L12",
+        "lm": 576,
+        "watts": null
+      },
+      {
+        "id": "JAN-EST-L01",
+        "lm": 1440,
+        "angle": 120,
+        "watts": 18
+      },
+      {
+        "id": "JAN-EST-L02",
+        "lm": 1440,
+        "angle": 120,
+        "watts": 18
+      },
+      {
+        "id": "JAN-EST-L03",
+        "lm": 1440,
+        "angle": 120,
+        "watts": 18
+      },
+      {
+        "id": "JAN-EST-L04",
+        "lm": 1440,
+        "angle": 120,
+        "watts": 18
+      },
+      {
+        "id": "JAN-EST-L05",
+        "lm": 650
+      },
+      {
+        "id": "EST-EST-L01",
+        "x": 100,
+        "z": 720,
+        "lm": 1800,
+        "angle": 90,
+        "watts": 18
+      },
+      {
+        "id": "EST-EST-L02",
+        "x": 385,
+        "z": 720,
+        "lm": 1800,
+        "angle": 90,
+        "watts": 18
+      },
+      {
+        "id": "EST-EST-L03",
+        "x": 100,
+        "z": 920,
+        "lm": 1800,
+        "angle": 90,
+        "watts": 18
+      },
+      {
+        "id": "EST-EST-L04",
+        "x": 385,
+        "z": 920,
+        "lm": 1800,
+        "angle": 90,
+        "watts": 18
+      }
+    ]
+  }
 }
