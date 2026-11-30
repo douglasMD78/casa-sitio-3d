@@ -1,4 +1,4 @@
-// V54: iluminação estática em cm, fora da thread de renderização.
+// V56c: iluminação estática em cm. Atlas SH com validade explícita por sonda.
 import {evaluate,segmentBox,sampleZone} from './decisao-luz.js?v=55';
 import {sampleDirect,VISUAL_LUX_SCALE} from './luz-nucleo.js?v=55';
 const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],delta=(a,b)=>a.map((x,i)=>x-b[i]),limit=(x,a,b)=>Math.min(b,Math.max(a,x));
@@ -41,12 +41,15 @@ function probeRow(t,p){
 function probe(t,total,p,lights,full,reflected){
  const out=new Float64Array(27);
  if(reflected){const row=probeRow(t,p);for(let i=0;i<row.length;i+=10){const j=row[i]*3;for(let k=0;k<9;k++){const weight=row[i+1+k];for(let c=0;c<3;c++)out[k*3+c]+=total[j+c]*weight;}}}
- if(full)for(const l of lights){const a=directAt(p,l,t.tr);if(!a)continue;const b=basis(a.u);for(let k=0;k<9;k++)for(let c=0;c<3;c++)out[k*3+c]+=a.e*l.rgb[c]*b[k];}return out;
+ // Janela por banda na componente direta: preserva l0 e reduz lobos negativos.
+ if(full)for(const l of lights){const a=directAt(p,l,t.tr);if(!a)continue;const b=basis(a.u);for(let k=0;k<9;k++){const band=k===0?1:k<4?.75:.5;for(let c=0;c<3;c++)out[k*3+c]+=a.e*l.rgb[c]*b[k]*band;}}return out;
 }
 function half(v){if(!Number.isFinite(v))return 0;const s=v<0?32768:0,x=Math.min(65504,Math.abs(v));if(x<2**-14)return s+Math.round(x/2**-24);let e=Math.floor(Math.log2(x)),m=Math.round((x/2**e-1)*1024);if(m===1024){m=0;e++;}return s+((e+15)<<10)+m;}
 let cache=null,transportBuilds=0;
 export function bake(w,lights,{full=false,reflected=true,spacing=55,bounces=3}={}){const start=Date.now(),key=JSON.stringify(w);if(!cache||cache.key!==key){cache={key,t:transport(w)};transportBuilds++;}const t=cache.t,hitsAntes=t.probeHits,missAntes=t.probeMisses,total=reflected?solve(t,lights,bounces):new Float64Array(t.patches.length*3),b=w.bounds,nx=Math.ceil((b[3]-b[0])/spacing),ny=Math.ceil((b[4]-b[1])/spacing),nz=Math.ceil((b[5]-b[2])/spacing),pad=nz+2,depth=7*pad,data=new Uint16Array(nx*ny*depth*4),idx=(x,y,z,c)=>4*(x+nx*(y+ny*z))+c;
- let filled=0;for(let z=0;z<nz;z++)for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){const p=[b[0]+(x+.5)*(b[3]-b[0])/nx,b[1]+(y+.5)*(b[4]-b[1])/ny,b[2]+(z+.5)*(b[5]-b[2])/nz];if(!w.rooms.some(s=>p[0]>=s.x0&&p[0]<=s.x1&&p[2]>=s.z0&&p[2]<=s.z1&&p[1]<=s.h)||t.boxes.some(b=>inBox(p,b)))continue;const sh=probe(t,total,p,lights,full,reflected);filled++;for(let k=0;k<27;k++)data[idx(x,y,Math.floor(k/4)*pad+z+1,k%4)]=half(sh[k]/VISUAL_LUX_SCALE);}
+ let filled=0;for(let z=0;z<nz;z++)for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){const p=[b[0]+(x+.5)*(b[3]-b[0])/nx,b[1]+(y+.5)*(b[4]-b[1])/ny,b[2]+(z+.5)*(b[5]-b[2])/nz];if(!w.rooms.some(s=>p[0]>=s.x0&&p[0]<=s.x1&&p[2]>=s.z0&&p[2]<=s.z1&&p[1]<=s.h)||t.boxes.some(b=>inBox(p,b)))continue;const sh=probe(t,total,p,lights,full,reflected);filled++;for(let k=0;k<27;k++)data[idx(x,y,Math.floor(k/4)*pad+z+1,k%4)]=half(sh[k]/VISUAL_LUX_SCALE);
+ // Canal 28: validade geométrica, não intensidade. Sonda escura válida vale 1.
+ data[idx(x,y,6*pad+z+1,3)]=half(1);}
  for(let k=0;k<7;k++)for(let y=0;y<ny;y++)for(let x=0;x<nx;x++)for(let c=0;c<4;c++){data[idx(x,y,k*pad,c)]=data[idx(x,y,k*pad+1,c)];data[idx(x,y,k*pad+nz+1,c)]=data[idx(x,y,k*pad+nz,c)];}return {data,nx,ny,nz,depth,bounds:b,filled,patches:t.patches.length,transportBuilds,probeHits:t.probeHits-hitsAntes,probeMisses:t.probeMisses-missAntes,probeBytes:t.probeBytes,ms:Date.now()-start};}
 // Medidor usa a mesma geometria, transmissão e reflexão do campo renderizado.
 export function measureWorld(world,lights,geo,offset,{body='nenhum',step=15,reflection=false,factor=.8}={}){
