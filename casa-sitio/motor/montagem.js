@@ -4,7 +4,7 @@
 //   y: 0..A  do pé da peça para cima
 //   z: 0..P  das costas (parede) para a frente
 import * as THREE from 'three';
-import { spotProfile,VISUAL_LUX_SCALE } from './decisao-luz.js?v=auditoria52';
+import { spotProfile,VISUAL_LUX_SCALE } from './decisao-luz.js?v=referencia53';
 import { corTemperatura, num } from './base.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
