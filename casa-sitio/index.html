@@ -36,11 +36,11 @@
       <div class="walk-sol-body">
         <input id="walkHora" type="range" min="0" max="1439" step="1" value="720" aria-label="Horário da visita">
         <div class="walk-sol-actions"><button data-walk-hora="360">06h</button><button data-walk-hora="720">12h</button><button data-walk-hora="1020">17h</button><button data-walk-hora="1200">20h</button><button id="walkPlay">▶ Dia inteiro</button></div>
-        <label>Desempenho das luzes <select id="walkQualidadeLuz"><option value="fluida">Fluida · até 8 fontes</option><option value="equilibrada" selected>Equilibrada · até 14</option><option value="completa">Completa · todas</option></select></label><small id="walkLuzStatus" aria-live="off"></small>
+        <label>Desempenho das luzes <select id="walkQualidadeLuz"><option value="fluida">Fluida · até 8 fontes</option><option value="equilibrada">Equilibrada · até 14</option><option value="completa" selected>Completa · todas</option></select></label><small id="walkLuzStatus" aria-live="off"></small>
         <label>Distribuição do teto <select id="walkTeto" aria-label="Distribuição do teto"><option value="h9">Híbrida simétrica · 11 pontos</option></select></label>
         <label>Acabamento <select id="walkAcabamentoTeto"><option value="sobrepor">Sobrepor fino</option><option value="embutido">Embutido difuso</option></select></label><small id="walkTetoStatus"></small>
         <label>Pendentes da ilha <select id="walkPendente"><option value="vidro" selected>Vidro branco + madeira</option><option value="tecido">Tecido bege</option><option value="linear">Madeira linear</option><option value="original">Original preto</option></select></label>
-        <label><span>Luz refletida (prévia)</span><input type="checkbox" id="walkRebote" checked aria-label="Simular luz refletida aproximada"></label><small id="walkReboteValor"></small>
+        <label><span>Luz refletida (prévia)</span><input type="checkbox" id="walkRebote" checked aria-label="Simular luz refletida aproximada"></label><small id="walkReboteValor"></small><label><span>Sombras artificiais (até 2 focos locais)</span><input type="checkbox" id="walkSombrasArt" checked></label>
         <label>Fontes <select id="walkFonte"><option value="natural">Natural</option><option value="combinada" selected>Natural + artificial</option><option value="artificial">Artificial</option></select></label>
         <details><summary>Data, céu e orientação</summary><label>Data <input id="walkData" type="date"></label><label>Céu <select id="walkCeu"><option value="limpo">Limpo</option><option value="nublado">Nublado</option></select></label><label>Azimute da frente <input id="walkNorte" type="number" min="0" max="359" step="1"></label><small>Prévia visual; luz refletida aproximada, não cálculo físico. Modos fluido e equilibrado simplificam fontes artificiais. As sombras solares e os cálculos técnicos são independentes. Para mapa calculado, use Estudo luminotécnico.</small></details>
       </div>
@@ -49,7 +49,7 @@
       <summary>Medidor de iluminação · lux</summary>
       <label>Condição <select id="walkMedidorModo"><option value="atual">Circuitos atuais</option><option value="teste">Comparar · geral sem pendentes</option></select></label>
       <label>Sombra do corpo <select id="walkMedidorPessoa"><option value="nenhum">Sem pessoa</option><option value="pia">Na pia</option><option value="ilha">Na ilha</option><option value="lateral">No cooktop</option></select></label>
-      <div id="walkMedidorDados">Calculando…</div>
+      <label>Incluir reflexão calculada <input type="checkbox" id="walkMedidorRef" checked></label><div id="walkMedidorDados">Calculando…</div>
     </details>
     <div class="walk-cross" aria-hidden="true"></div>
     <div class="walk-joy" id="walkJoy" aria-label="Joystick de movimento"><div id="walkKnob"></div><span class="joy-n">↑</span><span class="joy-s">↓</span><span class="joy-w">←</span><span class="joy-e">→</span></div>
@@ -159,6 +159,6 @@
   <datalist id="lista-campos"><option value="daEsquerda"><option value="daDireita"><option value="dosFundos"><option value="daFrente"><option value="doPiso"><option value="afastamento"><option value="largura"><option value="profundidade"><option value="altura"><option value="material"><option value="status"><option value="obs"><option value="nome"></datalist>
 </div>
 <noscript>Esta maquete precisa de JavaScript.</noscript>
-<script type="module" src="motor/app.js?v=revisao51"></script>
+<script type="module" src="motor/app.js?v=revisao52"></script>
 </body>
 </html>
