@@ -1,4 +1,4 @@
-import {socialGeometry,socialLights,alternativaFuncional,evaluate,parseIES,clamp} from './decisao-luz.js?v=auditoria52';
+import {socialGeometry,socialLights,alternativaFuncional,evaluate,parseIES,clamp} from './decisao-luz.js?v=55';
 const $=id=>document.getElementById(id),ns='http://www.w3.org/2000/svg';
 const el=(t,txt,parent)=>{const o=document.createElement(t);if(txt!=null)o.textContent=txt;parent?.append(o);return o;},svg=(t,a,p)=>{const o=document.createElementNS(ns,t);Object.entries(a).forEach(([k,v])=>o.setAttribute(k,v));p.append(o);return o;};
 const clone=o=>JSON.parse(JSON.stringify(o)),fmt=v=>Math.round(v).toLocaleString('pt-BR');
