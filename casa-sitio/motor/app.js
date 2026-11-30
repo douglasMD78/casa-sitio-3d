@@ -7,10 +7,10 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { U, EIXO, num, cm, metros, resolver, matrizLocal } from './base.js';
 import { Materiais } from './materiais.js';
-import { Montagem, Lote, faceY, fundir } from './montagem.js?v=auditoria52';
+import { Montagem, Lote, faceY, fundir } from './montagem.js?v=referencia53';
 import { malhaCasa, facesParedes, aberturasDaSala } from './paredes.js';
 import { matrizAbertura, construirAbertura } from './esquadrias.js?v=43';
-import { TIPOS, tipoDe, materialPrincipal } from './catalogo.js?v=auditoria52';
+import { TIPOS, tipoDe, materialPrincipal } from './catalogo.js?v=referencia53';
 import { validar } from './validar.js';
 import * as UI from './ui.js?v=45';
 import { criarMenu } from './menu.js?v=38';
@@ -18,7 +18,7 @@ import { criarDesempenho } from './desempenho.js?v=47';
 import { idsComando, estadoLuz, zonasAbertas, gruposLuz } from './luzes.js?v=42';
 import { criarEstudoSolar } from './estudo-solar.js?v=46';
 import { criarLuzNatural } from './luz-natural.js?v=auditoria52';
-import { socialGeometry, evaluate,reflectionModel,VISUAL_LUX_SCALE } from './decisao-luz.js?v=auditoria52';
+import { socialGeometry, evaluate,reflectionModel,VISUAL_LUX_SCALE } from './decisao-luz.js?v=referencia53';
 import { lerJSONTolerante, higienizar, combinar, pareceArquivoInteiro, vocabularioDe } from './protecao.js';
 
 import { conjunto, chaveDivisoria, ocultarDivisoria, limitesProximos } from './vistas.js?v=27';
@@ -643,12 +643,57 @@ function fontesMedidor(geo,layout,modo){
      const angle=p.modeloPendente==='tecido'?105:p.modeloPendente==='vidro'||p.modeloPendente==='linear'?110:Number(p.abertura??(p.tipo==='perfil-embutido'?100:90));
      if(p.modeloPendente==='linear'){
        for(let i=0;i<9;i++)result.push({id:p.id+'-'+i,x:e.x0+(i+.5)*e.L/9,z,y,lm:lm/9,angle:110,type:'pendente',on:true});
-     }else result.push({id:p.id,x,z,y,lm,angle,type:p.tipo==='perfil-embutido'?'linear':p.tipo==='pendente'?'pendente':'teto',length:p.tipo==='perfil-embutido'?e.L:0,diameter:p.tipo==='difuso-estudo'?p.diametro:0,on:true});
+     }else result.push({id:p.id,x,z,y,lm,angle,type:p.tipo==='perfil-embutido'?'linear':p.tipo==='pendente'?'pendente':'teto',length:p.tipo==='perfil-embutido'?e.L:0,axis:p.tipo==='perfil-embutido'&&['fundos','frente'].includes(e.frame)?'x':'z',diameter:p.tipo==='difuso-estudo'?p.diametro:0,on:true});
    }
  }
  return result;
 }
 let cacheReboteSocial=null;
+let gradeReferencia=null,gradeChave='',gradeTimer=null;
+function referenciaAtiva(){return !!caminhada?.ativo&&sociaisTeto.includes(salaWalk)&&$('#walkReferencia').checked&&$('#walkFonte').value==='artificial';}
+function removerGradeReferencia(){clearTimeout(gradeTimer);gradeTimer=null;if(gradeReferencia){cena.remove(gradeReferencia);gradeReferencia.texture?.dispose();gradeReferencia=null;}gradeChave='';}
+function atualizarGradeReferencia(){
+ if(!referenciaAtiva())return;
+ const status=$('#walkReferenciaStatus');
+ try{
+   const geo=socialGeometry(P.casa,P.dados.cozinha,P.dados.jantar,P.dados.estar),ls=fontesMedidor(geo,tetoEstudo,'atual');
+   const key=JSON.stringify([ls,geo.furniture,geo.openings]);if(key===gradeChave&&gradeReferencia){gradeReferencia.visible=true;return;}
+   const t0=performance.now(),step=100,model=reflectionModel(geo,ls,{step,bounces:3});
+   // Grade centrada nas células; o shader r187 interpola os SH e desloca a
+   // amostragem meia célula pela normal. Atlas: 7 blocos RGBA, duas fatias de guarda.
+   const nx=Math.ceil(geo.w/55),ny=Math.ceil(geo.h/55),nz=Math.ceil(geo.d/55),pad=nz+2,depth=7*pad;
+   const data=new Uint16Array(nx*ny*depth*4),idx=(x,y,z,c)=>4*(x+nx*(y+ny*z))+c;
+   for(let z=0;z<nz;z++)for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){
+     const sh=model.probe({x:(x+.5)*geo.w/nx,y:(y+.5)*geo.h/ny,z:(z+.5)*geo.d/nz});
+     for(let k=0;k<27;k++){const value=THREE.DataUtils.toHalfFloat(sh[Math.floor(k/3)]/VISUAL_LUX_SCALE);data[idx(x,y,Math.floor(k/4)*pad+z+1,k%4)]=value;}
+   }
+   for(let b=0;b<7;b++)for(let y=0;y<ny;y++)for(let x=0;x<nx;x++)for(let c=0;c<4;c++){
+     data[idx(x,y,b*pad,c)]=data[idx(x,y,b*pad+1,c)];
+     data[idx(x,y,b*pad+nz+1,c)]=data[idx(x,y,b*pad+nz,c)];
+   }
+   const tex=new THREE.Data3DTexture(data,nx,ny,depth);tex.format=THREE.RGBAFormat;tex.type=THREE.HalfFloatType;tex.minFilter=tex.magFilter=THREE.LinearFilter;tex.unpackAlignment=1;tex.needsUpdate=true;
+   // Three.js r187 empacotado inclui o consumidor WebGL de LightProbeGrid,
+   // mas não exporta a classe de addon. Adaptador com os campos exigidos pelo renderer.
+   const grid=new THREE.Light(0xffffff,1);grid.isLightProbeGrid=true;grid.priority=0;grid.texture=tex;grid.resolution=new THREE.Vector3(nx,ny,nz);
+   const s=P.malha.porId.cozinha;
+   grid.boundingBox=new THREE.Box3(new THREE.Vector3(s.x/100,0,s.z/100),new THREE.Vector3((s.x+geo.w)/100,geo.h/100,(s.z+geo.d)/100));
+   grid.name='Referência · SH difusa';removerGradeReferencia();gradeReferencia=grid;gradeChave=key;cena.add(grid);
+   status.textContent=nx*ny*nz+' sondas · '+model.patches+' regiões · 3 rebatimentos · '+Math.round(performance.now()-t0)+' ms. Referência artificial aproximada.';
+   pedir();
+ }catch(e){removerGradeReferencia();$('#walkReferencia').checked=false;status.textContent='Grade indisponível: '+e.message;aplicarLuzes();}
+}
+function agendarGradeReferencia(){
+ if(!referenciaAtiva()){removerGradeReferencia();return;}
+ clearTimeout(gradeTimer);gradeTimer=setTimeout(atualizarGradeReferencia,120);
+}
+function configurarReferencia(){
+ if($('#walkReferencia').checked){
+   if(!sociaisTeto.includes(salaWalk)){ $('#walkReferencia').checked=false;$('#walkReferenciaStatus').textContent='Disponível na cozinha, jantar e estar.';return;}
+   pararVisitaDia();$('#walkFonte').value='artificial';$('#solarNatural').checked=false;
+   $('#walkQualidadeLuz').value='completa';$('#walkRebote').checked=true;$('#walkSombrasArt').checked=true;
+ }
+ aplicarLuzes();
+}
 function reboteSocialCalculado(){
  if(!sociaisTeto.includes(salaWalk))return null;
  try{
@@ -683,7 +728,9 @@ function aplicarLuzes() {
   cena.background.set(n ? 0x14181a : 0xe9eee6);
   document.body.classList.toggle('noite', n);
   if(estudoAtivo)estudoSolar.aplicar();
-  const visita=!!caminhada?.ativo&&!!visitaSolarAnterior,fonteVisita=visita?$('#walkFonte').value:null;
+  const visita=!!caminhada?.ativo&&!!visitaSolarAnterior,fonteVisita=visita?$('#walkFonte').value:null,referencia=visita&&referenciaAtiva();
+  renderer.toneMappingExposure=visita?Math.pow(2,Number($('#walkExposicao').value)||0):1;
+  if(!referencia&&gradeReferencia)removerGradeReferencia();
   if(visita&&$('#walkCeu').value==='nublado'&&fonteVisita!=='artificial'){sol.intensity=0;}
   if(fonteVisita==='artificial'||luzNatural?.ativo&&luzNatural.fonte==='artificial'){sol.intensity=0;hemi.intensity=.025;cena.environmentIntensity=.01;cena.background.set(0x14181a);document.body.classList.add('noite');}
   const candidatas=[],entradas=[];
@@ -696,8 +743,8 @@ function aplicarLuzes() {
       for(const l of ls){const c={l,pg,id,on};entradas.push(c);if(on&&chega)candidatas.push(c);}
     }
   }
-  const modo=visita?$('#walkQualidadeLuz').value:'completa',ativas=selecionarFontesVisita(candidatas,modo,salaWalk);
-  const sombraEscolhida=new Set(candidatas.filter(c=>c.id===salaWalk&&ativas.has(c.l)&&c.l.luz.isSpotLight).sort((a,b)=>b.l.base-a.l.base).slice(0,2).map(c=>c.l));
+  const modo=referencia?'completa':visita?$('#walkQualidadeLuz').value:'completa',ativas=selecionarFontesVisita(candidatas,modo,salaWalk);
+  const sombraEscolhida=new Set(candidatas.filter(c=>(referencia?sociaisTeto.includes(c.id):c.id===salaWalk)&&ativas.has(c.l)&&c.l.luz.isSpotLight).sort((a,b)=>b.l.base-a.l.base).slice(0,referencia?8:2).map(c=>c.l));
   for(const {l,on} of entradas){
     const base=ativas.get(l),visible=base!==undefined;
     l.luz.visible=visible;l.luz.intensity=visible?base*(visita?1:n?1:.12):0;
@@ -706,7 +753,10 @@ function aplicarLuzes() {
     if(visita&&$('#walkSombrasArt').checked&&visible&&l.luz.isSpotLight&&sombraEscolhida.has(l)){l.luz.castShadow=true;if(!l.sombraOriginal){l.luz.shadow.mapSize.set(512,512);l.luz.shadow.camera.near=.05;l.luz.shadow.camera.far=12;l.luz.shadow.bias=-.0003;l.luz.shadow.normalBias=.02;}}
     for(const m of l.emissivos)m.emissiveIntensity=on?(n?2.4:.9):0;
   }
-  if(visita&&$('#walkRebote').checked&&fonteVisita!=='natural'&&candidatas.length){
+  if(referencia){
+    hemi.intensity=0;sol.intensity=0;cena.environmentIntensity=0;rebote.intensity=0;
+    if(!$('#walkRebote').checked){removerGradeReferencia();$('#walkReferenciaStatus').textContent='Referência direta, sem reflexão.';}else agendarGradeReferencia();
+  }else if(visita&&$('#walkRebote').checked&&fonteVisita!=='natural'&&candidatas.length){
     const b=reboteSocialCalculado();
     if(b){
       rebote.intensity=b.lux/VISUAL_LUX_SCALE;
@@ -718,7 +768,7 @@ function aplicarLuzes() {
 
   }
   if(visita)$('#walkLuzStatus').textContent=ativas.size+' fontes renderizadas de '+candidatas.length+' ativas · '+(modo==='completa'?'prévia completa':'prévia otimizada');
-  if(visita){$('#walkReboteValor').textContent=(sociaisTeto.includes(salaWalk)?'Difusão derivada de cálculo aproximado · ':'Difusão heurística · ')+rebote.intensity.toFixed(2)+' (índice visual)';agendarMedidor();}
+  if(visita){$('#walkReboteValor').textContent=referencia?'Grade espacial · modo referência':(sociaisTeto.includes(salaWalk)?'Difusão derivada de cálculo aproximado · ':'Difusão heurística · ')+rebote.intensity.toFixed(2)+' (índice visual)';agendarMedidor();}
   sombraSuja=true;luzNatural?.update();if(!$('#pCenasCoz').hidden)renderCenasCoz();
   pedir();
 }
@@ -778,7 +828,7 @@ function entrarCaminhada(){
  focar(id,{manterVista:true,entrarCaminhada:true});iniciarSolarVisita();pedir();
 }
 function sairCaminhada(refocar=true){
- if(!caminhada?.ativo)return;encerrarSolarVisita();caminhada.stop();salaWalk=null;salaLuzes=null;chaveZona='';fecharPaineis();painelWalk(null);controles.enabled=true;const v=voltaCaminhada;voltaCaminhada=null;
+ if(!caminhada?.ativo)return;$('#walkReferencia').checked=false;removerGradeReferencia();renderer.toneMappingExposure=1;encerrarSolarVisita();caminhada.stop();salaWalk=null;salaLuzes=null;chaveZona='';fecharPaineis();painelWalk(null);controles.enabled=true;const v=voltaCaminhada;voltaCaminhada=null;
  if(v){E.vistaServico=v.vista;E.corteServico=v.corte;E.fichaMin=v.ficha;E.paredes=v.paredes;E.telhado=v.telhado;E.cam=v.cam;}
  if(refocar)focar(v?.foco||null,{manterVista:true});
 }
@@ -1670,9 +1720,10 @@ async function iniciar() {
   $('#walkHora').addEventListener('input',e=>horaVisita(+e.target.value));
   for(const b of document.querySelectorAll('[data-walk-hora]'))b.onclick=()=>{pararVisitaDia();horaVisita(+b.dataset.walkHora);};
   $('#walkPlay').onclick=()=>{if(visitaTimer!==null){pararVisitaDia();return;}$('#walkPlay').textContent='Ⅱ Pausar';visitaTimer=setInterval(()=>{if(!caminhada?.ativo){pararVisitaDia();return;}horaVisita((+$('#solarHora').value+10)%1440);},300);};
-  $('#walkFonte').onchange=()=>{$('#solarNatural').checked=$('#walkFonte').value==='natural';aplicarLuzes();};
+  $('#walkFonte').onchange=()=>{if($('#walkFonte').value!=='artificial')$('#walkReferencia').checked=false;$('#solarNatural').checked=$('#walkFonte').value==='natural';aplicarLuzes();};
   $('#walkCeu').onchange=aplicarLuzes;
   $('#walkRebote').onchange=aplicarLuzes;$('#walkSombrasArt').onchange=aplicarLuzes;
+  $('#walkReferencia').onchange=configurarReferencia;$('#walkExposicao').oninput=()=>{$('#walkExposicaoValor').textContent=Number($('#walkExposicao').value).toFixed(1)+' EV';renderer.toneMappingExposure=Math.pow(2,Number($('#walkExposicao').value));pedir();};
   $('#walkMedidorRef').onchange=agendarMedidor;
   $('#walkMedidor').ontoggle=agendarMedidor;$('#walkMedidorModo').onchange=agendarMedidor;$('#walkMedidorPessoa').onchange=agendarMedidor;
   $('#walkQualidadeLuz').onchange=()=>{aplicarLuzes();};
