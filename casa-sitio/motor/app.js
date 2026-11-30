@@ -12,7 +12,7 @@ import { malhaCasa, facesParedes, aberturasDaSala } from './paredes.js';
 import { matrizAbertura, construirAbertura } from './esquadrias.js?v=43';
 import { TIPOS, tipoDe, materialPrincipal } from './catalogo.js?v=55';
 import { validar } from './validar.js';
-import * as UI from './ui.js?v=45';
+import * as UI from './ui.js?v=56g';
 import { criarMenu } from './menu.js?v=38';
 import { criarDesempenho } from './desempenho.js?v=47';
 import { idsComando, estadoLuz, zonasAbertas, gruposLuz } from './luzes.js?v=42';
@@ -572,6 +572,7 @@ const conjuntoDe=id=>conjunto(id,E.vistaServico,P.malha.salas,P.malha.t);
 const cortaDivisoria=f=>!!chaveDivisoria(f);
 function agruparDivisorias(fs){const m=new Map();for(const f of fs){const k=chaveDivisoria(f);if(k){if(!m.has(k))m.set(k,[]);m.get(k).push(f);}}return Object.fromEntries([...m].map(([k,v])=>[k,lotear(v,true)]));}
 function atualizarVisibilidade() {
+  const forroControl=$('#walkForro');if(forroControl){forroControl.checked=!!caminhada?.ativo||!!E.cam.forro;forroControl.disabled=!!caminhada?.ativo;}
   ultimoLado='';desenharEixos(); G.ref.visible = !!E.foco && E.ref && E.mostrarEtiquetas; if (!E.foco) { elFixa.hidden = true; elSonda.hidden = true; }
   const emSala = !!E.foco, modo = E.paredes, andando=!!caminhada?.ativo, temVaranda = E.ids.some(i => P.malha.porId[i].aberto);
   G.muro.visible = !emSala && modo !== 'ocultas';
@@ -1706,6 +1707,7 @@ async function iniciar() {
   $('#walkPlay').onclick=()=>{if(visitaTimer!==null){pararVisitaDia();return;}$('#walkPlay').textContent='Ⅱ Pausar';visitaTimer=setInterval(()=>{if(!simulacaoCompartilhada()){pararVisitaDia();return;}horaVisita((+$('#solarHora').value+10)%1440);},300);};
   $('#walkFonte').onchange=()=>{$('#solarNatural').checked=$('#walkFonte').value==='natural';aplicarLuzes();};
   $('#walkCeu').onchange=aplicarLuzes;
+  $('#walkForro').onchange=e=>{if(caminhada?.ativo)return;E.cam.forro=e.target.checked?1:0;E.visao='personalizada';atualizarVisibilidade();refazerRotulos();atualizarUI();};
   $('#walkRebote').onchange=aplicarLuzes;$('#walkSombrasArt').onchange=aplicarLuzes;
   $('#walkExposicao').oninput=()=>{if(medidorFrame.running)medidorFrame.stop();$('#walkExposicaoValor').textContent=Number($('#walkExposicao').value).toFixed(1)+' EV';renderer.toneMappingExposure=Math.pow(2,Number($('#walkExposicao').value));pedir();};
   $('#walkMedidorRef').onchange=agendarMedidor;
