@@ -951,6 +951,11 @@ reg('plafon', { rotulo: 'Plafon', camada: 'iluminacao', colide: false, fixacao: 
   dimensoes: p => ({ largura: num(p.diametro, 30), profundidade: num(p.diametro, 30), altura: 4 }),
   construir(M, p, { L, P, A }) { const em = M.emissivo(p.temperatura); if (p.quadrado) M.cx(0, L, 0, A, 0, P, em, { sombra: false }); else M.cil(L / 2, P / 2, 0, A, L / 2, em, { seg: 32, sombra: false });
     M.luz({ tipo: ['DES-L1','LAV-ILUM-TETO'].includes(p.id)?'foco':'ponto', x: L / 2, y: -6, z: P / 2, potencia: num(p.potencia, 18), temperatura: p.temperatura, abertura: 140, sombra: ['DES-L1','LAV-ILUM-TETO'].includes(p.id), emissivos: [em] }); } });
+// Difusor branco de sobrepor, para comparar a estética sem especificar produto comercial.
+reg('difuso-estudo', {rotulo:'Plafon difuso · estudo',camada:'iluminacao',colide:false,fixacao:'teto',etiqueta:'L',
+ dimensoes:p=>({largura:num(p.diametro,35),profundidade:num(p.diametro,35),altura:num(p.espessura,4)}),
+ construir(M,p,{L,P,A}){const em=M.emissivo(p.temperatura),x=L/2,z=P/2;M.cil(x,z,.3,A-.3,L/2,'placa-branca',{seg:40,sombra:false});M.cil(x,z,0,.35,L*.47,em,{seg:40,sombra:false});M.luz({tipo:'foco',x,y:-1,z,lumens:p.lumens,temperatura:p.temperatura,abertura:p.abertura,emissivos:[em]});}
+});
 reg('spot', { rotulo: 'Spot embutido', camada: 'iluminacao', colide: false, fixacao: 'teto', etiqueta: 'S',
   dimensoes: p => ({ largura: num(p.diametro, 9), profundidade: num(p.diametro, 9), altura: 1.2 }),
   construir(M, p, { L, P, A }) { const em = M.emissivo(p.temperatura); M.cil(L / 2, P / 2, 0.4, A - 0.4, L / 2, 'placa-branca', { seg: 20, sombra: false }); M.cil(L / 2, P / 2, 0, 0.5, L * (p.lumens>=1400?.46:.36), em, { seg: 20, sombra: false });
