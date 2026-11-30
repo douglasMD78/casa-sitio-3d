@@ -654,7 +654,10 @@ function fontesMedidor(geo,layout,modo){
 }
 // Campo de luz artificial da casa. Dados independentes da câmera.
 let revisaoGeometria=0,gradeReferencia=null,gradeChave='',gradePendente='',gradeId=0,gradeOcupado=false,gradeProximo=null,gradeFull=false,gradeWorker=null,meterWorker=null,meterId=0,meterOcupado=false,meterProximo=null;
-let luzesVisitaCache=[],chaveMundo='',mundoCache=null;
+let luzesVisitaCache=[],chaveMundo='',mundoCache=null,gradeJobAtivo=null;
+const camposSalvos=new Map();
+function salvarCampo(key,r){camposSalvos.delete(key);camposSalvos.set(key,r);while(camposSalvos.size>6)camposSalvos.delete(camposSalvos.keys().next().value);}
+function limparCampoVisual(){if(gradeReferencia){const tex=gradeReferencia.texture;tex.image.data=new Uint16Array(tex.image.data.length);tex.needsUpdate=true;}gradeFull=false;gradeChave='';}
 const sombraEstatica=new Set();
 function invalidarSombrasArt(){for(const l of sombraEstatica)if(l.shadow)l.shadow.needsUpdate=true;renderer.shadowMap.needsUpdate=true;}
 function removerGradeReferencia(){gradeId++;gradeChave='';gradePendente='';gradeProximo=null;gradeFull=false;if(gradeReferencia){cena.remove(gradeReferencia);gradeReferencia.texture.dispose();gradeReferencia=null;}}
@@ -673,20 +676,23 @@ function fontesMundo(entradas){
  return entradas.filter(c=>c.on).map(({l,id,pg})=>{const o=l.luz,p=o.getWorldPosition(v).toArray().map(x=>x/U),spot=!!o.isSpotLight,dir=spot?o.target.getWorldPosition(t).sub(v).normalize().toArray():[0,-1,0];return {id:pg.userData.peca.id,room:id,p,spot,dir,outer:spot?Math.cos(o.angle):0,inner:spot?Math.cos(o.angle*(1-o.penumbra)):1,cd:l.base*VISUAL_LUX_SCALE,rgb:o.color.toArray(),lm:l.lumens};});
 }
 function prepararGrade(r){
+ if(gradeReferencia){const tex=gradeReferencia.texture;if(tex.image.width===r.nx&&tex.image.height===r.ny&&tex.image.depth===r.depth&&gradeReferencia.userData.bounds===JSON.stringify(r.bounds)){tex.image.data=r.data;tex.needsUpdate=true;return;}}
  const tex=new THREE.Data3DTexture(r.data,r.nx,r.ny,r.depth);tex.format=THREE.RGBAFormat;tex.type=THREE.HalfFloatType;tex.minFilter=tex.magFilter=THREE.LinearFilter;tex.unpackAlignment=1;tex.needsUpdate=true;
- const grid=new THREE.Light(0xffffff,1);grid.isLightProbeGrid=true;grid.priority=0;grid.texture=tex;grid.resolution=new THREE.Vector3(r.nx,r.ny,r.nz);grid.boundingBox=new THREE.Box3(new THREE.Vector3(...r.bounds.slice(0,3).map(x=>x*U)),new THREE.Vector3(...r.bounds.slice(3).map(x=>x*U)));grid.name='Campo luminoso estático';
+ const grid=new THREE.Light(0xffffff,1);grid.isLightProbeGrid=true;grid.priority=0;grid.texture=tex;grid.resolution=new THREE.Vector3(r.nx,r.ny,r.nz);grid.boundingBox=new THREE.Box3(new THREE.Vector3(...r.bounds.slice(0,3).map(x=>x*U)),new THREE.Vector3(...r.bounds.slice(3).map(x=>x*U)));grid.name='Campo luminoso estático';grid.userData.bounds=JSON.stringify(r.bounds);
  if(gradeReferencia){cena.remove(gradeReferencia);gradeReferencia.texture.dispose();}gradeReferencia=grid;cena.add(grid);
 }
-function atualizarDiretasVisita(){const assado=gradeFull&&gradeReferencia&&gradeChave===gradePendente&&$('#walkQualidadeLuz').value==='cache';for(const {l,on} of luzesVisitaCache){const ativa=on&&!assado;l.luz.visible=ativa;l.luz.intensity=ativa?l.base:0;}sombraSuja=true;pedir();}
-function despacharGrade(){if(gradeOcupado||!gradeProximo)return;const job=gradeProximo;gradeProximo=null;try{
- if(!gradeWorker){gradeWorker=new Worker(new URL('./luz-worker.js?v=54',import.meta.url),{type:'module'});gradeWorker.onmessage=e=>{gradeOcupado=false;const r=e.data;if(r.id===gradeId&&caminhada?.ativo){if(r.error){$('#walkReboteValor').textContent='Campo indisponível: '+r.error;gradePendente='';gradeFull=false;atualizarDiretasVisita();}else{try{prepararGrade(r);gradeChave=gradePendente;gradeFull=$('#walkQualidadeLuz').value==='cache';$('#walkReboteValor').textContent=r.filled+' sondas · '+r.patches+' regiões · '+r.ms+' ms (worker)';atualizarDiretasVisita();}catch(err){$('#walkReboteValor').textContent='Grade gráfica indisponível: '+err.message;gradeFull=false;atualizarDiretasVisita();}}}despacharGrade();};
+function atualizarDiretasVisita(){if(!caminhada?.ativo)return;const assado=gradeFull&&gradeReferencia&&gradeChave===gradePendente&&$('#walkQualidadeLuz').value==='cache';for(const {l,on} of luzesVisitaCache){const ativa=on&&!assado;l.luz.visible=ativa;l.luz.intensity=ativa?l.base:0;}sombraSuja=true;pedir();}
+function despacharGrade(){if(gradeOcupado||!gradeProximo)return;const job=gradeProximo;gradeProximo=null;gradeJobAtivo=job;try{
+ if(!gradeWorker){gradeWorker=new Worker(new URL('./luz-worker.js?v=54',import.meta.url),{type:'module'});gradeWorker.onmessage=e=>{gradeOcupado=false;const r=e.data;if(!r.error&&gradeJobAtivo?.id===r.id)salvarCampo(gradeJobAtivo.key,r);gradeJobAtivo=null;if(r.id===gradeId&&caminhada?.ativo){if(r.error){$('#walkReboteValor').textContent='Campo indisponível: '+r.error;gradePendente='';gradeFull=false;atualizarDiretasVisita();}else{try{prepararGrade(r);gradeChave=gradePendente;gradeFull=$('#walkQualidadeLuz').value==='cache';$('#walkReboteValor').textContent=r.filled+' sondas · '+r.patches+' regiões · '+r.ms+' ms (worker)';atualizarDiretasVisita();}catch(err){$('#walkReboteValor').textContent='Grade gráfica indisponível: '+err.message;gradeFull=false;atualizarDiretasVisita();}}}despacharGrade();};
  gradeWorker.onerror=()=>{gradeOcupado=false;gradeWorker.terminate();gradeWorker=null;gradeProximo=null;gradePendente='';gradeFull=false;$('#walkReboteValor').textContent='Worker indisponível; luz direta preservada.';atualizarDiretasVisita();};}gradeOcupado=true;gradeWorker.postMessage(job);
  }catch(e){gradeOcupado=false;gradePendente='';$('#walkReboteValor').textContent='Worker indisponível: '+e.message;}}
 function solicitarGrade(entradas){
  const full=$('#walkQualidadeLuz').value==='cache',reflected=$('#walkRebote').checked;
- if((!full&&!reflected)||$('#walkFonte').value==='natural'||!entradas.some(c=>c.on)){if(gradeReferencia||gradePendente)removerGradeReferencia();$('#walkReboteValor').textContent='Sem campo artificial ativo';return;}
+ if((!full&&!reflected)||$('#walkFonte').value==='natural'||!entradas.some(c=>c.on)){if(gradeChave||gradePendente){gradeId++;gradeProximo=null;gradePendente='';limparCampoVisual();}$('#walkReboteValor').textContent='Sem campo artificial ativo';return;}
  const world=mundoIluminacao(),lights=fontesMundo(entradas),key=JSON.stringify([chaveMundo,lights,full,reflected]);if(key===gradePendente)return;
- if(gradeReferencia){cena.remove(gradeReferencia);gradeReferencia.texture.dispose();gradeReferencia=null;}gradeFull=false;gradeChave='';gradePendente=key;gradeProximo={id:++gradeId,type:'bake',world,lights,options:{full,reflected,spacing:full?35:55,bounces:3}};$('#walkReboteValor').textContent='Atualizando campo no worker · luz direta preservada';despacharGrade();
+ gradePendente=key;const id=++gradeId;gradeProximo=null;
+ if(camposSalvos.has(key)){const r=camposSalvos.get(key);salvarCampo(key,r);prepararGrade(r);gradeChave=key;gradeFull=full;$('#walkReboteValor').textContent=r.filled+' sondas · cenário reutilizado do cache';return;}
+ limparCampoVisual();gradeProximo={id,key,type:'bake',world,lights,options:{full,reflected,spacing:full?35:55,bounces:3}};$('#walkReboteValor').textContent='Atualizando campo no worker · luz direta preservada';despacharGrade();
 }
 function enviarMedidor(job,callback){meterProximo={job,callback};despacharMedidor();}
 function despacharMedidor(){if(meterOcupado||!meterProximo)return;const {job,callback}=meterProximo;meterProximo=null;try{if(!meterWorker)meterWorker=new Worker(new URL('./luz-worker.js?v=54',import.meta.url),{type:'module'});meterOcupado=true;meterWorker.onmessage=e=>{meterOcupado=false;callback(e.data);despacharMedidor();};meterWorker.onerror=()=>{meterOcupado=false;meterWorker.terminate();meterWorker=null;callback({error:'Worker do medidor indisponível'});despacharMedidor();};meterWorker.postMessage(job);}catch(e){meterOcupado=false;callback({error:e.message});}}
