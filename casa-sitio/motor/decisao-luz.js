@@ -49,7 +49,35 @@ export function parseIES(text){
  return {vert,cd,lamps,lumens,mult,units};
 }
 function iesCd(ies,theta){const a=ies.vert,c=ies.cd;if(theta<a[0]||theta>a[a.length-1])return 0;let i=1;while(i<a.length-1&&theta>a[i])i++;const k=(theta-a[i-1])/(a[i]-a[i-1]);return c[i-1]+k*(c[i]-c[i-1]);}
-export function direct(point,l,boxes){
+// Perfil angular compartilhado: meia intensidade no ângulo nominal e integral
+// exata do smoothstep do SpotLight. Sem IES, continua sendo hipótese de distribuição.
+export const VISUAL_LUX_SCALE=100;
+export function spotProfile(angle=90){
+ const h=Math.cos(clamp(angle,5,170)*Math.PI/360),outer=Math.max(Math.cos(Math.PI*.499),2*h-1),inner=Math.min(1,2*h-outer);
+ const cutoff=Math.acos(outer),start=Math.acos(inner);
+ return {outer,inner,cutoff,penumbra:1-start/cutoff,solid:2*Math.PI*(1-(outer+inner)/2)};
+}
+export function beamCd(lm,angle,cos){
+ const s=spotProfile(angle),t=clamp((cos-s.outer)/(s.inner-s.outer),0,1);
+ return lm/s.solid*t*t*(3-2*t);
+}
+export function directNormal(point,normal,l,boxes){
+ const length=l.type==='linear'?Math.max(2,Math.ceil(l.length/12)):1;
+ const radius=l.diameter>0?l.diameter/2:0;
+ const offsets=radius>0?[[0,0],...Array.from({length:6},(_,i)=>[radius*.68*Math.cos(i*Math.PI/3),radius*.68*Math.sin(i*Math.PI/3)])]:Array.from({length},(_,i)=>[0,((i+.5)/length-.5)*(l.length||0)]);
+ let sum=0;
+ for(const [ox,oz] of offsets){
+  const pos=[l.x+ox,l.y,l.z+oz],p=[point.x,point.y,point.z],d=pos.map((v,j)=>v-p[j]);
+  const dist=Math.hypot(...d),cos=d[1]/dist,recv=d.reduce((n,v,i)=>n+v*normal[i],0)/dist;
+  if(!Number.isFinite(cos)||cos<=0||recv<=0||dist<2)continue;
+  if(boxes.some(b=>segmentBox(p,d,b)))continue;
+  const cd=l.ies?iesCd(l.ies,Math.acos(clamp(cos,0,1))*180/Math.PI):beamCd(l.lm,l.angle,cos);
+  sum+=cd*recv/(dist/100)**2/offsets.length;
+ }return sum;
+}
+export function direct(point,l,boxes){return directNormal(point,[0,1,0],l,boxes);}
+/* Legacy axial approximation retained only for historical regression comparisons. */
+export function directLegacy(point,l,boxes){
  const n=l.type==='linear'?Math.max(2,Math.ceil(l.length/12)):1;let sum=0;
  for(let i=0;i<n;i++){
   const pos=[l.x,l.y,l.z+(n===1?0:((i+.5)/n-.5)*l.length)],p=[point.x,point.y,point.z],d=pos.map((v,j)=>v-p[j]);
@@ -60,12 +88,45 @@ export function direct(point,l,boxes){
   sum+=cd*cos/(dist/100)**2;
  }return sum;
 }
-export function evaluate(geo,lights,{body='nenhum',factor=.8,step=10}={}){
- const boxes=geo.furniture.map(f=>f.b).concat(geo.people[body]||[]),active=lights.filter(l=>l.on),values={};
+// Discretização difusa de superfícies. Aproximação de radiosidade com até dois
+// rebatimentos, visibilidade por caixas e refletâncias explícitas (não fotometria medida).
+export function reflectionModel(geo,lights,{body='nenhum',rho={floor:.45,wall:.72,ceiling:.82,furniture:.55},step=120,bounces=2}={}){
+ const boxes=geo.furniture.map(f=>f.b).concat(geo.people[body]||[]),active=lights.filter(l=>l.on),patches=[];
+ const add=(a,b,u0,u1,v0,v1,axis,plane,n,kind)=>{
+  const nu=Math.ceil((u1-u0)/step),nv=Math.ceil((v1-v0)/step),du=(u1-u0)/nu,dv=(v1-v0)/nv;
+  for(let i=0;i<nu;i++)for(let j=0;j<nv;j++){
+   const p=[0,0,0];p[axis]=plane;p[a]=u0+(i+.5)*du;p[b]=v0+(j+.5)*dv;
+   if(boxes.some(q=>p.every((x,k)=>x>q[k*2]+.01&&x<q[k*2+1]-.01)))continue;
+   // Aberturas não são superfícies opacas refletoras. Aproximação pelo centro do patch.
+   if(kind==='wall'&&(geo.openings||[]).some(o=>o.axis===axis&&Math.abs(o.plane-plane)<2&&p[o.along]>=o.u0&&p[o.along]<=o.u1&&p[1]>=o.y0&&p[1]<=o.y1))continue;
+   patches.push({p,n,area:du*dv/10000,rho:clamp(rho[kind]??.5,0,.9),kind});
+  }
+ };
+ const w=geo.w,d=geo.d,h=geo.h;
+ add(0,2,0,w,0,d,1,.5,[0,1,0],'floor');add(0,2,0,w,0,d,1,h-.5,[0,-1,0],'ceiling');
+ add(2,1,0,d,0,h,0,.5,[1,0,0],'wall');add(2,1,0,d,0,h,0,w-.5,[-1,0,0],'wall');
+ add(0,1,0,w,0,h,2,.5,[0,0,1],'wall');add(0,1,0,w,0,h,2,d-.5,[0,0,-1],'wall');
+ for(const f of geo.furniture){const q=f.b;if(q[3]>=h-2)continue;add(0,2,q[0],q[1],q[4],q[5],1,q[3]+.5,[0,1,0],'furniture');}
+ const coupling=(p,n,s)=>{
+  const v=s.p.map((x,i)=>x-p[i]),r=Math.hypot(...v);
+  if(r<5)return 0;
+  const a=v.reduce((t,x,i)=>t+x*n[i],0)/r,b=-v.reduce((t,x,i)=>t+x*s.n[i],0)/r;
+  if(a<=0||b<=0||boxes.some(q=>segmentBox(p,v,q)))return 0;
+  return Math.min(.8,a*b*s.area/(Math.PI*(r/100)**2));
+ };
+ const weights=(p,n)=>{const a=patches.map(s=>coupling(p,n,s)),total=a.reduce((x,y)=>x+y,0);if(total>1)for(let i=0;i<a.length;i++)a[i]/=total;return a;};
+ const incoming=patches.map(s=>active.reduce((n,l)=>n+directNormal({x:s.p[0],y:s.p[1],z:s.p[2]},s.n,l,boxes),0));
+ let exit=patches.map((s,i)=>incoming[i]*s.rho);
+ const total=exit.slice(),matrix=bounces>1?patches.map(s=>weights(s.p,s.n)):null;
+ for(let k=1;k<bounces;k++){exit=patches.map((s,i)=>s.rho*matrix[i].reduce((n,v,j)=>n+v*exit[j],0));for(let i=0;i<total.length;i++)total[i]+=exit[i];}
+ return {patches:patches.length,at(point,normal=[0,1,0]){const p=[point.x,point.y,point.z];return weights(p,normal).reduce((n,v,i)=>n+v*total[i],0);}};
+}
+export function evaluate(geo,lights,{body='nenhum',factor=.8,step=10,reflection=false}={}){
+ const boxes=geo.furniture.map(f=>f.b).concat(geo.people[body]||[]),active=lights.filter(l=>l.on),values={},bounce=reflection?reflectionModel(geo,active,{body,...(typeof reflection==='object'?reflection:{})}):null;
  for(const zone of geo.zones){
-  const cells=sampleZone(zone,step).map(p=>({...p,lux:active.reduce((n,l)=>n+direct(p,l,boxes),0)*factor}));
+  const cells=sampleZone(zone,step).map(p=>{const d=active.reduce((n,l)=>n+direct(p,l,boxes),0)*factor,r=bounce?bounce.at(p)*factor:0;return {...p,direct:d,reflected:r,lux:d+r};});
   const a=cells.reduce((n,c)=>n+c.area,0),mean=a?cells.reduce((n,c)=>n+c.lux*c.area,0)/a:0,min=cells.length?Math.min(...cells.map(c=>c.lux)):0,max=cells.length?Math.max(...cells.map(c=>c.lux)):0,coverage=a?100*cells.filter(c=>c.lux>=zone.target).reduce((n,c)=>n+c.area,0)/a:0;
-  values[zone.id]={...zone,cells,mean,min,max,coverage,uniformity:mean?min/mean:0};
+  values[zone.id]={...zone,cells,mean,min,max,coverage,uniformity:mean?min/mean:0,directMean:a?cells.reduce((n,c)=>n+c.direct*c.area,0)/a:0,reflectedMean:a?cells.reduce((n,c)=>n+c.reflected*c.area,0)/a:0};
  }return values;
 }
 
@@ -87,7 +148,7 @@ export function socialGeometry(casa,coz,jan,est){
  for(const [id,n] of [['P1','Entrada principal'],['P2','Acesso varanda'],['V4','Acesso corredor'],['P9','Acesso despensa']]){
  const a=casa.aberturas.find(a=>a.id===id),owner=casa.comodos.find(s=>s.id===a.comodo);if(!a||!owner)continue;const off=owner.z-k.z;
  let r;if(id==='P1')r=[a.daEsquerda,off+owner.profundidade-95,a.largura,90];else if(id==='P2')r=[k.largura-85,off+a.dosFundos,80,a.largura];else if(id==='V4')r=[5,off+a.dosFundos,80,a.largura];else r=[k.largura-80,off+a.dosFundos,75,a.largura];geo.zones.push(route(id,n,r));}
- geo.d=e.z+e.profundidade-k.z;geo.rooms=rooms.map(s=>({id:s.id,name:s.nome,z:s.z-k.z,d:s.profundidade}));return geo;
+ geo.d=e.z+e.profundidade-k.z;geo.rooms=rooms.map(s=>({id:s.id,name:s.nome,z:s.z-k.z,d:s.profundidade}));geo.openings=[];for(const a of casa.aberturas||[]){const s=rooms.find(q=>q.id===a.comodo);if(!s)continue;const axis=['esquerda','direita'].includes(a.parede)?0:2,along=axis===0?2:0,plane=a.parede==='esquerda'?0:a.parede==='direita'?geo.w:a.parede==='fundos'?s.z-k.z:s.z-k.z+s.profundidade;if(axis===2&&plane!==0&&plane!==geo.d)continue;const start=axis===0?s.z-k.z+(a.dosFundos??0):(a.daEsquerda??0);geo.openings.push({axis,along,plane,u0:start,u1:start+a.largura,y0:a.peitoril||0,y1:(a.peitoril||0)+a.altura});}return geo;
 }
 export function socialLights(kitchen,coz,social,geo){
  if(social.baselineV40)return social.baselineV40.map(l=>({...l}));
