@@ -1,5 +1,5 @@
 // V54: iluminação estática em cm, fora da thread de renderização.
-import {evaluate,segmentBox} from './decisao-luz.js?v=55';
+import {evaluate,segmentBox,sampleZone} from './decisao-luz.js?v=55';
 import {sampleDirect,VISUAL_LUX_SCALE} from './luz-nucleo.js?v=55';
 const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],delta=(a,b)=>a.map((x,i)=>x-b[i]),limit=(x,a,b)=>Math.min(b,Math.max(a,x));
 const basis=([x,y,z])=>[.282095,.488603*y,.488603*z,.488603*x,1.092548*x*y,1.092548*y*z,.315392*(3*z*z-1),1.092548*x*z,.546274*(x*x-y*y)];
@@ -23,4 +23,16 @@ let cache=null,transportBuilds=0;
 export function bake(w,lights,{full=false,reflected=true,spacing=55,bounces=3}={}){const start=Date.now(),key=JSON.stringify(w);if(!cache||cache.key!==key){cache={key,t:transport(w)};transportBuilds++;}const t=cache.t,total=reflected?solve(t,lights,bounces):new Float64Array(t.patches.length*3),b=w.bounds,nx=Math.ceil((b[3]-b[0])/spacing),ny=Math.ceil((b[4]-b[1])/spacing),nz=Math.ceil((b[5]-b[2])/spacing),pad=nz+2,depth=7*pad,data=new Uint16Array(nx*ny*depth*4),idx=(x,y,z,c)=>4*(x+nx*(y+ny*z))+c;
  let filled=0;for(let z=0;z<nz;z++)for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){const p=[b[0]+(x+.5)*(b[3]-b[0])/nx,b[1]+(y+.5)*(b[4]-b[1])/ny,b[2]+(z+.5)*(b[5]-b[2])/nz];if(!w.rooms.some(s=>p[0]>=s.x0&&p[0]<=s.x1&&p[2]>=s.z0&&p[2]<=s.z1&&p[1]<=s.h)||t.boxes.some(b=>inBox(p,b)))continue;const sh=probe(t,total,p,lights,full,reflected);filled++;for(let k=0;k<27;k++)data[idx(x,y,Math.floor(k/4)*pad+z+1,k%4)]=half(sh[k]/VISUAL_LUX_SCALE);}
  for(let k=0;k<7;k++)for(let y=0;y<ny;y++)for(let x=0;x<nx;x++)for(let c=0;c<4;c++){data[idx(x,y,k*pad,c)]=data[idx(x,y,k*pad+1,c)];data[idx(x,y,k*pad+nz+1,c)]=data[idx(x,y,k*pad+nz,c)];}return {data,nx,ny,nz,depth,bounds:b,filled,patches:t.patches.length,transportBuilds,ms:Date.now()-start};}
-if(typeof self!=='undefined'&&typeof self.postMessage==='function')self.onmessage=e=>{const {id,type}=e.data;try{if(type==='bake'){const r=bake(e.data.world,e.data.lights,e.data.options);self.postMessage({id,type,...r},[r.data.buffer]);}else if(type==='meter'){const {geo,ls,ref,options}=e.data,r=evaluate(geo,ls,options),b=ref?evaluate(geo,ref,options):null;for(const o of [r,b])if(o)for(const z of Object.values(o))delete z.cells;self.postMessage({id,type,r,b});}}catch(err){self.postMessage({id,type,error:err.message});}};
+// Medidor usa a mesma geometria, transmissão e reflexão do campo renderizado.
+export function measureWorld(world,lights,geo,offset,{body='nenhum',step=15,reflection=false,factor=.8}={}){
+ const [ox,oz]=offset,bodyBoxes=(geo.people[body]||[]).map(b=>[b[0]+ox,b[1]+ox,b[2],b[3],b[4]+oz,b[5]+oz]);
+ const w=bodyBoxes.length?{...world,furniture:[...world.furniture,...bodyBoxes]}:world;
+ const key=JSON.stringify(w);if(!cache||cache.key!==key){cache={key,t:transport(w)};transportBuilds++;}
+ const t=cache.t,ls=lights.filter(l=>l.on!==false).map(l=>({...l,rgb:[1,1,1]})),total=reflection?solve(t,ls,3):null,values={};
+ function reflected(p){let sum=0,weight=0;for(let i=0;i<t.patches.length;i++){const s=t.patches[i],d=delta(s.p,p),r=Math.hypot(...d);if(r<5)continue;const u=d[1]/r,v=-dot(s.n,d)/r;if(u<=0||v<=0)continue;const f=Math.min(.8,u*v*s.area/(Math.PI*(r/100)**2))*t.tr(p,d);weight+=f;sum+=f*total[i*3];}return sum/Math.max(1,weight);}
+ for(const z of geo.zones){let area=0,ds=0,rs=0,min=Infinity,max=0,covered=0;
+  for(const q of sampleZone(z,step)){const p=[q.x+ox,q.y,q.z+oz];let d=0;for(const l of ls){const a=directAt(p,l,t.tr);if(a)d+=Math.max(0,a.u[1])*a.e;}const r=total?reflected(p):0,v=(d+r)*factor;area+=q.area;ds+=d*factor*q.area;rs+=r*factor*q.area;min=Math.min(min,v);max=Math.max(max,v);if(v>=z.target)covered+=q.area;}
+  const mean=area?(ds+rs)/area:0;values[z.id]={...z,mean,min:area?min:0,max,coverage:area?100*covered/area:0,uniformity:mean?min/mean:0,directMean:area?ds/area:0,reflectedMean:area?rs/area:0};
+ }return values;
+}
+if(typeof self!=='undefined'&&typeof self.postMessage==='function')self.onmessage=e=>{const {id,type}=e.data;try{if(type==='bake'){const r=bake(e.data.world,e.data.lights,e.data.options);self.postMessage({id,type,...r},[r.data.buffer]);}else if(type==='meter'){const {geo,ls,ref,options,world,offset}=e.data,run=xs=>world?measureWorld(world,xs,geo,offset,options):evaluate(geo,xs,options),r=run(ls),b=ref?run(ref):null;for(const o of [r,b])if(o)for(const z of Object.values(o))delete z.cells;self.postMessage({id,type,r,b});}}catch(err){self.postMessage({id,type,error:err.message});}};
