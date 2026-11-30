@@ -1,5 +1,6 @@
 // V54: iluminação estática em cm, fora da thread de renderização.
-import {evaluate,segmentBox,VISUAL_LUX_SCALE} from './decisao-luz.js?v=referencia53';
+import {evaluate,segmentBox} from './decisao-luz.js?v=55';
+import {sampleDirect,VISUAL_LUX_SCALE} from './luz-nucleo.js?v=55';
 const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],delta=(a,b)=>a.map((x,i)=>x-b[i]),limit=(x,a,b)=>Math.min(b,Math.max(a,x));
 const basis=([x,y,z])=>[.282095,.488603*y,.488603*z,.488603*x,1.092548*x*y,1.092548*y*z,.315392*(3*z*z-1),1.092548*x*z,.546274*(x*x-y*y)];
 const inBox=(p,b)=>p.every((x,i)=>x>b[2*i]+.05&&x<b[2*i+1]-.05);
@@ -14,7 +15,7 @@ function transport(w){
  const links=patches.map((a,i)=>{const row=[];let sum=0;for(let j=0;j<patches.length;j++){if(i===j)continue;const b=patches[j],d=delta(b.p,a.p),r=Math.hypot(...d);if(r<5)continue;const u=dot(a.n,d)/r,v=-dot(b.n,d)/r;if(u<=0||v<=0)continue;const f=Math.min(.8,u*v*b.area/(Math.PI*(r/100)**2))*tr(a.p,d);if(f>.00001){row.push(j,f);sum+=f;}}if(sum>1)for(let k=1;k<row.length;k+=2)row[k]/=sum;return row;});
  return {boxes,patches,links,tr};
 }
-function directAt(p,l,tr){const d=delta(l.p,p),r=Math.hypot(...d);if(r<8)return null;const u=d.map(v=>v/r);let cd=l.cd;if(l.spot){const t=limit((-dot(u,l.dir)-l.outer)/Math.max(.00001,l.inner-l.outer),0,1);cd*=t*t*(3-2*t);}if(cd<.001)return null;const f=tr(p,d);return f?{u,e:cd*f/(r/100)**2}:null;}
+function directAt(p,l,tr){return sampleDirect(p,l,tr);}
 function solve(t,lights,bounces){const {patches,links,tr}=t,n=patches.length;let exit=new Float64Array(n*3),total=new Float64Array(n*3);for(let i=0;i<n;i++){const s=patches[i];for(const l of lights){const a=directAt(s.p,l,tr);if(!a)continue;const e=Math.max(0,dot(s.n,a.u))*a.e*s.rho;for(let c=0;c<3;c++)exit[i*3+c]+=e*l.rgb[c];}}total.set(exit);for(let k=1;k<bounces;k++){const next=new Float64Array(n*3);for(let i=0;i<n;i++){const row=links[i];for(let j=0;j<row.length;j+=2)for(let c=0;c<3;c++)next[3*i+c]+=exit[3*row[j]+c]*row[j+1]*patches[i].rho;}for(let i=0;i<next.length;i++)total[i]+=next[i];exit=next;}return total;}
 function probe(t,total,p,lights,full,reflected){const out=new Float64Array(27),{patches,tr}=t;let solid=0;if(reflected)for(let i=0;i<patches.length;i++){if(total[3*i]+total[3*i+1]+total[3*i+2]<=0)continue;const s=patches[i],d=delta(s.p,p),r=Math.hypot(...d);if(r<5)continue;const u=d.map(v=>v/r),cos=-dot(u,s.n);if(cos<=0)continue;const f=tr(p,d);if(!f)continue;const omega=Math.min(2*Math.PI,cos*s.area/(r/100)**2),b=basis(u);solid+=omega;for(let k=0;k<9;k++)for(let c=0;c<3;c++)out[k*3+c]+=total[i*3+c]*omega/Math.PI*b[k]*f;}if(solid>4*Math.PI)for(let k=0;k<27;k++)out[k]*=4*Math.PI/solid;if(full)for(const l of lights){const a=directAt(p,l,tr);if(!a)continue;const b=basis(a.u);for(let k=0;k<9;k++)for(let c=0;c<3;c++)out[k*3+c]+=a.e*l.rgb[c]*b[k];}return out;}
 function half(v){if(!Number.isFinite(v))return 0;const s=v<0?32768:0,x=Math.min(65504,Math.abs(v));if(x<2**-14)return s+Math.round(x/2**-24);let e=Math.floor(Math.log2(x)),m=Math.round((x/2**e-1)*1024);if(m===1024){m=0;e++;}return s+((e+15)<<10)+m;}
