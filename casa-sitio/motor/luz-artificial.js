@@ -1,6 +1,7 @@
 // Fotometria simplificada, em centímetros e lúmens. Facho cosseno-potência, não IES.
 import * as THREE from 'three';
-function intensidade(l,cos){if(cos<=0&&l.tipo!=="omni")return 0;if(l.tipo==="omni")return l.lm/(4*Math.PI);const half=Math.max(2.5,Math.min(85,l.ang/2))*Math.PI/180,n=Math.log(.5)/Math.log(Math.cos(half));return l.lm*(n+1)/(2*Math.PI)*Math.pow(Math.max(0,cos),n);}
+import { beamCd,spotProfile,VISUAL_LUX_SCALE } from './decisao-luz.js?v=auditoria52';
+function intensidade(l,cos){return l.tipo==='omni'?l.lm/(4*Math.PI):beamCd(l.lm,l.ang,cos);}
 function segmentBox(p,d,b){let lo=.0001,hi=.9999;for(let i=0;i<3;i++){let k=i*2;if(Math.abs(d[i])<1e-10){if(p[i]<=b[k]||p[i]>=b[k+1])return false;continue;}let a=(b[k]-p[i])/d[i],z=(b[k+1]-p[i])/d[i];lo=Math.max(lo,Math.min(a,z));hi=Math.min(hi,Math.max(a,z));if(hi<=lo)return false;}return true;}
 function portalTransmission(a,u,y,open,glass){
   if(a.type==='porta'){
@@ -67,7 +68,7 @@ export function criarArtificial({P,scene,pedir,onChange,ligada,comandar}){
     for(const l of all){const col=new THREE.Color();const k=l.kelvin/100;const red=k<=66?255:329.698727446*(k-60)**-.1332047592,green=k<=66?99.4708025861*Math.log(k)-161.1195681661:288.1221695283*(k-60)**-.0755148492,blue=k>=66?255:k<=19?0:138.5177312231*Math.log(k-10)-305.0447927307;col.setRGB(clamp(red,0,255)/255,clamp(green,0,255)/255,clamp(blue,0,255)/255,THREE.SRGBColorSpace);
       const marker=new THREE.Mesh(new THREE.SphereGeometry(.055,10,8),new THREE.MeshBasicMaterial({color:col}));marker.position.set(...l.pos.map(x=>x/100));group.add(marker);
       if(group.children.filter(o=>o.isLight).length>=24)continue;
-      const light=l.tipo==='omni'?new THREE.PointLight(col,intensidade(l,1),0,2):new THREE.SpotLight(col,intensidade(l,1),0,l.ang*Math.PI/360,.45,2);
+      const light=l.tipo==='omni'?new THREE.PointLight(col,intensidade(l,1)/VISUAL_LUX_SCALE,0,2):new THREE.SpotLight(col,intensidade(l,1)/VISUAL_LUX_SCALE,0,spotProfile(l.ang).cutoff,spotProfile(l.ang).penumbra,2);
       light.position.copy(marker.position);if(light.isSpotLight){light.target.position.copy(light.position);light.target.position.y-=1;group.add(light.target);}if(['DES-L1','LAV-ILUM-TETO'].includes(l.id)&&light.isSpotLight){light.castShadow=true;light.shadow.mapSize.set(512,512);light.shadow.camera.near=.04;light.shadow.camera.far=7;light.shadow.bias=-.0005;light.shadow.normalBias=.025;light.shadow.needsUpdate=true;}group.add(light);
     }
   }
