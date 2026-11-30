@@ -42,7 +42,7 @@ export function criarCaminhada({THREE,P,camera,tela,U,pedir,acionar,onLocal,onAv
  const campo=e=>/INPUT|TEXTAREA|SELECT/.test(e.target?.tagName)||e.target?.isContentEditable;
  function zerar(){keys.clear();drag=null;jid=null;jx=jy=0;knob.style.transform='translate(-50%,-50%)';ultimo=0;}
  window.addEventListener('keydown',e=>{if(!ativo||campo(e)||e.ctrlKey||e.metaKey||e.altKey)return;const k=map[e.key.toLowerCase()];if(!k)return;e.preventDefault();if(k==='porta'||k==='interagir'){if(!e.repeat)(k==='porta'?porta():onInteragir());return;}keys.add(k);pedir();});
- window.addEventListener('keyup',e=>{keys.delete(map[e.key.toLowerCase()]);});
+ window.addEventListener('keyup',e=>{if(keys.delete(map[e.key.toLowerCase()])&&ativo)pedir();});
  window.addEventListener('blur',zerar);document.addEventListener('visibilitychange',()=>{if(document.hidden)zerar();});
  function joyMove(e){const r=joy.getBoundingClientRect(),j=eixoJoystick(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2,r.width*.33);jx=j.x;jy=j.y;knob.style.transform='translate(calc(-50% + '+j.px+'px),calc(-50% + '+j.py+'px))';pedir();}
  joy.addEventListener('pointerdown',e=>{if(!ativo||jid!==null)return;e.preventDefault();jid=e.pointerId;joy.setPointerCapture(jid);joyMove(e);});
@@ -69,7 +69,7 @@ export function criarCaminhada({THREE,P,camera,tela,U,pedir,acionar,onLocal,onAv
  }
  function ir(id){const p=nascimento(P,id,altura);if(!p){onAviso('Sem espaço livre para iniciar neste cômodo.');return false;}zerar();x=p.x;z=p.z;pitch=0;yaw=0;salaAtual=null;cam();pedir();return true;}
  locSel.addEventListener('change',()=>{if(ativo&&!ir(locSel.value)&&salaAtual)locSel.value=salaAtual;});
- return {get ativo(){return ativo;},get pos(){return {x,z,altura};},
+ return {get ativo(){return ativo;},get emMovimento(){return ativo&&(keys.size>0||Math.abs(jx)+Math.abs(jy)>.001);},get pos(){return {x,z,altura};},
   start(id){locSel.replaceChildren(...P.malha.salas.map(s=>{const o=document.createElement('option');o.value=s.id;o.textContent=s.nome;return o;}));
    if(!ir(id))return false;ativo=true;hud.hidden=false;document.body.classList.add('primeira-pessoa');atualizaAltura();pedir();return true;},
   stop(){ativo=false;zerar();hud.hidden=true;document.body.classList.remove('primeira-pessoa');},
