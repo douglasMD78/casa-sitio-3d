@@ -98,7 +98,10 @@ export class Montagem {
     let l, base;
     if (o.tipo === 'foco') {
       base = lm / 55;
-      l = new THREE.SpotLight(cor, 0, 0, (num(o.abertura, 80) * Math.PI) / 360, 0.7, 2);
+      // SpotLight usa o ângulo de corte, não o ângulo fotométrico de meia intensidade.
+      const meia=num(o.abertura,80)*Math.PI/360;
+      const corte=o.difusa?Math.min(Math.PI*.49,meia*1.37):meia;
+      l = new THREE.SpotLight(cor, 0, 0, corte, o.difusa?.8:.7, 2);
       l.position.set(o.x, o.y, o.z); l.target.position.set(o.x, o.y - 100, o.z);
       this.g.add(l.target);
     } else {
@@ -108,7 +111,7 @@ export class Montagem {
     }
     if(o.sombra&&l.isSpotLight){l.castShadow=true;l.shadow.mapSize.set(512,512);l.shadow.camera.near=.04;l.shadow.camera.far=7;l.shadow.bias=-.0005;l.shadow.normalBias=.025;l.shadow.radius=2;}
     this.g.add(l);
-    this.raiz.luzes.push({ luz: l, base, emissivos: o.emissivos || [] });
+    this.raiz.luzes.push({ luz: l, base, lumens:lm, emissivos: o.emissivos || [] });
     return l;
   }
 }
