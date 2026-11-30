@@ -13,16 +13,41 @@ function transport(w){
  for(const s of w.rooms){const {x0,x1,z0,z1,h}=s;add(0,2,x0,x1,z0,z1,1,.4,[0,1,0],.45);add(0,2,x0,x1,z0,z1,1,h-.4,[0,-1,0],.82);add(2,1,z0,z1,0,h,0,x0+.4,[1,0,0],.72,true);add(2,1,z0,z1,0,h,0,x1-.4,[-1,0,0],.72,true);add(0,1,x0,x1,0,h,2,z0+.4,[0,0,1],.72,true);add(0,1,x0,x1,0,h,2,z1-.4,[0,0,-1],.72,true);}
  for(const b of w.furniture){add(0,2,b[0],b[1],b[4],b[5],1,b[3]+.4,[0,1,0],.55);if(b[2]>2)add(0,2,b[0],b[1],b[4],b[5],1,b[2]-.4,[0,-1,0],.55);add(2,1,b[4],b[5],b[2],b[3],0,b[0]-.4,[-1,0,0],.55);add(2,1,b[4],b[5],b[2],b[3],0,b[1]+.4,[1,0,0],.55);add(0,1,b[0],b[1],b[2],b[3],2,b[4]-.4,[0,0,-1],.55);add(0,1,b[0],b[1],b[2],b[3],2,b[5]+.4,[0,0,1],.55);}
  const links=patches.map((a,i)=>{const row=[];let sum=0;for(let j=0;j<patches.length;j++){if(i===j)continue;const b=patches[j],d=delta(b.p,a.p),r=Math.hypot(...d);if(r<5)continue;const u=dot(a.n,d)/r,v=-dot(b.n,d)/r;if(u<=0||v<=0)continue;const f=Math.min(.8,u*v*b.area/(Math.PI*(r/100)**2))*tr(a.p,d);if(f>.00001){row.push(j,f);sum+=f;}}if(sum>1)for(let k=1;k<row.length;k+=2)row[k]/=sum;return row;});
- return {boxes,patches,links,tr};
+ return {boxes,patches,links,tr,probeRows:new Map(),probeBytes:0,probeHits:0,probeMisses:0,initialLight:new Map()};
 }
 function directAt(p,l,tr){return sampleDirect(p,l,tr);}
-function solve(t,lights,bounces){const {patches,links,tr}=t,n=patches.length;let exit=new Float64Array(n*3),total=new Float64Array(n*3);for(let i=0;i<n;i++){const s=patches[i];for(const l of lights){const a=directAt(s.p,l,tr);if(!a)continue;const e=Math.max(0,dot(s.n,a.u))*a.e*s.rho;for(let c=0;c<3;c++)exit[i*3+c]+=e*l.rgb[c];}}total.set(exit);for(let k=1;k<bounces;k++){const next=new Float64Array(n*3);for(let i=0;i<n;i++){const row=links[i];for(let j=0;j<row.length;j+=2)for(let c=0;c<3;c++)next[3*i+c]+=exit[3*row[j]+c]*row[j+1]*patches[i].rho;}for(let i=0;i<next.length;i++)total[i]+=next[i];exit=next;}return total;}
-function probe(t,total,p,lights,full,reflected){const out=new Float64Array(27),{patches,tr}=t;let solid=0;if(reflected)for(let i=0;i<patches.length;i++){if(total[3*i]+total[3*i+1]+total[3*i+2]<=0)continue;const s=patches[i],d=delta(s.p,p),r=Math.hypot(...d);if(r<5)continue;const u=d.map(v=>v/r),cos=-dot(u,s.n);if(cos<=0)continue;const f=tr(p,d);if(!f)continue;const omega=Math.min(2*Math.PI,cos*s.area/(r/100)**2),b=basis(u);solid+=omega;for(let k=0;k<9;k++)for(let c=0;c<3;c++)out[k*3+c]+=total[i*3+c]*omega/Math.PI*b[k]*f;}if(solid>4*Math.PI)for(let k=0;k<27;k++)out[k]*=4*Math.PI/solid;if(full)for(const l of lights){const a=directAt(p,l,tr);if(!a)continue;const b=basis(a.u);for(let k=0;k<9;k++)for(let c=0;c<3;c++)out[k*3+c]+=a.e*l.rgb[c]*b[k];}return out;}
+// O primeiro rebatimento é linear por emissor. Cache em precisão dupla.
+function initial(t,l){
+ const key=JSON.stringify([l.pos||l.p,l.spot,l.dir,l.cd,l.outer,l.inner,l.lm,l.angle,l.rgb]);
+ if(t.initialLight.has(key))return t.initialLight.get(key);
+ const v=new Float64Array(t.patches.length*3);
+ for(let i=0;i<t.patches.length;i++){const s=t.patches[i],a=directAt(s.p,l,t.tr);if(!a)continue;const e=Math.max(0,dot(s.n,a.u))*a.e*s.rho;for(let c=0;c<3;c++)v[i*3+c]=e*l.rgb[c];}
+ t.initialLight.set(key,v);while(t.initialLight.size>80)t.initialLight.delete(t.initialLight.keys().next().value);
+ return v;
+}
+function solve(t,lights,bounces){
+ const {patches,links}=t,n=patches.length;let exit=new Float64Array(n*3),total=new Float64Array(n*3);
+ for(const l of lights){const v=initial(t,l);for(let i=0;i<v.length;i++)exit[i]+=v[i];}total.set(exit);
+ for(let k=1;k<bounces;k++){const next=new Float64Array(n*3);for(let i=0;i<n;i++){const row=links[i];for(let j=0;j<row.length;j+=2)for(let c=0;c<3;c++)next[3*i+c]+=exit[3*row[j]+c]*row[j+1]*patches[i].rho;}for(let i=0;i<next.length;i++)total[i]+=next[i];exit=next;}return total;
+}
+// Visibilidade e coeficientes SH dependem da geometria, não dos interruptores.
+// Limite de 24 MiB; linhas excedentes são calculadas normalmente (mesma resolução).
+function probeRow(t,p){
+ const key=p.join(',');if(t.probeRows.has(key)){t.probeHits++;return t.probeRows.get(key);}t.probeMisses++;
+ const row=[];let solid=0;for(let i=0;i<t.patches.length;i++){const s=t.patches[i],d=delta(s.p,p),r=Math.hypot(...d);if(r<5)continue;const u=d.map(v=>v/r),cos=-dot(u,s.n);if(cos<=0)continue;const f=t.tr(p,d);if(!f)continue;const omega=Math.min(2*Math.PI,cos*s.area/(r/100)**2),b=basis(u);solid+=omega;row.push(i,...b.map(x=>x*omega*f/Math.PI));}
+ const scale=Math.min(1,4*Math.PI/Math.max(solid,1e-12));for(let i=0;i<row.length;i+=10)for(let k=1;k<10;k++)row[i+k]*=scale;
+ const packed=new Float32Array(row);if(t.probeBytes+packed.byteLength<=24*1024*1024){t.probeRows.set(key,packed);t.probeBytes+=packed.byteLength;}return packed;
+}
+function probe(t,total,p,lights,full,reflected){
+ const out=new Float64Array(27);
+ if(reflected){const row=probeRow(t,p);for(let i=0;i<row.length;i+=10){const j=row[i]*3;for(let k=0;k<9;k++){const weight=row[i+1+k];for(let c=0;c<3;c++)out[k*3+c]+=total[j+c]*weight;}}}
+ if(full)for(const l of lights){const a=directAt(p,l,t.tr);if(!a)continue;const b=basis(a.u);for(let k=0;k<9;k++)for(let c=0;c<3;c++)out[k*3+c]+=a.e*l.rgb[c]*b[k];}return out;
+}
 function half(v){if(!Number.isFinite(v))return 0;const s=v<0?32768:0,x=Math.min(65504,Math.abs(v));if(x<2**-14)return s+Math.round(x/2**-24);let e=Math.floor(Math.log2(x)),m=Math.round((x/2**e-1)*1024);if(m===1024){m=0;e++;}return s+((e+15)<<10)+m;}
 let cache=null,transportBuilds=0;
-export function bake(w,lights,{full=false,reflected=true,spacing=55,bounces=3}={}){const start=Date.now(),key=JSON.stringify(w);if(!cache||cache.key!==key){cache={key,t:transport(w)};transportBuilds++;}const t=cache.t,total=reflected?solve(t,lights,bounces):new Float64Array(t.patches.length*3),b=w.bounds,nx=Math.ceil((b[3]-b[0])/spacing),ny=Math.ceil((b[4]-b[1])/spacing),nz=Math.ceil((b[5]-b[2])/spacing),pad=nz+2,depth=7*pad,data=new Uint16Array(nx*ny*depth*4),idx=(x,y,z,c)=>4*(x+nx*(y+ny*z))+c;
+export function bake(w,lights,{full=false,reflected=true,spacing=55,bounces=3}={}){const start=Date.now(),key=JSON.stringify(w);if(!cache||cache.key!==key){cache={key,t:transport(w)};transportBuilds++;}const t=cache.t,hitsAntes=t.probeHits,missAntes=t.probeMisses,total=reflected?solve(t,lights,bounces):new Float64Array(t.patches.length*3),b=w.bounds,nx=Math.ceil((b[3]-b[0])/spacing),ny=Math.ceil((b[4]-b[1])/spacing),nz=Math.ceil((b[5]-b[2])/spacing),pad=nz+2,depth=7*pad,data=new Uint16Array(nx*ny*depth*4),idx=(x,y,z,c)=>4*(x+nx*(y+ny*z))+c;
  let filled=0;for(let z=0;z<nz;z++)for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){const p=[b[0]+(x+.5)*(b[3]-b[0])/nx,b[1]+(y+.5)*(b[4]-b[1])/ny,b[2]+(z+.5)*(b[5]-b[2])/nz];if(!w.rooms.some(s=>p[0]>=s.x0&&p[0]<=s.x1&&p[2]>=s.z0&&p[2]<=s.z1&&p[1]<=s.h)||t.boxes.some(b=>inBox(p,b)))continue;const sh=probe(t,total,p,lights,full,reflected);filled++;for(let k=0;k<27;k++)data[idx(x,y,Math.floor(k/4)*pad+z+1,k%4)]=half(sh[k]/VISUAL_LUX_SCALE);}
- for(let k=0;k<7;k++)for(let y=0;y<ny;y++)for(let x=0;x<nx;x++)for(let c=0;c<4;c++){data[idx(x,y,k*pad,c)]=data[idx(x,y,k*pad+1,c)];data[idx(x,y,k*pad+nz+1,c)]=data[idx(x,y,k*pad+nz,c)];}return {data,nx,ny,nz,depth,bounds:b,filled,patches:t.patches.length,transportBuilds,ms:Date.now()-start};}
+ for(let k=0;k<7;k++)for(let y=0;y<ny;y++)for(let x=0;x<nx;x++)for(let c=0;c<4;c++){data[idx(x,y,k*pad,c)]=data[idx(x,y,k*pad+1,c)];data[idx(x,y,k*pad+nz+1,c)]=data[idx(x,y,k*pad+nz,c)];}return {data,nx,ny,nz,depth,bounds:b,filled,patches:t.patches.length,transportBuilds,probeHits:t.probeHits-hitsAntes,probeMisses:t.probeMisses-missAntes,probeBytes:t.probeBytes,ms:Date.now()-start};}
 // Medidor usa a mesma geometria, transmissão e reflexão do campo renderizado.
 export function measureWorld(world,lights,geo,offset,{body='nenhum',step=15,reflection=false,factor=.8}={}){
  const [ox,oz]=offset,bodyBoxes=(geo.people[body]||[]).map(b=>[b[0]+ox,b[1]+ox,b[2],b[3],b[4]+oz,b[5]+oz]);
