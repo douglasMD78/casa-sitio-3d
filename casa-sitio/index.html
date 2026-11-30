@@ -20,6 +20,44 @@
 @media(max-height:480px){#painelLuz .walk-sol{top:calc(57px + env(safe-area-inset-top));max-height:38dvh;width:min(300px,48vw)}}
 #painelLuz[hidden]{display:none!important}#painelLuz{position:fixed;inset:0;pointer-events:none;z-index:45}#painelLuz .walk-sol,#painelLuz .walk-medidor{box-sizing:border-box;overflow-x:hidden;overflow-wrap:anywhere}#painelLuz .walk-sol-body label{flex-wrap:wrap;min-width:0}#painelLuz .walk-sol-body select{max-width:100%;min-width:0;flex:1 1 150px}#painelLuz .walk-sol-body{min-width:0}body:not(.primeira-pessoa) #painelLuz{z-index:5}body:not(.primeira-pessoa) #painelLuz .walk-medidor{top:calc(84px + env(safe-area-inset-top));max-height:40dvh}#painelLuz .walk-sol{max-height:65dvh}#painelLuz .walk-medidor{max-height:55dvh}@media(max-width:750px){#painelLuz .walk-sol{width:min(320px,calc(100vw - 24px));max-height:44dvh}#painelLuz .walk-medidor[open]{top:auto;bottom:80px;max-height:36dvh}}
 #painelLuz .walk-sol{width:min(310px,calc(100vw - 24px));max-height:70dvh;overflow-x:hidden}#painelLuz .walk-sol-body{gap:8px}#painelLuz .walk-sol-body label{display:grid;grid-template-columns:minmax(0,1fr);gap:3px}#painelLuz .walk-sol-body label:has(input[type=checkbox]){display:flex}#painelLuz .walk-sol-body select{width:100%;max-width:100%;min-width:0}#painelLuz .walk-sol-body select,#painelLuz .walk-sol button{min-height:38px}#painelLuz .walk-sol-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.obra-luz-acoes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.obra-luz-acoes button{white-space:normal}#pPontosObra{width:min(330px,calc(100vw - 20px));left:10px;right:auto;z-index:6;background:#f9fbf8}.obra-label{display:grid;gap:5px;font-size:12px;margin:8px 0}.obra-label select{width:100%;min-height:40px}.obra-resumo{font-size:12px;color:#5d6a63;margin:8px 0}.obra-lista{display:grid;gap:6px;margin:8px 0}.obra-ponto{display:grid;gap:4px;width:100%;text-align:left;border:1px solid #d5ddd5;background:white;border-radius:9px;padding:9px;font-size:12px;overflow-wrap:anywhere}.obra-ponto.ativo{border:2px solid #2f6f5e;background:#e3efe8}.obra-ponto small{color:#5d6a63}.obra-ponto span{font-size:11px}body:not(.primeira-pessoa) #painelLuz .walk-sol{top:calc(78px + env(safe-area-inset-top))}#topo .barra-menu{display:flex;flex-wrap:wrap;gap:4px}#topo .barra-menu button{min-height:40px;white-space:nowrap}@media(max-width:900px){#pPontosObra{left:8px;right:8px;bottom:8px;width:auto;max-height:37dvh;top:auto}body:not(.primeira-pessoa) #painelLuz .walk-sol{top:calc(114px + env(safe-area-inset-top));max-height:47dvh}#painelLuz .walk-sol-body{gap:6px}#topo .barra-menu{width:100%;justify-content:space-between}#topo .barra-menu button{flex:1 1 auto;font-size:11px;padding:5px 7px}#pPontosObra:has(.obra-ponto.ativo){bottom:43dvh;max-height:29dvh}}
+/* V57e — contraste explícito por superfície; independente do modo visita. */
+#painelLuz {
+  --luz-fundo:#20342d; --luz-texto:#f5f7f4; --luz-sec:#d1ddd5;
+  --luz-controle:#314a40; --luz-borda:#779184;
+  --luz-hover:#3c5b4d; --luz-ativo:#cce5d5; --luz-texto-ativo:#203a2c;
+}
+#painelLuz :is(.walk-sol,.walk-medidor) {
+  color-scheme:dark; background:var(--luz-fundo); color:var(--luz-texto);
+  scrollbar-color:#779184 #20342d;
+}
+#painelLuz :is(.walk-sol,.walk-medidor) :is(button,select,input[type=date],input[type=number],input[type=text]) {
+  box-sizing:border-box; min-width:0; max-width:100%;
+  background:var(--luz-controle); color:var(--luz-texto);
+  border:1px solid var(--luz-borda); border-radius:7px;
+  padding:6px 8px; min-height:38px; font-weight:600;
+}
+#painelLuz :is(.walk-sol,.walk-medidor) button {white-space:normal; overflow-wrap:anywhere; line-height:1.25;}
+#painelLuz :is(.walk-sol,.walk-medidor) select {font-weight:500;}
+#painelLuz :is(.walk-sol,.walk-medidor) select :is(option,optgroup) {background:#20342d;color:#f5f7f4;}
+#painelLuz :is(.walk-sol,.walk-medidor) button:not(:disabled):hover {background:var(--luz-hover);color:var(--luz-texto);}
+#painelLuz :is(.walk-sol,.walk-medidor) button:is(.ativo,[aria-pressed=true]):not(:disabled) {background:var(--luz-ativo);color:var(--luz-texto-ativo);border-color:var(--luz-ativo);}
+#painelLuz :is(.walk-sol,.walk-medidor) :is(button,select,input):disabled {background:#44534b;color:#d1ddd5;border-color:#779184;opacity:1;cursor:not-allowed;}
+#painelLuz :is(.walk-sol,.walk-medidor) :is(button,select,input,summary):focus-visible {outline:2px solid #e7d09e;outline-offset:2px;}
+#painelLuz :is(.walk-sol,.walk-medidor) small {color:var(--luz-sec);opacity:1;}
+#painelLuz :is(input[type=range],input[type=checkbox]) {accent-color:#e7d09e;}
+#painelLuz .walk-sol-body > *,#painelLuz .walk-sol-body details > * {min-width:0;}
+#painelLuz .walk-sol-body details label {margin-top:7px;}
+#painelLuz .walk-medidor select {min-width:0;}
+/* Superfícies claras: texto escuro, salvo estado selecionado. */
+#topo .barra-menu button:not(.ativo):not([aria-pressed=true]):not([aria-expanded=true]), 
+#menuFerramentas .menu-grade button:not(.ativo), 
+#pPontosObra .obra-ponto:not(.ativo) {color:#243a33;background:#edf1ed;}
+#topo .barra-menu button:is(.ativo,[aria-pressed=true],[aria-expanded=true]),
+#menuFerramentas .menu-grade button.ativo {color:#fff;background:#285f50;border-color:#285f50;}
+#pPontosObra .obra-ponto.ativo {color:#203a2c;background:#e3efe8;}
+#pPontosObra select {color:#243a33;background:#fff;}
+#pPontosObra select option {color:#243a33;background:#fff;}
+
 </style>
 <script type="importmap">{ "imports": { "three": "./vendor/three/three.min.js", "three/addons/": "./vendor/three/addons/" } }</script>
 </head>
@@ -172,6 +210,6 @@
   <datalist id="lista-campos"><option value="daEsquerda"><option value="daDireita"><option value="dosFundos"><option value="daFrente"><option value="doPiso"><option value="afastamento"><option value="largura"><option value="profundidade"><option value="altura"><option value="material"><option value="status"><option value="obs"><option value="nome"></datalist>
 </div>
 <noscript>Esta maquete precisa de JavaScript.</noscript>
-<script type="module" src="motor/app.js?v=revisao57d"></script>
+<script type="module" src="motor/app.js?v=revisao57e"></script>
 </body>
 </html>
