@@ -32,7 +32,7 @@ export function deslocamento(yaw,f,l,speed,dt){
 }
 export function criarCaminhada({THREE,P,camera,tela,U,pedir,acionar,onLocal,onAviso,onInteragir}){
  const keys=new Set(),hud=document.querySelector('#hudWalk'),local=document.querySelector('#walkLocal'),joy=document.querySelector('#walkJoy'),knob=document.querySelector('#walkKnob'),altBtn=hud.querySelector('[data-walk=altura]'),locSel=document.querySelector('#walkDestino');
- let ativo=false,x=0,z=0,yaw=0,pitch=0,ultimo=0,drag=null,jid=null,jx=0,jy=0,altura=157,salaAtual=null;
+ let ativo=false,x=0,z=0,yaw=0,pitch=0,ultimo=0,drag=null,jid=null,jx=0,jy=0,altura=157,salaAtual=null,olharMudou=false;
  const map={w:'frente',arrowup:'frente',s:'tras',arrowdown:'tras',a:'esquerda',arrowleft:'esquerda',d:'direita',arrowright:'direita',q:'giraE',r:'giraD',e:'interagir',f:'porta',pageup:'cima',pagedown:'baixo',shift:'rapido'};
  function porta(){
   let melhor=null,dist=135;for(const ab of P.aberturas||[]){if(ab.a.tipo!=='porta'||!ab.g.userData.acoes?.length)continue;
@@ -51,7 +51,7 @@ export function criarCaminhada({THREE,P,camera,tela,U,pedir,acionar,onLocal,onAv
  // Um dedo no joystick e outro na cena: controles independentes.
  tela.addEventListener('pointerdown',e=>{if(!ativo||drag||e.button!==0)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY};try{tela.setPointerCapture(e.pointerId);}catch{}});
  tela.addEventListener('pointermove',e=>{if(!ativo||drag?.id!==e.pointerId)return;
-  const sens=e.pointerType==='touch'?.006:.0045;yaw-=(e.clientX-drag.x)*sens;pitch=clamp(pitch-(e.clientY-drag.y)*sens,-1.50,1.50);drag.x=e.clientX;drag.y=e.clientY;pedir();});
+  const sens=e.pointerType==='touch'?.006:.0045;yaw-=(e.clientX-drag.x)*sens;pitch=clamp(pitch-(e.clientY-drag.y)*sens,-1.50,1.50);drag.x=e.clientX;drag.y=e.clientY;olharMudou=true;pedir();});
  for(const n of ['pointerup','pointercancel','lostpointercapture'])tela.addEventListener(n,e=>{if(drag?.id===e.pointerId)drag=null;});
  for(const b of hud.querySelectorAll('[data-walk]')){
   b.addEventListener('click',()=>{if(!ativo)return;const k=b.dataset.walk;
@@ -73,11 +73,11 @@ export function criarCaminhada({THREE,P,camera,tela,U,pedir,acionar,onLocal,onAv
   start(id){locSel.replaceChildren(...P.malha.salas.map(s=>{const o=document.createElement('option');o.value=s.id;o.textContent=s.nome;return o;}));
    if(!ir(id))return false;ativo=true;hud.hidden=false;document.body.classList.add('primeira-pessoa');atualizaAltura();pedir();return true;},
   stop(){ativo=false;zerar();hud.hidden=true;document.body.classList.remove('primeira-pessoa');},
-  tick(t){if(!ativo)return;const dt=ultimo?Math.min(.05,(t-ultimo)/1000):.016;ultimo=t;
+  tick(t){if(!ativo)return false;const moving=keys.size>0||Math.abs(jx)+Math.abs(jy)>.001||olharMudou;olharMudou=false;const dt=ultimo?Math.min(.1,(t-ultimo)/1000):.016;ultimo=t;
    const f=clamp(+keys.has('frente')-+keys.has('tras')-jy,-1,1),l=clamp(+keys.has('direita')-+keys.has('esquerda')+jx,-1,1);
    yaw+=(+keys.has('giraE')-+keys.has('giraD'))*1.65*dt;pitch=clamp(pitch+(+keys.has('cima')-+keys.has('baixo'))*dt,-1.50,1.50);
    const {dx,dz}=deslocamento(yaw,f,l,keys.has('rapido')?205:120,dt),steps=Math.max(1,Math.ceil(Math.hypot(dx,dz)/3));
    if(Math.abs(dx)+Math.abs(dz)>.00001)for(let i=0;i<steps;i++){if(livre(P,x+dx/steps,z,RAIO,0,altura))x+=dx/steps;if(livre(P,x,z+dz/steps,RAIO,0,altura))z+=dz/steps;}
-   cam();if(keys.size||Math.abs(jx)+Math.abs(jy)>.001)pedir();else ultimo=0;
+   cam();if(keys.size||Math.abs(jx)+Math.abs(jy)>.001)pedir();else ultimo=0;return moving;
   }};
 }
