@@ -4,7 +4,7 @@
 //   y: 0..A  do pé da peça para cima
 //   z: 0..P  das costas (parede) para a frente
 import * as THREE from 'three';
-import { spotProfile,VISUAL_LUX_SCALE } from './decisao-luz.js?v=referencia53';
+import { normalizeEmitter,spotProfile,VISUAL_LUX_SCALE } from './luz-nucleo.js?v=55';
 import { corTemperatura, num } from './base.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -95,22 +95,22 @@ export class Montagem {
   // Fonte de luz. tipo: 'ponto' (para todos os lados) ou 'foco' (cone para baixo).
   luz(o) {
     const cor = corTemperatura(o.temperatura);const Y=.2126*cor.r+.7152*cor.g+.0722*cor.b;if(Y>0)cor.multiplyScalar(1/Y);
-    const lm = num(o.lumens,num(o.potencia, 10) * 90);
+    const source=normalizeEmitter(o),lm=source.lm;
     let l, base;
     if (o.tipo === 'foco') {
-      const profile=spotProfile(num(o.abertura,80));
-      base=lm/profile.solid/VISUAL_LUX_SCALE;
+      const profile=spotProfile(source.angle);
+      base=source.cd/VISUAL_LUX_SCALE;
       l=new THREE.SpotLight(cor,0,0,profile.cutoff,profile.penumbra,2);
       l.position.set(o.x, o.y, o.z); l.target.position.set(o.x, o.y - 100, o.z);
       this.g.add(l.target);
     } else {
-      base = lm / (4*Math.PI) / VISUAL_LUX_SCALE;
+      base = source.cd / VISUAL_LUX_SCALE;
       l = new THREE.PointLight(cor, 0, 0, 2);
       l.position.set(o.x, o.y, o.z);
     }
     if(o.sombra&&l.isSpotLight){l.castShadow=true;l.shadow.mapSize.set(512,512);l.shadow.camera.near=.04;l.shadow.camera.far=7;l.shadow.bias=-.0005;l.shadow.normalBias=.025;l.shadow.radius=2;}
     this.g.add(l);
-    this.raiz.luzes.push({ luz: l, base, lumens:lm, emissivos: o.emissivos || [] });
+    this.raiz.luzes.push({ luz: l, base, source, lumens:lm, emissivos: o.emissivos || [] });
     return l;
   }
 }
