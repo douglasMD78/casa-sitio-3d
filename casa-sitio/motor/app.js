@@ -18,6 +18,7 @@ import { criarDesempenho } from './desempenho.js?v=47';
 import { idsComando, estadoLuz, zonasAbertas, gruposLuz } from './luzes.js?v=42';
 import { criarEstudoSolar } from './estudo-solar.js?v=46';
 import { criarLuzNatural } from './luz-natural.js?v=44';
+import { socialGeometry, evaluate } from './decisao-luz.js?v=42';
 import { lerJSONTolerante, higienizar, combinar, pareceArquivoInteiro, vocabularioDe } from './protecao.js';
 
 import { conjunto, chaveDivisoria, ocultarDivisoria, limitesProximos } from './vistas.js?v=27';
@@ -440,8 +441,8 @@ const TETOS={
  h10:{nome:'Híbrida bilateral · 12 pontos',cozinha:[['COZ-L05',225,45,3200],['COZ-L01',110,120,3100],['COZ-L02',340,120,3100],['COZ-L03',110,275,3100],['COZ-L04',340,275,3100]],jantar:[['JAN-EST-L01',110,140,2400],['JAN-EST-L02',340,140,2400]],estar:[['EST-EST-L01',110,180,3600],['EST-EST-L02',340,180,3600],['EST-EST-L03',225,350,3300]],metas:[493,469,505,145,139]}
 };
 let tetoEstudo='h9',acabamentoTeto='sobrepor';
-function registrosTeto(id){
- const rs=P.res[id]||[],layout=TETOS[tetoEstudo]?.[id];
+function registrosTeto(id,layoutId=tetoEstudo){
+ const rs=P.res[id]||[],layout=TETOS[layoutId]?.[id];
  if(!layout)return rs;
  const ids=new Map(layout.map(q=>[q[0],q]));
  return rs.flatMap(r=>{
@@ -624,6 +625,43 @@ function estimarRebote(fontes,salas,origem,zonas){
  if(area<=0||fluxo<=0)return {intensidade:0,temperatura:3500};
  return {intensidade:Math.min(.68,fluxo/area/1150),temperatura:kelvin/fluxo};
 }
+// Medidor de projeto: independente da exposição, fontes omitidas por FPS e rebote visual.
+// Inclui só o vão social e a componente artificial direta.
+let medidorCache='',medidorTimer=null;
+function fontesMedidor(geo,layout,modo){
+ const result=[];
+ for(const id of sociaisTeto){
+   const off=geo.rooms.find(r=>r.id===id).z;
+   for(const original of registrosTeto(id,layout)){
+     const r=previaPendente(original,id);if(!r||!r.env)continue;
+     const p=r.p,e=r.env;
+     if(!['spot','plafon','difuso-estudo','pendente','perfil-embutido'].includes(p.tipo))continue;
+     if(modo==='teste'&&p.tipo==='pendente')continue;
+     if(modo==='atual'&&($('#walkFonte').value==='natural'||!luzLigada(p)))continue;
+     const x=(e.x0+e.x1)/2,z=(e.z0+e.z1)/2+off,lm=Number(p.lumens??p.fluxoLuminoso??(p.potencia||12)*90);
+     const y=p.tipo==='perfil-embutido'?e.y0-1:e.y0-1;
+     const angle=Number(p.abertura??(p.tipo==='perfil-embutido'?100:90));
+     if(p.modeloPendente==='linear'){
+       for(let i=0;i<9;i++)result.push({id:p.id+'-'+i,x:e.x0+(i+.5)*e.L/9,z,y,lm:lm/9,angle:110,type:'pendente',on:true});
+     }else result.push({id:p.id,x,z,y,lm,angle,type:p.tipo==='perfil-embutido'?'linear':p.tipo==='pendente'?'pendente':'teto',length:p.tipo==='perfil-embutido'?e.L:0,on:true});
+   }
+ }
+ return result;
+}
+function atualizarMedidor(){
+ const el=$('#walkMedidor'),out=$('#walkMedidorDados');if(!caminhada?.ativo||!el.open)return;
+ try{
+   const modo=$('#walkMedidorModo').value,body=$('#walkMedidorPessoa').value,geo=socialGeometry(P.casa,P.dados.cozinha,P.dados.jantar,P.dados.estar);
+   const ls=fontesMedidor(geo,tetoEstudo,modo),ref=modo==='teste'?fontesMedidor(geo,'original',modo):[];
+   const key=JSON.stringify([modo,body,ls,ref,geo.furniture]);
+   if(key===medidorCache)return;medidorCache=key;
+   const r=evaluate(geo,ls,{body,step:10}),b=modo==='teste'?evaluate(geo,ref,{body,step:10}):null;
+   const round=Math.round;
+   out.innerHTML='<p style="margin:3px 0">Fluxo nominal no vão: <b>'+round(ls.reduce((n,l)=>n+l.lm,0)).toLocaleString('pt-BR')+' lm</b></p><table><thead><tr><th>Área</th><th>Média</th><th>Meta</th><th>Cobertura</th>'+(b?'<th>Δ ref.</th>':'')+'</tr></thead><tbody>'+
+   Object.values(r).map(z=>{const delta=b?round(z.mean-b[z.id].mean):0;return '<tr><td>'+UI.esc(z.name)+'</td><td>'+round(z.mean)+'</td><td>'+z.target+'</td><td style="color:'+(z.coverage>=90?'#b8edc7':z.coverage>=60?'#f4d999':'#ffc1b4')+'">'+round(z.coverage)+'%</td>'+(b?'<td>'+(delta>0?'+':'')+delta+'</td>':'')+'</tr>';}).join('')+'</tbody></table><small>Médias e metas em lx; cobertura = área acima da meta. Δ = diferença da média frente à distribuição original. Fator de manutenção 0,8. Cálculo direto, sem Sol, reflexos, fotometria real ou oclusão por portas. Não mede a imagem.</small>';
+ }catch(e){out.textContent='Medidor indisponível: '+e.message;medidorCache='';}
+}
+function agendarMedidor(){if(!caminhada?.ativo||!$('#walkMedidor').open)return;clearTimeout(medidorTimer);medidorTimer=setTimeout(atualizarMedidor,160);}
 function aplicarLuzes() {
   if(P.malha)atualizarZonaLuz();
   rebote.intensity=0;
@@ -663,6 +701,7 @@ function aplicarLuzes() {
     cena.environmentIntensity+=b.intensidade*.12;
   }
   if(visita)$('#walkLuzStatus').textContent=ativas.size+' fontes renderizadas de '+candidatas.length+' ativas · '+(modo==='completa'?'prévia completa':'prévia otimizada');
+  if(visita){$('#walkReboteValor').textContent=rebote.intensity.toFixed(2)+' (índice visual, não lux)';agendarMedidor();}
   sombraSuja=true;luzNatural?.update();if(!$('#pCenasCoz').hidden)renderCenasCoz();
   pedir();
 }
@@ -1617,6 +1656,7 @@ async function iniciar() {
   $('#walkFonte').onchange=()=>{$('#solarNatural').checked=$('#walkFonte').value==='natural';aplicarLuzes();};
   $('#walkCeu').onchange=aplicarLuzes;
   $('#walkRebote').onchange=aplicarLuzes;
+  $('#walkMedidor').ontoggle=agendarMedidor;$('#walkMedidorModo').onchange=agendarMedidor;$('#walkMedidorPessoa').onchange=agendarMedidor;
   $('#walkQualidadeLuz').onchange=()=>{aplicarLuzes();};
   $('#walkPendente').onchange=e=>trocarPendenteIlha(e.target.value);
   $('#walkTeto').innerHTML=opcoesTeto();atualizarTetoEstudo();$('#walkTeto').onchange=e=>trocarTetoEstudo(e.target.value);$('#walkAcabamentoTeto').onchange=e=>trocarAcabamentoTeto(e.target.value);
