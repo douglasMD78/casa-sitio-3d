@@ -7,18 +7,20 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { U, EIXO, num, cm, metros, resolver, matrizLocal } from './base.js';
 import { Materiais } from './materiais.js';
-import { Montagem, Lote, faceY, fundir } from './montagem.js?v=54';
+import { Montagem, Lote, faceY, fundir } from './montagem.js?v=55';
 import { malhaCasa, facesParedes, aberturasDaSala } from './paredes.js';
 import { matrizAbertura, construirAbertura } from './esquadrias.js?v=43';
-import { TIPOS, tipoDe, materialPrincipal } from './catalogo.js?v=referencia53';
+import { TIPOS, tipoDe, materialPrincipal } from './catalogo.js?v=55';
 import { validar } from './validar.js';
 import * as UI from './ui.js?v=45';
 import { criarMenu } from './menu.js?v=38';
 import { criarDesempenho } from './desempenho.js?v=47';
 import { idsComando, estadoLuz, zonasAbertas, gruposLuz } from './luzes.js?v=42';
 import { criarEstudoSolar } from './estudo-solar.js?v=46';
-import { criarLuzNatural } from './luz-natural.js?v=auditoria52';
-import { socialGeometry, evaluate,reflectionModel,VISUAL_LUX_SCALE } from './decisao-luz.js?v=referencia53';
+import { criarLuzNatural } from './luz-natural.js?v=55';
+import { socialGeometry } from './decisao-luz.js?v=55';
+import {recordEmitters} from './luz-nucleo.js?v=55';
+import {corTemperatura} from './base.js';
 import { lerJSONTolerante, higienizar, combinar, pareceArquivoInteiro, vocabularioDe } from './protecao.js';
 
 import { conjunto, chaveDivisoria, ocultarDivisoria, limitesProximos } from './vistas.js?v=27';
@@ -437,14 +439,10 @@ let modeloPendenteIlha='vidro';
 // Coordenadas em cm, desde a esquerda e fundos de CADA ambiente.
 // IDs de pontos existentes mantêm o comando físico de referência.
 const sociaisTeto=['cozinha','jantar','estar'];
-const TETOS={
- original:{nome:'Original · 18 pontos'},
- c4:{nome:'Centralizada · 6 pontos',cozinha:[['COZ-L05',225,75,4500],['COZ-L01',225,250,4500]],jantar:[['JAN-EST-L01',225,150,4500]],estar:[['EST-EST-L01',225,200,5000]],metas:[389,337,452,37,35]},
- h7:{nome:'Híbrida · 9 pontos',cozinha:[['COZ-L05',110,65,3500],['COZ-L07',340,65,3500],['COZ-L01',110,260,3500],['COZ-L02',340,260,3500]],jantar:[['JAN-EST-L01',225,150,4500]],estar:[['EST-EST-L01',225,105,3500],['EST-EST-L02',225,315,3500]],metas:[349,426,439,111,51]},
- h9:{nome:'Híbrida simétrica · 11 pontos',cozinha:[['COZ-L05',225,45,3200],['COZ-L01',110,120,3100],['COZ-L02',340,120,3100],['COZ-L03',110,275,3100],['COZ-L04',340,275,3100]],jantar:[['JAN-EST-L01',225,150,4000]],estar:[['EST-EST-L01',110,180,3500],['EST-EST-L02',340,180,3500],['EST-EST-L03',225,350,3300]],metas:[492,468,503,144,131]},
- h10:{nome:'Híbrida bilateral · 12 pontos',cozinha:[['COZ-L05',225,45,3200],['COZ-L01',110,120,3100],['COZ-L02',340,120,3100],['COZ-L03',110,275,3100],['COZ-L04',340,275,3100]],jantar:[['JAN-EST-L01',110,140,2400],['JAN-EST-L02',340,140,2400]],estar:[['EST-EST-L01',110,180,3600],['EST-EST-L02',340,180,3600],['EST-EST-L03',225,350,3300]],metas:[493,469,505,145,139]}
-};
+let TETOS={};
 let tetoEstudo='h9',acabamentoTeto='sobrepor';
+function lerCenario(defaults){try{const p=JSON.parse(ler('casa-sitio/cenario-luz-v55')||'{}');return {layout:Object.hasOwn(TETOS,p.layout)?p.layout:defaults.layout,pendente:Object.hasOwn(MODELOS_PENDENTE,p.pendente)?p.pendente:defaults.pendente,acabamento:['sobrepor','embutido'].includes(p.acabamento)?p.acabamento:defaults.acabamento};}catch{return defaults;}}
+function salvarCenario(){guardar('casa-sitio/cenario-luz-v55',JSON.stringify({layout:tetoEstudo,pendente:modeloPendenteIlha,acabamento:acabamentoTeto}));}
 function registrosTeto(id,layoutId=tetoEstudo){
  const rs=P.res[id]||[],layout=TETOS[layoutId]?.[id];
  if(!layout)return rs;
@@ -461,7 +459,7 @@ function registrosTeto(id,layoutId=tetoEstudo){
 function opcoesTeto(){return Object.entries(TETOS).map(([k,v])=>'<option value="'+k+'" '+(k===tetoEstudo?'selected':'')+'>'+UI.esc(v.nome)+'</option>').join('');}
 function textoTeto(){
  const t=TETOS[tetoEstudo],n=tetoEstudo==='original'?18:sociaisTeto.reduce((n,id)=>n+t[id].length,0)+2;
- return (n-(modeloPendenteIlha==='linear'?1:0))+' peças no teto · '+(t.metas?'prévia experimental, não executar':'referência original');
+ return (n-(modeloPendenteIlha==='linear'?1:0))+' peças no teto · '+(tetoEstudo!=='original'?'prévia experimental, não executar':'referência original');
 }
 function reconstruirEstudo(ids){
  painelWalk(null);
@@ -473,7 +471,7 @@ function reconstruirEstudo(ids){
  atualizarVisibilidade();luzNatural?.invalidate();pedir();
 }
 function atualizarTetoEstudo(){
- $('#walkTeto').value=tetoEstudo;$('#walkAcabamentoTeto').value=acabamentoTeto;$('#walkTetoStatus').textContent=textoTeto();
+ $('#walkTeto').value=tetoEstudo;$('#walkAcabamentoTeto').value=acabamentoTeto;$('#walkPendente').value=modeloPendenteIlha;salvarCenario();$('#walkTetoStatus').textContent=textoTeto();
 }
 function trocarTetoEstudo(v){
  if(!Object.hasOwn(TETOS,v)||v===tetoEstudo)return;
@@ -600,7 +598,7 @@ let salaWalk=null,salaLuzes=null,zonaLuz=new Set(),chaveZona='';
 const luzLigada=p=>p.modeloPendente==='linear'?idsPendIlha.some(id=>E.luz[id]??(P.dados.cozinha.pecas.find(q=>q.id===id)?.ligada!==false)):estadoLuz(p,E.luz,false);
 function estadoPortas(){return P.aberturas.map(ab=>({id:ab.a.id,tipo:ab.a.tipo,aberta:ab.a.tipo==='porta'&&(ab.g.userData.acoes||[]).some(ac=>ac.v>.15),lados:ab.lados.map(l=>l.sala)}));}
 function atualizarZonaLuz(){const portas=estadoPortas(),origem=caminhada?.ativo?salaWalk:null,key=JSON.stringify([origem,portas.map(p=>[p.id,p.aberta])]);if(chaveZona===key)return false;chaveZona=key;zonaLuz=zonasAbertas(P.malha.salas,portas,origem);return true;}
-function luminarias(id){const ps=registrosTeto(id).map(r=>r.p.tipo==='difuso-estudo'?{...r.p,tipo:'plafon'}:r.p);return gruposLuz(id,ps,{grupos:[...(P.eletricaCozinha?.grupos||[]),...(P.eletricaSocial?.grupos||[])]});}
+function luminarias(id){const ps=registrosTeto(id).map(r=>previaPendente(r,id)).filter(Boolean).map(r=>r.p.tipo==='difuso-estudo'?{...r.p,tipo:'plafon'}:r.p);return gruposLuz(id,ps,{grupos:[...(P.eletricaCozinha?.grupos||[]),...(P.eletricaSocial?.grupos||[])]});}
 function ambienteLuz(){return salaLuzes||salaWalk||E.foco||'cozinha';}
 // Orçamento de fontes da prévia: não altera circuitos, fluxo cadastrado ou cálculo técnico.
 function selecionarFontesVisita(candidatas,modo,local){
@@ -632,25 +630,19 @@ function estimarRebote(fontes,salas,origem,zonas){
 // Medidor de projeto: independente da exposição, fontes omitidas por FPS e rebote visual.
 // Inclui só o vão social e a componente artificial direta.
 let medidorCache='',medidorTimer=null;
+// Emissores físicos: o catálogo usado pela maquete também alimenta os cálculos.
+let cadastroEmissores=new Map(),cadastroRevisao='';
+function fontesProjeto({layout=tetoEstudo,modo='atual',salas=P.malha.salas}={}){
+ const rev=JSON.stringify([revisaoGeometria,modeloPendenteIlha,acabamentoTeto]);
+ if(rev!==cadastroRevisao){cadastroEmissores.clear();cadastroRevisao=rev;}
+ const key=layout+'|'+salas.map(s=>s.id).join(',');
+ if(!cadastroEmissores.has(key))cadastroEmissores.set(key,salas.flatMap(s=>registrosTeto(s.id,layout).map(r=>previaPendente(r,s.id)).filter(Boolean).flatMap(r=>recordEmitters(r,s).map(l=>({l,p:r.p})))));
+ return cadastroEmissores.get(key).filter(({p})=>modo!=='teste'||p.tipo!=='pendente').map(({l,p})=>({...l,on:modo==='teste'||luzLigada(p)}));
+}
 function fontesMedidor(geo,layout,modo){
- const result=[];
- for(const id of sociaisTeto){
-   const off=geo.rooms.find(r=>r.id===id).z;
-   for(const original of registrosTeto(id,layout)){
-     const r=previaPendente(original,id);if(!r||!r.env)continue;
-     const p=r.p,e=r.env;
-     if(!['spot','plafon','difuso-estudo','pendente','perfil-embutido'].includes(p.tipo))continue;
-     if(modo==='teste'&&p.tipo==='pendente')continue;
-     if(modo==='atual'&&($('#walkFonte').value==='natural'||!luzLigada(p)))continue;
-     const x=(e.x0+e.x1)/2,z=(e.z0+e.z1)/2+off,lm=Number(p.lumens??p.fluxoLuminoso??(p.potencia||12)*90);
-     const y=e.y0-(p.tipo==='pendente'&&!p.modeloPendente?4:1);
-     const angle=p.modeloPendente==='tecido'?105:p.modeloPendente==='vidro'||p.modeloPendente==='linear'?110:Number(p.abertura??(p.tipo==='perfil-embutido'?100:90));
-     if(p.modeloPendente==='linear'){
-       for(let i=0;i<9;i++)result.push({id:p.id+'-'+i,x:e.x0+(i+.5)*e.L/9,z,y,lm:lm/9,angle:110,type:'pendente',on:true});
-     }else result.push({id:p.id,x,z,y,lm,angle,type:p.tipo==='perfil-embutido'?'linear':p.tipo==='pendente'?'pendente':'teto',length:p.tipo==='perfil-embutido'?e.L:0,axis:p.tipo==='perfil-embutido'&&['fundos','frente'].includes(e.frame)?'x':'z',diameter:p.tipo==='difuso-estudo'?p.diametro:0,on:true});
-   }
- }
- return result;
+ const k=P.malha.porId.cozinha;
+ return fontesProjeto({layout,modo,salas:P.malha.salas.filter(s=>sociaisTeto.includes(s.id))})
+ .filter(l=>l.on&&(modo==='teste'||$('#walkFonte').value!=='natural')).map(l=>({...l,pos:[l.pos[0]-k.x,l.pos[1],l.pos[2]-k.z]}));
 }
 // Campo de luz artificial da casa. Dados independentes da câmera.
 let revisaoGeometria=0,gradeReferencia=null,gradeChave='',gradePendente='',gradeId=0,gradeOcupado=false,gradeProximo=null,gradeFull=false,gradeWorker=null,meterWorker=null,meterId=0,meterOcupado=false,meterProximo=null;
@@ -671,9 +663,8 @@ function mundoIluminacao(){
  const bounds=[Math.min(...rooms.map(s=>s.x0)),0,Math.min(...rooms.map(s=>s.z0)),Math.max(...rooms.map(s=>s.x1)),Math.max(...rooms.map(s=>s.h)),Math.max(...rooms.map(s=>s.z1))];
  mundoCache={rooms,walls,furniture,glass,bounds,patchStep:100};chaveMundo=key;return mundoCache;
 }
-function fontesMundo(entradas){
- cena.updateMatrixWorld(true);const v=new THREE.Vector3(),t=new THREE.Vector3();
- return entradas.filter(c=>c.on).map(({l,id,pg})=>{const o=l.luz,p=o.getWorldPosition(v).toArray().map(x=>x/U),spot=!!o.isSpotLight,dir=spot?o.target.getWorldPosition(t).sub(v).normalize().toArray():[0,-1,0];return {id:pg.userData.peca.id,room:id,p,spot,dir,outer:spot?Math.cos(o.angle):0,inner:spot?Math.cos(o.angle*(1-o.penumbra)):1,cd:l.base*VISUAL_LUX_SCALE,rgb:o.color.toArray(),lm:l.lumens};});
+function fontesMundo(){
+ return fontesProjeto().filter(l=>l.on).map(l=>{const rgb=corTemperatura(l.kelvin);const Y=.2126*rgb.r+.7152*rgb.g+.0722*rgb.b;if(Y>0)rgb.multiplyScalar(1/Y);return {...l,p:l.pos,rgb:rgb.toArray()};});
 }
 function prepararGrade(r){
  if(gradeReferencia){const tex=gradeReferencia.texture;if(tex.image.width===r.nx&&tex.image.height===r.ny&&tex.image.depth===r.depth&&gradeReferencia.userData.bounds===JSON.stringify(r.bounds)){tex.image.data=r.data;tex.needsUpdate=true;return;}}
@@ -683,25 +674,25 @@ function prepararGrade(r){
 }
 function atualizarDiretasVisita(){if(!caminhada?.ativo)return;const assado=gradeFull&&gradeReferencia&&gradeChave===gradePendente&&$('#walkQualidadeLuz').value==='cache';for(const {l,on} of luzesVisitaCache){const ativa=on&&!assado;l.luz.visible=ativa;l.luz.intensity=ativa?l.base:0;}sombraSuja=true;pedir();}
 function despacharGrade(){if(gradeOcupado||!gradeProximo)return;const job=gradeProximo;gradeProximo=null;gradeJobAtivo=job;try{
- if(!gradeWorker){gradeWorker=new Worker(new URL('./luz-worker.js?v=54',import.meta.url),{type:'module'});gradeWorker.onmessage=e=>{gradeOcupado=false;const r=e.data;if(!r.error&&gradeJobAtivo?.id===r.id)salvarCampo(gradeJobAtivo.key,r);gradeJobAtivo=null;if(r.id===gradeId&&caminhada?.ativo){if(r.error){$('#walkReboteValor').textContent='Campo indisponível: '+r.error;gradePendente='';gradeFull=false;atualizarDiretasVisita();}else{try{prepararGrade(r);gradeChave=gradePendente;gradeFull=$('#walkQualidadeLuz').value==='cache';$('#walkReboteValor').textContent=r.filled+' sondas · '+r.patches+' regiões · '+r.ms+' ms (worker)';atualizarDiretasVisita();}catch(err){$('#walkReboteValor').textContent='Grade gráfica indisponível: '+err.message;gradeFull=false;atualizarDiretasVisita();}}}despacharGrade();};
+ if(!gradeWorker){gradeWorker=new Worker(new URL('./luz-worker.js?v=55',import.meta.url),{type:'module'});gradeWorker.onmessage=e=>{gradeOcupado=false;const r=e.data;if(!r.error&&gradeJobAtivo?.id===r.id)salvarCampo(gradeJobAtivo.key,r);gradeJobAtivo=null;if(r.id===gradeId&&caminhada?.ativo){if(r.error){$('#walkReboteValor').textContent='Campo indisponível: '+r.error;gradePendente='';gradeFull=false;atualizarDiretasVisita();}else{try{prepararGrade(r);gradeChave=gradePendente;gradeFull=$('#walkQualidadeLuz').value==='cache';$('#walkReboteValor').textContent=r.filled+' sondas · '+r.patches+' regiões · '+r.ms+' ms (worker)';atualizarDiretasVisita();}catch(err){$('#walkReboteValor').textContent='Grade gráfica indisponível: '+err.message;gradeFull=false;atualizarDiretasVisita();}}}despacharGrade();};
  gradeWorker.onerror=()=>{gradeOcupado=false;gradeWorker.terminate();gradeWorker=null;gradeProximo=null;gradePendente='';gradeFull=false;$('#walkReboteValor').textContent='Worker indisponível; luz direta preservada.';atualizarDiretasVisita();};}gradeOcupado=true;gradeWorker.postMessage(job);
  }catch(e){gradeOcupado=false;gradePendente='';$('#walkReboteValor').textContent='Worker indisponível: '+e.message;}}
 function solicitarGrade(entradas){
  const full=$('#walkQualidadeLuz').value==='cache',reflected=$('#walkRebote').checked;
- if((!full&&!reflected)||$('#walkFonte').value==='natural'||!entradas.some(c=>c.on)){if(gradeChave||gradePendente){gradeId++;gradeProximo=null;gradePendente='';limparCampoVisual();}$('#walkReboteValor').textContent='Sem campo artificial ativo';return;}
+ if((!full&&!reflected)||$('#walkFonte').value==='natural'||!fontesProjeto().some(c=>c.on)){if(gradeChave||gradePendente){gradeId++;gradeProximo=null;gradePendente='';limparCampoVisual();}$('#walkReboteValor').textContent='Sem campo artificial ativo';return;}
  const world=mundoIluminacao(),lights=fontesMundo(entradas),key=JSON.stringify([chaveMundo,lights,full,reflected]);if(key===gradePendente)return;
  gradePendente=key;const id=++gradeId;gradeProximo=null;
  if(camposSalvos.has(key)){const r=camposSalvos.get(key);salvarCampo(key,r);prepararGrade(r);gradeChave=key;gradeFull=full;$('#walkReboteValor').textContent=r.filled+' sondas · cenário reutilizado do cache';return;}
  limparCampoVisual();gradeProximo={id,key,type:'bake',world,lights,options:{full,reflected,spacing:full?35:55,bounces:3}};$('#walkReboteValor').textContent='Atualizando campo no worker · luz direta preservada';despacharGrade();
 }
 function enviarMedidor(job,callback){meterProximo={job,callback};despacharMedidor();}
-function despacharMedidor(){if(meterOcupado||!meterProximo)return;const {job,callback}=meterProximo;meterProximo=null;try{if(!meterWorker)meterWorker=new Worker(new URL('./luz-worker.js?v=54',import.meta.url),{type:'module'});meterOcupado=true;meterWorker.onmessage=e=>{meterOcupado=false;callback(e.data);despacharMedidor();};meterWorker.onerror=()=>{meterOcupado=false;meterWorker.terminate();meterWorker=null;callback({error:'Worker do medidor indisponível'});despacharMedidor();};meterWorker.postMessage(job);}catch(e){meterOcupado=false;callback({error:e.message});}}
+function despacharMedidor(){if(meterOcupado||!meterProximo)return;const {job,callback}=meterProximo;meterProximo=null;try{if(!meterWorker)meterWorker=new Worker(new URL('./luz-worker.js?v=55',import.meta.url),{type:'module'});meterOcupado=true;meterWorker.onmessage=e=>{meterOcupado=false;callback(e.data);despacharMedidor();};meterWorker.onerror=()=>{meterOcupado=false;meterWorker.terminate();meterWorker=null;callback({error:'Worker do medidor indisponível'});despacharMedidor();};meterWorker.postMessage(job);}catch(e){meterOcupado=false;callback({error:e.message});}}
 function atualizarMedidor(){
  const el=$('#walkMedidor'),out=$('#walkMedidorDados');if(!caminhada?.ativo||!el.open)return;
  try{
    const modo=$('#walkMedidorModo').value,body=$('#walkMedidorPessoa').value,reflection=$('#walkMedidorRef').checked,geo=socialGeometry(P.casa,P.dados.cozinha,P.dados.jantar,P.dados.estar);
    const ls=fontesMedidor(geo,tetoEstudo,modo),ref=modo==='teste'?fontesMedidor(geo,'original',modo):[];
-   const key=JSON.stringify([modo,body,reflection,ls,ref,geo.furniture]);
+   const key=JSON.stringify([modo,body,reflection,ls,ref,geo.furniture,geo.openings]);
    if(key===medidorCache)return;medidorCache=key;
    out.textContent='Calculando no worker…';const id=++meterId;enviarMedidor({id,type:'meter',geo,ls,ref:modo==='teste'?ref:null,options:{body,step:15,reflection}},({r,b,error})=>{if(id!==meterId||!caminhada?.ativo)return;if(error){out.textContent=error;medidorCache='';return;}
    const round=Math.round;
@@ -960,7 +951,7 @@ function trocarModeloPorta(id,modelo){
 function acionar(a) { a.alvo = a.alvo ? 0 : 1; animando.add(a); pedir(); }
 function alternarLuz(ids, forcar) {
   ids=idsComando(ids);const acha=i=>Object.values(P.res).flat().find(q=>q.p.id===i);const existentes=ids.filter(i=>acha(i));const visiveis=new Set(sociaisTeto.flatMap(id=>registrosTeto(id).map(r=>r.p.id)));const valid=existentes.filter(i=>!sociaisTeto.some(id=>(P.res[id]||[]).some(r=>r.p.id===i))||visiveis.has(i));if(!valid.length)return;
-  const todas=valid.every(i=>luzLigada(acha(i).p));for(const i of valid)E.luz[i]=forcar??!todas;
+  const idsAtuais=[...new Set(valid.flatMap(i=>modeloPendenteIlha==='linear'&&idsPendIlha.includes(i)?idsPendIlha:[i]))];const todas=idsAtuais.every(i=>luzLigada(acha(i).p));for(const i of idsAtuais)E.luz[i]=forcar??!todas;
   aplicarLuzes();
 }
 
@@ -1445,7 +1436,7 @@ document.addEventListener('click', ev => {
     case 'preset-coz': {const cena=P.eletricaCozinha?.cenas.find(c=>c.id===id);if(cena){for(const g of P.eletricaCozinha.grupos)for(const p of g.pontos)E.luz[p.id]=cena.grupos.includes(g.id);aplicarLuzes();renderCenasCoz();}break;}
     case 'decisao-luz': window.location.href='decisao-luz.html?v=42';break;
     case 'projeto-eletrico': window.location.href='eletrica.html?v=42';break;
-    case 'luz-natural': fecharPaineis();if(!luzNatural?.ativo&&tetoEstudo!=='original'){trocarTetoEstudo('original');aviso('Estudo técnico: distribuição original de referência.');}luzNatural?.toggle();break;
+    case 'luz-natural': fecharPaineis();luzNatural?.toggle();break;
     case 'solar': fecharPaineis();if(luzNatural?.ativo)luzNatural.toggle();else estudoSolar?.toggle();break;
     case 'noite': if(luzNatural?.ativo)luzNatural.toggle(); if(estudoSolar?.ativo)estudoSolar.toggle(); E.noite = !E.noite; aplicarLuzes(); atualizarUI(); break;
     case 'editar': E.editar = !E.editar; E.fichaMin = !E.editar; atualizarUI(); if (E.editar) aviso('Modo de edição: toque numa peça e altere as medidas.'); break;
@@ -1651,7 +1642,8 @@ function iaCopiarErros() {
 // ---------- início ----------
 async function iniciar() {
   E.mostrarEtiquetas=ler('casa-sitio/mostrar-etiquetas')==='true';
-  const [casa,defsMat]=await Promise.all([lerJSON('dados/casa.json'),lerJSON('dados/materiais.json')]);
+  const [casa,defsMat,cenarios]=await Promise.all([lerJSON('dados/casa.json'),lerJSON('dados/materiais.json'),lerJSON('dados/eletrica/cenarios-luz.json?v=55')]);
+  TETOS=cenarios.layouts;const prefs=lerCenario(cenarios.defaults);tetoEstudo=prefs.layout;modeloPendenteIlha=prefs.pendente;acabamentoTeto=prefs.acabamento;
   const extras=Promise.all([lerJSON('dados/catalogo-equipamentos.json').then(v=>P.catalogoEquipamentos=v).catch(e=>console.warn('Inventário indisponível',e)),lerJSON('dados/eletrica/cozinha-estudo.json').then(v=>P.eletricaCozinha=v).catch(e=>console.warn('Estudo elétrico indisponível',e)),lerJSON('dados/eletrica/social-estudo.json').then(v=>P.eletricaSocial=v).catch(e=>console.warn('Estudo social indisponível',e))]);
   P.casa = casa; P.mats = new Materiais(defsMat, () => { P.problemas = conferir(); atualizarUI(); pedir(); });
   P.malha = malhaCasa(casa);
@@ -1699,7 +1691,7 @@ async function iniciar() {
     for(const ab of P.aberturas.filter(q=>q.a.tipo==='porta'))for(const ac of ab.g.userData.acoes){ac.v=ac.alvo=aberto;ac.aplicar(aberto);}
     atualizarVisibilidade();sombraSuja=true;pedir();
   }
-  luzNatural=criarLuzNatural({onDoors:atualizarPortasEstudo,P,raiz,scene:cena,cantos:cantosTerreno,pedir:()=>{sombraSuja=true;pedir();},onClock:aplicarLuzes,ligada:luzLigada,comandar:(id,on)=>alternarLuz(id,on),onOpen:()=>{if(!estudoSolar.ativo)estudoSolar.toggle(); $('#pSolar').hidden=true; E.telhado=false; E.paredes='auto'; focar(null,{vista:'cima'});atualizarPortasEstudo();},onClose:()=>{if(estudoSolar.ativo)$('#pSolar').hidden=false;aplicarLuzes();}});
+  luzNatural=criarLuzNatural({fontesProjeto:()=>fontesProjeto(),onDoors:atualizarPortasEstudo,P,raiz,scene:cena,cantos:cantosTerreno,pedir:()=>{sombraSuja=true;pedir();},onClock:aplicarLuzes,ligada:luzLigada,comandar:(id,on)=>alternarLuz(id,on),onOpen:()=>{if(!estudoSolar.ativo)estudoSolar.toggle(); $('#pSolar').hidden=true; E.telhado=false; E.paredes='auto'; focar(null,{vista:'cima'});atualizarPortasEstudo();},onClose:()=>{if(estudoSolar.ativo)$('#pSolar').hidden=false;aplicarLuzes();}});
   $('#lista-materiais').innerHTML = Object.keys(defsMat).map(k => `<option value="${UI.esc(k)}">`).join('');
   redimensionar();
   const [c, v] = location.hash.slice(1).split('/');
