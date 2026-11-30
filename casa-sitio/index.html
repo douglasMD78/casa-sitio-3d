@@ -33,6 +33,7 @@
         <input id="walkHora" type="range" min="0" max="1439" step="1" value="720" aria-label="Horário da visita">
         <div class="walk-sol-actions"><button data-walk-hora="360">06h</button><button data-walk-hora="720">12h</button><button data-walk-hora="1020">17h</button><button data-walk-hora="1200">20h</button><button id="walkPlay">▶ Dia inteiro</button></div>
         <label>Desempenho das luzes <select id="walkQualidadeLuz"><option value="fluida" selected>Fluida · até 8 fontes</option><option value="equilibrada">Equilibrada · até 14</option><option value="completa">Completa · todas</option></select></label><small id="walkLuzStatus" aria-live="off"></small>
+        <label>Pendentes da ilha <select id="walkPendente"><option value="vidro" selected>Vidro branco + madeira</option><option value="tecido">Tecido bege</option><option value="linear">Madeira linear</option><option value="original">Original preto</option></select></label>
         <label>Fontes <select id="walkFonte"><option value="natural">Natural</option><option value="combinada" selected>Natural + artificial</option><option value="artificial">Artificial</option></select></label>
         <details><summary>Data, céu e orientação</summary><label>Data <input id="walkData" type="date"></label><label>Céu <select id="walkCeu"><option value="limpo">Limpo</option><option value="nublado">Nublado</option></select></label><label>Azimute da frente <input id="walkNorte" type="number" min="0" max="359" step="1"></label><small>Prévia visual; modos fluido e equilibrado simplificam fontes artificiais. As sombras solares e os cálculos técnicos são independentes. Para mapa calculado, use Estudo luminotécnico.</small></details>
       </div>
@@ -145,6 +146,6 @@
   <datalist id="lista-campos"><option value="daEsquerda"><option value="daDireita"><option value="dosFundos"><option value="daFrente"><option value="doPiso"><option value="afastamento"><option value="largura"><option value="profundidade"><option value="altura"><option value="material"><option value="status"><option value="obs"><option value="nome"></datalist>
 </div>
 <noscript>Esta maquete precisa de JavaScript.</noscript>
-<script type="module" src="motor/app.js?v=revisao47"></script>
+<script type="module" src="motor/app.js?v=revisao48"></script>
 </body>
 </html>
