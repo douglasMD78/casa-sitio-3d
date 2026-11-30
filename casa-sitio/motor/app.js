@@ -7,18 +7,18 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { U, EIXO, num, cm, metros, resolver, matrizLocal } from './base.js';
 import { Materiais } from './materiais.js';
-import { Montagem, Lote, faceY, fundir } from './montagem.js?v=rebote50';
+import { Montagem, Lote, faceY, fundir } from './montagem.js?v=auditoria52';
 import { malhaCasa, facesParedes, aberturasDaSala } from './paredes.js';
 import { matrizAbertura, construirAbertura } from './esquadrias.js?v=43';
-import { TIPOS, tipoDe, materialPrincipal } from './catalogo.js?v=rebote50';
+import { TIPOS, tipoDe, materialPrincipal } from './catalogo.js?v=auditoria52';
 import { validar } from './validar.js';
 import * as UI from './ui.js?v=45';
 import { criarMenu } from './menu.js?v=38';
 import { criarDesempenho } from './desempenho.js?v=47';
 import { idsComando, estadoLuz, zonasAbertas, gruposLuz } from './luzes.js?v=42';
 import { criarEstudoSolar } from './estudo-solar.js?v=46';
-import { criarLuzNatural } from './luz-natural.js?v=44';
-import { socialGeometry, evaluate } from './decisao-luz.js?v=42';
+import { criarLuzNatural } from './luz-natural.js?v=auditoria52';
+import { socialGeometry, evaluate,reflectionModel,VISUAL_LUX_SCALE } from './decisao-luz.js?v=auditoria52';
 import { lerJSONTolerante, higienizar, combinar, pareceArquivoInteiro, vocabularioDe } from './protecao.js';
 
 import { conjunto, chaveDivisoria, ocultarDivisoria, limitesProximos } from './vistas.js?v=27';
@@ -480,7 +480,7 @@ function trocarAcabamentoTeto(v){
  acabamentoTeto=v;atualizarTetoEstudo();if(tetoEstudo!=='original')reconstruirEstudo(sociaisTeto);
 }
 function comparacaoTeto(){
- const m=TETOS[tetoEstudo].metas;
+ const m=null; // resultados históricos removidos: perfil angular foi auditado na V52
  return '<label class="luz-room">Distribuição do teto<select id="luzTetoControl">'+opcoesTeto()+'</select></label><label class="luz-room">Acabamento<select id="luzAcabamentoControl"><option value="sobrepor" '+(acabamentoTeto==='sobrepor'?'selected':'')+'>Sobrepor fino</option><option value="embutido" '+(acabamentoTeto==='embutido'?'selected':'')+'>Embutido difuso</option></select></label><p class="sub">'+textoTeto()+(m?' · Média direta estimada sem Sol/pendentes: pia '+m[0]+' lx; bancada '+m[1]+' lx; ilha '+m[2]+' lx; entrada '+m[3]+' lx; atrás do sofá '+m[4]+' lx.':'')+'</p>';
 }
 const idsPendIlha=['COZ-L08','COZ-L09'];
@@ -639,26 +639,38 @@ function fontesMedidor(geo,layout,modo){
      if(modo==='teste'&&p.tipo==='pendente')continue;
      if(modo==='atual'&&($('#walkFonte').value==='natural'||!luzLigada(p)))continue;
      const x=(e.x0+e.x1)/2,z=(e.z0+e.z1)/2+off,lm=Number(p.lumens??p.fluxoLuminoso??(p.potencia||12)*90);
-     const y=p.tipo==='perfil-embutido'?e.y0-1:e.y0-1;
-     const angle=Number(p.abertura??(p.tipo==='perfil-embutido'?100:90));
+     const y=e.y0-(p.tipo==='pendente'&&!p.modeloPendente?4:1);
+     const angle=p.modeloPendente==='tecido'?105:p.modeloPendente==='vidro'||p.modeloPendente==='linear'?110:Number(p.abertura??(p.tipo==='perfil-embutido'?100:90));
      if(p.modeloPendente==='linear'){
        for(let i=0;i<9;i++)result.push({id:p.id+'-'+i,x:e.x0+(i+.5)*e.L/9,z,y,lm:lm/9,angle:110,type:'pendente',on:true});
-     }else result.push({id:p.id,x,z,y,lm,angle,type:p.tipo==='perfil-embutido'?'linear':p.tipo==='pendente'?'pendente':'teto',length:p.tipo==='perfil-embutido'?e.L:0,on:true});
+     }else result.push({id:p.id,x,z,y,lm,angle,type:p.tipo==='perfil-embutido'?'linear':p.tipo==='pendente'?'pendente':'teto',length:p.tipo==='perfil-embutido'?e.L:0,diameter:p.tipo==='difuso-estudo'?p.diametro:0,on:true});
    }
  }
  return result;
 }
+let cacheReboteSocial=null;
+function reboteSocialCalculado(){
+ if(!sociaisTeto.includes(salaWalk))return null;
+ try{
+  const geo=socialGeometry(P.casa,P.dados.cozinha,P.dados.jantar,P.dados.estar),ls=fontesMedidor(geo,tetoEstudo,'atual');
+  const key=JSON.stringify([ls,geo.furniture,geo.openings]);
+  if(cacheReboteSocial?.key!==key)cacheReboteSocial={key,model:reflectionModel(geo,ls,{step:140,bounces:2})};
+  const r=geo.rooms.find(q=>q.id===salaWalk),m=cacheReboteSocial.model;
+  const lux=[.25,.5,.75].reduce((n,v)=>n+m.at({x:geo.w*v,y:geo.h-1,z:r.z+r.d/2},[0,-1,0]),0)/3;
+  return {lux};
+ }catch(e){console.warn('Reflexão social indisponível',e);return null;}
+}
 function atualizarMedidor(){
  const el=$('#walkMedidor'),out=$('#walkMedidorDados');if(!caminhada?.ativo||!el.open)return;
  try{
-   const modo=$('#walkMedidorModo').value,body=$('#walkMedidorPessoa').value,geo=socialGeometry(P.casa,P.dados.cozinha,P.dados.jantar,P.dados.estar);
+   const modo=$('#walkMedidorModo').value,body=$('#walkMedidorPessoa').value,reflection=$('#walkMedidorRef').checked,geo=socialGeometry(P.casa,P.dados.cozinha,P.dados.jantar,P.dados.estar);
    const ls=fontesMedidor(geo,tetoEstudo,modo),ref=modo==='teste'?fontesMedidor(geo,'original',modo):[];
-   const key=JSON.stringify([modo,body,ls,ref,geo.furniture]);
+   const key=JSON.stringify([modo,body,reflection,ls,ref,geo.furniture]);
    if(key===medidorCache)return;medidorCache=key;
-   const r=evaluate(geo,ls,{body,step:10}),b=modo==='teste'?evaluate(geo,ref,{body,step:10}):null;
+   const r=evaluate(geo,ls,{body,step:15,reflection}),b=modo==='teste'?evaluate(geo,ref,{body,step:15,reflection}):null;
    const round=Math.round;
-   out.innerHTML='<p style="margin:3px 0">Fluxo nominal no vão: <b>'+round(ls.reduce((n,l)=>n+l.lm,0)).toLocaleString('pt-BR')+' lm</b></p><table><thead><tr><th>Área</th><th>Média</th><th>Meta</th><th>Cobertura</th>'+(b?'<th>Δ ref.</th>':'')+'</tr></thead><tbody>'+
-   Object.values(r).map(z=>{const delta=b?round(z.mean-b[z.id].mean):0;return '<tr><td>'+UI.esc(z.name)+'</td><td>'+round(z.mean)+'</td><td>'+z.target+'</td><td style="color:'+(z.coverage>=90?'#b8edc7':z.coverage>=60?'#f4d999':'#ffc1b4')+'">'+round(z.coverage)+'%</td>'+(b?'<td>'+(delta>0?'+':'')+delta+'</td>':'')+'</tr>';}).join('')+'</tbody></table><small>Médias e metas em lx; cobertura = área acima da meta. Δ = diferença da média frente à distribuição original. Fator de manutenção 0,8. Cálculo direto, sem Sol, reflexos, fotometria real ou oclusão por portas. Não mede a imagem.</small>';
+   out.innerHTML='<p style="margin:3px 0">Fluxo nominal no vão: <b>'+round(ls.reduce((n,l)=>n+l.lm,0)).toLocaleString('pt-BR')+' lm</b></p><table><thead><tr><th>Área</th><th>Média</th><th>Refletida</th><th>Meta</th><th>Cobertura</th>'+(b?'<th>Δ ref.</th>':'')+'</tr></thead><tbody>'+
+   Object.values(r).map(z=>{const delta=b?round(z.mean-b[z.id].mean):0;return '<tr><td>'+UI.esc(z.name)+'</td><td>' +round(z.mean)+'</td><td>'+round(z.reflectedMean)+'</td><td>'+z.target+'</td><td style="color:'+(z.coverage>=90?'#b8edc7':z.coverage>=60?'#f4d999':'#ffc1b4')+'">'+round(z.coverage)+'%</td>'+(b?'<td>'+(delta>0?'+':'')+delta+'</td>':'')+'</tr>';}).join('')+'</tbody></table><small>Médias e metas em lx; cobertura = área acima da meta. Δ = diferença da média frente à distribuição original. Fator de manutenção 0,8. Sem Sol ou fotometria real. Reflexão opcional: dois rebatimentos difusos em superfícies aproximadas; refletâncias piso 45%, parede 72%, teto 82%, móveis 55%. Não mede a imagem.</small>';
  }catch(e){out.textContent='Medidor indisponível: '+e.message;medidorCache='';}
 }
 function agendarMedidor(){if(!caminhada?.ativo||!$('#walkMedidor').open)return;clearTimeout(medidorTimer);medidorTimer=setTimeout(atualizarMedidor,160);}
@@ -685,23 +697,28 @@ function aplicarLuzes() {
     }
   }
   const modo=visita?$('#walkQualidadeLuz').value:'completa',ativas=selecionarFontesVisita(candidatas,modo,salaWalk);
+  const sombraEscolhida=new Set(candidatas.filter(c=>c.id===salaWalk&&ativas.has(c.l)&&c.l.luz.isSpotLight).sort((a,b)=>b.l.base-a.l.base).slice(0,2).map(c=>c.l));
   for(const {l,on} of entradas){
     const base=ativas.get(l),visible=base!==undefined;
     l.luz.visible=visible;l.luz.intensity=visible?base*(visita?1:n?1:.12):0;
     if(l.sombraOriginal===undefined)l.sombraOriginal=l.luz.castShadow;
     l.luz.castShadow=l.sombraOriginal&&(!visita||modo==='completa'||modo==='equilibrada');
+    if(visita&&$('#walkSombrasArt').checked&&visible&&l.luz.isSpotLight&&sombraEscolhida.has(l)){l.luz.castShadow=true;if(!l.sombraOriginal){l.luz.shadow.mapSize.set(512,512);l.luz.shadow.camera.near=.05;l.luz.shadow.camera.far=12;l.luz.shadow.bias=-.0003;l.luz.shadow.normalBias=.02;}}
     for(const m of l.emissivos)m.emissiveIntensity=on?(n?2.4:.9):0;
   }
   if(visita&&$('#walkRebote').checked&&fonteVisita!=='natural'&&candidatas.length){
-    const b=estimarRebote(candidatas,P.malha.salas,salaWalk,zonaLuz);
-    // Cor aproximada e moderada: superfícies claras refletem principalmente luz difusa.
-    rebote.intensity=b.intensidade;
-    rebote.color.set(0xf5f2eb).lerp(new THREE.Color(0xffdfbc),Math.max(0,Math.min(1,(4000-b.temperatura)/2000))*.35);
-    rebote.groundColor.set(0xffead2).lerp(new THREE.Color(0xf4f5f2),Math.max(0,Math.min(1,(b.temperatura-2700)/1800)));
-    cena.environmentIntensity+=b.intensidade*.12;
+    const b=reboteSocialCalculado();
+    if(b){
+      rebote.intensity=b.lux/VISUAL_LUX_SCALE;
+      rebote.color.set(0xf5f3ef);rebote.groundColor.set(0xfff1df);
+    }else{
+      const q=estimarRebote(candidatas,P.malha.salas,salaWalk,zonaLuz);
+      rebote.intensity=q.intensidade;rebote.color.set(0xf5f3ef);rebote.groundColor.set(0xfff1df);
+    }
+
   }
   if(visita)$('#walkLuzStatus').textContent=ativas.size+' fontes renderizadas de '+candidatas.length+' ativas · '+(modo==='completa'?'prévia completa':'prévia otimizada');
-  if(visita){$('#walkReboteValor').textContent=rebote.intensity.toFixed(2)+' (índice visual, não lux)';agendarMedidor();}
+  if(visita){$('#walkReboteValor').textContent=(sociaisTeto.includes(salaWalk)?'Difusão derivada de cálculo aproximado · ':'Difusão heurística · ')+rebote.intensity.toFixed(2)+' (índice visual)';agendarMedidor();}
   sombraSuja=true;luzNatural?.update();if(!$('#pCenasCoz').hidden)renderCenasCoz();
   pedir();
 }
@@ -1655,7 +1672,8 @@ async function iniciar() {
   $('#walkPlay').onclick=()=>{if(visitaTimer!==null){pararVisitaDia();return;}$('#walkPlay').textContent='Ⅱ Pausar';visitaTimer=setInterval(()=>{if(!caminhada?.ativo){pararVisitaDia();return;}horaVisita((+$('#solarHora').value+10)%1440);},300);};
   $('#walkFonte').onchange=()=>{$('#solarNatural').checked=$('#walkFonte').value==='natural';aplicarLuzes();};
   $('#walkCeu').onchange=aplicarLuzes;
-  $('#walkRebote').onchange=aplicarLuzes;
+  $('#walkRebote').onchange=aplicarLuzes;$('#walkSombrasArt').onchange=aplicarLuzes;
+  $('#walkMedidorRef').onchange=agendarMedidor;
   $('#walkMedidor').ontoggle=agendarMedidor;$('#walkMedidorModo').onchange=agendarMedidor;$('#walkMedidorPessoa').onchange=agendarMedidor;
   $('#walkQualidadeLuz').onchange=()=>{aplicarLuzes();};
   $('#walkPendente').onchange=e=>trocarPendenteIlha(e.target.value);
