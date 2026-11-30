@@ -950,7 +950,7 @@ reg('interruptor-tomada', { rotulo: 'Interruptor + tomada', camada: 'eletrica', 
 reg('plafon', { rotulo: 'Plafon', camada: 'iluminacao', colide: false, fixacao: 'teto', etiqueta: 'L',
   dimensoes: p => ({ largura: num(p.diametro, 30), profundidade: num(p.diametro, 30), altura: 4 }),
   construir(M, p, { L, P, A }) { const em = M.emissivo(p.temperatura); if (p.quadrado) M.cx(0, L, 0, A, 0, P, em, { sombra: false }); else M.cil(L / 2, P / 2, 0, A, L / 2, em, { seg: 32, sombra: false });
-    M.luz({ tipo: ['DES-L1','LAV-ILUM-TETO'].includes(p.id)?'foco':'ponto', x: L / 2, y: -6, z: P / 2, potencia: num(p.potencia, 18), temperatura: p.temperatura, abertura: 140, sombra: ['DES-L1','LAV-ILUM-TETO'].includes(p.id), emissivos: [em] }); } });
+    M.luz({ tipo: ['DES-L1','LAV-ILUM-TETO'].includes(p.id)?'foco':'ponto', x: L / 2, y: -6, z: P / 2, potencia: num(p.potencia, 18), lumens:p.lumens, temperatura: p.temperatura, abertura: 140, sombra: ['DES-L1','LAV-ILUM-TETO'].includes(p.id), emissivos: [em] }); } });
 // Difusor branco de sobrepor, para comparar a estética sem especificar produto comercial.
 reg('difuso-estudo', {rotulo:'Plafon difuso · estudo',camada:'iluminacao',colide:false,fixacao:'teto',etiqueta:'L',
  dimensoes:p=>({largura:num(p.diametro,35),profundidade:num(p.diametro,35),altura:num(p.espessura,4)}),
