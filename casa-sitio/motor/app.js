@@ -640,9 +640,8 @@ function fontesProjeto({layout=tetoEstudo,modo='atual',salas=P.malha.salas}={}){
  return cadastroEmissores.get(key).filter(({p})=>modo!=='teste'||p.tipo!=='pendente').map(({l,p})=>({...l,on:modo==='teste'||luzLigada(p)}));
 }
 function fontesMedidor(geo,layout,modo){
- const k=P.malha.porId.cozinha;
- return fontesProjeto({layout,modo,salas:P.malha.salas.filter(s=>sociaisTeto.includes(s.id))})
- .filter(l=>l.on&&(modo==='teste'||$('#walkFonte').value!=='natural')).map(l=>({...l,pos:[l.pos[0]-k.x,l.pos[1],l.pos[2]-k.z]}));
+ const salas=modo==='teste'?P.malha.salas.filter(s=>sociaisTeto.includes(s.id)):P.malha.salas;
+ return fontesProjeto({layout,modo,salas}).filter(l=>l.on&&(modo==='teste'||$('#walkFonte').value!=='natural'));
 }
 // Campo de luz artificial da casa. Dados independentes da câmera.
 let revisaoGeometria=0,gradeReferencia=null,gradeChave='',gradePendente='',gradeId=0,gradeOcupado=false,gradeProximo=null,gradeFull=false,gradeWorker=null,meterWorker=null,meterId=0,meterOcupado=false,meterProximo=null;
@@ -674,7 +673,7 @@ function prepararGrade(r){
 }
 function atualizarDiretasVisita(){if(!caminhada?.ativo)return;const assado=gradeFull&&gradeReferencia&&gradeChave===gradePendente&&$('#walkQualidadeLuz').value==='cache';for(const {l,on} of luzesVisitaCache){const ativa=on&&!assado;l.luz.visible=ativa;l.luz.intensity=ativa?l.base:0;}sombraSuja=true;pedir();}
 function despacharGrade(){if(gradeOcupado||!gradeProximo)return;const job=gradeProximo;gradeProximo=null;gradeJobAtivo=job;try{
- if(!gradeWorker){gradeWorker=new Worker(new URL('./luz-worker.js?v=55',import.meta.url),{type:'module'});gradeWorker.onmessage=e=>{gradeOcupado=false;const r=e.data;if(!r.error&&gradeJobAtivo?.id===r.id)salvarCampo(gradeJobAtivo.key,r);gradeJobAtivo=null;if(r.id===gradeId&&caminhada?.ativo){if(r.error){$('#walkReboteValor').textContent='Campo indisponível: '+r.error;gradePendente='';gradeFull=false;atualizarDiretasVisita();}else{try{prepararGrade(r);gradeChave=gradePendente;gradeFull=$('#walkQualidadeLuz').value==='cache';$('#walkReboteValor').textContent=r.filled+' sondas · '+r.patches+' regiões · '+r.ms+' ms (worker)';atualizarDiretasVisita();}catch(err){$('#walkReboteValor').textContent='Grade gráfica indisponível: '+err.message;gradeFull=false;atualizarDiretasVisita();}}}despacharGrade();};
+ if(!gradeWorker){gradeWorker=new Worker(new URL('./luz-worker.js?v=55b',import.meta.url),{type:'module'});gradeWorker.onmessage=e=>{gradeOcupado=false;const r=e.data;if(!r.error&&gradeJobAtivo?.id===r.id)salvarCampo(gradeJobAtivo.key,r);gradeJobAtivo=null;if(r.id===gradeId&&caminhada?.ativo){if(r.error){$('#walkReboteValor').textContent='Campo indisponível: '+r.error;gradePendente='';gradeFull=false;atualizarDiretasVisita();}else{try{prepararGrade(r);gradeChave=gradePendente;gradeFull=$('#walkQualidadeLuz').value==='cache';$('#walkReboteValor').textContent=r.filled+' sondas · '+r.patches+' regiões · '+r.ms+' ms (worker)';atualizarDiretasVisita();}catch(err){$('#walkReboteValor').textContent='Grade gráfica indisponível: '+err.message;gradeFull=false;atualizarDiretasVisita();}}}despacharGrade();};
  gradeWorker.onerror=()=>{gradeOcupado=false;gradeWorker.terminate();gradeWorker=null;gradeProximo=null;gradePendente='';gradeFull=false;$('#walkReboteValor').textContent='Worker indisponível; luz direta preservada.';atualizarDiretasVisita();};}gradeOcupado=true;gradeWorker.postMessage(job);
  }catch(e){gradeOcupado=false;gradePendente='';$('#walkReboteValor').textContent='Worker indisponível: '+e.message;}}
 function solicitarGrade(entradas){
@@ -686,18 +685,18 @@ function solicitarGrade(entradas){
  limparCampoVisual();gradeProximo={id,key,type:'bake',world,lights,options:{full,reflected,spacing:full?35:55,bounces:3}};$('#walkReboteValor').textContent='Atualizando campo no worker · luz direta preservada';despacharGrade();
 }
 function enviarMedidor(job,callback){meterProximo={job,callback};despacharMedidor();}
-function despacharMedidor(){if(meterOcupado||!meterProximo)return;const {job,callback}=meterProximo;meterProximo=null;try{if(!meterWorker)meterWorker=new Worker(new URL('./luz-worker.js?v=55',import.meta.url),{type:'module'});meterOcupado=true;meterWorker.onmessage=e=>{meterOcupado=false;callback(e.data);despacharMedidor();};meterWorker.onerror=()=>{meterOcupado=false;meterWorker.terminate();meterWorker=null;callback({error:'Worker do medidor indisponível'});despacharMedidor();};meterWorker.postMessage(job);}catch(e){meterOcupado=false;callback({error:e.message});}}
+function despacharMedidor(){if(meterOcupado||!meterProximo)return;const {job,callback}=meterProximo;meterProximo=null;try{if(!meterWorker)meterWorker=new Worker(new URL('./luz-worker.js?v=55b',import.meta.url),{type:'module'});meterOcupado=true;meterWorker.onmessage=e=>{meterOcupado=false;callback(e.data);despacharMedidor();};meterWorker.onerror=()=>{meterOcupado=false;meterWorker.terminate();meterWorker=null;callback({error:'Worker do medidor indisponível'});despacharMedidor();};meterWorker.postMessage(job);}catch(e){meterOcupado=false;callback({error:e.message});}}
 function atualizarMedidor(){
  const el=$('#walkMedidor'),out=$('#walkMedidorDados');if(!caminhada?.ativo||!el.open)return;
  try{
    const modo=$('#walkMedidorModo').value,body=$('#walkMedidorPessoa').value,reflection=$('#walkMedidorRef').checked,geo=socialGeometry(P.casa,P.dados.cozinha,P.dados.jantar,P.dados.estar);
-   const ls=fontesMedidor(geo,tetoEstudo,modo),ref=modo==='teste'?fontesMedidor(geo,'original',modo):[];
-   const key=JSON.stringify([modo,body,reflection,ls,ref,geo.furniture,geo.openings]);
+   const ls=fontesMedidor(geo,tetoEstudo,modo),ref=modo==='teste'?fontesMedidor(geo,'original',modo):[],world=mundoIluminacao(),k=P.malha.porId.cozinha,offset=[k.x,k.z];
+   const key=JSON.stringify([modo,body,reflection,ls,ref,geo.furniture,geo.openings,chaveMundo]);
    if(key===medidorCache)return;medidorCache=key;
-   out.textContent='Calculando no worker…';const id=++meterId;enviarMedidor({id,type:'meter',geo,ls,ref:modo==='teste'?ref:null,options:{body,step:15,reflection}},({r,b,error})=>{if(id!==meterId||!caminhada?.ativo)return;if(error){out.textContent=error;medidorCache='';return;}
+   out.textContent='Calculando no worker…';const id=++meterId;enviarMedidor({id,type:'meter',geo,world,offset,ls,ref:modo==='teste'?ref:null,options:{body,step:15,reflection}},({r,b,error})=>{if(id!==meterId||!caminhada?.ativo)return;if(error){out.textContent=error;medidorCache='';return;}
    const round=Math.round;
-   out.innerHTML='<p style="margin:3px 0">Fluxo nominal no vão: <b>'+round(ls.reduce((n,l)=>n+l.lm,0)).toLocaleString('pt-BR')+' lm</b></p><table><thead><tr><th>Área</th><th>Média</th><th>Refletida</th><th>Meta</th><th>Cobertura</th>'+(b?'<th>Δ ref.</th>':'')+'</tr></thead><tbody>'+
-   Object.values(r).map(z=>{const delta=b?round(z.mean-b[z.id].mean):0;return '<tr><td>'+UI.esc(z.name)+'</td><td>' +round(z.mean)+'</td><td>'+round(z.reflectedMean)+'</td><td>'+z.target+'</td><td style="color:'+(z.coverage>=90?'#b8edc7':z.coverage>=60?'#f4d999':'#ffc1b4')+'">'+round(z.coverage)+'%</td>'+(b?'<td>'+(delta>0?'+':'')+delta+'</td>':'')+'</tr>';}).join('')+'</tbody></table><small>Médias e metas em lx; cobertura = área acima da meta. Δ = diferença da média frente à distribuição original. Fator de manutenção 0,8. Sem Sol ou fotometria real. Reflexão opcional: dois rebatimentos difusos em superfícies aproximadas; refletâncias piso 45%, parede 72%, teto 82%, móveis 55%. Não mede a imagem.</small>';
+   out.innerHTML='<p style="margin:3px 0">Fluxo nominal no vão: <b>'+round(ls.filter(l=>sociaisTeto.includes(l.room)).reduce((n,l)=>n+l.lm,0)).toLocaleString('pt-BR')+' lm</b></p><table><thead><tr><th>Área</th><th>Média</th><th>Mín.</th><th>Refletida</th><th>Meta</th><th>Cobertura</th>'+(b?'<th>Δ ref.</th>':'')+'</tr></thead><tbody>'+
+   Object.values(r).map(z=>{const delta=b?round(z.mean-b[z.id].mean):0;return '<tr><td>'+UI.esc(z.name)+'</td><td>'  +round(z.mean)+'</td><td>'+round(z.min)+'</td><td>'+round(z.reflectedMean)+'</td><td>'+z.target+'</td><td style="color:'+(z.coverage>=90?'#b8edc7':z.coverage>=60?'#f4d999':'#ffc1b4')+'">'+round(z.coverage)+'%</td>'+(b?'<td>'+(delta>0?'+':'')+delta+'</td>':'')+'</tr>';}).join('')+'</tbody></table><small>Média, mínimo e meta em lx; cobertura = área acima da meta. Δ = diferença frente à referência. Fator de manutenção 0,8. Geometria e transmissão do mesmo worker da visita; reflexão opcional de 3 rebatimentos. Portas em estados aproximados; móveis como envelopes. Sem Sol ou fotometria real. Comparação força luzes gerais do vão social e exclui pendentes; condição atual inclui fontes dos outros cômodos. Não mede a imagem.</small>';
  });
  }catch(e){out.textContent='Medidor indisponível: '+e.message;medidorCache='';}
 }
