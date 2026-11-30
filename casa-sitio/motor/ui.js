@@ -6,7 +6,7 @@ export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;'
 
 export const CAMADAS = [['moveis', 'Móveis'], ['decoracao', 'Decoração'], ['eletrica', 'Elétrica'], ['iluminacao', 'Iluminação'], ['hidraulica', 'Hidráulica'], ['forro', 'Forro'], ['etiquetas', 'Etiquetas']];
 export const VISOES = {
-  completa:    { nome: 'Completa',    cam: { moveis: 1, decoracao: 1, eletrica: 1, iluminacao: 1, hidraulica: 1, forro: 0, etiquetas: 1 } },
+  completa:    { nome: 'Completa',    cam: { moveis: 1, decoracao: 1, eletrica: 1, iluminacao: 1, hidraulica: 1, forro: 1, etiquetas: 1 } },
   moveis:      { nome: 'Só móveis',   cam: { moveis: 1, decoracao: 1, eletrica: 0, iluminacao: 1, hidraulica: 0, forro: 0, etiquetas: 0 } },
   eletricista: { nome: 'Eletricista', cam: { moveis: 1, decoracao: 0, eletrica: 1, iluminacao: 1, hidraulica: 0, forro: 0, etiquetas: 1 } },
   gesseiro:    { nome: 'Gesseiro',    cam: { moveis: 1, decoracao: 0, eletrica: 0, iluminacao: 1, hidraulica: 0, forro: 1, etiquetas: 1 } },
