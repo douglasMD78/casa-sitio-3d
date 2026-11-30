@@ -1,5 +1,5 @@
-// Estudo de iluminação direta (cm, lm, cd, lx), independente de WebGL.
-// Não substitui cálculo profissional. Não estima luz natural, reflexões, UGR nem reprodução de cor.
+// Fotometria artificial aproximada (cm, lm, cd, lx), independente de WebGL.
+// Inclui reflexão difusa opcional. Não substitui IES, simulação validada, luz natural ou UGR.
 export const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 export function segmentBox(p,d,b){
  let lo=.00001,hi=.99999;
@@ -64,7 +64,7 @@ export function beamCd(lm,angle,cos){
 export function directNormal(point,normal,l,boxes){
  const length=l.type==='linear'?Math.max(2,Math.ceil(l.length/12)):1;
  const radius=l.diameter>0?l.diameter/2:0;
- const offsets=radius>0?[[0,0],...Array.from({length:6},(_,i)=>[radius*.68*Math.cos(i*Math.PI/3),radius*.68*Math.sin(i*Math.PI/3)])]:Array.from({length},(_,i)=>[0,((i+.5)/length-.5)*(l.length||0)]);
+ const offsets=radius>0?[[0,0],...Array.from({length:6},(_,i)=>[radius*.68*Math.cos(i*Math.PI/3),radius*.68*Math.sin(i*Math.PI/3)])]:Array.from({length},(_,i)=>{const off=((i+.5)/length-.5)*(l.length||0);return l.axis==='x'?[off,0]:[0,off];});
  let sum=0;
  for(const [ox,oz] of offsets){
   const pos=[l.x+ox,l.y,l.z+oz],p=[point.x,point.y,point.z],d=pos.map((v,j)=>v-p[j]);
@@ -119,7 +119,20 @@ export function reflectionModel(geo,lights,{body='nenhum',rho={floor:.45,wall:.7
  let exit=patches.map((s,i)=>incoming[i]*s.rho);
  const total=exit.slice(),matrix=bounces>1?patches.map(s=>weights(s.p,s.n)):null;
  for(let k=1;k<bounces;k++){exit=patches.map((s,i)=>s.rho*matrix[i].reduce((n,v,j)=>n+v*exit[j],0));for(let i=0;i<total.length;i++)total[i]+=exit[i];}
- return {patches:patches.length,at(point,normal=[0,1,0]){const p=[point.x,point.y,point.z];return weights(p,normal).reduce((n,v,i)=>n+v*total[i],0);}};
+ return {patches:patches.length,at(point,normal=[0,1,0]){const p=[point.x,point.y,point.z];return weights(p,normal).reduce((n,v,i)=>n+v*total[i],0);},
+ // Projeta a radiância difusa incidente em 9 coeficientes SH (ordem do Three.js).
+ // Lux / pi -> luminância lambertiana, vezes ângulo sólido e função base.
+ probe(point){
+  const p=[point.x,point.y,point.z],sh=new Float64Array(9);let solid=0;
+  for(let i=0;i<patches.length;i++){const s=patches[i],v=s.p.map((x,k)=>x-p[k]),r=Math.hypot(...v);if(r<5||total[i]<=0)continue;
+   const [x,y,z]=v.map(x=>x/r),cos=-(x*s.n[0]+y*s.n[1]+z*s.n[2]);if(cos<=0||boxes.some(b=>segmentBox(p,v,b)))continue;
+   const omega=Math.min(2*Math.PI,cos*s.area/(r/100)**2),l=total[i]*omega/Math.PI;solid+=omega;
+   const basis=[.282095,.488603*y,.488603*z,.488603*x,1.092548*x*y,1.092548*y*z,.315392*(3*z*z-1),1.092548*x*z,.546274*(x*x-y*y)];
+   for(let j=0;j<9;j++)sh[j]+=l*basis[j];
+  }
+  if(solid>4*Math.PI)for(let j=0;j<9;j++)sh[j]*=4*Math.PI/solid;
+  return sh;
+ }};
 }
 export function evaluate(geo,lights,{body='nenhum',factor=.8,step=10,reflection=false}={}){
  const boxes=geo.furniture.map(f=>f.b).concat(geo.people[body]||[]),active=lights.filter(l=>l.on),values={},bounce=reflection?reflectionModel(geo,active,{body,...(typeof reflection==='object'?reflection:{})}):null;
