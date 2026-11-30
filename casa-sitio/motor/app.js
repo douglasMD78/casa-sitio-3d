@@ -10,7 +10,7 @@ import { Materiais } from './materiais.js';
 import { Montagem, Lote, faceY, fundir } from './montagem.js?v=luzes42';
 import { malhaCasa, facesParedes, aberturasDaSala } from './paredes.js';
 import { matrizAbertura, construirAbertura } from './esquadrias.js?v=43';
-import { TIPOS, tipoDe, materialPrincipal } from './catalogo.js?v=luzes42';
+import { TIPOS, tipoDe, materialPrincipal } from './catalogo.js?v=pendentes48';
 import { validar } from './validar.js';
 import * as UI from './ui.js?v=45';
 import { criarMenu } from './menu.js?v=38';
@@ -424,13 +424,32 @@ function construirBlocos() {
 }
 
 // ---------- detalhe do cômodo ----------
+// Alternativas VISUAIS, sem modificar os arquivos de arquitetura ou o cálculo técnico.
+const MODELOS_PENDENTE={original:'Original · cúpula preta',tecido:'Tecido bege · par',vidro:'Vidro branco + madeira · par',linear:'Madeira linear · peça única'};
+let modeloPendenteIlha='vidro';
+const idsPendIlha=['COZ-L08','COZ-L09'];
+function previaPendente(r,id){
+ if(id!=='cozinha'||!idsPendIlha.includes(r.p.id)||modeloPendenteIlha==='original')return r;
+ if(modeloPendenteIlha==='linear'&&r.p.id===idsPendIlha[1])return null;
+ const p={...r.p,modeloPendente:modeloPendenteIlha,diametro:18,queda:70,temperatura:3000,lumens:450,nome:MODELOS_PENDENTE[modeloPendenteIlha]};
+ if(modeloPendenteIlha==='linear')Object.assign(p,{largura:100,daEsquerda:240,queda:55,lumens:1400});
+ return {...r,p,env:resolver(p,P.malha.porId[id],r.def,P.forroDe(id))};
+}
+function trocarPendenteIlha(modelo){
+ if(!Object.hasOwn(MODELOS_PENDENTE,modelo)||modelo===modeloPendenteIlha)return;
+ modeloPendenteIlha=modelo;$('#walkPendente').value=modelo;
+ if(P.detalhe.cozinha){painelWalk(null);construirDetalhe('cozinha');atualizarVisibilidade();}
+ if(!$('#pCenasCoz').hidden)renderCenasCoz();
+ pedir();
+}
 function construirDetalhe(id) {
   const velho = P.detalhe[id];
   if (velho) { for (const pg of velho.pecas) for (const a of pg.userData.acoes) animando.delete(a); G.detalhes.remove(velho.g); limpar(velho.g); }
   const s = P.malha.porId[id], forro = P.forroDe(id), g = new THREE.Group(), pecas = [];
   let falhou = false;
-  for (const r of P.res[id] || []) {
-    if (!r.def || !r.env) continue;
+  for (const original of P.res[id] || []) {
+    if (!original.def || !original.env) continue;
+    const r=previaPendente(original,id);if(!r)continue;
     const pg = new THREE.Group(); pg.matrixAutoUpdate = false; pg.matrix.copy(matrizLocal(r.env, s)); pg.matrixWorldNeedsUpdate = true;
     const M = new Montagem({ mats: P.mats }, pg);
     r.erroConstrucao = null;
@@ -518,7 +537,7 @@ function atualizarLados() {
 
 // ---------- luzes ----------
 let salaWalk=null,salaLuzes=null,zonaLuz=new Set(),chaveZona='';
-const luzLigada=p=>estadoLuz(p,E.luz,!!caminhada?.ativo&&(P.dados[salaWalk]?.pecas||[]).some(q=>q.id===p.id));
+const luzLigada=p=>p.modeloPendente==='linear'?idsPendIlha.some(id=>E.luz[id]??(P.dados.cozinha.pecas.find(q=>q.id===id)?.ligada!==false)):estadoLuz(p,E.luz,!!caminhada?.ativo&&(P.dados[salaWalk]?.pecas||[]).some(q=>q.id===p.id));
 function estadoPortas(){return P.aberturas.map(ab=>({id:ab.a.id,tipo:ab.a.tipo,aberta:ab.a.tipo==='porta'&&(ab.g.userData.acoes||[]).some(ac=>ac.v>.15),lados:ab.lados.map(l=>l.sala)}));}
 function atualizarZonaLuz(){const portas=estadoPortas(),origem=caminhada?.ativo?salaWalk:null,key=JSON.stringify([origem,portas.map(p=>[p.id,p.aberta])]);if(chaveZona===key)return false;chaveZona=key;zonaLuz=zonasAbertas(P.malha.salas,portas,origem);return true;}
 function luminarias(id){return gruposLuz(id,P.dados[id]?.pecas||[],{grupos:[...(P.eletricaCozinha?.grupos||[]),...(P.eletricaSocial?.grupos||[])]});}
@@ -757,7 +776,7 @@ function desenharSelecao() {
 function comandosWalk(g){
  if(!g)return [];const u=g.userData,p=u.peca,arr=(u.acoes||[]).map((a,i)=>({nome:a.alvo?(a.rotuloAberto||'Fechar · '+a.rotulo):(a.rotuloFechado||'Abrir · '+a.rotulo),fn:()=>acionar(a)}));
  if(idsComando(p?.comanda).length)arr.push({nome:'Acionar interruptor',fn:()=>alternarLuz(p.comanda)});
- if(p&&u.luzes?.length)arr.push({nome:luzLigada(p)?'Apagar luz':'Acender luz',fn:()=>alternarLuz([p.id])});
+ if(p&&u.luzes?.length)arr.push({nome:luzLigada(p)?'Apagar luz':'Acender luz',fn:()=>alternarLuz(p.modeloPendente==='linear'?idsPendIlha:[p.id])});
  if(portaAlternativa(u.abertura?.id)){const vidro=u.abertura.modelo==='vidro-quadriculado';arr.push({nome:vidro?'Modelo A · madeira':'Modelo B · vidro quadriculado',fn:()=>trocarModeloPorta(u.abertura.id,vidro?'original':'vidro')});}
  return arr;
 }
@@ -925,7 +944,7 @@ tela.addEventListener('pointerup', e => {
     if(caminhada?.ativo){if(pertoWalk(o)&&comandosWalk(o).length)painelWalk(o);else aviso('Aproxime-se de um objeto interativo.');return;}
     if (o.userData.abertura) { if(!portaAlternativa(o.userData.abertura.id))for (const a of o.userData.acoes) acionar(a); selecionar({ tipo: 'abertura', id: o.userData.abertura.id }); return; }
     const p = o.userData.peca;
-    if (!E.editar) { if (idsComando(p.comanda).length) alternarLuz(p.comanda); else if (o.userData.luzes.length) alternarLuz([p.id]); }
+    if (!E.editar) { if (idsComando(p.comanda).length) alternarLuz(p.comanda); else if (o.userData.luzes.length) alternarLuz(p.modeloPendente==='linear'?idsPendIlha:[p.id]); }
     selecionar({ tipo: 'peca', comodo: o.userData.comodo, id: p.id }); return;
   }
   selecionar(null);
@@ -1233,13 +1252,13 @@ function renderCenasCoz(){
  const el=$('#pCenasCoz'),id=ambienteLuz(),rooms=P.malha.salas,gr=luminarias(id),all=gr.flatMap(g=>g.pecas),abertos=new Set([...el.querySelectorAll('details[open]')].map(d=>d.dataset.key));
  el.innerHTML='<div class="menu-heading"><strong>Luzes · '+UI.esc(P.malha.porId[id]?.nome||'Casa')+'</strong><button data-acao="fechar-paineis" aria-label="Fechar">×</button></div><label class="luz-room">Ambiente<select id="luzRoomControl">'+rooms.map(s=>'<option value="'+UI.esc(s.id)+'" '+(s.id===id?'selected':'')+'>'+UI.esc(s.nome)+'</option>').join('')+'</select></label><div class="luz-main"><button data-acao="luzes-ambiente" data-id="on">Ligar ambiente</button><button data-acao="luzes-ambiente" data-id="off">Apagar ambiente</button></div>'+
  (all.length?gr.map(g=>{const on=g.pecas.filter(luzLigada).length;return '<div class="luz-control-row"><button class="luz-control '+(on?'ativo':'')+'" data-acao="grupo-coz" data-id="'+UI.esc(g.id)+'" aria-pressed="'+(on===g.pecas.length)+'"><span>'+UI.esc(g.nome)+'</span><b>'+(on===0?'Desligada':on===g.pecas.length?'Ligada':'Parcial')+'</b></button>'+g.pecas.filter(p=>p.sensor).map(p=>'<button data-acao="luz-auto" data-id="'+UI.esc(p.id)+'" class="'+(E.luz[p.id]===undefined?'ativo':'')+'" title="Voltar ao sensor de presença">Auto</button>').join('')+'</div>';}).join(''):'<p class="sub">Não há luminárias cadastradas neste ambiente.</p>')+
- (id==='cozinha'?'<details class="luz-extra" data-key="cenas"><summary>Cenas da cozinha</summary><div class="grade">'+(P.eletricaCozinha?.cenas||[]).map(c=>'<button data-acao="preset-coz" data-id="'+UI.esc(c.id)+'">'+UI.esc(c.nome)+'</button>').join('')+'</div></details>':'')+
+ (id==='cozinha'?'<label class="luz-room">Pendentes da ilha<select id="luzPendenteControl">'+Object.entries(MODELOS_PENDENTE).map(([v,n])=>'<option value="'+v+'" '+(v===modeloPendenteIlha?'selected':'')+'>'+UI.esc(n)+'</option>').join('')+'</select></label><p class="sub">Prévia de formato e altura · dimensões provisórias.</p><details class="luz-extra" data-key="cenas"><summary>Cenas da cozinha</summary><div class="grade">'+(P.eletricaCozinha?.cenas||[]).map(c=>'<button data-acao="preset-coz" data-id="'+UI.esc(c.id)+'">'+UI.esc(c.nome)+'</button>').join('')+'</div></details>':'')+
  '<details class="luz-extra" data-key="casa"><summary>Casa inteira</summary><div class="luz-main"><button data-acao="luzes-casa" data-id="on">Ligar todas</button><button data-acao="luzes-casa" data-id="off">Apagar todas</button></div></details><button class="luz-dia" data-acao="decisao-luz">Laboratório de iluminação</button><button class="luz-dia" data-acao="noite">'+(E.noite?'Ver de dia':'Ver à noite')+'</button><p class="sub">Controle de prévia, não interruptores de obra. Auto: sensor simulado por presença na visita.</p>';for(const d of el.querySelectorAll('details'))d.open=abertos.has(d.dataset.key);
 }
 const PAINEIS_UI=['#pCamadas','#pConf','#pTex','#pIA','#pCenasCoz'];
 function fecharPaineis(){for(const id of PAINEIS_UI)$(id).hidden=true;menus.close();}
 
-document.addEventListener('change',ev=>{if(ev.target.id==='luzRoomControl'){salaLuzes=ev.target.value;renderCenasCoz();}});
+document.addEventListener('change',ev=>{if(ev.target.id==='luzRoomControl'){salaLuzes=ev.target.value;renderCenasCoz();}else if(ev.target.id==='luzPendenteControl')trocarPendenteIlha(ev.target.value);});
 document.addEventListener('click', ev => {
   const b = ev.target.closest('[data-acao]');
   if (!b) { if(!menus.contains(ev.target)&&!ev.target.closest('.flutuante,.solar-painel,#ficha,#hudWalk,#walkAcoes,#painelRegua'))fecharPaineis();return; }
@@ -1519,6 +1538,7 @@ async function iniciar() {
   $('#walkFonte').onchange=()=>{$('#solarNatural').checked=$('#walkFonte').value==='natural';aplicarLuzes();};
   $('#walkCeu').onchange=aplicarLuzes;
   $('#walkQualidadeLuz').onchange=()=>{aplicarLuzes();};
+  $('#walkPendente').onchange=e=>trocarPendenteIlha(e.target.value);
   $('#walkData').onchange=()=>{if($('#walkData').value){$('#solarData').value=$('#walkData').value;$('#solarData').dispatchEvent(new Event('input'));}};
   $('#walkNorte').oninput=()=>{$('#solarNorte').value=$('#walkNorte').value;$('#solarNorte').dispatchEvent(new Event('input'));};
   P.problemas = conferir();
