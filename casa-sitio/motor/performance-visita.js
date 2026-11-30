@@ -1,5 +1,5 @@
 // V56: diagnóstico sem contar ociosidade como FPS. GPU somente em benchmark.
-export function criarMedidorFrame(renderer,mostrar,pedir){
+export function criarMedidorFrame(renderer,mostrar,pedir,emMovimento=()=>false){
  const gl=renderer.getContext(),ext=gl.getExtension('EXT_disjoint_timer_query_webgl2');
  let last=0,frames=[],cpu=[],idle=null,test=null,query=null,pending=[],lastText='';
  const say=s=>{if(s!==lastText){lastText=s;mostrar(s);}};
@@ -30,9 +30,9 @@ export function criarMedidorFrame(renderer,mostrar,pedir){
    say('Teste: '+fps.toFixed(1)+' FPS · p95 '+p95(f).toFixed(1)+' ms · CPU envio '+mean(test.cpu).toFixed(1)+' ms · '+gpu+' · '+calls+' draws');
    clearQueries();test=null;last=0;frames=[];cpu=[];return;
   }
-  if(moving){if(last&&t-last<250){frames.push(t-last);cpu.push(ms);}else{frames=[];cpu=[];}last=t;if(frames.length>=12){const mean=frames.reduce((a,b)=>a+b,0)/frames.length;say(Math.round(1000/mean)+' FPS em movimento · '+(cpu.reduce((a,b)=>a+b,0)/cpu.length).toFixed(1)+' ms CPU envio · '+calls+' draws');frames=[];cpu=[];}}
+  if(moving){if(last&&(t-last<250||emMovimento())){frames.push(t-last);cpu.push(ms);}else{frames=[];cpu=[];}last=t;if(frames.length>=12){const mean=frames.reduce((a,b)=>a+b,0)/frames.length;say(Math.round(1000/mean)+' FPS em movimento · '+(cpu.reduce((a,b)=>a+b,0)/cpu.length).toFixed(1)+' ms CPU envio · '+calls+' draws');frames=[];cpu=[];}}
   else{last=0;frames=[];cpu=[];}
-  clearTimeout(idle);if(moving)idle=setTimeout(()=>{if(!test){last=0;frames=[];cpu=[];say('Em repouso · renderização sob demanda');}},350);
+  clearTimeout(idle);if(moving)idle=setTimeout(()=>{if(!test&&!emMovimento()){last=0;frames=[];cpu=[];say('Em repouso · renderização sob demanda');}},350);
  }
  function stop(){clearTimeout(idle);if(ext)clearQueries();test=null;last=0;frames=[];cpu=[];}
  return {start,before,after,stop,get running(){return !!test;},gpuSupported:!!ext};
