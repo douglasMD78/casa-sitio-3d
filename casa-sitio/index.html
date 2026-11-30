@@ -18,7 +18,7 @@
 @media(max-width:750px){#painelLuz .walk-medidor{top:calc(66px + env(safe-area-inset-top));z-index:2;max-height:50dvh}}
 @media(max-height:480px){#painelLuz .walk-medidor{top:calc(57px + env(safe-area-inset-top));max-height:50dvh;width:min(360px,47vw)}}
 @media(max-height:480px){#painelLuz .walk-sol{top:calc(57px + env(safe-area-inset-top));max-height:38dvh;width:min(300px,48vw)}}
-#painelLuz[hidden]{display:none!important}#painelLuz{position:fixed;inset:0;pointer-events:none;z-index:45}#painelLuz .walk-sol,#painelLuz .walk-medidor{box-sizing:border-box;overflow-x:hidden;overflow-wrap:anywhere}#painelLuz .walk-sol-body label{flex-wrap:wrap;min-width:0}#painelLuz .walk-sol-body select{max-width:100%;min-width:0;flex:1 1 150px}#painelLuz .walk-sol-body{min-width:0}#painelLuz .walk-sol{max-height:65dvh}#painelLuz .walk-medidor{max-height:55dvh}@media(max-width:750px){#painelLuz .walk-sol{width:min(320px,calc(100vw - 24px));max-height:44dvh}#painelLuz .walk-medidor[open]{top:auto;bottom:80px;max-height:36dvh}}
+#painelLuz[hidden]{display:none!important}#painelLuz{position:fixed;inset:0;pointer-events:none;z-index:45}#painelLuz .walk-sol,#painelLuz .walk-medidor{box-sizing:border-box;overflow-x:hidden;overflow-wrap:anywhere}#painelLuz .walk-sol-body label{flex-wrap:wrap;min-width:0}#painelLuz .walk-sol-body select{max-width:100%;min-width:0;flex:1 1 150px}#painelLuz .walk-sol-body{min-width:0}body:not(.primeira-pessoa) #painelLuz{z-index:5}body:not(.primeira-pessoa) #painelLuz .walk-medidor{top:calc(84px + env(safe-area-inset-top));max-height:40dvh}#painelLuz .walk-sol{max-height:65dvh}#painelLuz .walk-medidor{max-height:55dvh}@media(max-width:750px){#painelLuz .walk-sol{width:min(320px,calc(100vw - 24px));max-height:44dvh}#painelLuz .walk-medidor[open]{top:auto;bottom:80px;max-height:36dvh}}
 </style>
 <script type="importmap">{ "imports": { "three": "./vendor/three/three.min.js", "three/addons/": "./vendor/three/addons/" } }</script>
 </head>
@@ -40,7 +40,7 @@
   </div>
   <div id="painelLuz" hidden aria-label="Iluminação compartilhada da maquete e visita">
     <details id="walkSol" class="walk-sol" open>
-      <summary>☀ Luz e horário <strong id="walkRelogio">12:00</strong></summary>
+      <summary>☀ Iluminação · horário <strong id="walkRelogio">12:00</strong></summary>
       <div class="walk-sol-body">
         <input id="walkHora" type="range" min="0" max="1439" step="1" value="720" aria-label="Horário da visita">
         <div class="walk-sol-actions"><button data-walk-hora="360">06h</button><button data-walk-hora="720">12h</button><button data-walk-hora="1020">17h</button><button data-walk-hora="1200">20h</button><button id="walkPlay">▶ Dia inteiro</button></div>
@@ -163,6 +163,6 @@
   <datalist id="lista-campos"><option value="daEsquerda"><option value="daDireita"><option value="dosFundos"><option value="daFrente"><option value="doPiso"><option value="afastamento"><option value="largura"><option value="profundidade"><option value="altura"><option value="material"><option value="status"><option value="obs"><option value="nome"></datalist>
 </div>
 <noscript>Esta maquete precisa de JavaScript.</noscript>
-<script type="module" src="motor/app.js?v=revisao56e"></script>
+<script type="module" src="motor/app.js?v=revisao56f"></script>
 </body>
 </html>
