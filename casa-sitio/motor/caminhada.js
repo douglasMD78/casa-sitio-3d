@@ -77,7 +77,7 @@ export function criarCaminhada({THREE,P,camera,tela,U,pedir,acionar,onLocal,onAv
    const f=clamp(+keys.has('frente')-+keys.has('tras')-jy,-1,1),l=clamp(+keys.has('direita')-+keys.has('esquerda')+jx,-1,1);
    yaw+=(+keys.has('giraE')-+keys.has('giraD'))*1.65*dt;pitch=clamp(pitch+(+keys.has('cima')-+keys.has('baixo'))*dt,-1.50,1.50);
    const {dx,dz}=deslocamento(yaw,f,l,keys.has('rapido')?205:120,dt),steps=Math.max(1,Math.ceil(Math.hypot(dx,dz)/3));
-   for(let i=0;i<steps;i++){if(livre(P,x+dx/steps,z,RAIO,0,altura))x+=dx/steps;if(livre(P,x,z+dz/steps,RAIO,0,altura))z+=dz/steps;}
+   if(Math.abs(dx)+Math.abs(dz)>.00001)for(let i=0;i<steps;i++){if(livre(P,x+dx/steps,z,RAIO,0,altura))x+=dx/steps;if(livre(P,x,z+dz/steps,RAIO,0,altura))z+=dz/steps;}
    cam();if(keys.size||Math.abs(jx)+Math.abs(jy)>.001)pedir();else ultimo=0;
   }};
 }
