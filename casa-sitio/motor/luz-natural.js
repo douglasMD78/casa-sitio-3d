@@ -1,7 +1,7 @@
 // Luz natural: traçado reverso, céu empírico e reflexão média opcional (não radiosidade).
 import * as THREE from 'three';
 import { astronomia,direcao } from './estudo-solar.js?v=1';
-import { criarArtificial } from './luz-artificial.js?v=auditoria52';
+import { criarArtificial } from './luz-artificial.js?v=55';
 function hitBox(p,d,b){let lo=.05,hi=1e8;for(let i=0;i<3;i++){let k=i*2;if(Math.abs(d[i])<1e-10){if(p[i]<b[k]||p[i]>b[k+1])return false;continue;}let a=(b[k]-p[i])/d[i],z=(b[k+1]-p[i])/d[i];lo=Math.max(lo,Math.min(a,z));hi=Math.min(hi,Math.max(a,z));if(hi<lo)return false;}return true;}
 function hitPlane(p,d,s){const den=d[1]-s.ax*d[0]-s.az*d[2];if(Math.abs(den)<1e-10)return false;const t=(s.k+s.ax*p[0]+s.az*p[2]-p[1])/den;if(t<=.05)return false;const x=p[0]+d[0]*t,z=p[2]+d[2]*t;for(let i=0;i<s.poly.length;i++){const a=s.poly[i],b=s.poly[(i+1)%s.poly.length];if((b[0]-a[0])*(z-a[1])-(b[1]-a[1])*(x-a[0])<-.001)return false;}return true;}
 function hitWall(p,d,w){const dx=w.b[0]-w.a[0],dz=w.b[1]-w.a[1],den=d[0]*dz-d[2]*dx;if(Math.abs(den)<1e-10)return false;const x=w.a[0]-p[0],z=w.a[1]-p[2],t=(x*dz-z*dx)/den,u=(x*d[2]-z*d[0])/den,y=p[1]+d[1]*t;return t>.05&&u>=0&&u<=1&&y>=w.bottom&&y<=w.h0+(w.h1-w.h0)*u;}
@@ -91,7 +91,7 @@ export function criarLuzNatural(ctx){
     $('luzSombraResumo').textContent=(sun?'Sol acima do horizonte · altitude '+a.sun.alt.toFixed(1)+'°':'Sem sol direto neste cenário')+' · amostra '+dx.toFixed(1)+' × '+dz.toFixed(1)+' cm. '+Object.entries(totals).map(([id,v])=>P.malha.porId[id].nome+': '+(100*v.lit/v.all).toFixed(1)+'% de sol direto').join(' | ');
     $('luzSombraDetalhe').hidden=false;
   }
-  const artificial=criarArtificial({P,scene,pedir,ligada,comandar:ctx.comandar,onChange:()=>{clear();onClock();update();}});
+  const artificial=criarArtificial({P,scene,pedir,ligada,fontesProjeto:ctx.fontesProjeto,comandar:ctx.comandar,onChange:()=>{clear();onClock();update();}});
   const cfg=P.casa.estudoSolar||{},lat=cfg.latitude??-12.14,lon=cfg.longitude??-38.42,tz=cfg.utcOffset??-3;
   const clock=()=>+$('solarHora').value,day=()=>$('solarData').value,fmt=n=>Math.round(n).toLocaleString('pt-BR');
   function prepare(){
