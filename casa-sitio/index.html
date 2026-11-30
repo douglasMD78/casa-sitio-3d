@@ -40,7 +40,8 @@
         <label>Distribuição do teto <select id="walkTeto" aria-label="Distribuição do teto"><option value="h9">Híbrida simétrica · 11 pontos</option></select></label>
         <label>Acabamento <select id="walkAcabamentoTeto"><option value="sobrepor">Sobrepor fino</option><option value="embutido">Embutido difuso</option></select></label><small id="walkTetoStatus"></small>
         <label>Pendentes da ilha <select id="walkPendente"><option value="vidro" selected>Vidro branco + madeira</option><option value="tecido">Tecido bege</option><option value="linear">Madeira linear</option><option value="original">Original preto</option></select></label>
-        <label><span>Luz refletida (prévia)</span><input type="checkbox" id="walkRebote" checked aria-label="Simular luz refletida aproximada"></label><small id="walkReboteValor"></small><label><span>Sombras artificiais (até 2 focos locais)</span><input type="checkbox" id="walkSombrasArt" checked></label>
+        <label><span>Luz refletida (prévia)</span><input type="checkbox" id="walkRebote" checked aria-label="Simular luz refletida aproximada"></label><small id="walkReboteValor"></small><label><span>Sombras artificiais (2 / 8 na referência)</span><input type="checkbox" id="walkSombrasArt" checked></label>
+        <details><summary>Modo referência · iluminação artificial</summary><label><span>Reflexões espaciais (experimental)</span><input type="checkbox" id="walkReferencia"></label><small id="walkReferenciaStatus">Somente cozinha, jantar e estar. Seleciona todas as fontes e desliga a luz natural. Pode pesar no desempenho.</small><label>Exposição fixa <strong id="walkExposicaoValor">0.0 EV</strong></label><input id="walkExposicao" type="range" min="-2" max="2" step=".25" value="0" aria-label="Exposição fixa da câmera"><small>Exposição altera apenas a imagem, nunca os lux. Compare com a mesma exposição.</small></details>
         <label>Fontes <select id="walkFonte"><option value="natural">Natural</option><option value="combinada" selected>Natural + artificial</option><option value="artificial">Artificial</option></select></label>
         <details><summary>Data, céu e orientação</summary><label>Data <input id="walkData" type="date"></label><label>Céu <select id="walkCeu"><option value="limpo">Limpo</option><option value="nublado">Nublado</option></select></label><label>Azimute da frente <input id="walkNorte" type="number" min="0" max="359" step="1"></label><small>Prévia visual; luz refletida aproximada, não cálculo físico. Modos fluido e equilibrado simplificam fontes artificiais. As sombras solares e os cálculos técnicos são independentes. Para mapa calculado, use Estudo luminotécnico.</small></details>
       </div>
@@ -159,6 +160,6 @@
   <datalist id="lista-campos"><option value="daEsquerda"><option value="daDireita"><option value="dosFundos"><option value="daFrente"><option value="doPiso"><option value="afastamento"><option value="largura"><option value="profundidade"><option value="altura"><option value="material"><option value="status"><option value="obs"><option value="nome"></datalist>
 </div>
 <noscript>Esta maquete precisa de JavaScript.</noscript>
-<script type="module" src="motor/app.js?v=revisao52"></script>
+<script type="module" src="motor/app.js?v=revisao53"></script>
 </body>
 </html>
