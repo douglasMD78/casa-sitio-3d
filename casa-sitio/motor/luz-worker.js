@@ -45,12 +45,25 @@ function probe(t,total,p,lights,full,reflected){
  if(full)for(const l of lights){const a=directAt(p,l,t.tr);if(!a)continue;const b=basis(a.u);for(let k=0;k<9;k++){const band=k===0?1:k<4?.75:.5;for(let c=0;c<3;c++)out[k*3+c]+=a.e*l.rgb[c]*b[k]*band;}}return out;
 }
 function half(v){if(!Number.isFinite(v))return 0;const s=v<0?32768:0,x=Math.min(65504,Math.abs(v));if(x<2**-14)return s+Math.round(x/2**-24);let e=Math.floor(Math.log2(x)),m=Math.round((x/2**e-1)*1024);if(m===1024){m=0;e++;}return s+((e+15)<<10)+m;}
+// Relocação local: preserva paredes e não copia iluminação de outro cômodo.
+export function relocateProbe(p,room,step,walls,furniture){
+ if(!room||walls.some(b=>inBox(p,b)))return null;
+ const occupied=furniture.filter(b=>inBox(p,b));if(!occupied.length)return p;
+ const offsets=[[],[],[]];
+ for(const b of occupied)for(let k=0;k<3;k++)for(const side of [0,1]){
+  const v=b[2*k+side]+(side?1:-1)*.6;if(Math.abs(v-p[k])<step[k]*.49)offsets[k].push(v);
+ }
+ const candidates=[];for(const x of [p[0],...new Set(offsets[0])])for(const y of [p[1],...new Set(offsets[1])])for(const z of [p[2],...new Set(offsets[2])])if(x!==p[0]||y!==p[1]||z!==p[2])candidates.push([x,y,z]);
+ candidates.sort((a,b)=>Math.hypot(...delta(a,p))-Math.hypot(...delta(b,p)));
+ for(const q of candidates)if(q[0]>room.x0+.1&&q[0]<room.x1-.1&&q[1]>.1&&q[1]<room.h-.1&&q[2]>room.z0+.1&&q[2]<room.z1-.1&&!walls.some(b=>inBox(q,b))&&!furniture.some(b=>inBox(q,b)))return q;
+ return null;
+}
 let cache=null,transportBuilds=0;
 export function bake(w,lights,{full=false,reflected=true,spacing=55,bounces=3}={}){const start=Date.now(),key=JSON.stringify(w);if(!cache||cache.key!==key){cache={key,t:transport(w)};transportBuilds++;}const t=cache.t,hitsAntes=t.probeHits,missAntes=t.probeMisses,total=reflected?solve(t,lights,bounces):new Float64Array(t.patches.length*3),b=w.bounds,nx=Math.ceil((b[3]-b[0])/spacing),ny=Math.ceil((b[4]-b[1])/spacing),nz=Math.ceil((b[5]-b[2])/spacing),pad=nz+2,depth=7*pad,data=new Uint16Array(nx*ny*depth*4),idx=(x,y,z,c)=>4*(x+nx*(y+ny*z))+c;
- let filled=0;for(let z=0;z<nz;z++)for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){const p=[b[0]+(x+.5)*(b[3]-b[0])/nx,b[1]+(y+.5)*(b[4]-b[1])/ny,b[2]+(z+.5)*(b[5]-b[2])/nz];if(!w.rooms.some(s=>p[0]>=s.x0&&p[0]<=s.x1&&p[2]>=s.z0&&p[2]<=s.z1&&p[1]<=s.h)||t.boxes.some(b=>inBox(p,b)))continue;const sh=probe(t,total,p,lights,full,reflected);filled++;for(let k=0;k<27;k++)data[idx(x,y,Math.floor(k/4)*pad+z+1,k%4)]=half(sh[k]/VISUAL_LUX_SCALE);
+ let filled=0,relocated=0;const step=[(b[3]-b[0])/nx,(b[4]-b[1])/ny,(b[5]-b[2])/nz];for(let z=0;z<nz;z++)for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){const p=[b[0]+(x+.5)*step[0],b[1]+(y+.5)*step[1],b[2]+(z+.5)*step[2]],room=w.rooms.find(s=>p[0]>=s.x0&&p[0]<=s.x1&&p[2]>=s.z0&&p[2]<=s.z1&&p[1]<=s.h);const q=relocateProbe(p,room,step,w.walls,w.furniture);if(!q)continue;if(q!==p)relocated++;const sh=probe(t,total,q,lights,full,reflected);filled++;for(let k=0;k<27;k++)data[idx(x,y,Math.floor(k/4)*pad+z+1,k%4)]=half(sh[k]/VISUAL_LUX_SCALE);
  // Canal 28: validade geométrica, não intensidade. Sonda escura válida vale 1.
  data[idx(x,y,6*pad+z+1,3)]=half(1);}
- for(let k=0;k<7;k++)for(let y=0;y<ny;y++)for(let x=0;x<nx;x++)for(let c=0;c<4;c++){data[idx(x,y,k*pad,c)]=data[idx(x,y,k*pad+1,c)];data[idx(x,y,k*pad+nz+1,c)]=data[idx(x,y,k*pad+nz,c)];}return {data,nx,ny,nz,depth,bounds:b,filled,patches:t.patches.length,transportBuilds,probeHits:t.probeHits-hitsAntes,probeMisses:t.probeMisses-missAntes,probeBytes:t.probeBytes,ms:Date.now()-start};}
+ for(let k=0;k<7;k++)for(let y=0;y<ny;y++)for(let x=0;x<nx;x++)for(let c=0;c<4;c++){data[idx(x,y,k*pad,c)]=data[idx(x,y,k*pad+1,c)];data[idx(x,y,k*pad+nz+1,c)]=data[idx(x,y,k*pad+nz,c)];}return {data,nx,ny,nz,depth,bounds:b,filled,relocated,patches:t.patches.length,transportBuilds,probeHits:t.probeHits-hitsAntes,probeMisses:t.probeMisses-missAntes,probeBytes:t.probeBytes,ms:Date.now()-start};}
 // Medidor usa a mesma geometria, transmissão e reflexão do campo renderizado.
 export function measureWorld(world,lights,geo,offset,{body='nenhum',step=15,reflection=false,factor=.8}={}){
  const [ox,oz]=offset,bodyBoxes=(geo.people[body]||[]).map(b=>[b[0]+ox,b[1]+ox,b[2],b[3],b[4]+oz,b[5]+oz]);
