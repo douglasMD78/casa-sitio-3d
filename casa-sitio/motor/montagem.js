@@ -4,6 +4,7 @@
 //   y: 0..A  do pé da peça para cima
 //   z: 0..P  das costas (parede) para a frente
 import * as THREE from 'three';
+import { spotProfile,VISUAL_LUX_SCALE } from './decisao-luz.js?v=auditoria52';
 import { corTemperatura, num } from './base.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -97,15 +98,13 @@ export class Montagem {
     const lm = num(o.lumens,num(o.potencia, 10) * 90);
     let l, base;
     if (o.tipo === 'foco') {
-      base = lm / 55;
-      // SpotLight usa o ângulo de corte, não o ângulo fotométrico de meia intensidade.
-      const meia=num(o.abertura,80)*Math.PI/360;
-      const corte=o.difusa?Math.min(Math.PI*.49,meia*1.37):meia;
-      l = new THREE.SpotLight(cor, 0, 0, corte, o.difusa?.8:.7, 2);
+      const profile=spotProfile(num(o.abertura,80));
+      base=lm/profile.solid/VISUAL_LUX_SCALE;
+      l=new THREE.SpotLight(cor,0,0,profile.cutoff,profile.penumbra,2);
       l.position.set(o.x, o.y, o.z); l.target.position.set(o.x, o.y - 100, o.z);
       this.g.add(l.target);
     } else {
-      base = lm / 150;
+      base = lm / (4*Math.PI) / VISUAL_LUX_SCALE;
       l = new THREE.PointLight(cor, 0, 0, 2);
       l.position.set(o.x, o.y, o.z);
     }
