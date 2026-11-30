@@ -7,10 +7,10 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { U, EIXO, num, cm, metros, resolver, matrizLocal } from './base.js';
 import { Materiais } from './materiais.js';
-import { Montagem, Lote, faceY, fundir } from './montagem.js?v=luzes42';
+import { Montagem, Lote, faceY, fundir } from './montagem.js?v=rebote50';
 import { malhaCasa, facesParedes, aberturasDaSala } from './paredes.js';
 import { matrizAbertura, construirAbertura } from './esquadrias.js?v=43';
-import { TIPOS, tipoDe, materialPrincipal } from './catalogo.js?v=simetria49';
+import { TIPOS, tipoDe, materialPrincipal } from './catalogo.js?v=rebote50';
 import { validar } from './validar.js';
 import * as UI from './ui.js?v=45';
 import { criarMenu } from './menu.js?v=38';
@@ -70,6 +70,8 @@ camera.position.set(8, 22, 26);
 const controles = new OrbitControls(camera, tela);
 Object.assign(controles, { enableDamping: true, dampingFactor: 0.1, maxPolarAngle: Math.PI / 2 - 0.03, minDistance: 0.35, maxDistance: 180, screenSpacePanning: false, zoomToCursor: true });
 const hemi = new THREE.HemisphereLight(0xfbfcff, 0xbdb9ae, 0.52); cena.add(hemi);
+// Aproximação visual de iluminação indireta, independente do cálculo em lux.
+const rebote=new THREE.HemisphereLight(0xe9e4db,0xffe8ce,0);cena.add(rebote);
 const sol = new THREE.DirectionalLight(0xfffaf1, 1.85); sol.castShadow = true; sol.shadow.mapSize.set(2048, 2048); sol.shadow.bias = -0.0005; sol.shadow.normalBias = 0.03; cena.add(sol, sol.target);
 try { const pm = new THREE.PMREMGenerator(renderer); cena.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; cena.environmentIntensity = 0.22; pm.dispose(); } catch (e) { console.warn('Sem ambiente de reflexo:', e); }
 
@@ -608,8 +610,23 @@ function selecionarFontesVisita(candidatas,modo,local){
   grupos.sort((a,b)=>a.prioridade-b.prioridade||b.base-a.base||a.pg.userData.peca.id.localeCompare(b.pg.userData.peca.id));
   return new Map(grupos.slice(0,limite).map(c=>[c.l,c.base]));
 }
+// Heurística de prévia: fluxo ativo por área dos ambientes comunicantes.
+// Não é radiosidade nem traçado de raios. Desliga com as luzes e no estudo técnico.
+function estimarRebote(fontes,salas,origem,zonas){
+ if(!origem||!salas.some(s=>s.id===origem&&!s.aberto))return {intensidade:0,temperatura:3500};
+ const peso=id=>id===origem?1:zonas.has(id)?.35:0;
+ const area=salas.reduce((n,s)=>n+(!s.aberto?peso(s.id)*s.largura*s.profundidade/10000:0),0);
+ let fluxo=0,kelvin=0;
+ for(const {l,id,pg} of fontes){const sala=salas.find(s=>s.id===id);if(!sala||sala.aberto)continue;
+   const lm=(l.lumens??l.base*(l.luz.isSpotLight?55:150))*peso(id);
+   fluxo+=lm;kelvin+=lm*(Number(pg.userData.peca.temperatura)||3500);
+ }
+ if(area<=0||fluxo<=0)return {intensidade:0,temperatura:3500};
+ return {intensidade:Math.min(.68,fluxo/area/1150),temperatura:kelvin/fluxo};
+}
 function aplicarLuzes() {
   if(P.malha)atualizarZonaLuz();
+  rebote.intensity=0;
   const estudoAtivo=!!estudoSolar?.ativo;
   const n = estudoAtivo?estudoSolar.noite:E.noite;
   hemi.intensity = n ? 0.07 : 0.52; sol.intensity = n ? 0 : 1.85; cena.environmentIntensity = n ? 0.02 : 0.22;
@@ -636,6 +653,14 @@ function aplicarLuzes() {
     if(l.sombraOriginal===undefined)l.sombraOriginal=l.luz.castShadow;
     l.luz.castShadow=l.sombraOriginal&&(!visita||modo==='completa'||modo==='equilibrada');
     for(const m of l.emissivos)m.emissiveIntensity=on?(n?2.4:.9):0;
+  }
+  if(visita&&$('#walkRebote').checked&&fonteVisita!=='natural'&&candidatas.length){
+    const b=estimarRebote(candidatas,P.malha.salas,salaWalk,zonaLuz);
+    // Cor aproximada e moderada: superfícies claras refletem principalmente luz difusa.
+    rebote.intensity=b.intensidade;
+    rebote.color.set(0xf5f2eb).lerp(new THREE.Color(0xffdfbc),Math.max(0,Math.min(1,(4000-b.temperatura)/2000))*.35);
+    rebote.groundColor.set(0xffead2).lerp(new THREE.Color(0xf4f5f2),Math.max(0,Math.min(1,(b.temperatura-2700)/1800)));
+    cena.environmentIntensity+=b.intensidade*.12;
   }
   if(visita)$('#walkLuzStatus').textContent=ativas.size+' fontes renderizadas de '+candidatas.length+' ativas · '+(modo==='completa'?'prévia completa':'prévia otimizada');
   sombraSuja=true;luzNatural?.update();if(!$('#pCenasCoz').hidden)renderCenasCoz();
@@ -1591,6 +1616,7 @@ async function iniciar() {
   $('#walkPlay').onclick=()=>{if(visitaTimer!==null){pararVisitaDia();return;}$('#walkPlay').textContent='Ⅱ Pausar';visitaTimer=setInterval(()=>{if(!caminhada?.ativo){pararVisitaDia();return;}horaVisita((+$('#solarHora').value+10)%1440);},300);};
   $('#walkFonte').onchange=()=>{$('#solarNatural').checked=$('#walkFonte').value==='natural';aplicarLuzes();};
   $('#walkCeu').onchange=aplicarLuzes;
+  $('#walkRebote').onchange=aplicarLuzes;
   $('#walkQualidadeLuz').onchange=()=>{aplicarLuzes();};
   $('#walkPendente').onchange=e=>trocarPendenteIlha(e.target.value);
   $('#walkTeto').innerHTML=opcoesTeto();atualizarTetoEstudo();$('#walkTeto').onchange=e=>trocarTetoEstudo(e.target.value);$('#walkAcabamentoTeto').onchange=e=>trocarAcabamentoTeto(e.target.value);
