@@ -39,7 +39,7 @@ export function listaComodos(salas,foco,contagem){
 }
 export function painelCamadas(E) {
   return `<h3>Visão por profissional</h3><div class="grade">${Object.entries(VISOES).map(([k, v]) => `<button class="${E.visao === k ? 'ativo' : ''}" data-acao="visao" data-id="${k}">${v.nome}</button>`).join('')}</div>
-  <h3>Camadas</h3><div class="grade">${CAMADAS.map(([k, n]) => `<button class="${E.cam[k] ? 'ativo' : ''}" data-acao="camada" data-id="${k}">${n}</button>`).join('')}</div>
+  <h3>Camadas</h3><div class="grade"><button class="${!E.foco && E.telhado ? 'ativo' : ''}" data-acao="telhado" aria-pressed="${Boolean(!E.foco && E.telhado)}" title="Exibir ou ocultar a cobertura da casa">Telhado</button>${CAMADAS.map(([k, n]) => `<button class="${E.cam[k] ? 'ativo' : ''}" data-acao="camada" data-id="${k}">${n}</button>`).join('')}</div>
   <h3>Paredes</h3><div class="grade">${[['auto', 'Maquete'], ['inteiras', 'Inteiras'], ['ocultas', 'Ocultas']].map(([k, n]) => `<button class="${E.paredes === k ? 'ativo' : ''}" data-acao="paredes" data-id="${k}">${n}</button>`).join('')}</div>
   <h3>Apoio</h3><p class="sub">As etiquetas têm um comando geral independente no menu principal.</p><div class="grade"><button class="${E.pessoa ? 'ativo' : ''}" data-acao="pessoa">Pessoa em escala</button></div><div class="botoes"><button data-acao="fechar-paineis">Fechar</button></div>`;
 }
