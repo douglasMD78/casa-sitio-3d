@@ -51,17 +51,10 @@ export function parseIES(text){
 function iesCd(ies,theta){const a=ies.vert,c=ies.cd;if(theta<a[0]||theta>a[a.length-1])return 0;let i=1;while(i<a.length-1&&theta>a[i])i++;const k=(theta-a[i-1])/(a[i]-a[i-1]);return c[i-1]+k*(c[i]-c[i-1]);}
 // Perfil angular compartilhado: meia intensidade no ângulo nominal e integral
 // exata do smoothstep do SpotLight. Sem IES, continua sendo hipótese de distribuição.
-export const VISUAL_LUX_SCALE=100;
-export function spotProfile(angle=90){
- const h=Math.cos(clamp(angle,5,170)*Math.PI/360),outer=Math.max(Math.cos(Math.PI*.499),2*h-1),inner=Math.min(1,2*h-outer);
- const cutoff=Math.acos(outer),start=Math.acos(inner);
- return {outer,inner,cutoff,penumbra:1-start/cutoff,solid:2*Math.PI*(1-(outer+inner)/2)};
-}
-export function beamCd(lm,angle,cos){
- const s=spotProfile(angle),t=clamp((cos-s.outer)/(s.inner-s.outer),0,1);
- return lm/s.solid*t*t*(3-2*t);
-}
+import { directOnNormal,beamCd,spotProfile,VISUAL_LUX_SCALE } from './luz-nucleo.js?v=55';
+export {beamCd,spotProfile,VISUAL_LUX_SCALE};
 export function directNormal(point,normal,l,boxes){
+ if(l.canonical)return directOnNormal([point.x,point.y,point.z],normal,l,(p,d)=>boxes.some(b=>segmentBox(p,d,b))?0:1);
  const length=l.type==='linear'?Math.max(2,Math.ceil(l.length/12)):1;
  const radius=l.diameter>0?l.diameter/2:0;
  const offsets=radius>0?[[0,0],...Array.from({length:6},(_,i)=>[radius*.68*Math.cos(i*Math.PI/3),radius*.68*Math.sin(i*Math.PI/3)])]:Array.from({length},(_,i)=>{const off=((i+.5)/length-.5)*(l.length||0);return l.axis==='x'?[off,0]:[0,off];});
