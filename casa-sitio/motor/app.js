@@ -1453,7 +1453,7 @@ document.addEventListener('click', ev => {
     case 'etiquetas-geral': E.mostrarEtiquetas=!E.mostrarEtiquetas; guardar('casa-sitio/mostrar-etiquetas',String(E.mostrarEtiquetas)); if(!E.mostrarEtiquetas){sondaPend=null;mostrarSonda(null);elFixa.hidden=true;} G.ref.visible=!!E.foco&&E.ref&&E.mostrarEtiquetas; desenharEixos();refazerRotulos();atualizarUI();pedir();break;
     case 'regua': ativarRegua(!regua.ativa); break;
     case 'regua-limpar': limparRegua(); break;
-    case 'menu-categoria': for(const p of PAINEIS_UI)$(p).hidden=true;menus.toggle(id);if(menus.current==='comodos')menus.renderRooms(UI.listaComodos(P.malha.salas,E.foco,contagem()));break;
+    case 'menu-categoria': for(const p of PAINEIS_UI)$(p).hidden=true;abaObra='livre';mostrarPainelLuz();menus.toggle(id);if(menus.current==='comodos')menus.renderRooms(UI.listaComodos(P.malha.salas,E.foco,contagem()));break;
     case 'qualidade': {const modos=['auto','rapido','alta'],q=desempenho.config().modo,novo=modos[(modos.indexOf(q)+1)%modos.length];desempenho.setMode(novo);guardar('casa-sitio/qualidade',novo);aviso('Qualidade '+({auto:'automática',rapido:'rápida',alta:'alta'}[novo]));break;}
     case 'menu-fechar': menus.close();break;
     case 'casa': fecharPaineis();abaObra='livre';focar(null); break;
@@ -1472,13 +1472,13 @@ document.addEventListener('click', ev => {
       if(!integrada())break;
       E.corteServico=!E.corteServico;atualizarVisibilidade();atualizarLados();atualizarUI();pedir();break;
     }
-    case 'abrir-camadas': {const el=$('#pCamadas'),aberto=!el.hidden;fecharPaineis();el.hidden=aberto;if(!aberto)atualizarPainel('#pCamadas',UI.painelCamadas(E));break;}
+    case 'abrir-camadas': {const el=$('#pCamadas'),aberto=!el.hidden;fecharPaineis();abaObra='livre';mostrarPainelLuz();el.hidden=aberto;if(!aberto)atualizarPainel('#pCamadas',UI.painelCamadas(E));break;}
     case 'conferencia': {const el=$('#pConf'),aberto=!el.hidden;fecharPaineis();el.hidden=aberto;if(!aberto)atualizarPainel('#pConf',UI.painelConferencia(P.problemas,Object.fromEntries(P.malha.salas.map(s=>[s.id,s.nome]))));break;}
     case 'visao': E.visao = id; E.cam = { ...UI.VISOES[id].cam }; atualizarVisibilidade(); refazerRotulos(); atualizarUI(); break;
     case 'camada': E.cam[id] = E.cam[id] ? 0 : 1; E.visao = 'personalizada'; atualizarVisibilidade(); refazerRotulos(); atualizarUI(); break;
     case 'paredes': E.paredes = id; atualizarVisibilidade(); atualizarUI(); break;
     case 'pessoa': E.pessoa = !E.pessoa; atualizarVisibilidade(); refazerRotulos(); atualizarUI(); break;
-    case 'cenas-coz': {const el=$('#pCenasCoz'),abrir=el.hidden;fecharPaineis();if(abrir){if(!caminhada?.ativo&&!estudoComodos){if(luzNatural?.ativo)luzNatural.toggle();if(estudoSolar?.ativo)estudoSolar.toggle();}salaLuzes=salaWalk||E.foco||'cozinha';renderCenasCoz();el.hidden=false;}break;}
+    case 'cenas-coz': {const el=$('#pCenasCoz'),abrir=el.hidden;fecharPaineis();if(!caminhada?.ativo){abaObra='livre';mostrarPainelLuz();}if(abrir){if(!caminhada?.ativo&&!estudoComodos){if(luzNatural?.ativo)luzNatural.toggle();if(estudoSolar?.ativo)estudoSolar.toggle();}salaLuzes=salaWalk||E.foco||'cozinha';renderCenasCoz();el.hidden=false;}break;}
     case 'grupo-coz': {const g=luminarias(ambienteLuz()).find(g=>g.id===id);if(g)alternarLuz(g.pecas.map(p=>p.id));break;}
     case 'luzes-ambiente': alternarLuz(luminarias(ambienteLuz()).flatMap(g=>g.pecas.map(p=>p.id)),id==='on');break;
     case 'luzes-casa': alternarLuz(P.malha.salas.flatMap(s=>luminarias(s.id).flatMap(g=>g.pecas.map(p=>p.id))),id==='on');break;
