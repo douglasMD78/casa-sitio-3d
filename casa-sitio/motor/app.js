@@ -31,7 +31,7 @@ let caminhada=null,voltaCaminhada=null,alvoWalk=null;
 let estudoSolar=null,luzNatural=null;
 let visitaTimer=null,visitaSolarAnterior=null,estudoComodos=true,abaObra='luz';
 function simulacaoCompartilhada(){return !!((caminhada?.ativo&&visitaSolarAnterior)||(estudoComodos&&E.foco))&&!luzNatural?.ativo;}
-function mostrarPainelLuz(){const el=$('#painelLuz'),ativo=simulacaoCompartilhada()&&(!!caminhada?.ativo||abaObra==='luz');el.hidden=!ativo;if(!ativo)$('#walkMedidor').open=false;$('#btEstudoComodo').classList.toggle('ativo',ativo);$('#btEstudoComodo').setAttribute('aria-pressed',String(ativo));for(const id of ['tomadas','interruptores']){const b=$('#btObra-'+id);b.classList.toggle('ativo',abaObra===id);b.setAttribute('aria-pressed',String(abaObra===id));}}
+function mostrarPainelLuz(){const el=$('#painelLuz'),ativo=simulacaoCompartilhada()&&(!!caminhada?.ativo||abaObra==='luz');el.hidden=!ativo;if(!ativo){$('#walkMedidor').open=false;$('#walkMedidor').hidden=true;}$('#btEstudoComodo').classList.toggle('ativo',ativo);$('#btEstudoComodo').setAttribute('aria-pressed',String(ativo));for(const id of ['tomadas','interruptores']){const b=$('#btObra-'+id);b.classList.toggle('ativo',abaObra===id);b.setAttribute('aria-pressed',String(abaObra===id));}}
 function estudoDoComodo(on){if(!P.malha||!estudoSolar)return;if(on&&!E.foco){focar('cozinha');}if(on&&luzNatural?.ativo)luzNatural.toggle();estudoComodos=on;if(on){$('#solarAstros').checked=false;$('#solarNatural').checked=$('#walkFonte').value==='natural';if(!estudoSolar.ativo)estudoSolar.toggle();$('#pSolar').hidden=true;sincronizarVisita();}else{pararVisitaDia();if(estudoSolar.ativo)estudoSolar.toggle();}mostrarPainelLuz();aplicarLuzes();}
 function sincronizarVisita(){
   const h=+$('#solarHora').value;
@@ -1445,7 +1445,7 @@ function fecharPaineis(){for(const id of PAINEIS_UI)$(id).hidden=true;menus.clos
 document.addEventListener('change',ev=>{if(ev.target.id==='obraComodo'){focar(ev.target.value);renderPontosObra();}else if(ev.target.id==='luzRoomControl'){salaLuzes=ev.target.value;renderCenasCoz();}else if(ev.target.id==='luzPendenteControl')trocarPendenteIlha(ev.target.value);else if(ev.target.id==='luzTetoControl')trocarTetoEstudo(ev.target.value);else if(ev.target.id==='luzAcabamentoControl')trocarAcabamentoTeto(ev.target.value);});
 document.addEventListener('click', ev => {
   const b = ev.target.closest('[data-acao]');
-  if (!b) { if(!menus.contains(ev.target)&&!ev.target.closest('.flutuante,.solar-painel,#ficha,#hudWalk,#painelLuz,#walkAcoes,#painelRegua'))fecharPaineis();return; }
+  if (!b) { if(!menus.contains(ev.target)&&!ev.target.closest('.flutuante,.solar-painel,#ficha,#hudWalk,#painelLuz,#walkAcoes,#painelRegua')){if(ev.target===tela&&!$('#pPontosObra').hidden)menus.close();else fecharPaineis();}return; }
   const acao = b.dataset.acao, id = b.dataset.id, sel = E.sel, com = sel && sel.tipo === 'peca' ? sel.comodo : E.foco, p = pecaSel();
   if(menus.isAction(b)&&acao!=='menu-fechar')menus.close();
   switch (acao) {
@@ -1502,8 +1502,8 @@ document.addEventListener('click', ev => {
   const nova={id:nid,tipo:id,parede:'fundos',daEsquerda:Math.round(s.largura/2),doPiso:id==='tomada'?30:110,status:'proposta',obs:'Posição inicial de estudo; confirmar altura, eixo, circuito e interferências antes da obra.'};
   if(id==='tomada')nova.modulos=1;else {nova.teclas=1;nova.comanda=[];}
   if(!Array.isArray(d.pecas))d.pecas=[];d.pecas.push(nova);E.editar=true;aposEdicao(s.id);selecionar({tipo:'peca',comodo:s.id,id:nid});renderPontosObra();aviso('Proposta adicionada. Ajuste posição e comando na ficha.');break;}
- case 'obra-luz': if(E.foco){salaLuzes=E.foco;alternarLuz(luminarias(E.foco).flatMap(g=>g.pecas.map(p=>p.id)),id==='on');}break;
- case 'obra-medidor': {const el=$('#walkMedidor');el.open=!el.open;el.hidden=!el.open;break;}
+ case 'obra-luz': {const local=salaWalk||E.foco;if(local){salaLuzes=local;alternarLuz(luminarias(local).flatMap(g=>g.pecas.map(p=>p.id)),id==='on');}break;}
+ case 'obra-medidor': {const el=$('#walkMedidor');const abrir=el.hidden||!el.open;el.hidden=!abrir;el.open=abrir;if(abrir)agendarMedidor();break;}
  
     case 'solar': if(estudoComodos)estudoDoComodo(false);fecharPaineis();if(luzNatural?.ativo)luzNatural.toggle();else estudoSolar?.toggle();break;
     case 'noite': if(estudoComodos)estudoDoComodo(false);if(luzNatural?.ativo)luzNatural.toggle(); if(estudoSolar?.ativo)estudoSolar.toggle(); E.noite = !E.noite; aplicarLuzes(); atualizarUI(); break;
