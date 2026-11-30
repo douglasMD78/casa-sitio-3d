@@ -39,7 +39,7 @@ export function criarMedidorFrame(renderer,mostrar,pedir,emMovimento=()=>false){
 }
 // Cache persistente: conteúdo exato da geometria/emissores e versão do algoritmo.
 // Nunca bloqueia a renderização; erro/privacidade/quota viram cache miss.
-const DB='casa-sitio-luz-v56a',STORE='campos';let promise=null;
+const DB='casa-sitio-luz-v56c',STORE='campos';let promise=null;
 function db(){if(!promise)promise=new Promise((resolve,reject)=>{if(!globalThis.indexedDB)return reject(Error('IndexedDB indisponível'));const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>{r.result.createObjectStore(STORE,{keyPath:'key'}).createIndex('t','t');};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.onblocked=()=>reject(Error('cache bloqueado'));});return promise;}
 export async function chaveCampo(world,lights,full,reflected){if(!globalThis.crypto?.subtle)return null;const bytes=new TextEncoder().encode(JSON.stringify([DB,world,lights,full,reflected]));const hash=await crypto.subtle.digest('SHA-256',bytes);return Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,'0')).join('');}
 export async function lerCampo(key){if(!key)return null;try{const d=await db();return await new Promise((resolve,reject)=>{const r=d.transaction(STORE).objectStore(STORE).get(key);r.onsuccess=()=>resolve(r.result?.r||null);r.onerror=()=>reject(r.error);});}catch{return null;}}
