@@ -954,7 +954,7 @@ reg('plafon', { rotulo: 'Plafon', camada: 'iluminacao', colide: false, fixacao: 
 // Difusor branco de sobrepor, para comparar a estética sem especificar produto comercial.
 reg('difuso-estudo', {rotulo:'Plafon difuso · estudo',camada:'iluminacao',colide:false,fixacao:'teto',etiqueta:'L',
  dimensoes:p=>({largura:num(p.diametro,35),profundidade:num(p.diametro,35),altura:num(p.espessura,4)}),
- construir(M,p,{L,P,A}){const em=M.emissivo(p.temperatura),x=L/2,z=P/2;M.cil(x,z,.3,A-.3,L/2,'placa-branca',{seg:40,sombra:false});M.cil(x,z,0,.35,L*.47,em,{seg:40,sombra:false});M.luz({tipo:'foco',x,y:-1,z,lumens:p.lumens,temperatura:p.temperatura,abertura:p.abertura,emissivos:[em]});}
+ construir(M,p,{L,P,A}){const em=M.emissivo(p.temperatura),x=L/2,z=P/2;M.cil(x,z,.3,A-.3,L/2,'placa-branca',{seg:40,sombra:false});M.cil(x,z,0,.35,L*.47,em,{seg:40,sombra:false});M.luz({tipo:'foco',x,y:-1,z,lumens:p.lumens,temperatura:p.temperatura,abertura:p.abertura,difusa:true,emissivos:[em]});}
 });
 reg('spot', { rotulo: 'Spot embutido', camada: 'iluminacao', colide: false, fixacao: 'teto', etiqueta: 'S',
   dimensoes: p => ({ largura: num(p.diametro, 9), profundidade: num(p.diametro, 9), altura: 1.2 }),
