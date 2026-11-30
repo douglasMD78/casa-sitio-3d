@@ -29,9 +29,9 @@ import {criarMedidorFrame,chaveCampo,lerCampo,gravarCampo} from './performance-v
 const $ = s => document.querySelector(s);
 let caminhada=null,voltaCaminhada=null,alvoWalk=null;
 let estudoSolar=null,luzNatural=null;
-let visitaTimer=null,visitaSolarAnterior=null,estudoComodos=false;
+let visitaTimer=null,visitaSolarAnterior=null,estudoComodos=true;
 function simulacaoCompartilhada(){return !!((caminhada?.ativo&&visitaSolarAnterior)||(estudoComodos&&E.foco))&&!luzNatural?.ativo;}
-function mostrarPainelLuz(){const el=$('#painelLuz');el.hidden=!simulacaoCompartilhada();$('#btEstudoComodo').classList.toggle('ativo',estudoComodos);$('#btEstudoComodo').setAttribute('aria-pressed',String(estudoComodos));}
+function mostrarPainelLuz(){const el=$('#painelLuz');el.hidden=!simulacaoCompartilhada();const ativo=!!(estudoComodos&&E.foco);$('#btEstudoComodo').classList.toggle('ativo',ativo);$('#btEstudoComodo').setAttribute('aria-pressed',String(ativo));}
 function estudoDoComodo(on){if(!P.malha||!estudoSolar)return;if(on&&!E.foco){focar('cozinha');}if(on&&luzNatural?.ativo)luzNatural.toggle();estudoComodos=on;if(on){$('#solarAstros').checked=false;$('#solarNatural').checked=$('#walkFonte').value==='natural';if(!estudoSolar.ativo)estudoSolar.toggle();$('#pSolar').hidden=true;sincronizarVisita();}else{pararVisitaDia();if(estudoSolar.ativo)estudoSolar.toggle();}mostrarPainelLuz();aplicarLuzes();}
 function sincronizarVisita(){
   const h=+$('#solarHora').value;
@@ -820,6 +820,7 @@ function focar(id, o = {}) {
   E.foco = id || null; E.ids = id ? conjuntoDe(id) : []; E.sel = null;mostrarPainelLuz();if(!E.editar&&!o.entrarCaminhada)E.fichaMin=true;
   camera.fov=fovAtual();camera.updateProjectionMatrix();
   for (const i of E.ids) if (!P.detalhe[i]) construirDetalhe(i);
+  if(estudoComodos&&estudoSolar&&!caminhada?.ativo&&!luzNatural?.ativo){if(id&&!estudoSolar.ativo){$('#solarAstros').checked=false;$('#solarNatural').checked=$('#walkFonte').value==='natural';estudoSolar.toggle();$('#pSolar').hidden=true;sincronizarVisita();}else if(!id&&estudoSolar.ativo){pararVisitaDia();estudoSolar.toggle();}}
   posicionarPessoa(); atualizarVisibilidade(); desenharSelecao(); refazerRotulos(); atualizarUI(); enquadrar(o.vista, o.instantaneo);
 }
 
@@ -1469,7 +1470,7 @@ document.addEventListener('click', ev => {
     case 'decisao-luz': window.location.href='decisao-luz.html?v=42';break;
     case 'projeto-eletrico': window.location.href='eletrica.html?v=42';break;
     case 'luz-natural': if(estudoComodos)estudoDoComodo(false);fecharPaineis();luzNatural?.toggle();break;
-    case 'estudo-comodo': fecharPaineis();estudoDoComodo(!estudoComodos);break;
+    case 'estudo-comodo': fecharPaineis();estudoDoComodo(!estudoComodos||!E.foco);break;
     case 'solar': if(estudoComodos)estudoDoComodo(false);fecharPaineis();if(luzNatural?.ativo)luzNatural.toggle();else estudoSolar?.toggle();break;
     case 'noite': if(estudoComodos)estudoDoComodo(false);if(luzNatural?.ativo)luzNatural.toggle(); if(estudoSolar?.ativo)estudoSolar.toggle(); E.noite = !E.noite; aplicarLuzes(); atualizarUI(); break;
     case 'editar': E.editar = !E.editar; E.fichaMin = !E.editar; atualizarUI(); if (E.editar) aviso('Modo de edição: toque numa peça e altere as medidas.'); break;
@@ -1699,14 +1700,14 @@ async function iniciar() {
   for (const c of casa.comodos) resolverSala(c.id);
   construirCasca(); construirEsquadrias(); construirBlocos();
   caminhada=criarCaminhada({THREE,P,raiz,camera,tela,U,pedir,acionar,onLocal:id=>{salaWalk=id;if(id&&id!==E.foco){E.foco=id;$('#tLocal').textContent=P.malha.porId[id].nome+' · caminhada';}if(caminhada?.ativo){salaLuzes=id||'cozinha';if(!$('#pCenasCoz').hidden)renderCenasCoz();}},onAviso:aviso,onInteragir:interagirWalk});
-  estudoSolar=criarEstudoSolar({cena,sol,hemi,renderer,config:casa.estudoSolar,limites:()=>{if(caminhada?.ativo)return {x0:P.malha.X[0]-350,x1:P.malha.X.at(-1)+350,z0:P.malha.Z[0]-350,z1:P.malha.Z.at(-1)+350};const c=cantosTerreno();return c?{x0:Math.min(...c.map(p=>p[0])),x1:Math.max(...c.map(p=>p[0])),z0:Math.min(...c.map(p=>p[1])),z1:Math.max(...c.map(p=>p[1]))}:limites();},pedir,invalidar:()=>{sombraSuja=true;},atualizar:(modo)=>{if(caminhada?.ativo||estudoComodos){$('#pSolar').hidden=true;sincronizarVisita();mostrarPainelLuz();aplicarLuzes();return;}if(modo===true){E.noite=false;E.telhado=true;if(E.foco)focar(null);else{atualizarVisibilidade();refazerRotulos();atualizarUI();}}else if(modo===false){enquadrar();aplicarLuzes();atualizarUI();}else aplicarLuzes();}});
+  estudoSolar=criarEstudoSolar({cena,sol,hemi,renderer,config:casa.estudoSolar,limites:()=>{if(simulacaoCompartilhada()||caminhada?.ativo)return {x0:P.malha.X[0]-350,x1:P.malha.X.at(-1)+350,z0:P.malha.Z[0]-350,z1:P.malha.Z.at(-1)+350};const c=cantosTerreno();return c?{x0:Math.min(...c.map(p=>p[0])),x1:Math.max(...c.map(p=>p[0])),z0:Math.min(...c.map(p=>p[1])),z1:Math.max(...c.map(p=>p[1]))}:limites();},pedir,invalidar:()=>{sombraSuja=true;},atualizar:(modo)=>{if(caminhada?.ativo||estudoComodos){$('#pSolar').hidden=true;sincronizarVisita();mostrarPainelLuz();aplicarLuzes();return;}if(modo===true){E.noite=false;E.telhado=true;if(E.foco)focar(null);else{atualizarVisibilidade();refazerRotulos();atualizarUI();}}else if(modo===false){enquadrar();aplicarLuzes();atualizarUI();}else aplicarLuzes();}});
   $('#walkHora').addEventListener('input',e=>horaVisita(+e.target.value));
   for(const b of document.querySelectorAll('[data-walk-hora]'))b.onclick=()=>{pararVisitaDia();horaVisita(+b.dataset.walkHora);};
   $('#walkPlay').onclick=()=>{if(visitaTimer!==null){pararVisitaDia();return;}$('#walkPlay').textContent='Ⅱ Pausar';visitaTimer=setInterval(()=>{if(!simulacaoCompartilhada()){pararVisitaDia();return;}horaVisita((+$('#solarHora').value+10)%1440);},300);};
   $('#walkFonte').onchange=()=>{$('#solarNatural').checked=$('#walkFonte').value==='natural';aplicarLuzes();};
   $('#walkCeu').onchange=aplicarLuzes;
   $('#walkRebote').onchange=aplicarLuzes;$('#walkSombrasArt').onchange=aplicarLuzes;
-  $('#walkExposicao').oninput=()=>{$('#walkExposicaoValor').textContent=Number($('#walkExposicao').value).toFixed(1)+' EV';renderer.toneMappingExposure=Math.pow(2,Number($('#walkExposicao').value));pedir();};
+  $('#walkExposicao').oninput=()=>{if(medidorFrame.running)medidorFrame.stop();$('#walkExposicaoValor').textContent=Number($('#walkExposicao').value).toFixed(1)+' EV';renderer.toneMappingExposure=Math.pow(2,Number($('#walkExposicao').value));pedir();};
   $('#walkMedidorRef').onchange=agendarMedidor;
   $('#walkMedidor').ontoggle=agendarMedidor;$('#walkMedidorModo').onchange=agendarMedidor;$('#walkMedidorPessoa').onchange=agendarMedidor;
   $('#walkQualidadeLuz').onchange=()=>{medidorFrame.stop();$('#walkFPS').textContent='Em repouso · renderização sob demanda';aplicarLuzes();};
