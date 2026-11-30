@@ -12,7 +12,7 @@ import { malhaCasa, facesParedes, aberturasDaSala } from './paredes.js';
 import { matrizAbertura, construirAbertura } from './esquadrias.js?v=43';
 import { TIPOS, tipoDe, materialPrincipal } from './catalogo.js?v=55';
 import { validar } from './validar.js';
-import * as UI from './ui.js?v=56g';
+import * as UI from './ui.js?v=57c';
 import { criarMenu } from './menu.js?v=38';
 import { criarDesempenho } from './desempenho.js?v=47';
 import { idsComando, estadoLuz, zonasAbertas, gruposLuz } from './luzes.js?v=42';
@@ -29,9 +29,9 @@ import {criarMedidorFrame,chaveCampo,lerCampo,gravarCampo} from './performance-v
 const $ = s => document.querySelector(s);
 let caminhada=null,voltaCaminhada=null,alvoWalk=null;
 let estudoSolar=null,luzNatural=null;
-let visitaTimer=null,visitaSolarAnterior=null,estudoComodos=true,abaObra='luz';
+let visitaTimer=null,visitaSolarAnterior=null,estudoComodos=true,abaObra='livre';
 function simulacaoCompartilhada(){return !!((caminhada?.ativo&&visitaSolarAnterior)||(estudoComodos&&E.foco))&&!luzNatural?.ativo;}
-function mostrarPainelLuz(){const el=$('#painelLuz'),ativo=simulacaoCompartilhada()&&(!!caminhada?.ativo||abaObra==='luz');el.hidden=!ativo;if(!ativo){$('#walkMedidor').open=false;$('#walkMedidor').hidden=true;}$('#btEstudoComodo').classList.toggle('ativo',ativo);$('#btEstudoComodo').setAttribute('aria-pressed',String(ativo));for(const id of ['tomadas','interruptores']){const b=$('#btObra-'+id);b.classList.toggle('ativo',abaObra===id);b.setAttribute('aria-pressed',String(abaObra===id));}}
+function mostrarPainelLuz(){const el=$('#painelLuz'),ativo=simulacaoCompartilhada()&&(!!caminhada?.ativo||abaObra==='luz');el.hidden=!ativo;if(!ativo){$('#walkMedidor').open=false;$('#walkMedidor').hidden=true;}$('#btEstudoComodo').classList.toggle('ativo',ativo);$('#btEstudoComodo').setAttribute('aria-pressed',String(ativo));for(const id of ['tomadas','interruptores','hidraulica']){const b=$('#btObra-'+id),on=abaObra===id&&!$('#pPontosObra').hidden;if(b){b.classList.toggle('ativo',on);b.setAttribute('aria-pressed',String(on));}}}
 function estudoDoComodo(on){if(!P.malha||!estudoSolar)return;if(on&&!E.foco){focar('cozinha');}if(on&&luzNatural?.ativo)luzNatural.toggle();estudoComodos=on;if(on){$('#solarAstros').checked=false;$('#solarNatural').checked=$('#walkFonte').value==='natural';if(!estudoSolar.ativo)estudoSolar.toggle();$('#pSolar').hidden=true;sincronizarVisita();}else{pararVisitaDia();if(estudoSolar.ativo)estudoSolar.toggle();}mostrarPainelLuz();aplicarLuzes();}
 function sincronizarVisita(){
   const h=+$('#solarHora').value;
@@ -856,12 +856,12 @@ function refazerRotulos() {
   const m = P.malha;
   if (!E.foco) {
     for (const s of m.salas) novoRotulo(`${UI.esc(s.nome)}<small>${metros(s.largura)} × ${metros(s.profundidade)}</small>`, (s.x0 + s.x1) / 2, 30, (s.z0 + s.z1) / 2, 'sala');
-    if (E.cam.etiquetas) for (const ab of P.aberturas) novoRotulo(`${UI.esc(ab.a.id)} <small>${cm(ab.a.largura)}×${cm(num(ab.a.altura, 210))}</small>`, (ab.r.x0 + ab.r.x1) / 2, Math.min(ab.r.y0 + 20, 130), (ab.r.z0 + ab.r.z1) / 2, 'cod');
+    for (const ab of P.aberturas) novoRotulo(`${UI.esc(ab.a.id)} <small>${cm(ab.a.largura)}×${cm(num(ab.a.altura, 210))}</small>`, (ab.r.x0 + ab.r.x1) / 2, Math.min(ab.r.y0 + 20, 130), (ab.r.z0 + ab.r.z1) / 2, 'cod');
   } else {
     for (const s of m.salas) if (!E.ids.includes(s.id)) novoRotulo(UI.esc(s.nome), (s.x0 + s.x1) / 2, 2, (s.z0 + s.z1) / 2, 'ctx');
-    if (E.cam.etiquetas) {
+    {
       for (const id of E.ids) { const s = m.porId[id];
-        for (const r of P.res[id] || []) { if (!r.def || !r.env || !r.def.etiqueta || !E.cam[r.def.camada] || !r.p.id) continue; const e = r.env; novoRotulo(UI.esc(curto(r.p.id)), s.x + (e.x0 + e.x1) / 2, e.y1 + 7, s.z + (e.z0 + e.z1) / 2, 'tec ' + r.def.camada); }
+        for (const r of registrosTeto(id).map(r=>previaPendente(r,id)).filter(Boolean)) { if (!r.def || !r.env || !r.def.etiqueta || !E.cam[r.def.camada] || !r.p.id) continue; const e = r.env; novoRotulo(UI.esc(curto(r.p.id)), s.x + (e.x0 + e.x1) / 2, e.y1 + 7, s.z + (e.z0 + e.z1) / 2, 'tec ' + r.def.camada); }
         if (E.cam.forro && !s.aberto) novoRotulo(`Forro ${metros(P.forroDe(id))} m`, (s.x0 + s.x1) / 2, P.forroDe(id), (s.z0 + s.z1) / 2, 'cod');
       }
       for (const ab of P.aberturas) if (ab.lados.some(l => E.ids.includes(l.sala))) novoRotulo(UI.esc(ab.a.id), (ab.r.x0 + ab.r.x1) / 2, ab.r.y1 + 10, (ab.r.z0 + ab.r.z1) / 2, 'cod');
@@ -1375,7 +1375,7 @@ function atualizarPainel(id,markup){if(cachePainel.get(id)!==markup){$(id).inner
 function atualizarUI() {
   document.body.classList.toggle('sem-etiquetas',!E.mostrarEtiquetas);
   $('#btEtiquetas').classList.toggle('ativo',E.mostrarEtiquetas);
-  $('#btEtiquetas').setAttribute('aria-pressed',String(E.mostrarEtiquetas));
+  $('#btEtiquetas').setAttribute('aria-pressed',String(E.mostrarEtiquetas));$('#btEtiquetas').textContent=E.mostrarEtiquetas?'Etiquetas: sim':'Etiquetas: não';
   const m = P.malha, s = E.foco ? m.porId[E.foco] : null, nomes = Object.fromEntries(m.salas.map(q => [q.id, q.nome]));
   $('#tProjeto').textContent = `${P.casa.projeto} · rev. ${P.casa.revisao}`;
   $('#tLocal').textContent = s ? (E.ids.length > 1 ? s.nome+' · '+E.ids.length+' ambientes' : s.nome) : 'Casa inteira';
@@ -1420,23 +1420,23 @@ function renderCenasCoz(){
  el.innerHTML='<div class="menu-heading"><strong>Luzes · '+UI.esc(P.malha.porId[id]?.nome||'Casa')+'</strong><button data-acao="fechar-paineis" aria-label="Fechar">×</button></div><label class="luz-room">Ambiente<select id="luzRoomControl">'+rooms.map(s=>'<option value="'+UI.esc(s.id)+'" '+(s.id===id?'selected':'')+'>'+UI.esc(s.nome)+'</option>').join('')+'</select></label><div class="luz-main"><button data-acao="luzes-ambiente" data-id="on">Ligar ambiente</button><button data-acao="luzes-ambiente" data-id="off">Apagar ambiente</button></div>'+
  ''+
  (all.length?gr.map(g=>{const on=g.pecas.filter(luzLigada).length;return '<div class="luz-control-row"><button class="luz-control '+(on?'ativo':'')+'" data-acao="grupo-coz" data-id="'+UI.esc(g.id)+'" aria-pressed="'+(on===g.pecas.length)+'"><span>'+UI.esc(g.nome)+'</span><b>'+(on===0?'Desligada':on===g.pecas.length?'Ligada':'Parcial')+'</b></button>'+g.pecas.filter(p=>p.sensor).map(p=>'<button data-acao="luz-auto" data-id="'+UI.esc(p.id)+'" class="'+(E.luz[p.id]===undefined?'ativo':'')+'" title="Voltar ao sensor de presença">Auto</button>').join('')+'</div>';}).join(''):'<p class="sub">Não há luminárias cadastradas neste ambiente.</p>')+
- (id==='cozinha'?'<label class="luz-room">Pendentes da ilha<select id="luzPendenteControl">'+Object.entries(MODELOS_PENDENTE).map(([v,n])=>'<option value="'+v+'" '+(v===modeloPendenteIlha?'selected':'')+'>'+UI.esc(n)+'</option>').join('')+'</select></label><p class="sub">Prévia de formato e altura · dimensões provisórias.</p><details class="luz-extra" data-key="cenas"><summary>Cenas da cozinha</summary><div class="grade">'+(P.eletricaCozinha?.cenas||[]).map(c=>'<button data-acao="preset-coz" data-id="'+UI.esc(c.id)+'">'+UI.esc(c.nome)+'</button>').join('')+'</div></details>':'')+
+ (id==='cozinha'?'<details class="luz-extra" data-key="cenas"><summary>Cenas da cozinha</summary><div class="grade">'+(P.eletricaCozinha?.cenas||[]).map(c=>'<button data-acao="preset-coz" data-id="'+UI.esc(c.id)+'">'+UI.esc(c.nome)+'</button>').join('')+'</div></details>':'')+
  '<details class="luz-extra" data-key="casa"><summary>Casa inteira</summary><div class="luz-main"><button data-acao="luzes-casa" data-id="on">Ligar todas</button><button data-acao="luzes-casa" data-id="off">Apagar todas</button></div></details><p class="sub">Prévia dos circuitos. Auto: estado padrão do sensor, sem simular a presença da câmera.</p>';for(const d of el.querySelectorAll('details'))d.open=abertos.has(d.dataset.key);
 }
 // Painel de obra: trabalha com os registros existentes, sem criar ou aprovar pontos automaticamente.
 function pontosObra(tipo,id=E.foco){
- return (P.res[id]||[]).filter(r=>tipo==='tomadas'?['tomada','interruptor-tomada'].includes(r.p.tipo):['interruptor','interruptor-tomada'].includes(r.p.tipo));
+ return (P.res[id]||[]).filter(r=>tipo==='hidraulica'?r.def?.camada==='hidraulica':tipo==='tomadas'?['tomada','interruptor-tomada'].includes(r.p.tipo):['interruptor','interruptor-tomada'].includes(r.p.tipo));
 }
 function renderPontosObra(){
- const el=$('#pPontosObra'),tipo=abaObra;if(!['tomadas','interruptores'].includes(tipo)||!E.foco)return;
+ const el=$('#pPontosObra'),tipo=abaObra;if(!['tomadas','interruptores','hidraulica'].includes(tipo)||!E.foco)return;
  const id=E.foco,rows=pontosObra(tipo,id),s=P.malha.porId[id],esc=UI.esc,fmt=v=>Number.isFinite(v)?Number(v.toFixed(1))+' cm':'—';
- const list=rows.map(r=>{const p=r.p,e=r.env,com=Array.isArray(p.comanda)?p.comanda.join(', '):p.comanda||'Sem comando cadastrado',pos=e?('Eixo X '+fmt((e.x0+e.x1)/2)+' · Z '+fmt((e.z0+e.z1)/2)+' · altura '+fmt((e.y0+e.y1)/2)):'Posição não resolvida',det=tipo==='tomadas'?(p.amperagem?p.amperagem+' A':'Corrente a definir')+(p.uso?' · '+p.uso:''):('Comanda: '+com);return '<button class="obra-ponto '+(E.sel?.id===p.id?'ativo':'')+'" data-acao="obra-ponto" data-id="'+esc(p.id)+'"><strong>'+esc(p.nome||r.def?.rotulo||p.tipo)+'</strong><small>'+esc(p.id)+' · '+esc(p.parede||'Parede a definir')+'</small><span>'+esc(pos)+'</span><span>'+esc(det)+'</span><small>'+esc(p.status||'Sem situação registrada')+'</small></button>';}).join('');
- el.innerHTML='<div class="menu-heading"><strong>'+(tipo==='tomadas'?'Tomadas':'Interruptores')+' · '+esc(s.nome)+'</strong><button data-acao="obra-fechar" aria-label="Fechar">×</button></div><label class="obra-label">Cômodo<select id="obraComodo">'+P.malha.salas.map(q=>'<option value="'+esc(q.id)+'" '+(q.id===id?'selected':'')+'>'+esc(q.nome)+'</option>').join('')+'</select></label><div class="obra-resumo">'+rows.length+' placas cadastradas</div><div class="obra-lista">'+(list||'<p class="sub">Nenhum ponto cadastrado neste cômodo.</p>')+'</div><div class="grade"><button data-acao="obra-novo" data-id="'+(tipo==='tomadas'?'tomada':'interruptor')+'">+ Adicionar proposta</button><button data-acao="projeto-eletrico">Planta elétrica 2D</button></div><p class="sub">X desde a esquerda; Z desde os fundos; altura do centro desde o piso. Clique num ponto para editar. Novos pontos são propostas locais, não marcações liberadas para a obra.</p>';
+ const list=rows.map(r=>{const p=r.p,e=r.env,com=Array.isArray(p.comanda)?p.comanda.join(', '):p.comanda||'Sem comando cadastrado',pos=e?('Eixo X '+fmt((e.x0+e.x1)/2)+' · Z '+fmt((e.z0+e.z1)/2)+' · altura '+fmt((e.y0+e.y1)/2)):'Posição não resolvida',det=tipo==='hidraulica'?(p.uso||r.def?.rotulo||p.tipo):tipo==='tomadas'?(p.amperagem?p.amperagem+' A':'Corrente a definir')+(p.uso?' · '+p.uso:''):('Comanda: '+com);return '<button class="obra-ponto '+(E.sel?.id===p.id?'ativo':'')+'" data-acao="obra-ponto" data-id="'+esc(p.id)+'"><strong>'+esc(p.nome||r.def?.rotulo||p.tipo)+'</strong><small>'+esc(p.id)+' · '+esc(p.parede||'Parede a definir')+'</small><span>'+esc(pos)+'</span><span>'+esc(det)+'</span><small>'+esc(p.status||'Sem situação registrada')+'</small></button>';}).join('');
+ el.innerHTML='<div class="menu-heading"><strong>'+(tipo==='hidraulica'?'Hidráulica':tipo==='tomadas'?'Tomadas':'Interruptores')+' · '+esc(s.nome)+'</strong><button data-acao="obra-fechar" aria-label="Fechar">×</button></div><label class="obra-label">Cômodo<select id="obraComodo">'+P.malha.salas.map(q=>'<option value="'+esc(q.id)+'" '+(q.id===id?'selected':'')+'>'+esc(q.nome)+'</option>').join('')+'</select></label><div class="obra-resumo">'+rows.length+' pontos cadastrados</div><div class="obra-lista">'+(list||'<p class="sub">Nenhum ponto cadastrado neste cômodo.</p>')+'</div><div class="grade">'+(tipo==='hidraulica'?'<button data-acao="ficha-min">Detalhes do cômodo / edição</button>':'<button data-acao="obra-novo" data-id="'+(tipo==='tomadas'?'tomada':'interruptor')+'">+ Adicionar proposta</button><button data-acao="projeto-eletrico">Planta elétrica 2D</button>')+'</div><p class="sub">X desde a esquerda; Z desde os fundos; altura do centro desde o piso. Clique num ponto para editar. Novos pontos são propostas locais, não marcações liberadas para a obra.</p>';
 }
 function abrirPontosObra(tipo){
  fecharPaineis();abaObra=tipo;
  if(!E.foco)focar('cozinha');
- E.cam.eletrica=1;E.cam.forro=0;E.visao='personalizada';E.mostrarEtiquetas=true;E.fichaMin=true;
+ E.cam[tipo==='hidraulica'?'hidraulica':'eletrica']=1;E.visao='personalizada';E.fichaMin=true;
  $('#pPontosObra').hidden=false;mostrarPainelLuz();atualizarVisibilidade();refazerRotulos();atualizarUI();renderPontosObra();
 }
 const PAINEIS_UI=['#pCamadas','#pConf','#pTex','#pIA','#pCenasCoz','#pPontosObra'];
@@ -1456,8 +1456,8 @@ document.addEventListener('click', ev => {
     case 'menu-categoria': for(const p of PAINEIS_UI)$(p).hidden=true;menus.toggle(id);if(menus.current==='comodos')menus.renderRooms(UI.listaComodos(P.malha.salas,E.foco,contagem()));break;
     case 'qualidade': {const modos=['auto','rapido','alta'],q=desempenho.config().modo,novo=modos[(modos.indexOf(q)+1)%modos.length];desempenho.setMode(novo);guardar('casa-sitio/qualidade',novo);aviso('Qualidade '+({auto:'automática',rapido:'rápida',alta:'alta'}[novo]));break;}
     case 'menu-fechar': menus.close();break;
-    case 'casa': fecharPaineis(); focar(null); break;
-    case 'comodo': {const tipo=abaObra;fecharPaineis();focar(id);if(id&&['tomadas','interruptores'].includes(tipo))abrirPontosObra(tipo);break;}
+    case 'casa': fecharPaineis();abaObra='livre';focar(null); break;
+    case 'comodo': fecharPaineis();abaObra='livre';focar(id);break;
     case 'cima': enquadrar(b.classList.toggle('ativo') ? 'cima' : null); break;
     case 'recentrar': enquadrar(); break;
     case 'walk': fecharPaineis();if(caminhada?.ativo)sairCaminhada(true);else entrarCaminhada();break;
@@ -1489,7 +1489,7 @@ document.addEventListener('click', ev => {
     case 'luz-natural': if(estudoComodos)estudoDoComodo(false);fecharPaineis();luzNatural?.toggle();break;
     case 'estudo-comodo': {
  const aberto=abaObra==='luz'&&!$('#painelLuz').hidden;fecharPaineis();abaObra=aberto?'livre':'luz';
- if(!aberto){E.cam.forro=1;if(!estudoComodos||!E.foco)estudoDoComodo(true);else atualizarVisibilidade();}
+ if(!aberto){if(!estudoComodos||!E.foco)estudoDoComodo(true);else atualizarVisibilidade();}
  mostrarPainelLuz();atualizarUI();break;}
  case 'obra-pontos': abrirPontosObra(id);break;
  case 'obra-fechar': fecharPaineis();abaObra='livre';mostrarPainelLuz();break;
