@@ -36,7 +36,7 @@
       <div class="walk-sol-body">
         <input id="walkHora" type="range" min="0" max="1439" step="1" value="720" aria-label="Horário da visita">
         <div class="walk-sol-actions"><button data-walk-hora="360">06h</button><button data-walk-hora="720">12h</button><button data-walk-hora="1020">17h</button><button data-walk-hora="1200">20h</button><button id="walkPlay">▶ Dia inteiro</button></div>
-        <label>Motor de iluminação <select id="walkQualidadeLuz"><option value="cache" selected>Visita otimizada · campo pré-calculado</option><option value="completa">Integral · referência gráfica</option></select></label><small id="walkLuzStatus" aria-live="off"></small><small id="walkFPS">Em repouso · renderização sob demanda</small><button type="button" id="walkBenchmark">Medir FPS / GPU (4 s)</button>
+        <label>Motor de iluminação <select id="walkQualidadeLuz"><option value="cache" selected>Visita otimizada · campo pré-calculado</option><option value="completa">Integral · referência gráfica</option></select></label><small id="walkLuzStatus" aria-live="off"></small><small id="walkFPS">Em repouso · renderização sob demanda</small><button type="button" id="walkBenchmark">Medir FPS / GPU (4 s)</button><small id="walkBenchmarkInfo"></small>
         <label>Distribuição do teto <select id="walkTeto" aria-label="Distribuição do teto"><option value="h9">Híbrida simétrica · 11 pontos</option></select></label>
         <label>Acabamento <select id="walkAcabamentoTeto"><option value="sobrepor">Sobrepor fino</option><option value="embutido">Embutido difuso</option></select></label><small id="walkTetoStatus"></small>
         <label>Pendentes da ilha <select id="walkPendente"><option value="vidro" selected>Vidro branco + madeira</option><option value="tecido">Tecido bege</option><option value="linear">Madeira linear</option><option value="original">Original preto</option></select></label>
@@ -160,6 +160,6 @@
   <datalist id="lista-campos"><option value="daEsquerda"><option value="daDireita"><option value="dosFundos"><option value="daFrente"><option value="doPiso"><option value="afastamento"><option value="largura"><option value="profundidade"><option value="altura"><option value="material"><option value="status"><option value="obs"><option value="nome"></datalist>
 </div>
 <noscript>Esta maquete precisa de JavaScript.</noscript>
-<script type="module" src="motor/app.js?v=revisao56a"></script>
+<script type="module" src="motor/app.js?v=revisao56b"></script>
 </body>
 </html>
