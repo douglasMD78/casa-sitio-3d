@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Casa do Sítio — maquete</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%232f6f5e%27/%3E%3Cpath d=%27M6 17 16 8l10 9v8H6z%27 fill=%27%23fff%27/%3E%3C/svg%3E">
-<link rel="stylesheet" href="motor/estilo.css?v=auditoria38">
+<link rel="stylesheet" href="motor/estilo.css?v=57f">
 <style>
 #painelLuz .walk-sol{position:absolute;pointer-events:auto;top:calc(78px + env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));width:min(340px,calc(100vw - 24px));max-height:43dvh;overflow:auto;background:#20342deb;color:white;border:1px solid #ffffff38;border-radius:12px;padding:8px 10px;box-shadow:0 2px 10px #0003;font-size:13px}
 #painelLuz .walk-sol summary{cursor:pointer;padding:5px 0;font-weight:650}#walkRelogio{float:right;font-variant-numeric:tabular-nums}
@@ -58,6 +58,15 @@
 #pPontosObra select {color:#243a33;background:#fff;}
 #pPontosObra select option {color:#243a33;background:#fff;}
 
+
+/* V57f — prioridade restrita aos controles do painel compartilhado. */
+#painelLuz button, #painelLuz select, #painelLuz input[type="date"], #painelLuz input[type="number"], #painelLuz input[type="text"] { background-color:#314a40 !important; color:#f5f7f4 !important; -webkit-text-fill-color:#f5f7f4 !important; border:1px solid #779184 !important; border-radius:7px; color-scheme:dark; }
+#painelLuz select option, #painelLuz select optgroup {background:#20342d !important; color:#f5f7f4 !important; -webkit-text-fill-color:#f5f7f4 !important;}
+#painelLuz button:hover:not(:disabled) {background-color:#3c5b4d !important;}
+#painelLuz button.ativo:not(:disabled), #painelLuz button[aria-pressed="true"]:not(:disabled) {background-color:#cce5d5 !important; color:#203a2c !important; -webkit-text-fill-color:#203a2c !important; border-color:#cce5d5 !important;}
+#painelLuz button:disabled, #painelLuz select:disabled, #painelLuz input:disabled:not([type="range"]):not([type="checkbox"]) {background-color:#44534b !important; color:#d1ddd5 !important; -webkit-text-fill-color:#d1ddd5 !important; opacity:1 !important;}
+#painelLuz .ui-revisao {font-size:10px;color:#d1ddd5;opacity:1;}
+
 </style>
 <script type="importmap">{ "imports": { "three": "./vendor/three/three.min.js", "three/addons/": "./vendor/three/addons/" } }</script>
 </head>
@@ -86,7 +95,7 @@
         <input id="walkHora" type="range" min="0" max="1439" step="1" value="720" aria-label="Horário da iluminação">
         <div class="walk-sol-actions"><button data-walk-hora="360">06h</button><button data-walk-hora="720">12h</button><button data-walk-hora="1020">17h</button><button data-walk-hora="1200">20h</button></div>
         <label><span>Exibir forro</span><input type="checkbox" id="walkForro" checked aria-label="Exibir forro do cômodo"></label>
-        <small id="walkReboteValor"></small>
+        <small id="walkReboteValor"></small><small class="ui-revisao">Interface V57f</small>
         <details><summary>Experimentos e ajustes avançados</summary><small>Alternativas anteriores de estudo; não são o projeto aprovado.</small>        <label>Distribuição do teto<select id="walkTeto" aria-label="Distribuição do teto"><option value="h9">Híbrida · 9 pontos</option></select></label>
         <small id="walkTetoStatus"></small>
         <label>Acabamento<select id="walkAcabamentoTeto"><option value="sobrepor">Sobrepor fino</option><option value="embutido">Embutido difuso</option></select></label>
@@ -210,6 +219,6 @@
   <datalist id="lista-campos"><option value="daEsquerda"><option value="daDireita"><option value="dosFundos"><option value="daFrente"><option value="doPiso"><option value="afastamento"><option value="largura"><option value="profundidade"><option value="altura"><option value="material"><option value="status"><option value="obs"><option value="nome"></datalist>
 </div>
 <noscript>Esta maquete precisa de JavaScript.</noscript>
-<script type="module" src="motor/app.js?v=revisao57e"></script>
+<script type="module" src="motor/app.js?v=revisao57f"></script>
 </body>
 </html>
