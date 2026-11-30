@@ -12,7 +12,7 @@ import { malhaCasa, facesParedes, aberturasDaSala } from './paredes.js';
 import { matrizAbertura, construirAbertura } from './esquadrias.js?v=43';
 import { TIPOS, tipoDe, materialPrincipal } from './catalogo.js?v=55';
 import { validar } from './validar.js';
-import * as UI from './ui.js?v=57c';
+import * as UI from './ui.js?v=57g';
 import { criarMenu } from './menu.js?v=38';
 import { criarDesempenho } from './desempenho.js?v=47';
 import { idsComando, estadoLuz, zonasAbertas, gruposLuz } from './luzes.js?v=42';
@@ -577,8 +577,6 @@ function atualizarVisibilidade() {
   const emSala = !!E.foco, modo = E.paredes, andando=!!caminhada?.ativo, temVaranda = E.ids.some(i => P.malha.porId[i].aberto);
   G.muro.visible = !emSala && modo !== 'ocultas';
   G.telhado.visible = andando||(!emSala && E.telhado);
-  $('#btTelhado').classList.toggle('ativo',G.telhado.visible);
-  $('#btTelhado').setAttribute('aria-pressed',String(G.telhado.visible));
   G.baixas.visible = !emSala && !E.telhado && modo === 'auto';
   G.altas.visible = andando||(!emSala && (E.telhado || modo === 'inteiras'));
   G.varandaBaixa.visible = !emSala && !E.telhado && modo !== 'inteiras';
@@ -1394,7 +1392,7 @@ function atualizarUI() {
   if(!$('#pConf').hidden)atualizarPainel('#pConf',UI.painelConferencia(P.problemas,nomes));if(!$('#pPontosObra').hidden)renderPontosObra();
   const er = P.problemas.filter(p => p.nivel === 'erro').length, av = P.problemas.filter(p => p.nivel === 'aviso').length;
   $('#nConf').textContent = er + av ? String(er + av) : ''; $('#nConf').className = er ? 'erro' : av ? 'aviso' : '';
-  $('#btNoite').classList.toggle('ativo', E.noite);$('#btTelhado').classList.toggle('ativo',E.telhado);$('#btTelhado').setAttribute('aria-pressed',String(E.telhado)); $('#btEditar').classList.toggle('ativo', E.editar); $('#btRef').classList.toggle('ativo', E.ref); $('#btCasa')?.classList.toggle('ativo', !E.foco);
+  $('#btNoite').classList.toggle('ativo', E.noite);$('#btEditar').classList.toggle('ativo', E.editar); $('#btRef').classList.toggle('ativo', E.ref); $('#btCasa')?.classList.toggle('ativo', !E.foco);
   document.body.classList.toggle('editando', E.editar);
   // Não gera HTML, folgas nem inventário quando a ficha está fechada.
   if(!E.fichaMin){
@@ -1449,7 +1447,7 @@ document.addEventListener('click', ev => {
   const acao = b.dataset.acao, id = b.dataset.id, sel = E.sel, com = sel && sel.tipo === 'peca' ? sel.comodo : E.foco, p = pecaSel();
   if(menus.isAction(b)&&acao!=='menu-fechar')menus.close();
   switch (acao) {
-    case 'telhado': E.telhado=!E.telhado; if(E.foco && E.telhado) focar(null); else {atualizarVisibilidade();refazerRotulos();atualizarUI();} break;
+    case 'telhado': if(caminhada?.ativo)break; E.telhado=!G.telhado.visible; if(E.foco && E.telhado) focar(null); else {atualizarVisibilidade();refazerRotulos();atualizarUI();} break;
     case 'etiquetas-geral': E.mostrarEtiquetas=!E.mostrarEtiquetas; guardar('casa-sitio/mostrar-etiquetas',String(E.mostrarEtiquetas)); if(!E.mostrarEtiquetas){sondaPend=null;mostrarSonda(null);elFixa.hidden=true;} G.ref.visible=!!E.foco&&E.ref&&E.mostrarEtiquetas; desenharEixos();refazerRotulos();atualizarUI();pedir();break;
     case 'regua': ativarRegua(!regua.ativa); break;
     case 'regua-limpar': limparRegua(); break;
