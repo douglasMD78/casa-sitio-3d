@@ -25,7 +25,7 @@ import { lerJSONTolerante, higienizar, combinar, pareceArquivoInteiro, vocabular
 
 import { conjunto, chaveDivisoria, ocultarDivisoria, limitesProximos } from './vistas.js?v=27';
 import { criarCaminhada } from './caminhada.js?v=56b';
-import {criarMedidorFrame,chaveCampo,lerCampo,gravarCampo} from './performance-visita.js?v=56c';
+import {criarMedidorFrame,chaveCampo,lerCampo,gravarCampo} from './performance-visita.js?v=56d';
 const $ = s => document.querySelector(s);
 let caminhada=null,voltaCaminhada=null,alvoWalk=null;
 let estudoSolar=null,luzNatural=null;
@@ -506,6 +506,26 @@ function trocarPendenteIlha(modelo){
  if(!$('#pCenasCoz').hidden)renderCenasCoz();
  pedir();
 }
+// Oclusão por componente, sem alterar os envelopes de colisão nem a malha gráfica.
+const moveisComOclusaoDetalhada=new Set(['sofa-biblioteca-8','sofa','conjunto-jantar-duas-opcoes','mesa','cadeira','banqueta']);
+function capturarOclusores(pg){
+ const parts=[];pg.traverse(o=>{if(!o.isMesh||!o.castShadow||!o.geometry)return;
+  if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();const b=o.geometry.boundingBox;if(!b||b.isEmpty())return;
+  o.updateMatrix();const box=b.clone().applyMatrix4(o.matrix),size=box.getSize(new THREE.Vector3());
+  if(Math.min(size.x,size.y,size.z)<3||Math.max(size.x,size.y,size.z)<8)return;
+  parts.push({group:o.parent,box});
+ });return parts;
+}
+function caixasOclusao(pg){
+ const out=[];for(const {group,box} of pg.userData.oclusores||[]){
+  let o=group,chain=[],visible=true;
+  while(o&&o!==pg){if(!o.visible){visible=false;break;}chain.push(o);o=o.parent;}
+  if(!visible||o!==pg)continue;
+  const m=pg.matrix.clone();for(const g of chain.reverse()){if(g.matrixAutoUpdate)g.updateMatrix();m.multiply(g.matrix);}
+  const b=box.clone().applyMatrix4(m),v=[b.min.x,b.max.x,b.min.y,b.max.y,b.min.z,b.max.z].map(x=>Math.round(x*100)/100);
+  if(v.every(Number.isFinite))out.push(v);
+ }return out;
+}
 function construirDetalhe(id) {
   revisaoGeometria++;const velho = P.detalhe[id];
   if (velho) { for (const pg of velho.pecas) for (const a of pg.userData.acoes) animando.delete(a); G.detalhes.remove(velho.g); limpar(velho.g); }
@@ -516,14 +536,14 @@ function construirDetalhe(id) {
     const r=previaPendente(original,id);if(!r)continue;
     const pg = new THREE.Group(); pg.matrixAutoUpdate = false; pg.matrix.copy(matrizLocal(r.env, s)); pg.matrixWorldNeedsUpdate = true;
     const M = new Montagem({ mats: P.mats }, pg);
-    r.erroConstrucao = null;
-    try { r.def.construir(M, r.p, r.env); fundir(pg); }
+    r.erroConstrucao = null;let oclusores=[];
+    try { r.def.construir(M, r.p, r.env); if(moveisComOclusaoDetalhada.has(r.p.tipo))oclusores=capturarOclusores(pg);fundir(pg); }
     catch (e) {                                                    // peça que não monta vira um bloco vermelho no lugar dela, e o resto do cômodo segue
       console.warn('Peça', r.p.id, 'não pôde ser desenhada:', e.message); r.erroConstrucao = e.message; falhou = true;
       limpar(pg); M.acoes.length = 0; M.luzes.length = 0;
       try { M.cx(0, r.env.L, 0, r.env.A, 0, r.env.P, '#d9534f'); } catch (e2) { /* sem bloco */ }
     }
-    pg.userData = { peca: r.p, comodo: id, camada: r.def.camada, r, acoes: M.acoes, luzes: M.luzes };
+    pg.userData = { peca: r.p, comodo: id, camada: r.def.camada, r, acoes: M.acoes, luzes: M.luzes, oclusores };
     g.add(pg); pecas.push(pg);
   }
   let forroBaixo = null, forroCima = null;
@@ -659,11 +679,11 @@ const sombraEstatica=new Set();
 function invalidarSombrasArt(){for(const l of sombraEstatica)if(l.shadow)l.shadow.needsUpdate=true;renderer.shadowMap.needsUpdate=true;}
 function removerGradeReferencia(){gradeId++;gradeChave='';gradePendente='';gradeProximo=null;gradeFull=false;if(gradeReferencia){cena.remove(gradeReferencia);gradeReferencia.texture.dispose();gradeReferencia=null;}}
 function mundoIluminacao(){
- const estados=estadoPortas(),key=JSON.stringify([revisaoGeometria,estados,P.aberturas.map(ab=>[ab.a.id,ab.a.modelo])]);
+ const estados=estadoPortas(),mov=Object.values(P.detalhe).flatMap(d=>d.pecas.filter(pg=>moveisComOclusaoDetalhada.has(pg.userData.peca.tipo)).map(pg=>[pg.userData.peca.id,pg.userData.acoes.map(ac=>Math.round(ac.v*100)/100)])),key=JSON.stringify([revisaoGeometria,estados,mov,P.aberturas.map(ab=>[ab.a.id,ab.a.modelo])]);
  if(key===chaveMundo&&mundoCache)return mundoCache;
  const {X,Z,cel,salas}=P.malha,walls=[],furniture=[],glass=[],rooms=[];
  for(let i=0;i<X.length-1;i++)for(let j=0;j<Z.length-1;j++){const c=cel[i][j];if(c.tipo!=='parede')continue;const v=c.vao,H=P.casa.peDireito;for(const [y0,y1] of v?[[0,Math.min(H,v.y0)],[Math.min(H,v.y1),H]]:[[0,H]])if(y1-y0>.01)walls.push([X[i],X[i+1],y0,y1,Z[j],Z[j+1]]);}
- for(const s of salas){if(s.aberto)continue;const h=P.forroDe(s.id);rooms.push({id:s.id,x0:s.x0,x1:s.x1,z0:s.z0,z1:s.z1,h});walls.push([s.x0,s.x1,h,h+4,s.z0,s.z1]);for(const r of P.res[s.id]||[]){const e=r.env;if(!e||!r.def?.colide||r.def.camada!=='moveis')continue;furniture.push([s.x+e.x0,s.x+e.x1,e.y0,e.y1,s.z+e.z0,s.z+e.z1]);}}
+ for(const s of salas){if(s.aberto)continue;const h=P.forroDe(s.id);rooms.push({id:s.id,x0:s.x0,x1:s.x1,z0:s.z0,z1:s.z1,h});walls.push([s.x0,s.x1,h,h+4,s.z0,s.z1]);for(const r of P.res[s.id]||[]){const e=r.env;if(!e||!r.def?.colide||r.def.camada!=='moveis')continue;const pg=P.detalhe[s.id]?.pecas.find(q=>q.userData.peca.id===r.p.id),partes=pg&&moveisComOclusaoDetalhada.has(r.p.tipo)?caixasOclusao(pg):[];if(partes.length)furniture.push(...partes);else furniture.push([s.x+e.x0,s.x+e.x1,e.y0,e.y1,s.z+e.z0,s.z+e.z1]);}}
  for(const ab of P.aberturas){const r=ab.r,p=ab.a;if(!r||p.tipo==='vao')continue;if(p.tipo==='porta'&&estados.find(s=>s.id===p.id)?.aberta)continue;const axis=['esquerda','direita'].includes(p.parede)?0:2,along=axis===0?2:0,plane=axis===0?(r.x0+r.x1)/2:(r.z0+r.z1)/2,u0=axis===0?r.z0:r.x0,u1=axis===0?r.z1:r.x1;if(p.tipo==='janela'&&p.modelo!=='veneziana'||['vidro','vidro-quadriculado'].includes(p.modelo))glass.push({axis,along,plane,u0,u1,y0:r.y0,y1:r.y1,tr:p.modelo==='vidro-quadriculado'?.55:.75});else walls.push(axis===0?[plane-1.8,plane+1.8,r.y0,r.y1,u0,u1]:[u0,u1,r.y0,r.y1,plane-1.8,plane+1.8]);}
  const bounds=[Math.min(...rooms.map(s=>s.x0)),0,Math.min(...rooms.map(s=>s.z0)),Math.max(...rooms.map(s=>s.x1)),Math.max(...rooms.map(s=>s.h)),Math.max(...rooms.map(s=>s.z1))];
  mundoCache={rooms,walls,furniture,glass,bounds,patchStep:100};chaveMundo=key;return mundoCache;
@@ -680,7 +700,7 @@ function prepararGrade(r){
 }
 function atualizarDiretasVisita(){if(!caminhada?.ativo)return;const assado=$('#walkQualidadeLuz').value==='cache';for(const {l,on} of luzesVisitaCache){const ativa=on&&!assado;l.luz.visible=ativa;l.luz.intensity=ativa?l.base:0;}pedir();}
 function despacharGrade(){if(gradeOcupado||!gradeProximo)return;const job=gradeProximo;gradeProximo=null;gradeJobAtivo=job;try{
- if(!gradeWorker){gradeWorker=new Worker(new URL('./luz-worker.js?v=56c',import.meta.url),{type:'module'});gradeWorker.onmessage=e=>{gradeOcupado=false;const r=e.data;if(!r.error&&gradeJobAtivo?.id===r.id){salvarCampo(gradeJobAtivo.key,r);gravarCampo(gradeJobAtivo.diskKey,r);}gradeJobAtivo=null;if(r.id===gradeId&&caminhada?.ativo){if(r.error){$('#walkReboteValor').textContent='Campo indisponível: '+r.error+' · selecione Integral para referência';gradePendente='';gradeFull=false;atualizarDiretasVisita();}else{try{prepararGrade(r);gradeChave=gradePendente;gradeFull=$('#walkQualidadeLuz').value==='cache';$('#walkReboteValor').textContent=r.filled+' sondas · '+r.ms+' ms (worker) · '+(r.probeHits||0)+' visibilidades reutilizadas';atualizarDiretasVisita();}catch(err){$('#walkReboteValor').textContent='Grade gráfica indisponível: '+err.message;gradeFull=false;atualizarDiretasVisita();}}}despacharGrade();};
+ if(!gradeWorker){gradeWorker=new Worker(new URL('./luz-worker.js?v=56d',import.meta.url),{type:'module'});gradeWorker.onmessage=e=>{gradeOcupado=false;const r=e.data;if(!r.error&&gradeJobAtivo?.id===r.id){salvarCampo(gradeJobAtivo.key,r);gravarCampo(gradeJobAtivo.diskKey,r);}gradeJobAtivo=null;if(r.id===gradeId&&caminhada?.ativo){if(r.error){$('#walkReboteValor').textContent='Campo indisponível: '+r.error+' · selecione Integral para referência';gradePendente='';gradeFull=false;atualizarDiretasVisita();}else{try{prepararGrade(r);gradeChave=gradePendente;gradeFull=$('#walkQualidadeLuz').value==='cache';$('#walkReboteValor').textContent=r.filled+' sondas · '+(r.relocated||0)+' em folgas · '+r.ms+' ms (worker)';atualizarDiretasVisita();}catch(err){$('#walkReboteValor').textContent='Grade gráfica indisponível: '+err.message;gradeFull=false;atualizarDiretasVisita();}}}despacharGrade();};
  gradeWorker.onerror=()=>{gradeOcupado=false;gradeWorker.terminate();gradeWorker=null;gradeProximo=null;gradePendente='';gradeFull=false;$('#walkReboteValor').textContent='Worker indisponível · selecione Integral para referência';atualizarDiretasVisita();};}gradeOcupado=true;gradeWorker.postMessage(job);
  }catch(e){gradeOcupado=false;gradePendente='';$('#walkReboteValor').textContent='Worker indisponível: '+e.message;}}
 function solicitarGrade(entradas){
@@ -694,7 +714,7 @@ function solicitarGrade(entradas){
  (async()=>{try{job.diskKey=await chaveCampo(world,lights,full,reflected);const r=await lerCampo(job.diskKey);if(id!==gradeId||!caminhada?.ativo)return;if(r?.data instanceof Uint16Array){salvarCampo(key,r);prepararGrade(r);gradeChave=key;gradeFull=full;$('#walkReboteValor').textContent=r.filled+' sondas · carregado do cache local';atualizarDiretasVisita();return;}}catch{}if(id!==gradeId||!caminhada?.ativo)return;gradeProximo=job;despacharGrade();})();
 }
 function enviarMedidor(job,callback){meterProximo={job,callback};despacharMedidor();}
-function despacharMedidor(){if(meterOcupado||!meterProximo)return;const {job,callback}=meterProximo;meterProximo=null;try{if(!meterWorker)meterWorker=new Worker(new URL('./luz-worker.js?v=56c',import.meta.url),{type:'module'});meterOcupado=true;meterWorker.onmessage=e=>{meterOcupado=false;callback(e.data);despacharMedidor();};meterWorker.onerror=()=>{meterOcupado=false;meterWorker.terminate();meterWorker=null;callback({error:'Worker do medidor indisponível'});despacharMedidor();};meterWorker.postMessage(job);}catch(e){meterOcupado=false;callback({error:e.message});}}
+function despacharMedidor(){if(meterOcupado||!meterProximo)return;const {job,callback}=meterProximo;meterProximo=null;try{if(!meterWorker)meterWorker=new Worker(new URL('./luz-worker.js?v=56d',import.meta.url),{type:'module'});meterOcupado=true;meterWorker.onmessage=e=>{meterOcupado=false;callback(e.data);despacharMedidor();};meterWorker.onerror=()=>{meterOcupado=false;meterWorker.terminate();meterWorker=null;callback({error:'Worker do medidor indisponível'});despacharMedidor();};meterWorker.postMessage(job);}catch(e){meterOcupado=false;callback({error:e.message});}}
 function atualizarMedidor(){
  const el=$('#walkMedidor'),out=$('#walkMedidorDados');if(!caminhada?.ativo||!el.open)return;
  try{
