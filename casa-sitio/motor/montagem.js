@@ -94,7 +94,7 @@ export class Montagem {
   }
   // Fonte de luz. tipo: 'ponto' (para todos os lados) ou 'foco' (cone para baixo).
   luz(o) {
-    const cor = corTemperatura(o.temperatura);
+    const cor = corTemperatura(o.temperatura);const Y=.2126*cor.r+.7152*cor.g+.0722*cor.b;if(Y>0)cor.multiplyScalar(1/Y);
     const lm = num(o.lumens,num(o.potencia, 10) * 90);
     let l, base;
     if (o.tipo === 'foco') {
