@@ -946,6 +946,56 @@ reg('tv', { rotulo: 'TV', fixacao: 'parede', colide: false, dimensoes: () => ({ 
   construir(M, p, { L, P, A }) { M.cx(0, L, 0, A, 1.5, P, 'metal-preto'); M.cx(1, L - 1, 1, A - 1, P, P + 0.2, 'vidro-escuro', { sombra: false }); M.cx(L * 0.3, L * 0.7, A * 0.3, A * 0.7, 0, 1.5, 'metal-preto'); estadoVisual(M,'TV — tela','Ligar TV','Desligar TV',1,L-1,1,A-1,P+.2,P+.4,'#597e97'); } });
 reg('espelho', { rotulo: 'Espelho', fixacao: 'parede', camada: 'decoracao', colide: false, dimensoes: () => ({ largura: 60, profundidade: 2, altura: 80, doPiso: 100 }), material: () => 'espelho',
   construir(M, p, { L, P, A }) { M.cx(0, L, 0, A, 0, P - 0.4, p.moldura || 'mdf-preto'); M.cx(1.5, L - 1.5, 1.5, A - 1.5, P - 0.4, P, 'espelho', { sombra: false }); } });
+
+ // Closet: módulos de estudo exclusivos, sem definir fabricação nem divisão por pessoa.
+ reg('closet-modulo-estudo',{rotulo:'Closet · módulo de estudo',fixacao:'parede',dimensoes:()=>({largura:100,profundidade:60,altura:240}),material:p=>p.material||'mdf-branco',
+ construir(M,p,{L,P,A}){
+  const m=p.material||'mdf-branco',f=p.frente||'madeira-clara',e=1.8,base=8;
+  M.cx(0,L,0,base,0,P-4,f);
+  M.cx(0,e,base,A,0,P,m);M.cx(L-e,L,base,A,0,P,m);
+  M.cx(e,L-e,base,A,0,.6,m);
+  const shelf=y=>M.cx(e,L-e,y-e,y,0,P,m);
+  shelf(base+e);shelf(A);shelf(205);
+  const cores=['#b7bda9','#d0b8a0','#e2d8c8','#8d9da1','#a58d7c','#e0dfd5'];
+  const fold=(x,y,z,w,depth,h,i)=>M.cx(x,x+w,y,y+h,z,z+depth,cores[i%cores.length]);
+  // Maleiro em caixas simples; volumes de roupa não são catálogo de produtos.
+  for(let i=0;i<2;i++)M.cx(8+i*45,46+i*45,206,232,5,P-7,i?'tecido-cru':'palha');
+  function hang(y,len,n){
+    M.cilX(e,L-2*e,y,P*.48,1.2,'aluminio');
+    for(let i=0;i<n;i++){
+      const x=9+(L-18)*(i+.5)/n,z=P*.48,col=cores[i%cores.length],w=Math.min(7,(L-18)/n-1),dep=36;
+      M.cilZ(x,y-4,z-1,2,.8,'metal-preto',{seg:8});
+      M.cx(x-w/2,x+w/2,y-9,y-5,z-dep/2,z+dep/2,'madeira-mel');
+      M.cx(x-w/2,x+w/2,y-len,y-9,z-dep/2,z+dep/2,col);
+      M.cx(x-w/2+.3,x+w/2-.3,y-len-1,y-len+.5,z-dep/2+2,z+dep/2-2,col);
+    }
+  }
+  if(p.ocupacao==='longos'){hang(165,140,8);}
+  else if(p.ocupacao==='misto'){
+    shelf(65);hang(165,85,8);
+    // Três gavetas independentes com puxador discreto.
+    for(let i=0;i<3;i++){const y=11+i*17,g=M.sub(0,0,0);g.cx(3,L-3,y,y+15,3,P-2,f);g.cx(L/2-6,L/2+6,y+9,y+10,P-2,P,'metal-preto');const a=M.acao('Gaveta '+(i+1),v=>{g.g.position.z=30*v;},false);a.rotuloFechado='Abrir gaveta '+(i+1);a.rotuloAberto='Fechar gaveta '+(i+1);}
+  }else if(p.ocupacao==='duplo'){
+    shelf(90);hang(165,69,8);hang(87,68,8);
+  }else{
+    const levels=p.ocupacao==='sapatos'?[10,33,56,79,102,125,148,171,194]:[10,45,80,115,150,185];
+    for(const y of levels.slice(1))shelf(y);
+    for(let i=0;i<levels.length;i++){
+      const y=levels[i]+.4;
+      if(p.ocupacao==='dobrados')for(let j=0;j<3;j++)for(let k=0;k<3;k++)fold(6+31*j,y+4*k,4,26,Math.min(28,P-8),3.8,i+j+k);
+      else if(p.ocupacao==='bolsas')for(let j=0;j<3;j++){const x=8+j*31;M.cx(x,x+23,y,y+18,6,P-8,cores[(i+j)%cores.length]);M.cx(x+6,x+17,y+18,y+22,12,14,'madeira-mel');}
+      else if(i===0)M.cx(7,L-7,y,y+18,4,P-4,'palha');
+      else for(let j=0;j<6;j++){const x=7+j*14;M.cx(x,x+10,y,y+6,4,P-5,cores[(i+j)%cores.length]);M.cx(x,x+10,y+6,y+9,4,13,cores[(i+j)%cores.length]);}
+    }
+  }
+ }});
+ reg('closet-espelho-comparador',{rotulo:'Espelho de corpo inteiro · 2 posições',camada:'decoracao',colide:false,dimensoes:()=>({largura:410,profundidade:155,altura:200,doPiso:5}),material:()=> 'espelho',
+ construir(M,p){
+  const fundos=M.sub(320,0,0),lateral=M.sub(0,0,155);lateral.g.rotation.y=Math.PI/2;
+  for(const g of [fundos,lateral])TIPOS.espelho.construir(g,p,{L:90,P:2,A:200});
+  escolherSuite(M,[fundos,lateral],['Fundos · em frente à entrada','Lateral esquerda · eixo longo'],num(p.modeloInicial,0));
+ }});
+
 reg('quadro', { rotulo: 'Quadro', fixacao: 'parede', camada: 'decoracao', colide: false, dimensoes: () => ({ largura: 60, profundidade: 3, altura: 80, doPiso: 110 }),
   construir(M, p, { L, P, A }) { M.cx(0, L, 0, A, 0, P - 0.5, p.moldura || 'madeira-mel'); M.cx(3, L - 3, 3, A - 3, P - 0.5, P, p.material || '#d9d3c4', { sombra: false }); } });
 
