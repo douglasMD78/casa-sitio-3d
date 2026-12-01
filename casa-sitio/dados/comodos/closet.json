@@ -1,7 +1,7 @@
 {
   "comodo": "closet",
-  "revisao": "04",
-  "obs": "Rev03 — Closet com mobiliário removível, espelho vertical 80×200 base 5 cm, penteadeira existente horizontal 120×70. Quatro placas de tomadas na alvenaria, oito módulos. Único comando interno na face do closet junto ao vão V1, eixo x307,5 e h120 cm. Reservas no forro acessíveis pela circulação, apoio de armários no teto, perfil quente independente. Todas as posições e cargas são estudo, sem liberação de obra; preservar faixas livres. Enquadramentos geométricos, não filmagem real. Rev04 — Comando invertido para face interna, com ajuste de 2,5 cm no eixo para centralizar na faixa livre.",
+  "revisao": "05",
+  "obs": "Rev05 — Closet com móveis removíveis, quatro placas de tomadas na alvenaria (oito módulos): três sob a penteadeira e uma alinhada abaixo do interruptor interno. Paredes esquerda e direita sem tomadas. Espelho vertical 80×200 base 5 cm e penteadeira horizontal preservados. Interruptor único 4×4 na face interna junto ao vão V1, x307,5 h120; tomada dupla na mesma prumada h30. Reservas no forro, iluminação e demais móveis preservados. Todas as posições e cargas são estudo; confirmar equipamentos, circuitos e acessos antes da execução.",
   "pecas": [
     {
       "id": "CLO-FUN-LONGOS",
@@ -105,7 +105,7 @@
       "profundidade": 2,
       "doPiso": 5,
       "moldura": "madeira-mel",
-      "obs": "Base 5 cm. Faixa lateral de 20 cm reservada à tomada de alvenaria. Espelho vertical; reflexo real não simulado."
+      "obs": "Base 5 cm. Parede do espelho livre de tomadas. Espelho vertical; reflexo real não simulado. Dimensões preservadas."
     },
     {
       "id": "CLO-PAINEL-PENT",
@@ -189,12 +189,12 @@
       "status": "proposta",
       "parede": "fundos",
       "daEsquerda": 318,
-      "doPiso": 50,
+      "doPiso": 40,
       "modulos": 1,
       "amperagem": 20,
       "orientacao": "horizontal",
       "uso": "Secador e aparelhos de cabelo",
-      "obs": "Ponto de 20 A na alvenaria sob o tampo. Conferir tensão, potência, plugue, demanda e circuito dedicado quando aplicável. Acesso livre pelo vão inferior.",
+      "obs": "Ponto de 20 A na alvenaria sob o tampo. Conferir tensão, potência, plugue, demanda e circuito dedicado quando aplicável. Acesso livre pelo vão inferior. Eixo a 40 cm do piso acabado; placa independente da penteadeira.",
       "cor": "#e5ded0"
     },
     {
@@ -204,43 +204,28 @@
       "status": "proposta",
       "parede": "fundos",
       "daEsquerda": 412,
-      "doPiso": 50,
+      "doPiso": 40,
       "modulos": 3,
       "amperagem": 10,
       "orientacao": "horizontal",
       "uso": "Celular e acessórios",
-      "obs": "Três módulos de 10 A na alvenaria, sob o tampo. Modelo comercial da placa e demanda a conferir; acesso livre pelo vão inferior.",
+      "obs": "Três módulos de 10 A na alvenaria, sob o tampo. Modelo comercial da placa e demanda a conferir; acesso livre pelo vão inferior. Eixo a 40 cm do piso acabado; placa independente da penteadeira.",
       "cor": "#e5ded0"
     },
     {
       "id": "CLO-TUG-ENT",
       "tipo": "tomada",
-      "nome": "Ring light · entrada",
+      "nome": "Tomada dupla · abaixo do interruptor",
       "status": "proposta",
-      "parede": "direita",
-      "dosFundos": 170,
+      "parede": "frente",
       "doPiso": 30,
       "modulos": 2,
       "amperagem": 10,
       "orientacao": "horizontal",
-      "uso": "Ring light · entrada",
+      "uso": "Ring light, aspirador e apoio",
       "cor": "#e5ded0",
-      "obs": "Ponto baixo na parede direita junto ao acesso. Preservar faixa livre; evitar cabos na circulação."
-    },
-    {
-      "id": "CLO-TUG-EXT",
-      "tipo": "tomada",
-      "nome": "Ring light · extremidade",
-      "status": "proposta",
-      "parede": "esquerda",
-      "doPiso": 30,
-      "modulos": 2,
-      "amperagem": 10,
-      "orientacao": "horizontal",
-      "uso": "Ring light · extremidade",
-      "obs": "Faixa livre z140..160 ao lado do espelho. Tomada de alvenaria, sem recorte de armário. Preservar acesso na marcenaria futura.",
-      "dosFundos": 150,
-      "cor": "#e5ded0"
+      "obs": "Tomada dupla 10 A na mesma prumada do comando 4×4, eixo x307,5 cm e h30 cm. Faixa livre de 15 cm entre armário e vão; preservar acesso na futura disposição de móveis. Sem tomada aparente na parede direita.",
+      "daEsquerda": 307.5
     },
     {
       "id": "CLO-RES-ESPELHO",
@@ -404,6 +389,21 @@
       "daEsquerda": 307.5,
       "layoutTeclas": "2x2",
       "cor": "#e5ded0"
+    },
+    {
+      "id": "CLO-TUG-PENT-INF",
+      "tipo": "tomada",
+      "nome": "Penteadeira · tomada dupla adicional",
+      "status": "proposta",
+      "parede": "fundos",
+      "daEsquerda": 365,
+      "doPiso": 30,
+      "modulos": 2,
+      "amperagem": 10,
+      "orientacao": "horizontal",
+      "cor": "#e5ded0",
+      "uso": "Ring light, carregadores e acessórios",
+      "obs": "Placa dupla adicional sob a penteadeira, na alvenaria, eixo a 30 cm. Acesso pelo vão inferior; afastar cadeira quando necessário. Cabos sem atravessar circulação. Não depende de móvel nem substitui circuito dedicado para cargas de maior potência."
     }
   ]
 }
