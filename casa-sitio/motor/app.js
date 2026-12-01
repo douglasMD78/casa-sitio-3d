@@ -10,16 +10,16 @@ import { Materiais } from './materiais.js';
 import { Montagem, Lote, faceY, fundir } from './montagem.js?v=55';
 import { malhaCasa, facesParedes, aberturasDaSala } from './paredes.js';
 import { matrizAbertura, construirAbertura } from './esquadrias.js?v=43';
-import { TIPOS, tipoDe, materialPrincipal } from './catalogo.js?v=59';
+import { TIPOS, tipoDe, materialPrincipal } from './catalogo.js?v=61';
 import { validar } from './validar.js';
-import * as UI from './ui.js?v=57g';
+import * as UI from './ui.js?v=61';
 import { criarMenu } from './menu.js?v=38';
 import { criarDesempenho } from './desempenho.js?v=47';
-import { idsComando, estadoLuz, zonasAbertas, gruposLuz } from './luzes.js?v=42';
+import { idsComando, estadoLuz, zonasAbertas, gruposLuz } from './luzes.js?v=60';
 import { criarEstudoSolar } from './estudo-solar.js?v=46';
 import { criarLuzNatural } from './luz-natural.js?v=58';
 import { socialGeometry } from './decisao-luz.js?v=55';
-import {recordEmitters} from './luz-nucleo.js?v=55';
+import {recordEmitters} from './luz-nucleo.js?v=61';
 import {corTemperatura} from './base.js';
 import { lerJSONTolerante, higienizar, combinar, pareceArquivoInteiro, vocabularioDe } from './protecao.js';
 
@@ -664,7 +664,7 @@ function fontesProjeto({layout=tetoEstudo,modo='atual',salas=P.malha.salas}={}){
  if(rev!==cadastroRevisao){cadastroEmissores.clear();cadastroRevisao=rev;}
  const key=layout+'|'+salas.map(s=>s.id).join(',');
  if(!cadastroEmissores.has(key))cadastroEmissores.set(key,salas.flatMap(s=>registrosTeto(s.id,layout).map(r=>previaPendente(r,s.id)).filter(Boolean).flatMap(r=>recordEmitters(r,s).map(l=>({l,p:r.p})))));
- return cadastroEmissores.get(key).filter(({p})=>modo!=='teste'||p.tipo!=='pendente').map(({l,p})=>({...l,on:modo==='teste'||luzLigada(p)}));
+ return cadastroEmissores.get(key).filter(({p})=>modo!=='teste'||p.tipo!=='pendente').map(({l,p})=>({...l,on:(p.tipo!=='abajur'||!!E.cam.moveis)&&(modo==='teste'||luzLigada(p))}));
 }
 function fontesMedidor(geo,layout,modo){
  const salas=modo==='teste'?P.malha.salas.filter(s=>sociaisTeto.includes(s.id)):P.malha.salas;
@@ -1528,7 +1528,18 @@ document.addEventListener('click', ev => {
     case 'rem-campo': if (p) { delete p[b.dataset.k]; aposEdicao(com); } break;
     case 'add-campo': { const k = $('#novoK').value.trim(), v = $('#novoV').value.trim(); if (!p || !k) break; let val = v; try { val = JSON.parse(v); } catch (e) { /* texto */ } p[k] = val; aposEdicao(com); break; }
     case 'duplicar': if (p) { const c = JSON.parse(JSON.stringify(p)); c.id = idLivre(p.id); for (const k of ['daEsquerda', 'daDireita', 'dosFundos', 'daFrente']) if (typeof c[k] === 'number') { c[k] += 10; break; } c.status = 'proposta'; P.dados[com].pecas.push(c); aposEdicao(com); selecionar({ tipo: 'peca', comodo: com, id: c.id }); } break;
-    case 'remover': if (p) { P.dados[com].pecas = P.dados[com].pecas.filter(q => q !== p); E.sel = null; aposEdicao(com); } break;
+    case 'remover': if (p && com) {
+      const pecas=P.dados[com].pecas, dependentes=pecas.filter(q=>q!==p&&(q.sobre===p.id||q.dentroDe===p.id||q.tomada===p.id));
+      if(dependentes.length){aviso('Remova primeiro as peças vinculadas: '+dependentes.map(q=>q.nome||q.id).join(', '),6000);break;}
+      if(!confirm('Remover '+(p.nome||p.id)+' da maquete? A alteração é local e pode ser desfeita.'))break;
+      P.dados[com].pecas=pecas.filter(q=>q!==p).map(q=>{
+        const v={...q};if(v.atrasDe===p.id)delete v.atrasDe;
+        if(Array.isArray(v.comanda))v.comanda=v.comanda.filter(x=>x!==p.id);
+        else if(v.comanda===p.id)v.comanda=[];
+        return v;
+      });
+      E.sel=null;aposEdicao(com);aviso('Peça removida localmente. Use Desfazer para recuperar.');
+    } break;
     case 'add-peca': {
       const tipo = $('#novoTipo').value, def = TIPOS[tipo], s = P.malha.porId[E.foco]; let nid = $('#novoId').value.trim();
       if (!def || !s) break;

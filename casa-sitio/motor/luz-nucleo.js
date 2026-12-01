@@ -22,7 +22,7 @@ export function localToWorld(p,e,s){
 }
 // Extrai os emissores das mesmas chamadas M.luz do catálogo, sem montar malhas.
 export function recordEmitters(r,s,on=true){
- if(!r?.env||r.def?.camada!=='iluminacao')return [];
+ if(!r?.env||!(r.def?.camada==='iluminacao'||r.def?.emiteLuz===true))return [];
  const p=r.p,src=[],noop=()=>{},M=new Proxy({emissivo:()=>null,luz:o=>{const q=normalizeEmitter(o);if(!q.pos.every(Number.isFinite))throw Error('Fonte inválida: '+p.id);src.push({...q,pos:localToWorld(q.pos,r.env,s),id:p.id,key:p.id+'#'+src.length,room:s.id,tipo:q.spot?'cone':'omni',ang:q.angle,name:p.nome||p.id,circuit:p.circuito||'Projeto',fixtureType:p.tipo,on,canonical:true});}},{get:(o,k)=>o[k]||noop});
  r.def.construir(M,p,{...r.env});return src;
 }

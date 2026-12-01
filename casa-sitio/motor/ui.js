@@ -1,6 +1,6 @@
 // Interface: gera o HTML dos painéis. Não guarda estado; quem manda é o app.js.
 import { cm, metros } from './base.js';
-import { TIPOS } from './catalogo.js';
+import { TIPOS } from './catalogo.js?v=61';
 
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -117,6 +117,7 @@ export function fichaPeca({ p, r, sala, acoes, luz, problemas, editar, mats, fol
     h += '<p class="obs">As cotas são estáticas e não incluem o volume varrido pelas portas abertas nem as folgas de ventilação exigidas pelo fabricante.</p></section>';
   }
   if (!editar) {
+    h += '<div class="botoes"><button class="perigo" data-acao="remover">Remover peça</button></div><p class="sub">Remoção local, reversível pelo comando Desfazer.</p>';
     const pos = ponto
       ? [['Parede', esc(p.parede || '—')], ['Eixo até a esquerda', `${cm(cx)} cm`], ['Eixo até a direita', `${cm(W - cx)} cm`], ['Eixo até os fundos', `${cm(cz)} cm`], ['Eixo até a frente', `${cm(D - cz)} cm`], ['Eixo até o piso', `<b>${cm(cy)} cm</b>`]]
           .filter(([k]) => !p.parede || (['fundos', 'frente'].includes(p.parede) ? !/fundos|frente/.test(k) : !/esquerda|direita/.test(k)))
