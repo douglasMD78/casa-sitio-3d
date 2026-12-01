@@ -1,7 +1,7 @@
 {
   "comodo": "suite",
-  "revisao": "05",
-  "obs": "Rev01 — Área de dormir: proprietário definiu cama Queen e aprovou proposta de criados-mudos e tomadas ocultas. Parede fundos, trecho útil x=0..315 cm antes de V1; eixo cama x=157,5 cm. Colchão 158×198 cm; envelope do catálogo 164×206 cm. Criados ilustrativos 50×45×60 cm, folga lateral 5 cm em relação à estrutura da cama e afastamento traseiro inicial 6 cm para cabos/plugues, a conferir com mobiliário real. Tomadas duplas permanentes 10 A, 2P+T, em caixas 4×2 horizontais, eixos x=40 e 275 cm, h=40 cm do piso acabado. Placas horizontais de dois módulos 2P+T. Não há circuito, tensão ou eletroduto executivo definido. Não foram adicionadas luminárias, pontos de celular ou interruptores na Rev01. Rev02 — TV comparadora adicionada na parede frente, alinhada ao eixo da Queen x=157,5 cm, envelope x=47,5..267,5 cm dentro do trecho de parede de 300 cm. Borda inferior inicial 90 cm, alternativa 100 cm. TV inicial 55 polegadas; tamanho e altura de compra ainda em estudo. Nenhum rack, tomada de TV ou circuito adicionado. Rev03 — dois abajures de mesa sobre os criados, com cabos aparentes apenas no percurso atrás do móvel e plugues ligados à tomada correspondente. Ilustração de abajures em tecido cru, metal e luz quente 2700 K, inicialmente apagados, acionamento independente; potência/fluxo provisórios, não especificação de compra. Afastamento traseiro de 6 cm preservado; conferir plugue real e folga mínima do cabo. TV e demais pontos preservados. Rev04 — Abajures na camada Móveis, mantendo emissão de luz e controle individual. Fios e plugues somem junto ao objeto; tomadas ficam na camada Elétrica. Ocultar peça é apenas visibilidade temporária, sem editar dados. Restaurar em Camadas → Peças ocultas. Rev05 — Proposta elétrica de tomadas da suíte integrada à entrada: preservadas as duas placas duplas atrás dos criados; acrescentadas duas placas duplas acessíveis de cabeceira, duas placas duplas para TV (superior/inferior) e uma placa dupla de uso geral na parede esquerda. A entrada recebe a oitava placa dupla no arquivo suite-entrada.json. Total integrado: oito pontos, 16 módulos 2P+T 10 A. Comunicação TV: caixas 4×4 candidatas x=180 cm, h=130 e 30 cm, separadas da energia x=200 cm; passagem HDMI exclusiva 40 mm somente após compatibilização com a hidráulica real e espessura da parede de vedação. Tubos e caixas de comunicação registrados como previsão, sem geometria inventada. Interruptores e alimentação do split permanecem pendentes. Novos pontos são propostas, sem liberação executiva; tensão, circuitos, proteções, condutores, caixas e encaminhamento a definir com responsável habilitado.",
+  "revisao": "06",
+  "obs": "Rev01 — Área de dormir: proprietário definiu cama Queen e aprovou proposta de criados-mudos e tomadas ocultas. Parede fundos, trecho útil x=0..315 cm antes de V1; eixo cama x=157,5 cm. Colchão 158×198 cm; envelope do catálogo 164×206 cm. Criados ilustrativos 50×45×60 cm, folga lateral 5 cm em relação à estrutura da cama e afastamento traseiro inicial 6 cm para cabos/plugues, a conferir com mobiliário real. Tomadas duplas permanentes 10 A, 2P+T, em caixas 4×2 horizontais, eixos x=40 e 275 cm, h=40 cm do piso acabado. Placas horizontais de dois módulos 2P+T. Não há circuito, tensão ou eletroduto executivo definido. Não foram adicionadas luminárias, pontos de celular ou interruptores na Rev01. Rev02 — TV comparadora adicionada na parede frente, alinhada ao eixo da Queen x=157,5 cm, envelope x=47,5..267,5 cm dentro do trecho de parede de 300 cm. Borda inferior inicial 90 cm, alternativa 100 cm. TV inicial 55 polegadas; tamanho e altura de compra ainda em estudo. Nenhum rack, tomada de TV ou circuito adicionado. Rev03 — dois abajures de mesa sobre os criados, com cabos aparentes apenas no percurso atrás do móvel e plugues ligados à tomada correspondente. Ilustração de abajures em tecido cru, metal e luz quente 2700 K, inicialmente apagados, acionamento independente; potência/fluxo provisórios, não especificação de compra. Afastamento traseiro de 6 cm preservado; conferir plugue real e folga mínima do cabo. TV e demais pontos preservados. Rev04 — Abajures na camada Móveis, mantendo emissão de luz e controle individual. Fios e plugues somem junto ao objeto; tomadas ficam na camada Elétrica. Ocultar peça é apenas visibilidade temporária, sem editar dados. Restaurar em Camadas → Peças ocultas. Rev05 — Proposta elétrica de tomadas da suíte integrada à entrada: preservadas as duas placas duplas atrás dos criados; acrescentadas duas placas duplas acessíveis de cabeceira, duas placas duplas para TV (superior/inferior) e uma placa dupla de uso geral na parede esquerda. A entrada recebe a oitava placa dupla no arquivo suite-entrada.json. Total integrado: oito pontos, 16 módulos 2P+T 10 A. Comunicação TV: caixas 4×4 candidatas x=180 cm, h=130 e 30 cm, separadas da energia x=200 cm; passagem HDMI exclusiva 40 mm somente após compatibilização com a hidráulica real e espessura da parede de vedação. Tubos e caixas de comunicação registrados como previsão, sem geometria inventada. Interruptores e alimentação do split permanecem pendentes. Novos pontos são propostas, sem liberação executiva; tensão, circuitos, proteções, condutores, caixas e encaminhamento a definir com responsável habilitado. Rev06 — Caixas 4×4 alta e baixa de comunicação no eixo x=180 cm, alturas 130/30 cm, energia preservada no eixo x=200 cm. Raio-X exclusivo desta TV com parede nominal translúcida, caixas, conduítes independentes Ø25 mm e passagem PVC Ø40 mm. Entrada pelo piso e profundidade são ilustrativas. Conferir hidráulica, impermeabilização e suporte antes de qualquer execução.",
   "pecas": [
     {
       "id": "SUI-CAMA-QUEEN",
@@ -107,11 +107,31 @@
       "altura": 133,
       "doPiso": 90,
       "status": "proposta",
-      "obs": "TV em frente à Queen, alinhada ao eixo x=157,5 cm. Comparação de telas 16:9 genéricas 55, 65, 75, 85 e 98 polegadas; borda inferior 90 cm ou 100 cm. Tamanho inicial 55; envelope máximo 220×133 cm inclui elevação de 10 cm. Conferir distância visual, suporte, dimensões reais e fixação na parede do banheiro. Sem rack ou pontos elétricos novos.",
+      "obs": "TV em frente à Queen, alinhada ao eixo x=157,5 cm. Comparação de telas 16:9 genéricas 55, 65, 75, 85 e 98 polegadas; borda inferior 90 cm ou 100 cm. Tamanho inicial 55; envelope máximo 220×133 cm inclui elevação de 10 cm. Conferir distância visual, suporte, dimensões reais e fixação na parede do banheiro. Sem rack definitivo. Infraestrutura elétrica e de comunicação proposta; consulte o Raio-X TV.",
       "tvBit1": false,
       "tvBit2": false,
       "tv98": false,
-      "tvElevada": false
+      "tvElevada": false,
+      "raioxTV": {
+        "status": "proposta",
+        "vizinho": "banho-suite",
+        "energia": [
+          "SUI-TUG-TV-BAIXA",
+          "SUI-TUG-TV-ALTA"
+        ],
+        "comunicacao": [
+          "SUI-COM-TV-BAIXA",
+          "SUI-COM-TV-ALTA"
+        ],
+        "diametrosMm": {
+          "energia": 25,
+          "dados": 25,
+          "hdmi": 40
+        },
+        "profundidadeEixoCm": 3.5,
+        "desvioDadosCm": 15,
+        "obs": "Traçado local ilustrativo. Alimentação de energia/dados pelo piso é hipótese; origem e percurso fora da parede não definidos. Conferir hidráulica existente, espessura real do bloco, caixa, suporte da TV e raio de curvatura; preservar impermeabilização e estrutura. Não liberar rasgos."
+      }
     },
     {
       "id": "SUI-ABAJUR-E",
@@ -234,6 +254,28 @@
       "uso": "Aspirador, ventilador e equipamentos de uso geral",
       "status": "proposta",
       "obs": "Eixo a 50 cm da parede frente (275 cm desde os fundos), fora da projeção do colchão e do vão da janela. Placa horizontal dupla 2P+T."
+    },
+    {
+      "id": "SUI-COM-TV-BAIXA",
+      "tipo": "caixa-comunicacao-tv",
+      "nome": "TV · caixa 4×4 de comunicação inferior",
+      "parede": "frente",
+      "daEsquerda": 180,
+      "doPiso": 30,
+      "uso": "Passagem HDMI e dados; sem energia",
+      "status": "proposta",
+      "obs": "Espelho 4×4 nominal. Conferir suporte real da TV, hidráulica e espessura do bloco. Posição não liberada para execução."
+    },
+    {
+      "id": "SUI-COM-TV-ALTA",
+      "tipo": "caixa-comunicacao-tv",
+      "nome": "TV · caixa 4×4 de comunicação superior",
+      "parede": "frente",
+      "daEsquerda": 180,
+      "doPiso": 130,
+      "uso": "Passagem HDMI e dados; sem energia",
+      "status": "proposta",
+      "obs": "Espelho 4×4 nominal. Conferir suporte real da TV, hidráulica e espessura do bloco. Posição não liberada para execução."
     }
   ]
 }

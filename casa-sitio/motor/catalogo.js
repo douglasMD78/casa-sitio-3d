@@ -952,6 +952,15 @@ reg('tomada', { rotulo: 'Tomada', camada: 'eletrica', colide: false, ponto: true
       for (let i = 0; i < n; i++) { const y = A / 2 + (i - (n - 1) / 2) * 3.4; M.cilZ(L / 2, y, 0.8, 0.5, 1.75, num(p.amperagem, 10) >= 20 ? '#7a2e22' : 'placa-furo', { seg: 14, sombra: false }); for (const dx of [-0.75, 0.75]) M.cilZ(L / 2 + dx, y, 1.3, 0.12, 0.22, '#111111', { seg: 6, sombra: false }); }
     }
   } });
+// Espelho de comunicação 4×4: sem contatos de energia.
+reg('caixa-comunicacao-tv', {rotulo:'Caixa 4×4 de comunicação',camada:'eletrica',colide:false,ponto:true,fixacao:'parede',etiqueta:'COM',
+  dimensoes:()=>({largura:12,altura:12,profundidade:1.4,doPiso:30}),
+  construir(M,p,{L,A}){
+    placa(M,L,A,p.cor);
+    M.cx(2,L-2,2,A-2,.8,1.05,'#dededa',{sombra:false});
+    M.cx(3,L-3,3,5.2,1.05,1.25,'#343b40',{sombra:false});
+    M.cx(4,L-4,7,9,1.05,1.25,'#343b40',{sombra:false});
+  }});
 reg('interruptor', { rotulo: 'Interruptor', camada: 'eletrica', colide: false, ponto: true, fixacao: 'parede', etiqueta: 'I',
   dimensoes: () => ({ largura: 7.5, profundidade: 1.6, altura: 11.5, doPiso: 110 }),
   construir(M, p, { L, A }) { placa(M, L, A, p.cor); const n = clamp(num(p.teclas, 1), 1, 3); for (let i = 0; i < n; i++) { const y = A / 2 + (i - (n - 1) / 2) * 3.1; M.cx(L / 2 - 1.9, L / 2 + 1.9, y - 1.3, y + 1.3, 0.8, 1.5, '#e9e9e6', { sombra: false }); } } });

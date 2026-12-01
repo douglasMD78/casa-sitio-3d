@@ -10,9 +10,10 @@ import { Materiais } from './materiais.js';
 import { Montagem, Lote, faceY, fundir } from './montagem.js?v=55';
 import { malhaCasa, facesParedes, aberturasDaSala } from './paredes.js';
 import { matrizAbertura, construirAbertura } from './esquadrias.js?v=43';
-import { TIPOS, tipoDe, materialPrincipal } from './catalogo.js?v=63';
+import { TIPOS, tipoDe, materialPrincipal } from './catalogo.js?v=65';
+import { abrirRaioXTV } from './raiox-tv.js?v=65';
 import { validar } from './validar.js';
-import * as UI from './ui.js?v=63';
+import * as UI from './ui.js?v=65';
 import { criarMenu } from './menu.js?v=38';
 import { criarDesempenho } from './desempenho.js?v=47';
 import { idsComando, estadoLuz, zonasAbertas, gruposLuz } from './luzes.js?v=60';
@@ -1404,6 +1405,7 @@ function atualizarUI() {
   $('#btCorteServico').title='Ocultar divisórias do cômodo em foco com vizinhos visíveis; preserva aberturas.';
   $('#btCorteServico').classList.toggle('ativo',E.corteServico&&integrada());
   $('#btCorteServico').setAttribute('aria-pressed',String(E.corteServico&&integrada()));
+  $('#btRaioXTV').hidden=!['suite','suite-entrada'].includes(E.foco)||!!caminhada?.ativo;
   if(menus.current==='comodos')menus.renderRooms(UI.listaComodos(m.salas,E.foco,contagem()));
   if(!$('#pCamadas').hidden)atualizarPainel('#pCamadas',UI.painelCamadas(E));
   if(!$('#pConf').hidden)atualizarPainel('#pConf',UI.painelConferencia(P.problemas,nomes));if(!$('#pPontosObra').hidden)renderPontosObra();
@@ -1500,6 +1502,14 @@ document.addEventListener('click', ev => {
     case 'luz-auto': delete E.luz[id];aplicarLuzes();atualizarUI();break;
     case 'preset-coz': {const cena=P.eletricaCozinha?.cenas.find(c=>c.id===id);if(cena){for(const g of P.eletricaCozinha.grupos)for(const p of g.pontos)E.luz[p.id]=cena.grupos.includes(g.id);aplicarLuzes();atualizarUI();}break;}
     case 'decisao-luz': aviso('Estudo anterior arquivado. Vamos definir a iluminação por cômodo.');break;
+    case 'raiox-tv': {
+      if(!['suite','suite-entrada'].includes(E.foco)||caminhada?.ativo)break;
+      const tv=P.dados.suite?.pecas.find(p=>p.id==='SUI-TV-COMPARADOR');
+      const pg=P.detalhe.suite?.pecas.find(g=>g.userData.peca.id===tv?.id);
+      const a=pg?.userData.acoes||[], pol=[55,65,75,85,98].find(n=>a.some(q=>q.rotulo==='TV: '+n+' polegadas'&&q.alvo>.5));
+      try{abrirRaioXTV({casa:P.casa,pecas:P.dados.suite.pecas,tv,pol,elevada:a.find(q=>q.rotulo==='TV: altura')?.alvo>.5});}catch(err){console.warn('Raio-X TV:',err);aviso('Raio-X indisponível: '+err.message);}
+      break;
+    }
     case 'projeto-eletrico': window.location.href='eletrica.html?v=58';break;
     case 'luz-natural': if(estudoComodos)estudoDoComodo(false);fecharPaineis();luzNatural?.toggle();break;
     case 'estudo-comodo': {
