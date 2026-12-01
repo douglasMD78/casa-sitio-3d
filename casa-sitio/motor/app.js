@@ -17,7 +17,7 @@ import { criarMenu } from './menu.js?v=38';
 import { criarDesempenho } from './desempenho.js?v=47';
 import { idsComando, estadoLuz, zonasAbertas, gruposLuz } from './luzes.js?v=42';
 import { criarEstudoSolar } from './estudo-solar.js?v=46';
-import { criarLuzNatural } from './luz-natural.js?v=55';
+import { criarLuzNatural } from './luz-natural.js?v=58';
 import { socialGeometry } from './decisao-luz.js?v=55';
 import {recordEmitters} from './luz-nucleo.js?v=55';
 import {corTemperatura} from './base.js';
@@ -168,6 +168,8 @@ async function lerJSON(url) {
   try { return JSON.parse(txt); } catch (e) { throw new Error(`${url}: JSON inválido — ${e.message}`); }
 }
 const chaveRascunho = id => `casa-sitio/rascunho/${id}`;
+// Migração única dos rascunhos anteriores à redefinição de iluminação. Preserva outros itens.
+function migrarRascunhoLuz58(d,id){const key='casa-sitio/reset-luz-v58/'+id;if(ler(key)==='1')return d;const types=new Set(['plafon','difuso-estudo','spot','pendente','arandela','fita-led','perfil-embutido']);const ids=new Set(d.pecas.filter(p=>types.has(p?.tipo)).map(p=>p.id));const antigos=new Set([...ids,'LAV-ILUM-TETO','DES-L1',...Array.from({length:12},(_,i)=>'COZ-L'+String(i+1).padStart(2,'0')),...Array.from({length:5},(_,i)=>'JAN-EST-L'+String(i+1).padStart(2,'0')),...Array.from({length:4},(_,i)=>'EST-EST-L'+String(i+1).padStart(2,'0'))]);const out={...d,pecas:d.pecas.filter(p=>!types.has(p?.tipo)).map(p=>{if(Array.isArray(p?.comanda))return {...p,comanda:p.comanda.filter(x=>!antigos.has(x))};if(antigos.has(p?.comanda))return {...p,comanda:[]};return p;})};guardar('casa-sitio/rascunho-antes-v58/'+id,JSON.stringify(d));guardar(chaveRascunho(id),JSON.stringify(out));guardar(key,'1');return out;}
 function guardar(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) { /* armazenamento indisponível */ } }
 function ler(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
 const sujo = id => JSON.stringify(P.dados[id]) !== P.originais[id];
@@ -449,9 +451,9 @@ let modeloPendenteIlha='vidro';
 // IDs de pontos existentes mantêm o comando físico de referência.
 const sociaisTeto=['cozinha','jantar','estar'];
 let TETOS={};
-let tetoEstudo='h9',acabamentoTeto='sobrepor';
-function lerCenario(defaults){try{const p=JSON.parse(ler('casa-sitio/cenario-luz-v55')||'{}');return {layout:Object.hasOwn(TETOS,p.layout)?p.layout:defaults.layout,pendente:Object.hasOwn(MODELOS_PENDENTE,p.pendente)?p.pendente:defaults.pendente,acabamento:['sobrepor','embutido'].includes(p.acabamento)?p.acabamento:defaults.acabamento};}catch{return defaults;}}
-function salvarCenario(){guardar('casa-sitio/cenario-luz-v55',JSON.stringify({layout:tetoEstudo,pendente:modeloPendenteIlha,acabamento:acabamentoTeto}));}
+let tetoEstudo='original',acabamentoTeto='sobrepor';
+function lerCenario(defaults){try{const p=JSON.parse(ler('casa-sitio/cenario-luz-v58')||'{}');return {layout:Object.hasOwn(TETOS,p.layout)?p.layout:defaults.layout,pendente:Object.hasOwn(MODELOS_PENDENTE,p.pendente)?p.pendente:defaults.pendente,acabamento:['sobrepor','embutido'].includes(p.acabamento)?p.acabamento:defaults.acabamento};}catch{return defaults;}}
+function salvarCenario(){guardar('casa-sitio/cenario-luz-v58',JSON.stringify({layout:tetoEstudo,pendente:modeloPendenteIlha,acabamento:acabamentoTeto}));}
 function registrosTeto(id,layoutId=tetoEstudo){
  const rs=P.res[id]||[],layout=TETOS[layoutId]?.[id];
  if(!layout)return rs;
@@ -466,10 +468,7 @@ function registrosTeto(id,layoutId=tetoEstudo){
  });
 }
 function opcoesTeto(){return Object.entries(TETOS).map(([k,v])=>'<option value="'+k+'" '+(k===tetoEstudo?'selected':'')+'>'+UI.esc(v.nome)+'</option>').join('');}
-function textoTeto(){
- const t=TETOS[tetoEstudo],n=tetoEstudo==='original'?18:sociaisTeto.reduce((n,id)=>n+t[id].length,0)+2;
- return (n-(modeloPendenteIlha==='linear'?1:0))+' peças no teto · '+(tetoEstudo!=='original'?'prévia experimental, não executar':'referência original');
-}
+function textoTeto(){const n=sociaisTeto.reduce((n,id)=>n+registrosTeto(id).filter(r=>r.def?.camada==='iluminacao').length,0);return n+' luminárias cadastradas no vão social · novo projeto';}
 function reconstruirEstudo(ids){
  painelWalk(null);
  for(const id of ids){const d=P.detalhe[id];if(!d)continue;
@@ -1418,7 +1417,7 @@ function renderCenasCoz(){
  el.innerHTML='<div class="menu-heading"><strong>Luzes · '+UI.esc(P.malha.porId[id]?.nome||'Casa')+'</strong><button data-acao="fechar-paineis" aria-label="Fechar">×</button></div><label class="luz-room">Ambiente<select id="luzRoomControl">'+rooms.map(s=>'<option value="'+UI.esc(s.id)+'" '+(s.id===id?'selected':'')+'>'+UI.esc(s.nome)+'</option>').join('')+'</select></label><div class="luz-main"><button data-acao="luzes-ambiente" data-id="on">Ligar ambiente</button><button data-acao="luzes-ambiente" data-id="off">Apagar ambiente</button></div>'+
  ''+
  (all.length?gr.map(g=>{const on=g.pecas.filter(luzLigada).length;return '<div class="luz-control-row"><button class="luz-control '+(on?'ativo':'')+'" data-acao="grupo-coz" data-id="'+UI.esc(g.id)+'" aria-pressed="'+(on===g.pecas.length)+'"><span>'+UI.esc(g.nome)+'</span><b>'+(on===0?'Desligada':on===g.pecas.length?'Ligada':'Parcial')+'</b></button>'+g.pecas.filter(p=>p.sensor).map(p=>'<button data-acao="luz-auto" data-id="'+UI.esc(p.id)+'" class="'+(E.luz[p.id]===undefined?'ativo':'')+'" title="Voltar ao sensor de presença">Auto</button>').join('')+'</div>';}).join(''):'<p class="sub">Não há luminárias cadastradas neste ambiente.</p>')+
- (id==='cozinha'?'<details class="luz-extra" data-key="cenas"><summary>Cenas da cozinha</summary><div class="grade">'+(P.eletricaCozinha?.cenas||[]).map(c=>'<button data-acao="preset-coz" data-id="'+UI.esc(c.id)+'">'+UI.esc(c.nome)+'</button>').join('')+'</div></details>':'')+
+ (id==='cozinha'&&P.eletricaCozinha?.cenas?.length?'<details class="luz-extra" data-key="cenas"><summary>Cenas da cozinha</summary><div class="grade">'+(P.eletricaCozinha?.cenas||[]).map(c=>'<button data-acao="preset-coz" data-id="'+UI.esc(c.id)+'">'+UI.esc(c.nome)+'</button>').join('')+'</div></details>':'')+
  '<details class="luz-extra" data-key="casa"><summary>Casa inteira</summary><div class="luz-main"><button data-acao="luzes-casa" data-id="on">Ligar todas</button><button data-acao="luzes-casa" data-id="off">Apagar todas</button></div></details><p class="sub">Prévia dos circuitos. Auto: estado padrão do sensor, sem simular a presença da câmera.</p>';for(const d of el.querySelectorAll('details'))d.open=abertos.has(d.dataset.key);
 }
 // Painel de obra: trabalha com os registros existentes, sem criar ou aprovar pontos automaticamente.
@@ -1482,8 +1481,8 @@ document.addEventListener('click', ev => {
     case 'luzes-casa': alternarLuz(P.malha.salas.flatMap(s=>luminarias(s.id).flatMap(g=>g.pecas.map(p=>p.id))),id==='on');break;
     case 'luz-auto': delete E.luz[id];aplicarLuzes();break;
     case 'preset-coz': {const cena=P.eletricaCozinha?.cenas.find(c=>c.id===id);if(cena){for(const g of P.eletricaCozinha.grupos)for(const p of g.pontos)E.luz[p.id]=cena.grupos.includes(g.id);aplicarLuzes();renderCenasCoz();}break;}
-    case 'decisao-luz': window.location.href='decisao-luz.html?v=42';break;
-    case 'projeto-eletrico': window.location.href='eletrica.html?v=42';break;
+    case 'decisao-luz': aviso('Estudo anterior arquivado. Vamos definir a iluminação por cômodo.');break;
+    case 'projeto-eletrico': window.location.href='eletrica.html?v=58';break;
     case 'luz-natural': if(estudoComodos)estudoDoComodo(false);fecharPaineis();luzNatural?.toggle();break;
     case 'estudo-comodo': {
  const aberto=abaObra==='luz'&&!$('#painelLuz').hidden;fecharPaineis();abaObra=aberto?'livre':'luz';
@@ -1708,7 +1707,7 @@ function iaCopiarErros() {
 // ---------- início ----------
 async function iniciar() {
   E.mostrarEtiquetas=ler('casa-sitio/mostrar-etiquetas')==='true';
-  const [casa,defsMat,cenarios]=await Promise.all([lerJSON('dados/casa.json'),lerJSON('dados/materiais.json'),lerJSON('dados/eletrica/cenarios-luz.json?v=55')]);
+  const [casa,defsMat,cenarios]=await Promise.all([lerJSON('dados/casa.json'),lerJSON('dados/materiais.json'),lerJSON('dados/eletrica/cenarios-luz.json?v=58')]);
   TETOS=cenarios.layouts;const prefs=lerCenario(cenarios.defaults);tetoEstudo=prefs.layout;modeloPendenteIlha=prefs.pendente;acabamentoTeto=prefs.acabamento;
   const extras=Promise.all([lerJSON('dados/catalogo-equipamentos.json').then(v=>P.catalogoEquipamentos=v).catch(e=>console.warn('Inventário indisponível',e)),lerJSON('dados/eletrica/cozinha-estudo.json').then(v=>P.eletricaCozinha=v).catch(e=>console.warn('Estudo elétrico indisponível',e)),lerJSON('dados/eletrica/social-estudo.json').then(v=>P.eletricaSocial=v).catch(e=>console.warn('Estudo social indisponível',e))]);
   P.casa = casa; P.mats = new Materiais(defsMat, () => { P.problemas = conferir(); atualizarUI(); pedir(); });
@@ -1724,7 +1723,8 @@ async function iniciar() {
     } catch (e) { d = { comodo: c.id, pecas: [], _erro: e.message }; }
     P.originais[c.id] = JSON.stringify(d); P.dados[c.id] = d;
     const rasc = ler(chaveRascunho(c.id));
-    if (rasc) { try { const rj = JSON.parse(rasc); if (rj && Array.isArray(rj.pecas)) P.dados[c.id] = rj; else throw 0; } catch (e) { guardar(chaveRascunho(c.id), null); } }
+    if (rasc) { try { const rj = JSON.parse(rasc); if (rj && Array.isArray(rj.pecas)) P.dados[c.id] = migrarRascunhoLuz58(rj,c.id); else throw 0; } catch (e) { guardar(chaveRascunho(c.id), null); } }
+    if(!rasc)guardar('casa-sitio/reset-luz-v58/'+c.id,'1');
     P.instantaneo[c.id] = JSON.stringify(P.dados[c.id]);
   }));
   await extras;
