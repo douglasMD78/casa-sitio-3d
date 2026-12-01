@@ -10,7 +10,7 @@ import { Materiais } from './materiais.js';
 import { Montagem, Lote, faceY, fundir } from './montagem.js?v=55';
 import { malhaCasa, facesParedes, aberturasDaSala } from './paredes.js';
 import { matrizAbertura, construirAbertura } from './esquadrias.js?v=43';
-import { TIPOS, tipoDe, materialPrincipal } from './catalogo.js?v=55';
+import { TIPOS, tipoDe, materialPrincipal } from './catalogo.js?v=59';
 import { validar } from './validar.js';
 import * as UI from './ui.js?v=57g';
 import { criarMenu } from './menu.js?v=38';
@@ -979,7 +979,7 @@ function trocarModeloPorta(id,modelo){
   }
   if(!caminhada?.ativo)selecionar({tipo:'abertura',id});
 }
-function acionar(a) { a.alvo = a.alvo ? 0 : 1; animando.add(a); pedir(); }
+function acionar(a) { if (typeof a.escolher === 'function') { a.escolher(); pedir(); return; } a.alvo = a.alvo ? 0 : 1; animando.add(a); pedir(); }
 function alternarLuz(ids, forcar) {
   ids=idsComando(ids);const acha=i=>Object.values(P.res).flat().find(q=>q.p.id===i);const existentes=ids.filter(i=>acha(i));const visiveis=new Set(sociaisTeto.flatMap(id=>registrosTeto(id).map(r=>r.p.id)));const valid=existentes.filter(i=>!sociaisTeto.some(id=>(P.res[id]||[]).some(r=>r.p.id===i))||visiveis.has(i));if(!valid.length)return;
   const idsAtuais=[...new Set(valid.flatMap(i=>modeloPendenteIlha==='linear'&&idsPendIlha.includes(i)?idsPendIlha:[i]))];const todas=idsAtuais.every(i=>luzLigada(acha(i).p));for(const i of idsAtuais)E.luz[i]=forcar??!todas;

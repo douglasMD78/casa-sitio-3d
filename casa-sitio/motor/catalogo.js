@@ -849,16 +849,27 @@ reg('tv-comparador', {
     }
     let ligada=false;const screens=grupos.map((g,i)=>{const t=telas[i],s=g.sub();s.cx(1,t.w-1,1,t.h-1,4.8,5,'#597e97',{sombra:false});return s;});
     const power=M.acao('TV — tela',v=>{ligada=v>.5;screens.forEach(s=>s.g.visible=ligada);},false);power.rotuloFechado='Ligar TV';power.rotuloAberto='Desligar TV';
-    let b1=!!p.tvBit1,b2=!!p.tvBit2,grande=!!p.tv98,elevada=!!p.tvElevada;
+    // Compatível com os campos antigos: preserva a seleção inicial da sala.
+    let selecionada=p.tv98?4:(p.tvBit1?1:0)+(p.tvBit2?2:0),elevada=!!p.tvElevada;
+    const botoes=[];
     const atualizar=()=>{
-      const i=grande?4:(b1?1:0)+(b2?2:0);
-      grupos.forEach((g,k)=>{g.g.visible=k===i;});
+      grupos.forEach((g,k)=>{g.g.visible=k===selecionada;});
       suporte.g.position.y=elevada?10:0;
+      botoes.forEach((a,k)=>{
+        a.v=a.alvo=k===selecionada?1:0;
+        a.rotuloFechado=telas[k].pol+'″';
+        a.rotuloAberto=telas[k].pol+'″ ✓';
+      });
     };
-    M.acao('TV: 55↔65 / 75↔85',v=>{b1=v>=0.5;atualizar();},b1);
-    M.acao('TV: grupo 55/65 ↔ 75/85',v=>{b2=v>=0.5;atualizar();},b2);
-    M.acao('TV: modo extra 98 polegadas',v=>{grande=v>=0.5;atualizar();},grande);
-    M.acao('TV: borda inferior 70 ↔ 80 cm',v=>{elevada=v>=0.5;atualizar();},elevada);
+    telas.forEach((t,k)=>{
+      const a=M.acao('TV: '+t.pol+' polegadas',v=>{if(v>=0.5){selecionada=k;atualizar();}},k===selecionada);
+      a.escolher=()=>{selecionada=k;atualizar();};
+      botoes.push(a);
+    });
+    const base=num(p.doPiso,70);
+    const altura=M.acao('TV: altura',v=>{elevada=v>=0.5;atualizar();},elevada);
+    altura.rotuloFechado='Elevar para '+(base+10)+' cm';
+    altura.rotuloAberto='Baixar para '+base+' cm';
     atualizar();
   }
 });

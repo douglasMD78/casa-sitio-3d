@@ -1,7 +1,7 @@
 {
   "comodo": "suite",
-  "revisao": "01",
-  "obs": "Rev01 — Área de dormir: proprietário definiu cama Queen e aprovou proposta de criados-mudos e tomadas ocultas. Parede fundos, trecho útil x=0..315 cm antes de V1; eixo cama x=157,5 cm. Colchão 158×198 cm; envelope do catálogo 164×206 cm. Criados ilustrativos 50×45×60 cm, folga lateral 5 cm em relação à estrutura da cama e afastamento traseiro inicial 6 cm para cabos/plugues, a conferir com mobiliário real. Tomadas duplas permanentes 10 A, 2P+T, em caixas 4×2 horizontais, eixos x=40 e 275 cm, h=40 cm do piso acabado. Catálogo representa placa na vertical; orientação horizontal consta na especificação de obra. Não há circuito, tensão ou eletroduto executivo definido. Não foram adicionadas luminárias, pontos de celular, TV ou interruptores nesta revisão.",
+  "revisao": "02",
+  "obs": "Rev01 — Área de dormir: proprietário definiu cama Queen e aprovou proposta de criados-mudos e tomadas ocultas. Parede fundos, trecho útil x=0..315 cm antes de V1; eixo cama x=157,5 cm. Colchão 158×198 cm; envelope do catálogo 164×206 cm. Criados ilustrativos 50×45×60 cm, folga lateral 5 cm em relação à estrutura da cama e afastamento traseiro inicial 6 cm para cabos/plugues, a conferir com mobiliário real. Tomadas duplas permanentes 10 A, 2P+T, em caixas 4×2 horizontais, eixos x=40 e 275 cm, h=40 cm do piso acabado. Catálogo representa placa na vertical; orientação horizontal consta na especificação de obra. Não há circuito, tensão ou eletroduto executivo definido. Não foram adicionadas luminárias, pontos de celular ou interruptores na Rev01. Rev02 — TV comparadora adicionada na parede frente, alinhada ao eixo da Queen x=157,5 cm, envelope x=47,5..267,5 cm dentro do trecho de parede de 300 cm. Borda inferior inicial 90 cm, alternativa 100 cm. TV inicial 55 polegadas; tamanho e altura de compra ainda em estudo. Nenhum rack, tomada de TV ou circuito adicionado.",
   "pecas": [
     {
       "id": "SUI-CAMA-QUEEN",
@@ -93,6 +93,23 @@
       "atrasDe": "SUI-CRIADO-D",
       "status": "definido",
       "obs": "Posição aprovada: centro da caixa a 40 cm do piso acabado, x=275 cm da esquerda da parede; placa dupla 2P+T, caixa 4×2 horizontal na obra. Representação genérica do catálogo na vertical. Manter acesso, aterramento e espaço para plugues; circuito/tensão a definir com eletricista."
+    },
+    {
+      "id": "SUI-TV-COMPARADOR",
+      "tipo": "tv-comparador",
+      "nome": "TV ajustável · 55/65/75/85/98 polegadas",
+      "parede": "frente",
+      "daEsquerda": 47.5,
+      "largura": 220,
+      "profundidade": 5,
+      "altura": 133,
+      "doPiso": 90,
+      "status": "proposta",
+      "obs": "TV em frente à Queen, alinhada ao eixo x=157,5 cm. Comparação de telas 16:9 genéricas 55, 65, 75, 85 e 98 polegadas; borda inferior 90 cm ou 100 cm. Tamanho inicial 55; envelope máximo 220×133 cm inclui elevação de 10 cm. Conferir distância visual, suporte, dimensões reais e fixação na parede do banheiro. Sem rack ou pontos elétricos novos.",
+      "tvBit1": false,
+      "tvBit2": false,
+      "tv98": false,
+      "tvElevada": false
     }
   ]
 }
