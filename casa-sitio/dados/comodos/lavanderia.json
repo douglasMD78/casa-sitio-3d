@@ -1,7 +1,7 @@
 {
   "comodo": "lavanderia",
   "revisao": "15",
-  "obs": "Revisão 08: tanquinho deslocado 20 cm para esquerda ao longo da parede dos fundos, aumentando separação lateral da lavadora de 18,5 para 38,5 cm sem invadir a porta P8. Tomadas dos equipamentos reposicionadas atrás de seus corpos, fora de vista direta, mas acessíveis por deslocamento dos aparelhos; confirmar alcance dos cabos, proteção DR ≤30mA, aterramento e circuitos com profissional. Lavadora LED13: saída 90–140 cm segundo guia Electrolux, conexão água 3/4 pol. Tanquinho Suggar: saída baixa de gravidade a confirmar manual exato. Pontos hidráulicos e ralo seguem propostas, não projeto executivo. Revisão 09: tampo alterado para material exclusivo granito-branco-itaunas; garagem do robô e armário de limpeza em estudo, ainda não posicionados para não prejudicar circulação. Revisão 10: armazenamento compacto proposto na parede esquerda, com armário de vassouras e módulo superior; garagem de robô reservada como requisito de marcenaria sob gabinete da pia, pendente de modelo e verificação do sifão (não representada como volume independente para evitar sobreposição). Revisão 12: cesto de roupas removido; garagem do robô na parede frontal e demais itens preservados. Revisão 13: setorização elétrica/hidráulica, sem simulação de tubulações embutidas. Todas as posições são pontos terminais preliminares. Antes de furar, consultar levantamento as-built com fotos e cotas, localizar redes com detector apropriado e confirmar no local. Não cruzar tubulação hidráulica e elétrica na mesma caixa ou conduíte. Não posicionar conexões sob risco de gotejamento. Robô de base simples conforme imagem enviada, modelo exato não identificado.",
+  "obs": "Revisão 08: tanquinho deslocado 20 cm para esquerda ao longo da parede dos fundos, aumentando separação lateral da lavadora de 18,5 para 38,5 cm sem invadir a porta P8. Tomadas dos equipamentos reposicionadas atrás de seus corpos, fora de vista direta, mas acessíveis por deslocamento dos aparelhos; confirmar alcance dos cabos, proteção DR ≤30mA, aterramento e circuitos com profissional. Lavadora LED13: saída 90–140 cm segundo guia Electrolux, conexão água 3/4 pol. Tanquinho Suggar: saída baixa de gravidade a confirmar manual exato. Pontos hidráulicos e ralo seguem propostas, não projeto executivo. Revisão 09: tampo alterado para material exclusivo granito-branco-itaunas; garagem do robô e armário de limpeza em estudo, ainda não posicionados para não prejudicar circulação. Revisão 10: armazenamento compacto proposto na parede esquerda, com armário de vassouras e módulo superior; garagem de robô reservada como requisito de marcenaria sob gabinete da pia, pendente de modelo e verificação do sifão (não representada como volume independente para evitar sobreposição). Revisão 12: cesto de roupas removido; garagem do robô na parede frontal e demais itens preservados. Revisão 13: setorização elétrica/hidráulica, sem simulação de tubulações embutidas. Todas as posições são pontos terminais preliminares. Antes de furar, consultar levantamento as-built com fotos e cotas, localizar redes com detector apropriado e confirmar no local. Não cruzar tubulação hidráulica e elétrica na mesma caixa ou conduíte. Não posicionar conexões sob risco de gotejamento. Robô de base simples conforme imagem enviada, modelo exato não identificado. V58: iluminação artificial anterior retirada por decisão do proprietário; novo estudo por cômodo. Arquitetura, forro e demais pontos preservados.",
   "pecas": [
     {
       "id": "LAV-TANQUE",
@@ -172,18 +172,6 @@
       "obs": "Ralo sifonado no piso, acessível fora das bases e próximo à zona molhada; prever caimento, impermeabilização e ventilação/dimensionamento da rede conforme projeto hidrossanitário. Não substituir os deságues dedicados dos equipamentos."
     },
     {
-      "id": "LAV-ILUM-TETO",
-      "tipo": "plafon",
-      "nome": "Plafon LED central da lavanderia",
-      "daEsquerda": 127.5,
-      "dosFundos": 85,
-      "diametro": 30,
-      "potencia": 18,
-      "temperatura": 4000,
-      "status": "proposta",
-      "obs": "Iluminação geral centralizada em planta (considerado diâmetro de 30 cm). Potência luminosa real e proteção contra umidade a conferir conforme luminária adquirida."
-    },
-    {
       "id": "LAV-INT-TOMADA",
       "tipo": "interruptor-tomada",
       "nome": "Interruptor simples + tomada 2P+T conjugados",
@@ -191,11 +179,9 @@
       "daEsquerda": 145,
       "doPiso": 110,
       "amperagem": 10,
-      "comanda": [
-        "LAV-ILUM-TETO"
-      ],
+      "comanda": [],
       "status": "proposta",
-      "obs": "Conjunto 4x2 ao lado do vão V3 de acesso, em trecho sólido da parede, fora da área de respingos. Tomada de uso geral com alimentação e proteção previstas pelo eletricista; o comando da luminária é representado na maquete; circuito e instalação continuam em estudo."
+      "obs": "Conjunto 4x2 ao lado do vão V3 de acesso, em trecho sólido da parede, fora da área de respingos. Tomada de uso geral com alimentação e proteção previstas pelo eletricista; o comando da luminária é representado na maquete; circuito e instalação continuam em estudo. V58: comando a redefinir no novo projeto de iluminação."
     },
     {
       "id": "LAV-REV-TIJOLINHO",
