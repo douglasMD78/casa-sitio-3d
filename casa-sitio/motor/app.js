@@ -12,8 +12,8 @@ import { malhaCasa, facesParedes, aberturasDaSala } from './paredes.js';
 import { matrizAbertura, construirAbertura } from './esquadrias.js?v=43';
 import { TIPOS, tipoDe, materialPrincipal } from './catalogo.js?v=66';
 import { abrirRaioXTV } from './raiox-tv.js?v=65';
-import { validar } from './validar.js';
-import * as UI from './ui.js?v=66';
+import { validar } from './validar.js?v=67';
+import * as UI from './ui.js?v=67';
 import { criarMenu } from './menu.js?v=38';
 import { criarDesempenho } from './desempenho.js?v=47';
 import { idsComando, estadoLuz, zonasAbertas, gruposLuz } from './luzes.js?v=60';
@@ -642,7 +642,7 @@ let salaWalk=null,salaLuzes=null,zonaLuz=new Set(),chaveZona='';
 const luzLigada=p=>p.modeloPendente==='linear'?idsPendIlha.some(id=>E.luz[id]??(P.dados.cozinha.pecas.find(q=>q.id===id)?.ligada!==false)):estadoLuz(p,E.luz,false);
 function estadoPortas(){return P.aberturas.map(ab=>({id:ab.a.id,tipo:ab.a.tipo,aberta:ab.a.tipo==='porta'&&(ab.g.userData.acoes||[]).some(ac=>ac.v>.15),lados:ab.lados.map(l=>l.sala)}));}
 function atualizarZonaLuz(){const portas=estadoPortas(),origem=caminhada?.ativo?salaWalk:null,key=JSON.stringify([origem,portas.map(p=>[p.id,p.aberta])]);if(chaveZona===key)return false;chaveZona=key;zonaLuz=zonasAbertas(P.malha.salas,portas,origem);return true;}
-function luminarias(id){const ps=registrosTeto(id).map(r=>previaPendente(r,id)).filter(Boolean).map(r=>r.p.tipo==='difuso-estudo'?{...r.p,tipo:'plafon'}:r.p);return gruposLuz(id,ps,{grupos:[...(P.eletricaCozinha?.grupos||[]),...(P.eletricaSocial?.grupos||[])]});}
+function luminarias(id){const ps=registrosTeto(id).map(r=>previaPendente(r,id)).filter(Boolean).map(r=>r.p.tipo==='difuso-estudo'?{...r.p,tipo:'plafon'}:r.p);const suite=['suite','suite-entrada'].includes(id)?[...new Set(ps.filter(p=>p.circuito?.startsWith('Suíte ·')).map(p=>p.circuito))].map(nome=>({id:id+'-'+nome,nome,ambiente:id,pontos:ps.filter(p=>p.circuito===nome)})):[];return gruposLuz(id,ps,{grupos:[...(P.eletricaCozinha?.grupos||[]),...(P.eletricaSocial?.grupos||[]),...suite]});}
 function ambienteLuz(){return salaLuzes||salaWalk||E.foco||'cozinha';}
 // Orçamento de fontes da prévia: não altera circuitos, fluxo cadastrado ou cálculo técnico.
 function selecionarFontesVisita(candidatas,modo,local){
@@ -954,9 +954,14 @@ function desenharSelecao() {
   pedir();
 }
 // Interação de caminhada: seleção por raio e distância; ações individuais, não em lote.
+// Placas multitecla da suíte: cada tecla referencia um grupo, compartilhado entre placas.
+function teclasDaPeca(p){
+ if(!Array.isArray(p?.teclasComandos))return [];
+ return p.teclasComandos.map(g=>({nome:g.nome,ids:idsComando(g.ids)})).filter(g=>g.ids.length).map(g=>({...g,on:g.ids.every(id=>{const r=Object.values(P.res).flat().find(q=>q.p.id===id);return !!r&&luzLigada(r.p);})}));
+}
 function comandosWalk(g){
  if(!g)return [];const u=g.userData,p=u.peca,arr=(u.acoes||[]).map((a,i)=>({nome:a.alvo?(a.rotuloAberto||'Fechar · '+a.rotulo):(a.rotuloFechado||'Abrir · '+a.rotulo),fn:()=>acionar(a)}));
- if(idsComando(p?.comanda).length)arr.push({nome:'Acionar interruptor',fn:()=>alternarLuz(p.comanda)});
+ const teclas=teclasDaPeca(p);if(teclas.length)for(const t of teclas)arr.push({nome:(t.on?'Apagar ':'Acender ')+t.nome,fn:()=>alternarLuz(t.ids)});else if(idsComando(p?.comanda).length)arr.push({nome:'Acionar interruptor',fn:()=>alternarLuz(p.comanda)});
  if(p&&u.luzes?.length)arr.push({nome:luzLigada(p)?'Apagar luz':'Acender luz',fn:()=>alternarLuz(p.modeloPendente==='linear'?idsPendIlha:[p.id])});
  if(portaAlternativa(u.abertura?.id)){const vidro=u.abertura.modelo==='vidro-quadriculado';arr.push({nome:vidro?'Modelo A · madeira':'Modelo B · vidro quadriculado',fn:()=>trocarModeloPorta(u.abertura.id,vidro?'original':'vidro')});}
  return arr;
@@ -1126,7 +1131,16 @@ tela.addEventListener('pointerup', e => {
     if(caminhada?.ativo){if(pertoWalk(o)&&comandosWalk(o).length)painelWalk(o);else aviso('Aproxime-se de um objeto interativo.');return;}
     if (o.userData.abertura) { if(!portaAlternativa(o.userData.abertura.id))for (const a of o.userData.acoes) acionar(a); selecionar({ tipo: 'abertura', id: o.userData.abertura.id }); return; }
     const p = o.userData.peca;
-    if (!E.editar) { if (idsComando(p.comanda).length) alternarLuz(p.comanda); else if (o.userData.luzes.length) alternarLuz(p.modeloPendente==='linear'?idsPendIlha:[p.id]); }
+    if (!E.editar) {
+      const ts=teclasDaPeca(p);
+      if(ts.length){
+        // O catálogo desenha teclas com passo vertical de 3,1 cm, de baixo para cima.
+        // A ordem de comando é de cima para baixo; clicar na borda só abre a ficha.
+        const local=o.worldToLocal(hit.point.clone()),env=o.userData.r.env;
+        const idx=Math.round((env.A/2+(ts.length-1)*3.1/2-local.y)/3.1);
+        if(idx>=0&&idx<ts.length&&Math.abs(local.x-env.L/2)<=1.9&&Math.abs(local.y-(env.A/2+((ts.length-1)/2-idx)*3.1))<=1.3)alternarLuz(ts[idx].ids);
+      }else if (idsComando(p.comanda).length) alternarLuz(p.comanda); else if (o.userData.luzes.length) alternarLuz(p.modeloPendente==='linear'?idsPendIlha:[p.id]);
+    }
     selecionar({ tipo: 'peca', comodo: o.userData.comodo, id: p.id }); return;
   }
   selecionar(null);
@@ -1419,7 +1433,7 @@ function atualizarUI() {
   const r = achar(E.sel);
   if (r && r.env) {
     const pg = grupoDa(E.sel), ud = pg ? pg.userData : { acoes: [], luzes: [] };
-    h = UI.fichaPeca({ p: r.p, r, sala: m.porId[E.sel.comodo], acoes: ud.acoes, luz: ud.luzes.length ? luzLigada(r.p) : null, problemas: P.problemas.filter(p => p.id === r.p.id), editar: E.editar, oculta: ocultasVista.has(r.p.id), folgas: folgasDe(E.sel.comodo, r), inventario: P.catalogoEquipamentos.categorias[r.p.categoriaInventario] });
+    h = UI.fichaPeca({ p: r.p, r, sala: m.porId[E.sel.comodo], acoes: ud.acoes, luz: ud.luzes.length ? luzLigada(r.p) : null, problemas: P.problemas.filter(p => p.id === r.p.id), editar: E.editar, comandosTeclas:teclasDaPeca(r.p), oculta: ocultasVista.has(r.p.id), folgas: folgasDe(E.sel.comodo, r), inventario: P.catalogoEquipamentos.categorias[r.p.categoriaInventario] });
   } else if (E.sel && E.sel.tipo === 'abertura') {
     const ab = P.aberturas.find(a => a.a.id === E.sel.id);
     h = ab ? UI.fichaAbertura({ a: ab.a, acoes: ab.g.userData.acoes, salas: m.porId }) : '';
@@ -1551,7 +1565,8 @@ document.addEventListener('click', ev => {
     case 'modelo-porta': if(sel?.tipo==='abertura')trocarModeloPorta(sel.id,id);break;
     case 'acionar': { const g = grupoDa(sel),ac=g?.userData.acoes[+b.dataset.i]; if(ac){if(luzNatural?.ativo&&sel?.tipo==='abertura'&&g.userData.abertura?.tipo==='porta'){$('#luzPortas').value=ac.alvo?'fechadas':'abertas';$('#luzPortas').dispatchEvent(new Event('change'));}else acionar(ac);atualizarUI();} break; }
     case 'luz': if (p) alternarLuz([p.id]); break;
-    case 'interruptor': if (p) { if (idsComando(p.comanda).length) alternarLuz(p.comanda); else aviso('Este interruptor ainda não comanda nenhuma luz ("comanda").'); atualizarUI(); } break;
+    case 'interruptor-tecla': {const t=teclasDaPeca(p)[Number(b.dataset.i)];if(t)alternarLuz(t.ids);break;}
+    case 'interruptor': if (p) { if(teclasDaPeca(p).length)break; if (idsComando(p.comanda).length) alternarLuz(p.comanda); else aviso('Este interruptor ainda não comanda nenhuma luz ("comanda").'); atualizarUI(); } break;
     case 'passo': if (p) { p[b.dataset.k] = Math.round((num(p[b.dataset.k], 0) + (+b.dataset.d) * (ev.shiftKey ? 5 : 1)) * 10) / 10; aposEdicao(com); } break;
     case 'rem-campo': if (p) { delete p[b.dataset.k]; aposEdicao(com); } break;
     case 'add-campo': { const k = $('#novoK').value.trim(), v = $('#novoV').value.trim(); if (!p || !k) break; let val = v; try { val = JSON.parse(v); } catch (e) { /* texto */ } p[k] = val; aposEdicao(com); break; }

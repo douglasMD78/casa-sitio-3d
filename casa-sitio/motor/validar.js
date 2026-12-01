@@ -42,6 +42,10 @@ export function validar(P) {
     if (forro > P.casa.peDireito + 0.1) add('erro', s.id, null, `Forro (${cm(forro)} cm) mais alto que o pé-direito (${cm(P.casa.peDireito)} cm).`);
     for (const m of materiaisDe(d.acabamentos)) if (!P.mats.existe(m)) add('aviso', s.id, null, `Acabamento "${m}" não existe em materiais.json.`);
     const abs = aberturasDaSala(P.malha, s), zonas = zonasDePorta(P, s), comandadas = new Set(), porId = {};
+    // A suíte e sua entrada são o mesmo ambiente físico (V2 sem parede).
+    const integrado=['suite','suite-entrada'].includes(s.id)?['suite','suite-entrada']:[];
+    const pecasIntegradas=integrado.flatMap(id=>(P.res[id]||[]).map(r=>r.p));
+    const alvosIntegrados=new Set(pecasIntegradas.filter(p=>['difuso-estudo','plafon','spot','pendente','arandela','fita-led','perfil-embutido','abajur'].includes(p.tipo)).map(p=>p.id));
     for (const r of res) if (r.p.id) porId[r.p.id] = r;
 
     for (const r of res) {
@@ -80,7 +84,7 @@ export function validar(P) {
           if (enc && c > b0 && c < b1 && y > g.y0 && y < g.y1 && p.atrasDe !== q.p.id) add('aviso', s.id, p.id, `${id}: fica atrás de ${q.p.id}. Se for de propósito, informe "atrasDe": "${q.p.id}".`);
         }
       }
-      if (p.tipo === 'interruptor') for (const alvo of p.comanda || []) { comandadas.add(alvo); if (!porId[alvo]) add('erro', s.id, p.id, `${id}: comanda ${alvo}, que não existe neste cômodo.`); }
+      if (p.tipo === 'interruptor') for (const alvo of p.comanda || []) { comandadas.add(alvo); if (!porId[alvo]&&!alvosIntegrados.has(alvo)) add('erro', s.id, p.id, `${id}: comanda ${alvo}, que não existe neste cômodo ou conjunto integrado.`); }
     }
 
     // sobreposição e passagens
@@ -95,6 +99,7 @@ export function validar(P) {
       const vao = oz > 55 ? -ox : ox > 55 ? -oz : null;
       if (vao != null && vao >= 40 && vao < 75) add(vao < 60 ? 'aviso' : 'info', s.id, a.p.id, `Passagem de ${cm(vao)} cm entre ${a.p.id} e ${b.p.id}${vao < 60 ? ' (apertada)' : ''}.`);
     }
+    for(const p of pecasIntegradas)if(p.tipo==='interruptor'&&Array.isArray(p.comanda))for(const alvo of p.comanda)if(alvosIntegrados.has(alvo))comandadas.add(alvo);
     for (const r of res) if (r.def && r.def.camada === 'iluminacao' && r.p.id && !comandadas.has(r.p.id) && !r.p.sensor) add('info', s.id, r.p.id, `${r.p.id}: sem interruptor definido.`);
   }
   for (const img of P.mats.imagensComErro) add('aviso', null, null, `Imagem de textura não encontrada: ${img}.`);

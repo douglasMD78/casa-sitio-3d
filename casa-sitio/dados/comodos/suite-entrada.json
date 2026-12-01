@@ -1,7 +1,7 @@
 {
   "comodo": "suite-entrada",
-  "revisao": "01",
-  "obs": "Rev01 — Entrada integrada ao quarto suíte (V2), sem parede entre os dois. Tomada dupla de uso geral na parede direita, dosFundos=45 cm, doPiso=30 cm, proposta fora do giro nominal da P7. Interruptores a definir. Coordenadas locais em centímetros. Confirmar as dimensões reais e instalações antes de executar.",
+  "revisao": "02",
+  "obs": "Rev01 — Entrada integrada ao quarto suíte (V2), sem parede entre os dois. Tomada dupla de uso geral na parede direita, dosFundos=45 cm, doPiso=30 cm, proposta fora do giro nominal da P7. Interruptores a definir. Coordenadas locais em centímetros. Confirmar as dimensões reais e instalações antes de executar. Rev02 — Difuso de entrada 600 lm Ø25 a 4000 K, eixo x=55, z=75 cm, e interruptor triplo na parede esquerda, eixo z=45 e h=110 cm, antes do vão P6 nominal. Comando compartilhado dos três grupos da suíte; confirmar acesso e guarnições reais. Sem LED decorativo.",
   "pecas": [
     {
       "id": "SUE-TUG-GERAL-D",
@@ -16,6 +16,66 @@
       "uso": "Limpeza e uso geral",
       "status": "proposta",
       "obs": "Eixo a 45 cm dos fundos do trecho de entrada e 30 cm do piso acabado. Fora do giro nominal da P7, cuja folha de 80 cm recolhe junto à parede direita; verificar guarnições e posição real da porta. Placa horizontal dupla 2P+T."
+    },
+    {
+      "id": "SUE-LUZ-DIFUSA",
+      "nome": "Entrada · plafon difuso Ø25 cm",
+      "tipo": "difuso-estudo",
+      "daEsquerda": 55,
+      "dosFundos": 75,
+      "diametro": 25,
+      "lumens": 600,
+      "abertura": 115,
+      "temperatura": 4000,
+      "potencia": 8,
+      "ligada": false,
+      "circuito": "Suíte · entrada",
+      "ircMinimo": 90,
+      "driver": "baixa cintilação, verificar fabricante e gravação",
+      "status": "proposta",
+      "obs": "Luz independente para acesso ao quarto, closet e banheiro. 4000 K para consistência de cor em gravação; não é balizador de madrugada. LED indireto será estudado depois."
+    },
+    {
+      "id": "SUE-INT-ENT",
+      "nome": "Entrada · 3 teclas",
+      "tipo": "interruptor",
+      "parede": "esquerda",
+      "dosFundos": 45,
+      "doPiso": 110,
+      "teclas": 3,
+      "teclasComandos": [
+        {
+          "nome": "Principal difusa",
+          "ids": [
+            "SUI-LUZ-DIFUSA"
+          ]
+        },
+        {
+          "nome": "Spots de apoio",
+          "ids": [
+            "SUI-SPOT-E1",
+            "SUI-SPOT-D1",
+            "SUI-SPOT-E2",
+            "SUI-SPOT-D2"
+          ]
+        },
+        {
+          "nome": "Entrada",
+          "ids": [
+            "SUE-LUZ-DIFUSA"
+          ]
+        }
+      ],
+      "comanda": [
+        "SUI-LUZ-DIFUSA",
+        "SUI-SPOT-E1",
+        "SUI-SPOT-D1",
+        "SUI-SPOT-E2",
+        "SUI-SPOT-D2",
+        "SUE-LUZ-DIFUSA"
+      ],
+      "status": "proposta",
+      "obs": "Placa 4×2 vertical de três teclas; de cima para baixo: principal, spots, entrada. As três placas comandam os mesmos grupos, com estado sincronizado na maquete. Alimentação de abajures permanente, independente. Na obra prever comando de três locais por grupo (paralelo/intermediário ou relé com comando local), neutro e espaço para eventual automação, a dimensionar com eletricista. Sem especificar ligação, caixas finais ou tensão."
     }
   ]
 }
