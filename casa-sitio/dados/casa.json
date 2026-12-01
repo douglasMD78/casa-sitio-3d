@@ -338,11 +338,12 @@
       "comodo": "closet",
       "parede": "frente",
       "daEsquerda": 315,
-      "largura": 100,
+      "largura": 110,
       "altura": 300,
       "nome": "Quarto suíte – closet",
       "status": "definido",
-      "obs": "Vão livre da suíte para o closet, sem porta e sem fechamento superior até o forro; largura de 100 cm e posição preservadas. Altura nominal conforme pé-direito da maquete; conferir altura acabada do drywall. Não implica retirar elemento estrutural."
+      "obs": "Vão contínuo do quarto ao closet, sem porta, sem fechamento superior, sem boneca à direita e sem soleira de granito. A parede direita fica alinhada (x=425 cm); o trecho de parede à esquerda permanece até x=315 cm. Largura livre nominal 110 cm, conforme correção visual do proprietário. Altura livre até o forro. Piso contínuo. Não implica alteração de elemento estrutural.",
+      "integrado": true
     },
     {
       "id": "V2",
