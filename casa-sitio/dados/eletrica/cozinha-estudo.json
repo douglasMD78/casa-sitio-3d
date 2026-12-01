@@ -1,161 +1,13 @@
 {
   "comodo": "cozinha",
-  "revisao": "E06",
-  "status": "S03 · proposta revisada sincronizada com 3D — NÃO EXECUTAR",
+  "revisao": "E58",
+  "status": "Iluminação reiniciada. Nenhuma luminária definida; NÃO EXECUTAR.",
   "referencia": "Centímetros a partir das faces internas acabadas. X desde a esquerda; Z desde os fundos; Y desde o piso acabado.",
   "forro": {
     "altura": 280,
     "observacao": "Forro acabado de 280 cm aprovado para cozinha, jantar e estar; plano contínuo. Compatibilizar instalação e estrutura em obra."
   },
-  "grupos": [
-    {
-      "id": "G1",
-      "nome": "Geral",
-      "cor": "#487b65",
-      "objetivo": "Iluminação difusa e uniforme; meta inicial 200–300 lx no ambiente.",
-      "pontos": [
-        {
-          "id": "COZ-L01",
-          "x": 155,
-          "z": 155,
-          "lumens": 1800,
-          "abertura": 90,
-          "temperatura": 4000
-        },
-        {
-          "id": "COZ-L02",
-          "x": 325,
-          "z": 155,
-          "lumens": 1800,
-          "abertura": 90,
-          "temperatura": 4000
-        },
-        {
-          "id": "COZ-L03",
-          "x": 155,
-          "z": 275,
-          "lumens": 1800,
-          "abertura": 90,
-          "temperatura": 4000
-        },
-        {
-          "id": "COZ-L04",
-          "x": 325,
-          "z": 275,
-          "lumens": 1800,
-          "abertura": 90,
-          "temperatura": 4000
-        }
-      ],
-      "tipo": "Embutido de distribuição ampla, fluxo-alvo 1800 lm por unidade, 90°; diâmetro e recorte a definir. Não olho de boi de facho estreito."
-    },
-    {
-      "id": "G2",
-      "nome": "Pia e bancada dos fundos",
-      "cor": "#b67d2c",
-      "objetivo": "Reduzir sombras na pia e no preparo; meta inicial de 500 lx no tampo.",
-      "pontos": [
-        {
-          "id": "COZ-L05",
-          "x": 85,
-          "z": 45,
-          "lumens": 1800,
-          "abertura": 90,
-          "temperatura": 4000
-        },
-        {
-          "id": "COZ-L06",
-          "x": 225,
-          "z": 45,
-          "lumens": 1800,
-          "abertura": 90,
-          "temperatura": 4000
-        },
-        {
-          "id": "COZ-L07",
-          "x": 300,
-          "z": 45,
-          "lumens": 1800,
-          "abertura": 90,
-          "temperatura": 4000
-        }
-      ],
-      "tipo": "Embutido difuso de feixe amplo, fluxo-alvo 1800 lm por unidade, 90°; recorte a definir."
-    },
-    {
-      "id": "G3",
-      "nome": "Pendentes da ilha",
-      "cor": "#695caa",
-      "objetivo": "Dois pendentes decorativos sobre o eixo longitudinal da ilha, com acionamento independente. Para gravações, desligar quando provocarem sombras, reflexos ou entrarem no enquadramento; prever iluminação frontal difusa separada.",
-      "pontos": [
-        {
-          "id": "COZ-L08",
-          "x": 195,
-          "z": 220,
-          "tipo": "pendente",
-          "diametro": 28,
-          "baseDoPiso": 175,
-          "lumens": 720,
-          "abertura": 90,
-          "temperatura": 4000
-        },
-        {
-          "id": "COZ-L09",
-          "x": 285,
-          "z": 220,
-          "tipo": "pendente",
-          "diametro": 28,
-          "baseDoPiso": 175,
-          "lumens": 720,
-          "abertura": 90,
-          "temperatura": 4000
-        }
-      ],
-      "tipo": "Pendente farmhouse de referência, cúpula de 28 cm; base a 175 cm do piso (85 cm sobre tampo), queda de 105 cm desde o forro de 280 cm. Modelo e altura de suspensão finais em estudo."
-    },
-    {
-      "id": "G4",
-      "nome": "Bancada lateral · luz de tarefa",
-      "cor": "#2479a6",
-      "objetivo": "Iluminar zonas de preparo lateral sob os aéreos sem diodos expostos e sem sombra do corpo. A luz do cooktop será a do futuro depurador, que ainda não foi escolhido.",
-      "pontos": [
-        {
-          "id": "COZ-L10",
-          "x": 24,
-          "z": 25,
-          "tipo": "perfil",
-          "comprimento": 28,
-          "baseDoPiso": 169.7,
-          "lumens": 336,
-          "abertura": 100,
-          "temperatura": 4000
-        },
-        {
-          "id": "COZ-L11",
-          "x": 24,
-          "z": 75,
-          "tipo": "perfil",
-          "comprimento": 48,
-          "baseDoPiso": 169.7,
-          "lumens": 576,
-          "abertura": 100,
-          "temperatura": 4000
-        },
-        {
-          "id": "COZ-L12",
-          "x": 24,
-          "z": 255,
-          "tipo": "perfil",
-          "comprimento": 48,
-          "baseDoPiso": 169.7,
-          "lumens": 576,
-          "abertura": 100,
-          "temperatura": 4000
-        }
-      ],
-      "tipo": "Três perfis lineares sob os aéreos, difusor opalino; fluxo instalado alvo 1200 lm/m. Não são olhos de boi."
-    }
-  ],
+  "grupos": [],
   "cargas": [
     {
       "id": "COZ-TUE-01",
@@ -207,57 +59,12 @@
     }
   ],
   "pendencias": [
-    "Selecionar pendentes reais e testar altura, diâmetro, fluxo, temperatura, sombras e enquadramento de gravação. Forro de 280 cm aprovado; furação ainda não aprovada. Conferir espaço acima do forro e sustentação das luminárias.",
+    "Redefinir iluminação cômodo a cômodo; confirmar comandos e circuitos antes da execução.",
     "Confirmar posição e acessibilidade dos comandos, incluindo acesso pelo jantar e despensa.",
     "Confirmar tensão disponível e modelos/placas de potência.",
     "Definir posição do QD no corredor e rota de conduítes; verificar estrutura antes de rasgos.",
     "Dimensionar circuitos, condutores, eletrodutos, DR, DPS, aterramento e proteções com profissional habilitado; não executar com este estudo.",
-    "Os 7 embutidos, 2 pendentes e 3 perfis sob aéreos estão no 3D como estudo visual. G4 não inclui depurador; fotometria, modelos e furação pendentes.",
-    "G4: definir perfil opalino, posição/recorte com marceneiro, dissipação, driver acessível e ligação. Não passar conduítes ou cabos perto de superfícies quentes. Comando do depurador depende do manual.",
-    "As cenas são simulações de grupos ligados/desligados, não indicam automação instalada nem circuitos dimensionados.",
-    "Laboratório de decisão V39: cálculo de luz artificial direta por superfície e comparação de cenários. Fluxos e posições editados no laboratório não alteram o projeto oficial. Fotometria completa, reflexões, ofuscamento, ensaio em obra e aprovação pendentes.",
-    "S03: pontos e fluxos revisados sincronizados com 3D. G8 (futura luz do depurador) não está instalado na maquete nem conta nas cenas normais. Se modelo não fornecer luz suficiente, rever iluminação do cooktop, sem improvisar LED perto do calor.",
-    "Confirmar dimensões reais dos embutidos difusos, fluxo útil, fotometria, IRC e cintilação, compatibilidade do forro e elétrica. Nenhuma furação autorizada."
+    "As cenas são simulações de grupos ligados/desligados, não indicam automação instalada nem circuitos dimensionados."
   ],
-  "cenas": [
-    {
-      "id": "tudo",
-      "nome": "Cozinhar / limpeza",
-      "grupos": [
-        "G1",
-        "G2",
-        "G3",
-        "G4"
-      ]
-    },
-    {
-      "id": "gravacao",
-      "nome": "Gravação",
-      "grupos": [
-        "G1",
-        "G2",
-        "G4"
-      ]
-    },
-    {
-      "id": "noite",
-      "nome": "Aconchego",
-      "grupos": [
-        "G3"
-      ]
-    },
-    {
-      "id": "preparo",
-      "nome": "Preparo rápido",
-      "grupos": [
-        "G1",
-        "G4"
-      ]
-    },
-    {
-      "id": "apagar",
-      "nome": "Apagar cozinha",
-      "grupos": []
-    }
-  ]
+  "cenas": []
 }
