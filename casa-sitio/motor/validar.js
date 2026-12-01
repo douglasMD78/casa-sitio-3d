@@ -43,9 +43,9 @@ export function validar(P) {
     for (const m of materiaisDe(d.acabamentos)) if (!P.mats.existe(m)) add('aviso', s.id, null, `Acabamento "${m}" não existe em materiais.json.`);
     const abs = aberturasDaSala(P.malha, s), zonas = zonasDePorta(P, s), comandadas = new Set(), porId = {};
     // A suíte e sua entrada são o mesmo ambiente físico (V2 sem parede).
-    const integrado=['suite','suite-entrada'].includes(s.id)?['suite','suite-entrada']:[];
+    const integrado=['suite','suite-entrada','closet'].includes(s.id)?['suite','suite-entrada','closet']:[];
     const pecasIntegradas=integrado.flatMap(id=>(P.res[id]||[]).map(r=>r.p));
-    const alvosIntegrados=new Set(pecasIntegradas.filter(p=>['difuso-estudo','plafon','spot','pendente','arandela','fita-led','perfil-embutido','abajur'].includes(p.tipo)).map(p=>p.id));
+    const alvosIntegrados=new Set(pecasIntegradas.filter(p=>['difuso-estudo','plafon','spot','pendente','arandela','fita-led','perfil-embutido','abajur','closet-espelho-led','closet-luz-linear','closet-difuso-linear'].includes(p.tipo)).map(p=>p.id));
     for (const r of res) if (r.p.id) porId[r.p.id] = r;
 
     for (const r of res) {

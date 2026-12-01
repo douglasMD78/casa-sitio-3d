@@ -10,10 +10,10 @@ import { Materiais } from './materiais.js';
 import { Montagem, Lote, faceY, fundir } from './montagem.js?v=55';
 import { malhaCasa, facesParedes, aberturasDaSala } from './paredes.js';
 import { matrizAbertura, construirAbertura } from './esquadrias.js?v=43';
-import { TIPOS, tipoDe, materialPrincipal } from './catalogo.js?v=69';
+import { TIPOS, tipoDe, materialPrincipal } from './catalogo.js?v=70';
 import { abrirRaioXTV } from './raiox-tv.js?v=65';
-import { validar } from './validar.js?v=67';
-import * as UI from './ui.js?v=69';
+import { validar } from './validar.js?v=70';
+import * as UI from './ui.js?v=70';
 import { criarMenu } from './menu.js?v=38';
 import { criarDesempenho } from './desempenho.js?v=47';
 import { idsComando, estadoLuz, zonasAbertas, gruposLuz } from './luzes.js?v=60';
@@ -642,7 +642,7 @@ let salaWalk=null,salaLuzes=null,zonaLuz=new Set(),chaveZona='';
 const luzLigada=p=>p.modeloPendente==='linear'?idsPendIlha.some(id=>E.luz[id]??(P.dados.cozinha.pecas.find(q=>q.id===id)?.ligada!==false)):estadoLuz(p,E.luz,false);
 function estadoPortas(){return P.aberturas.map(ab=>({id:ab.a.id,tipo:ab.a.tipo,aberta:ab.a.tipo==='porta'&&(ab.g.userData.acoes||[]).some(ac=>ac.v>.15),lados:ab.lados.map(l=>l.sala)}));}
 function atualizarZonaLuz(){const portas=estadoPortas(),origem=caminhada?.ativo?salaWalk:null,key=JSON.stringify([origem,portas.map(p=>[p.id,p.aberta])]);if(chaveZona===key)return false;chaveZona=key;zonaLuz=zonasAbertas(P.malha.salas,portas,origem);return true;}
-function luminarias(id){const ps=registrosTeto(id).map(r=>previaPendente(r,id)).filter(Boolean).map(r=>r.p.tipo==='difuso-estudo'?{...r.p,tipo:'plafon'}:['closet-espelho-led','closet-luz-linear'].includes(r.p.tipo)?{...r.p,tipo:'arandela'}:r.p);const suite=['suite','suite-entrada','closet'].includes(id)?[...new Set(ps.filter(p=>p.circuito?.startsWith(id==='closet'?'Closet ·':'Suíte ·')).map(p=>p.circuito))].map(nome=>({id:id+'-'+nome,nome,ambiente:id,pontos:ps.filter(p=>p.circuito===nome)})):[];return gruposLuz(id,ps,{grupos:[...(P.eletricaCozinha?.grupos||[]),...(P.eletricaSocial?.grupos||[]),...suite]});}
+function luminarias(id){const ps=registrosTeto(id).map(r=>previaPendente(r,id)).filter(Boolean).map(r=>['difuso-estudo','closet-difuso-linear'].includes(r.p.tipo)?{...r.p,tipo:'plafon'}:['closet-espelho-led','closet-luz-linear'].includes(r.p.tipo)?{...r.p,tipo:'arandela'}:r.p);const suite=['suite','suite-entrada','closet'].includes(id)?[...new Set(ps.filter(p=>p.circuito?.startsWith(id==='closet'?'Closet ·':'Suíte ·')).map(p=>p.circuito))].map(nome=>({id:id+'-'+nome,nome,ambiente:id,pontos:ps.filter(p=>p.circuito===nome)})):[];return gruposLuz(id,ps,{grupos:[...(P.eletricaCozinha?.grupos||[]),...(P.eletricaSocial?.grupos||[]),...suite]});}
 function ambienteLuz(){return salaLuzes||salaWalk||E.foco||'cozinha';}
 // Orçamento de fontes da prévia: não altera circuitos, fluxo cadastrado ou cálculo técnico.
 function selecionarFontesVisita(candidatas,modo,local){
@@ -1137,8 +1137,14 @@ tela.addEventListener('pointerup', e => {
         // O catálogo desenha teclas com passo vertical de 3,1 cm, de baixo para cima.
         // A ordem de comando é de cima para baixo; clicar na borda só abre a ficha.
         const local=o.worldToLocal(hit.point.clone()),env=o.userData.r.env;
-        const idx=Math.round((env.A/2+(ts.length-1)*3.1/2-local.y)/3.1);
-        if(idx>=0&&idx<ts.length&&Math.abs(local.x-env.L/2)<=1.9&&Math.abs(local.y-(env.A/2+((ts.length-1)/2-idx)*3.1))<=1.3)alternarLuz(ts[idx].ids);
+        if(p.layoutTeclas==='2x2'){
+          const idx=(local.y>env.A/2?0:2)+(local.x>env.L/2?1:0);
+          const x=env.L/2+(idx%2?2.35:-2.35),y=env.A/2+(idx<2?2.35:-2.35);
+          if(ts[idx]&&Math.abs(local.x-x)<=2&&Math.abs(local.y-y)<=2)alternarLuz(ts[idx].ids);
+        }else{
+          const idx=Math.round((env.A/2+(ts.length-1)*3.1/2-local.y)/3.1);
+          if(idx>=0&&idx<ts.length&&Math.abs(local.x-env.L/2)<=1.9&&Math.abs(local.y-(env.A/2+((ts.length-1)/2-idx)*3.1))<=1.3)alternarLuz(ts[idx].ids);
+        }
       }else if (idsComando(p.comanda).length) alternarLuz(p.comanda); else if (o.userData.luzes.length) alternarLuz(p.modeloPendente==='linear'?idsPendIlha:[p.id]);
     }
     selecionar({ tipo: 'peca', comodo: o.userData.comodo, id: p.id }); return;

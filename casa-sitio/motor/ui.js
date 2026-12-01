@@ -1,6 +1,6 @@
 // Interface: gera o HTML dos painéis. Não guarda estado; quem manda é o app.js.
 import { cm, metros } from './base.js';
-import { TIPOS } from './catalogo.js?v=69';
+import { TIPOS } from './catalogo.js?v=70';
 
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -72,7 +72,7 @@ export function fichaPeca({ p, r, sala, acoes, luz, problemas, editar, mats, fol
   let h = `<div class="cab"><div><small>${esc(def ? def.rotulo : p.tipo)} · ${esc(p.id || 'sem id')}</small><strong>${esc(p.nome || (def ? def.rotulo : p.tipo))}</strong></div>${chip(p.status)}</div>`;
   if (acoes.length || luz != null) h += `<div class="botoes">${acoes.map((a, i) => `<button data-acao="acionar" data-i="${i}">${esc(a.alvo ? (a.rotuloAberto || ('Fechar · '+a.rotulo)) : (a.rotuloFechado || ('Abrir · '+a.rotulo)))}</button>`).join('')}${luz != null ? `<button data-acao="luz" aria-pressed="${!!luz}" class="${luz?'ativo':''}">${luz ? 'Apagar' : 'Acender'}</button>` : ''}${!comandosTeclas.length&&['interruptor','interruptor-tomada'].includes(p.tipo) ? '<button data-acao="interruptor">Acionar interruptor</button>' : ''}</div>`;
   else if (!comandosTeclas.length&&['interruptor','interruptor-tomada'].includes(p.tipo)) h += '<div class="botoes"><button data-acao="interruptor">Acionar interruptor</button></div>';
-  if(comandosTeclas.length)h+='<h4>Teclas · de cima para baixo</h4><div class="botoes">'+comandosTeclas.map((t,i)=>'<button data-acao="interruptor-tecla" data-i="'+i+'" class="'+(t.on?'ativo':'')+'" aria-pressed="'+t.on+'">'+(i+1)+'. '+esc(t.nome)+' · '+(t.on?'Ligada':'Desligada')+'</button>').join('')+'</div><p class="sub">Os comandos repetidos permanecem sincronizados.</p>';
+  if(comandosTeclas.length)h+='<h4>Teclas · '+(p.layoutTeclas==='2x2'?'esquerda para direita, de cima para baixo':'de cima para baixo')+'</h4><div class="botoes">'+comandosTeclas.map((t,i)=>'<button data-acao="interruptor-tecla" data-i="'+i+'" class="'+(t.on?'ativo':'')+'" aria-pressed="'+t.on+'">'+(i+1)+'. '+esc(t.nome)+' · '+(t.on?'Ligada':'Desligada')+'</button>').join('')+'</div><p class="sub">Os comandos repetidos permanecem sincronizados.</p>';
   h += oculta ? '<p class="sub">Peça ocultada. Restaure em Camadas → Peças ocultas.</p>' : '<div class="botoes"><button data-acao="ocultar-peca">Ocultar peça</button></div>';
   if(p.tipo==='rack-suite-comparador'&&Array.isArray(p.modelos))h+='<p class="obs">Escolha um modelo por vez. Medidas L × P × A:</p>'+linhas(p.modelos.map(t=>[t.nome,esc(t.largura+' × '+t.profundidade+' × '+t.altura+' cm')+' · <a href="'+esc(t.url)+'" target="_blank" rel="noopener noreferrer">Referência</a>']));
   if(p.id==='SUI-TV-COMPARADOR'&&p.raioxTV)h+='<div class="botoes"><button data-acao="raiox-tv">Raio-X TV · tubulação</button></div>';
