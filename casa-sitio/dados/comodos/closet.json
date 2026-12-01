@@ -1,7 +1,7 @@
 {
   "comodo": "closet",
-  "revisao": "01",
-  "obs": "Estudo reversível de ocupação e filmagem, não marcenaria executiva. Dois lados de 300 cm de comprimento, profundidades 60 e 40 cm, corredor nominal 100 cm. Preserva área de entrada x=300..425. Espelho único 90×200 cm, base 5 cm, comparável em duas posições: fundos x=320..410 e esquerda z=65..155. Espelho vertical; material metálico ilustrativo, não reflexo de câmera real. Sem elétrica, iluminação ou alteração de arquitetura. Distribuição de roupas ilustrativa, não divisão definitiva do casal.",
+  "revisao": "02",
+  "obs": "Estudo reversível de ocupação e filmagem, não marcenaria executiva. Dois lados de 300 cm de comprimento, profundidades 60 e 40 cm, corredor nominal 100 cm. Preserva área de entrada x=300..425. Espelho único 90×200 cm, base 5 cm, comparável em duas posições: fundos x=320..410 e esquerda z=65..155. Espelho vertical; material metálico ilustrativo, não reflexo de câmera real. Sem elétrica, iluminação ou alteração de arquitetura. Distribuição de roupas ilustrativa, não divisão definitiva do casal. Rev02 — Penteadeira horizontal, espelho vertical lateral fixo, 6 placas duplas, 4 reservas e 4 grupos de luz. Iluminação e pontos de estudo, sem liberação para execução.",
   "pecas": [
     {
       "id": "CLO-FUN-LONGOS",
@@ -61,7 +61,8 @@
       "frente": "madeira-clara",
       "ocupacao": "dobrados",
       "status": "proposta",
-      "obs": "Módulo aberto de estudo, 100 × 40 × 240 cm. Conteúdo e acabamentos ilustrativos. Cabideiros de uso diário a 165 cm; maleiro superior acima de 205 cm. A divisão definitiva e fechamento das portas dependem da escolha do casal."
+      "obs": "Módulo aberto de estudo, 100 × 40 × 240 cm. Conteúdo e acabamentos ilustrativos. Cabideiros de uso diário a 165 cm; maleiro superior acima de 205 cm. A divisão definitiva e fechamento das portas dependem da escolha do casal. Compartimento inferior livre e fundo recortado para acesso à tomada.",
+      "acessoTomada": true
     },
     {
       "id": "CLO-FRE-BOLSAS",
@@ -76,7 +77,8 @@
       "frente": "madeira-clara",
       "ocupacao": "bolsas",
       "status": "proposta",
-      "obs": "Módulo aberto de estudo, 100 × 40 × 240 cm. Conteúdo e acabamentos ilustrativos. Cabideiros de uso diário a 165 cm; maleiro superior acima de 205 cm. A divisão definitiva e fechamento das portas dependem da escolha do casal."
+      "obs": "Módulo aberto de estudo, 100 × 40 × 240 cm. Conteúdo e acabamentos ilustrativos. Cabideiros de uso diário a 165 cm; maleiro superior acima de 205 cm. A divisão definitiva e fechamento das portas dependem da escolha do casal. Compartimento inferior livre e fundo recortado para acesso à tomada.",
+      "acessoTomada": true
     },
     {
       "id": "CLO-FRE-SAPATOS",
@@ -94,19 +96,483 @@
       "obs": "Módulo aberto de estudo, 100 × 40 × 240 cm. Conteúdo e acabamentos ilustrativos. Cabideiros de uso diário a 165 cm; maleiro superior acima de 205 cm. A divisão definitiva e fechamento das portas dependem da escolha do casal."
     },
     {
-      "id": "CLO-ESPELHO-COMPARADOR",
-      "tipo": "closet-espelho-comparador",
-      "nome": "Espelho 90 × 200 cm · duas posições",
-      "daEsquerda": 0,
-      "dosFundos": 0,
-      "doPiso": 5,
-      "largura": 410,
-      "profundidade": 155,
-      "altura": 200,
-      "modeloInicial": 0,
-      "moldura": "madeira-mel",
+      "id": "CLO-ESPELHO-CORPO",
+      "tipo": "espelho",
+      "nome": "Espelho de corpo inteiro 90 × 200 cm",
       "status": "proposta",
-      "obs": "Um único espelho vertical de 90×200 cm, base a 5 cm. Fundos: x=320..410, alinhado ao eixo do vão V1 x=365. Lateral esquerda: z=65..155, centrado na passagem de 100 cm. A caixa envolvente do comparador abrange as duas posições; não representa um espelho de 410 cm. Escolha pela ficha. O vidro da maquete não reproduz reflexo real."
+      "parede": "esquerda",
+      "dosFundos": 65,
+      "largura": 90,
+      "altura": 200,
+      "profundidade": 2,
+      "doPiso": 5,
+      "moldura": "madeira-mel",
+      "obs": "Vertical fixo, preserva eixo longo. A alternativa dos fundos passa a ser ocupada pela penteadeira. Reflexo aproximado."
+    },
+    {
+      "id": "CLO-PAINEL-PENT",
+      "tipo": "closet-painel-ripado",
+      "nome": "Painel ripado · maquiagem",
+      "status": "proposta",
+      "parede": "fundos",
+      "daEsquerda": 305,
+      "doPiso": 75,
+      "largura": 120,
+      "profundidade": 2.5,
+      "altura": 165,
+      "material": "madeira-clara",
+      "obs": "Estudo estético. Recortes de caixa, fixação e acesso a definir."
+    },
+    {
+      "id": "CLO-PENTEADEIRA",
+      "tipo": "armario",
+      "nome": "Penteadeira suspensa · 120 × 48 cm",
+      "status": "proposta",
+      "parede": "fundos",
+      "daEsquerda": 305,
+      "largura": 120,
+      "profundidade": 48,
+      "altura": 13,
+      "doPiso": 62,
+      "corpo": "mdf-branco",
+      "frente": "madeira-clara",
+      "modulos": [
+        {
+          "tipo": "gavetas",
+          "gavetas": 1,
+          "largura": 60
+        },
+        {
+          "tipo": "gavetas",
+          "gavetas": 1,
+          "largura": 60
+        }
+      ],
+      "obs": "Tampo a 75 cm; vão inferior de 62 cm. Medidas de estudo, conferir móvel existente e altura dos joelhos."
+    },
+    {
+      "id": "CLO-CADEIRA-PENT",
+      "tipo": "poltrona-suite",
+      "nome": "Cadeira compacta estofada",
+      "status": "proposta",
+      "parede": "frente",
+      "daEsquerda": 339,
+      "afastamento": 100,
+      "largura": 52,
+      "profundidade": 52,
+      "altura": 78,
+      "material": "tecido-cru",
+      "estrutura": "madeira-mel",
+      "obs": "Voltada à penteadeira, z48..100; em uso preservar passagem."
+    },
+    {
+      "id": "CLO-ESPELHO-PENT",
+      "tipo": "closet-espelho-led",
+      "nome": "Espelho existente horizontal · 120 × 70 cm",
+      "status": "proposta",
+      "parede": "fundos",
+      "daEsquerda": 305,
+      "afastamento": 2.5,
+      "largura": 120,
+      "profundidade": 3,
+      "altura": 70,
+      "doPiso": 95,
+      "lumens": 500,
+      "temperatura": 4000,
+      "potencia": 8,
+      "ligada": false,
+      "circuito": "Closet · maquiagem",
+      "obs": "Base 95 cm, topo 165 cm. Borda frontal e 500 lm são hipóteses, não dados verificados. Conferir potência, emissão, IRC, flicker e compatibilidade com interruptor externo. Ring light de apoio."
+    },
+    {
+      "id": "CLO-TUG-PENT-E",
+      "tipo": "tomada",
+      "nome": "Secador e aparelhos de cabelo",
+      "status": "proposta",
+      "parede": "fundos",
+      "daEsquerda": 318,
+      "doPiso": 85,
+      "modulos": 2,
+      "amperagem": 20,
+      "orientacao": "horizontal",
+      "uso": "Secador e aparelhos de cabelo",
+      "afastamento": 2.5,
+      "obs": "2 módulos 20 A provisórios. Confirmar tensão, potência, plugues e dimensionamento dos circuitos; não autoriza duas cargas altas simultâneas em circuito único."
+    },
+    {
+      "id": "CLO-TUG-PENT-D",
+      "tipo": "tomada",
+      "nome": "Celular e acessórios",
+      "status": "proposta",
+      "parede": "fundos",
+      "daEsquerda": 412,
+      "doPiso": 85,
+      "modulos": 2,
+      "amperagem": 10,
+      "orientacao": "horizontal",
+      "uso": "Celular e acessórios",
+      "afastamento": 2.5,
+      "obs": "Recorte no painel; abaixo da borda do espelho."
+    },
+    {
+      "id": "CLO-TUG-PENT-INF",
+      "tipo": "tomada",
+      "nome": "Penteadeira · inferior",
+      "status": "proposta",
+      "parede": "fundos",
+      "daEsquerda": 320,
+      "doPiso": 30,
+      "modulos": 2,
+      "amperagem": 10,
+      "orientacao": "horizontal",
+      "uso": "Penteadeira · inferior"
+    },
+    {
+      "id": "CLO-TUG-ENT",
+      "tipo": "tomada",
+      "nome": "Ring light · entrada",
+      "status": "proposta",
+      "parede": "direita",
+      "dosFundos": 170,
+      "doPiso": 30,
+      "modulos": 2,
+      "amperagem": 10,
+      "orientacao": "horizontal",
+      "uso": "Ring light · entrada"
+    },
+    {
+      "id": "CLO-TUG-MEIO",
+      "tipo": "tomada",
+      "nome": "Ring light · centro",
+      "status": "proposta",
+      "parede": "frente",
+      "daEsquerda": 150,
+      "doPiso": 30,
+      "modulos": 2,
+      "amperagem": 10,
+      "orientacao": "horizontal",
+      "uso": "Ring light · centro",
+      "atrasDe": "CLO-FRE-BOLSAS",
+      "obs": "Acesso pelo nicho inferior livre e recorte do fundo; manter acessível mesmo com marcenaria futura."
+    },
+    {
+      "id": "CLO-TUG-EXT",
+      "tipo": "tomada",
+      "nome": "Ring light · extremidade",
+      "status": "proposta",
+      "parede": "frente",
+      "daEsquerda": 50,
+      "doPiso": 30,
+      "modulos": 2,
+      "amperagem": 10,
+      "orientacao": "horizontal",
+      "uso": "Ring light · extremidade",
+      "atrasDe": "CLO-FRE-DOBRADOS",
+      "obs": "Nicho inferior livre e recorte do fundo; cabos junto ao móvel."
+    },
+    {
+      "id": "CLO-RES-ESPELHO",
+      "tipo": "caixa-reserva-closet",
+      "nome": "Reserva alimentação do espelho",
+      "status": "proposta",
+      "parede": "fundos",
+      "daEsquerda": 365,
+      "doPiso": 130,
+      "obs": "Caixa tampada atrás do espelho removível. Ligação conforme fabricante, sem emendas inacessíveis."
+    },
+    {
+      "id": "CLO-RES-FUN",
+      "tipo": "caixa-reserva-closet",
+      "nome": "Reserva superior · lado profundo",
+      "status": "proposta",
+      "parede": "fundos",
+      "daEsquerda": 150,
+      "doPiso": 255,
+      "obs": "Caixa acessível e guia. Fonte ventilada e acessível, separar baixa tensão e rede."
+    },
+    {
+      "id": "CLO-RES-FRE",
+      "tipo": "caixa-reserva-closet",
+      "nome": "Reserva superior · lado raso",
+      "status": "proposta",
+      "parede": "frente",
+      "daEsquerda": 150,
+      "doPiso": 255,
+      "obs": "Caixa acessível acima da marcenaria; traçado final a definir."
+    },
+    {
+      "id": "CLO-RES-ROSTO",
+      "tipo": "caixa-reserva-closet",
+      "nome": "Reserva luz facial complementar",
+      "status": "proposta",
+      "parede": "direita",
+      "dosFundos": 35,
+      "doPiso": 165,
+      "obs": "Ponto para eventual luminária auxiliar; não define modelo nem posição final."
+    },
+    {
+      "id": "CLO-DIF-1",
+      "tipo": "difuso-estudo",
+      "nome": "Difusor geral Ø35 cm",
+      "status": "proposta",
+      "daEsquerda": 105,
+      "dosFundos": 110,
+      "diametro": 35,
+      "lumens": 1800,
+      "potencia": 20,
+      "temperatura": 4000,
+      "abertura": 115,
+      "ligada": true,
+      "circuito": "Closet · geral",
+      "obs": "Difusor opalino, IRC ≥90 (preferir 95), baixa cintilação. Fluxo de estudo."
+    },
+    {
+      "id": "CLO-DIF-2",
+      "tipo": "difuso-estudo",
+      "nome": "Difusor geral Ø35 cm",
+      "status": "proposta",
+      "daEsquerda": 290,
+      "dosFundos": 100,
+      "diametro": 35,
+      "lumens": 1800,
+      "potencia": 20,
+      "temperatura": 4000,
+      "abertura": 115,
+      "ligada": true,
+      "circuito": "Closet · geral",
+      "obs": "Difusor opalino, IRC ≥90 (preferir 95), baixa cintilação. Fluxo de estudo."
+    },
+    {
+      "id": "CLO-FUN-LONGOS-LUZ",
+      "tipo": "closet-luz-linear",
+      "nome": "Perfil de estudo · Vestidos e roupas longas",
+      "status": "proposta",
+      "parede": "fundos",
+      "daEsquerda": 3,
+      "afastamento": 56,
+      "largura": 1.5,
+      "profundidade": 1.5,
+      "altura": 160,
+      "doPiso": 30,
+      "lumens": 220,
+      "temperatura": 3500,
+      "potencia": 4,
+      "ligada": false,
+      "circuito": "Closet · armários",
+      "obs": "Perfil vertical ilustrativo; distribuição por nicho, difusor e fonte a definir depois."
+    },
+    {
+      "id": "CLO-FUN-MISTO-LUZ",
+      "tipo": "closet-luz-linear",
+      "nome": "Perfil de estudo · Cabideiro e gavetas",
+      "status": "proposta",
+      "parede": "fundos",
+      "daEsquerda": 103,
+      "afastamento": 56,
+      "largura": 1.5,
+      "profundidade": 1.5,
+      "altura": 160,
+      "doPiso": 30,
+      "lumens": 220,
+      "temperatura": 3500,
+      "potencia": 4,
+      "ligada": false,
+      "circuito": "Closet · armários",
+      "obs": "Perfil vertical ilustrativo; distribuição por nicho, difusor e fonte a definir depois."
+    },
+    {
+      "id": "CLO-FUN-DUPLO-LUZ",
+      "tipo": "closet-luz-linear",
+      "nome": "Perfil de estudo · Cabideiro duplo",
+      "status": "proposta",
+      "parede": "fundos",
+      "daEsquerda": 203,
+      "afastamento": 56,
+      "largura": 1.5,
+      "profundidade": 1.5,
+      "altura": 160,
+      "doPiso": 30,
+      "lumens": 220,
+      "temperatura": 3500,
+      "potencia": 4,
+      "ligada": false,
+      "circuito": "Closet · armários",
+      "obs": "Perfil vertical ilustrativo; distribuição por nicho, difusor e fonte a definir depois."
+    },
+    {
+      "id": "CLO-FRE-DOBRADOS-LUZ",
+      "tipo": "closet-luz-linear",
+      "nome": "Perfil de estudo · Roupas dobradas",
+      "status": "proposta",
+      "parede": "frente",
+      "daEsquerda": 3,
+      "afastamento": 36,
+      "largura": 1.5,
+      "profundidade": 1.5,
+      "altura": 160,
+      "doPiso": 30,
+      "lumens": 220,
+      "temperatura": 3500,
+      "potencia": 4,
+      "ligada": false,
+      "circuito": "Closet · armários",
+      "obs": "Perfil vertical ilustrativo; distribuição por nicho, difusor e fonte a definir depois."
+    },
+    {
+      "id": "CLO-FRE-BOLSAS-LUZ",
+      "tipo": "closet-luz-linear",
+      "nome": "Perfil de estudo · Bolsas e acessórios",
+      "status": "proposta",
+      "parede": "frente",
+      "daEsquerda": 103,
+      "afastamento": 36,
+      "largura": 1.5,
+      "profundidade": 1.5,
+      "altura": 160,
+      "doPiso": 30,
+      "lumens": 220,
+      "temperatura": 3500,
+      "potencia": 4,
+      "ligada": false,
+      "circuito": "Closet · armários",
+      "obs": "Perfil vertical ilustrativo; distribuição por nicho, difusor e fonte a definir depois."
+    },
+    {
+      "id": "CLO-FRE-SAPATOS-LUZ",
+      "tipo": "closet-luz-linear",
+      "nome": "Perfil de estudo · Sapateira e cesto",
+      "status": "proposta",
+      "parede": "frente",
+      "daEsquerda": 203,
+      "afastamento": 36,
+      "largura": 1.5,
+      "profundidade": 1.5,
+      "altura": 160,
+      "doPiso": 30,
+      "lumens": 220,
+      "temperatura": 3500,
+      "potencia": 4,
+      "ligada": false,
+      "circuito": "Closet · armários",
+      "obs": "Perfil vertical ilustrativo; distribuição por nicho, difusor e fonte a definir depois."
+    },
+    {
+      "id": "CLO-LUZ-AMBIENTE",
+      "tipo": "closet-luz-linear",
+      "nome": "Luz quente de estudo · painel",
+      "status": "proposta",
+      "parede": "fundos",
+      "daEsquerda": 307,
+      "afastamento": 3,
+      "largura": 116,
+      "profundidade": 1.5,
+      "altura": 1.5,
+      "doPiso": 237,
+      "lumens": 350,
+      "temperatura": 2700,
+      "potencia": 5,
+      "ligada": false,
+      "circuito": "Closet · aconchego",
+      "obs": "Perfil ilustrativo, posição final a estudar com LEDs."
+    },
+    {
+      "id": "CLO-INT-ENT-1",
+      "tipo": "interruptor",
+      "nome": "Entrada · geral, maquiagem e armários",
+      "status": "proposta",
+      "parede": "direita",
+      "dosFundos": 171,
+      "doPiso": 120,
+      "teclas": 3,
+      "teclasComandos": [
+        {
+          "nome": "Geral difusa",
+          "ids": [
+            "CLO-DIF-1",
+            "CLO-DIF-2"
+          ]
+        },
+        {
+          "nome": "Maquiagem / espelho",
+          "ids": [
+            "CLO-ESPELHO-PENT"
+          ]
+        },
+        {
+          "nome": "Armários",
+          "ids": [
+            "CLO-FUN-LONGOS-LUZ",
+            "CLO-FUN-MISTO-LUZ",
+            "CLO-FUN-DUPLO-LUZ",
+            "CLO-FRE-DOBRADOS-LUZ",
+            "CLO-FRE-BOLSAS-LUZ",
+            "CLO-FRE-SAPATOS-LUZ"
+          ]
+        }
+      ],
+      "comanda": [
+        "CLO-DIF-1",
+        "CLO-DIF-2",
+        "CLO-ESPELHO-PENT",
+        "CLO-FUN-LONGOS-LUZ",
+        "CLO-FUN-MISTO-LUZ",
+        "CLO-FUN-DUPLO-LUZ",
+        "CLO-FRE-DOBRADOS-LUZ",
+        "CLO-FRE-BOLSAS-LUZ",
+        "CLO-FRE-SAPATOS-LUZ"
+      ],
+      "obs": "Comandos independentes. Prever neutro e espaço para automação sem perder comando local. Ligação real do espelho depende de fabricante."
+    },
+    {
+      "id": "CLO-INT-ENT-2",
+      "tipo": "interruptor",
+      "nome": "Entrada · aconchego",
+      "status": "proposta",
+      "parede": "direita",
+      "dosFundos": 184,
+      "doPiso": 120,
+      "teclas": 1,
+      "teclasComandos": [
+        {
+          "nome": "Aconchego",
+          "ids": [
+            "CLO-LUZ-AMBIENTE"
+          ]
+        }
+      ],
+      "comanda": [
+        "CLO-LUZ-AMBIENTE"
+      ],
+      "obs": "Comandos independentes. Prever neutro e espaço para automação sem perder comando local. Ligação real do espelho depende de fabricante."
+    },
+    {
+      "id": "CLO-INT-PENT",
+      "tipo": "interruptor",
+      "nome": "Penteadeira · maquiagem e aconchego",
+      "status": "proposta",
+      "parede": "direita",
+      "dosFundos": 58,
+      "doPiso": 115,
+      "teclas": 2,
+      "teclasComandos": [
+        {
+          "nome": "Maquiagem / espelho",
+          "ids": [
+            "CLO-ESPELHO-PENT"
+          ]
+        },
+        {
+          "nome": "Aconchego",
+          "ids": [
+            "CLO-LUZ-AMBIENTE"
+          ]
+        }
+      ],
+      "comanda": [
+        "CLO-ESPELHO-PENT",
+        "CLO-LUZ-AMBIENTE"
+      ],
+      "obs": "Comandos independentes. Prever neutro e espaço para automação sem perder comando local. Ligação real do espelho depende de fabricante."
     }
   ]
 }

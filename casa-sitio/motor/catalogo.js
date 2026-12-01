@@ -953,7 +953,7 @@ reg('espelho', { rotulo: 'Espelho', fixacao: 'parede', camada: 'decoracao', coli
   const m=p.material||'mdf-branco',f=p.frente||'madeira-clara',e=1.8,base=8;
   M.cx(0,L,0,base,0,P-4,f);
   M.cx(0,e,base,A,0,P,m);M.cx(L-e,L,base,A,0,P,m);
-  M.cx(e,L-e,base,A,0,.6,m);
+  if(p.acessoTomada){M.cx(e,L/2-8,base,A,0,.6,m);M.cx(L/2+8,L-e,base,A,0,.6,m);M.cx(L/2-8,L/2+8,base,23,0,.6,m);M.cx(L/2-8,L/2+8,37,A,0,.6,m);}else M.cx(e,L-e,base,A,0,.6,m);
   const shelf=y=>M.cx(e,L-e,y-e,y,0,P,m);
   shelf(base+e);shelf(A);shelf(205);
   const cores=['#b7bda9','#d0b8a0','#e2d8c8','#8d9da1','#a58d7c','#e0dfd5'];
@@ -982,6 +982,7 @@ reg('espelho', { rotulo: 'Espelho', fixacao: 'parede', camada: 'decoracao', coli
     for(const y of levels.slice(1))shelf(y);
     for(let i=0;i<levels.length;i++){
       const y=levels[i]+.4;
+      if(p.acessoTomada&&i===0)continue;
       if(p.ocupacao==='dobrados')for(let j=0;j<3;j++)for(let k=0;k<3;k++)fold(6+31*j,y+4*k,4,26,Math.min(28,P-8),3.8,i+j+k);
       else if(p.ocupacao==='bolsas')for(let j=0;j<3;j++){const x=8+j*31;M.cx(x,x+23,y,y+18,6,P-8,cores[(i+j)%cores.length]);M.cx(x+6,x+17,y+18,y+22,12,14,'madeira-mel');}
       else if(i===0)M.cx(7,L-7,y,y+18,4,P-4,'palha');
@@ -996,6 +997,11 @@ reg('espelho', { rotulo: 'Espelho', fixacao: 'parede', camada: 'decoracao', coli
   escolherSuite(M,[fundos,lateral],['Fundos · em frente à entrada','Lateral esquerda · eixo longo'],num(p.modeloInicial,0));
  }});
 
+
+reg('closet-painel-ripado',{rotulo:'Painel ripado',camada:'decoracao',colide:false,fixacao:'parede',dimensoes:()=>({largura:120,profundidade:2.5,altura:165}),construir(M,p,{L,P,A}){M.cx(0,L,0,A,0,.6,'#a68c6e');for(let x=0;x<L-.1;x+=3.4)M.cx(x,Math.min(x+2.6,L),0,A,.6,P,p.material||'madeira-clara');}});
+reg('caixa-reserva-closet',{rotulo:'Caixa de reserva',camada:'eletrica',colide:false,ponto:true,fixacao:'parede',etiqueta:'R',dimensoes:()=>({largura:7.5,profundidade:1.2,altura:11.5,doPiso:255}),construir(M,p,{L,A}){placa(M,L,A,'placa-branca');M.cx(1,L-1,1,A-1,.8,1.2,'#e3e0d9',{sombra:false});}});
+reg('closet-espelho-led',{rotulo:'Espelho horizontal iluminado',camada:'iluminacao',colide:false,fixacao:'parede',etiqueta:'L',dimensoes:()=>({largura:120,profundidade:3,altura:70,doPiso:95}),material:()=> 'espelho',construir(M,p,{L,P,A}){const em=M.emissivo(p.temperatura),b=2;M.cx(0,L,0,A,0,P-.6,'mdf-branco');M.cx(b,L-b,b,A-b,P-.6,P,'espelho',{sombra:false});M.cx(0,L,0,b,P-.5,P,em,{sombra:false});M.cx(0,L,A-b,A,P-.5,P,em,{sombra:false});M.cx(0,b,b,A-b,P-.5,P,em,{sombra:false});M.cx(L-b,L,b,A-b,P-.5,P,em,{sombra:false});for(const x of [b,L-b])for(const y of [A*.28,A*.72])M.luz({tipo:'ponto',x,y,z:P+2,lumens:num(p.lumens,500)/4,temperatura:p.temperatura,emissivos:x===b&&y===A*.28?[em]:[]});}});
+reg('closet-luz-linear',{rotulo:'Perfil difuso · estudo closet',camada:'iluminacao',colide:false,fixacao:'parede',etiqueta:'L',dimensoes:()=>({largura:1.5,profundidade:1.5,altura:160,doPiso:30}),construir(M,p,{L,P,A}){const em=M.emissivo(p.temperatura);M.cx(0,L,0,A,0,P*.45,'aluminio',{sombra:false});M.cx(0,L,0,A,P*.45,P,em,{sombra:false});for(let i=0;i<2;i++)M.luz({tipo:'ponto',x:A>L?L/2:L*(i+.5)/2,y:A>L?A*(i+.5)/2:A/2,z:P+2,lumens:num(p.lumens,220)/2,temperatura:p.temperatura,emissivos:i?[]:[em]});}});
 reg('quadro', { rotulo: 'Quadro', fixacao: 'parede', camada: 'decoracao', colide: false, dimensoes: () => ({ largura: 60, profundidade: 3, altura: 80, doPiso: 110 }),
   construir(M, p, { L, P, A }) { M.cx(0, L, 0, A, 0, P - 0.5, p.moldura || 'madeira-mel'); M.cx(3, L - 3, 3, A - 3, P - 0.5, P, p.material || '#d9d3c4', { sombra: false }); } });
 
