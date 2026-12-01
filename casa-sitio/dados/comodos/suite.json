@@ -1,7 +1,7 @@
 {
   "comodo": "suite",
-  "revisao": "04",
-  "obs": "Rev01 — Área de dormir: proprietário definiu cama Queen e aprovou proposta de criados-mudos e tomadas ocultas. Parede fundos, trecho útil x=0..315 cm antes de V1; eixo cama x=157,5 cm. Colchão 158×198 cm; envelope do catálogo 164×206 cm. Criados ilustrativos 50×45×60 cm, folga lateral 5 cm em relação à estrutura da cama e afastamento traseiro inicial 6 cm para cabos/plugues, a conferir com mobiliário real. Tomadas duplas permanentes 10 A, 2P+T, em caixas 4×2 horizontais, eixos x=40 e 275 cm, h=40 cm do piso acabado. Placas horizontais de dois módulos 2P+T. Não há circuito, tensão ou eletroduto executivo definido. Não foram adicionadas luminárias, pontos de celular ou interruptores na Rev01. Rev02 — TV comparadora adicionada na parede frente, alinhada ao eixo da Queen x=157,5 cm, envelope x=47,5..267,5 cm dentro do trecho de parede de 300 cm. Borda inferior inicial 90 cm, alternativa 100 cm. TV inicial 55 polegadas; tamanho e altura de compra ainda em estudo. Nenhum rack, tomada de TV ou circuito adicionado. Rev03 — dois abajures de mesa sobre os criados, com cabos aparentes apenas no percurso atrás do móvel e plugues ligados à tomada correspondente. Ilustração de abajures em tecido cru, metal e luz quente 2700 K, inicialmente apagados, acionamento independente; potência/fluxo provisórios, não especificação de compra. Afastamento traseiro de 6 cm preservado; conferir plugue real e folga mínima do cabo. TV e demais pontos preservados. Rev04 — Abajures na camada Móveis, mantendo emissão de luz e controle individual. Fios e plugues somem junto ao objeto; tomadas ficam na camada Elétrica. Ocultar peça é apenas visibilidade temporária, sem editar dados. Restaurar em Camadas → Peças ocultas.",
+  "revisao": "05",
+  "obs": "Rev01 — Área de dormir: proprietário definiu cama Queen e aprovou proposta de criados-mudos e tomadas ocultas. Parede fundos, trecho útil x=0..315 cm antes de V1; eixo cama x=157,5 cm. Colchão 158×198 cm; envelope do catálogo 164×206 cm. Criados ilustrativos 50×45×60 cm, folga lateral 5 cm em relação à estrutura da cama e afastamento traseiro inicial 6 cm para cabos/plugues, a conferir com mobiliário real. Tomadas duplas permanentes 10 A, 2P+T, em caixas 4×2 horizontais, eixos x=40 e 275 cm, h=40 cm do piso acabado. Placas horizontais de dois módulos 2P+T. Não há circuito, tensão ou eletroduto executivo definido. Não foram adicionadas luminárias, pontos de celular ou interruptores na Rev01. Rev02 — TV comparadora adicionada na parede frente, alinhada ao eixo da Queen x=157,5 cm, envelope x=47,5..267,5 cm dentro do trecho de parede de 300 cm. Borda inferior inicial 90 cm, alternativa 100 cm. TV inicial 55 polegadas; tamanho e altura de compra ainda em estudo. Nenhum rack, tomada de TV ou circuito adicionado. Rev03 — dois abajures de mesa sobre os criados, com cabos aparentes apenas no percurso atrás do móvel e plugues ligados à tomada correspondente. Ilustração de abajures em tecido cru, metal e luz quente 2700 K, inicialmente apagados, acionamento independente; potência/fluxo provisórios, não especificação de compra. Afastamento traseiro de 6 cm preservado; conferir plugue real e folga mínima do cabo. TV e demais pontos preservados. Rev04 — Abajures na camada Móveis, mantendo emissão de luz e controle individual. Fios e plugues somem junto ao objeto; tomadas ficam na camada Elétrica. Ocultar peça é apenas visibilidade temporária, sem editar dados. Restaurar em Camadas → Peças ocultas. Rev05 — Proposta elétrica de tomadas da suíte integrada à entrada: preservadas as duas placas duplas atrás dos criados; acrescentadas duas placas duplas acessíveis de cabeceira, duas placas duplas para TV (superior/inferior) e uma placa dupla de uso geral na parede esquerda. A entrada recebe a oitava placa dupla no arquivo suite-entrada.json. Total integrado: oito pontos, 16 módulos 2P+T 10 A. Comunicação TV: caixas 4×4 candidatas x=180 cm, h=130 e 30 cm, separadas da energia x=200 cm; passagem HDMI exclusiva 40 mm somente após compatibilização com a hidráulica real e espessura da parede de vedação. Tubos e caixas de comunicação registrados como previsão, sem geometria inventada. Interruptores e alimentação do split permanecem pendentes. Novos pontos são propostas, sem liberação executiva; tensão, circuitos, proteções, condutores, caixas e encaminhamento a definir com responsável habilitado.",
   "pecas": [
     {
       "id": "SUI-CAMA-QUEEN",
@@ -164,6 +164,76 @@
       "ligada": false,
       "status": "proposta",
       "obs": "Abajur ilustrativo com cúpula de tecido e base compacta. Cabo representado descendo pela traseira até o plugue na tomada horizontal de 40 cm de altura; alimentação permanente e acionamento individual. 350 lm/2700 K apenas estudo inicial, sem definir marca/modelo."
+    },
+    {
+      "id": "SUI-TUG-CEL-E",
+      "tipo": "tomada",
+      "nome": "Cabeceira esquerda · tomada dupla acessível",
+      "parede": "fundos",
+      "daEsquerda": 63.5,
+      "doPiso": 75,
+      "modulos": 2,
+      "amperagem": 10,
+      "orientacao": "horizontal",
+      "uso": "Celular e reserva; alimentação permanente",
+      "status": "proposta",
+      "obs": "Eixo aprovado para estudo a 63,5 cm da esquerda e 75 cm do piso acabado, 15 cm acima do tampo. Placa horizontal dupla 2P+T. Futuro conjunto 4×4 com comandos de iluminação ainda não definido; verificar dimensão final da placa, carregador, cúpula, colchão e distância da cabeceira antes de abrir a caixa."
+    },
+    {
+      "id": "SUI-TUG-CEL-D",
+      "tipo": "tomada",
+      "nome": "Cabeceira direita · tomada dupla acessível",
+      "parede": "fundos",
+      "daEsquerda": 251.5,
+      "doPiso": 75,
+      "modulos": 2,
+      "amperagem": 10,
+      "orientacao": "horizontal",
+      "uso": "Celular e reserva; alimentação permanente",
+      "status": "proposta",
+      "obs": "Eixo simétrico ao esquerdo, a 251,5 cm da esquerda e 75 cm do piso acabado. Placa horizontal dupla 2P+T. Futuro conjunto 4×4 com comandos de iluminação ainda não definido; conferir modelo, carregador e folgas antes da execução."
+    },
+    {
+      "id": "SUI-TUG-TV-ALTA",
+      "tipo": "tomada",
+      "nome": "TV · tomada dupla superior",
+      "parede": "frente",
+      "daEsquerda": 200,
+      "doPiso": 130,
+      "modulos": 2,
+      "amperagem": 10,
+      "orientacao": "horizontal",
+      "uso": "TV e acessórios; alimentação permanente",
+      "status": "proposta",
+      "obs": "Proposta preliminar atrás da área comum às cinco telas; conferir suporte real, espessura, profundidade de plugues, acesso, interferência com tubulação de pia/chuveiro na outra face e impermeabilização antes de abrir rasgo ou furar. Prever caixa de comunicação 4×4 independente, eixo candidato x=180 cm, h=130 cm, a confirmar; eletrodutos separados de energia e dados."
+    },
+    {
+      "id": "SUI-TUG-TV-BAIXA",
+      "tipo": "tomada",
+      "nome": "TV · tomada dupla inferior",
+      "parede": "frente",
+      "daEsquerda": 200,
+      "doPiso": 30,
+      "modulos": 2,
+      "amperagem": 10,
+      "orientacao": "horizontal",
+      "uso": "Rack futuro e acessórios; alimentação permanente",
+      "status": "proposta",
+      "obs": "Alinhada à tomada superior. Prever caixa de comunicação 4×4 independente em x=180 cm, h=30 cm, ligada à superior por passagem exclusiva HDMI de 40 mm apenas se houver faixa livre e espessura suficiente, com guia e curvas suaves. Eletroduto de energia independente de dados. A alvenaria compartilha face com banheiro; mapear os canos existentes, testar hidráulica e não perfurar a impermeabilização. Nenhuma rota embutida autorizada nesta etapa."
+    },
+    {
+      "id": "SUI-TUG-GERAL-E",
+      "tipo": "tomada",
+      "nome": "Uso geral · parede esquerda",
+      "parede": "esquerda",
+      "daFrente": 50,
+      "doPiso": 30,
+      "modulos": 2,
+      "amperagem": 10,
+      "orientacao": "horizontal",
+      "uso": "Aspirador, ventilador e equipamentos de uso geral",
+      "status": "proposta",
+      "obs": "Eixo a 50 cm da parede frente (275 cm desde os fundos), fora da projeção do colchão e do vão da janela. Placa horizontal dupla 2P+T."
     }
   ]
 }

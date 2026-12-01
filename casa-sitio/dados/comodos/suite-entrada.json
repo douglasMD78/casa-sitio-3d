@@ -1,6 +1,21 @@
 {
   "comodo": "suite-entrada",
-  "revisao": "00",
-  "obs": "Cômodo vazio. Preencher por prompt, seguindo o LEIA-ME-IA.md.",
-  "pecas": []
+  "revisao": "01",
+  "obs": "Rev01 — Entrada integrada ao quarto suíte (V2), sem parede entre os dois. Tomada dupla de uso geral na parede direita, dosFundos=45 cm, doPiso=30 cm, proposta fora do giro nominal da P7. Interruptores a definir. Coordenadas locais em centímetros. Confirmar as dimensões reais e instalações antes de executar.",
+  "pecas": [
+    {
+      "id": "SUE-TUG-GERAL-D",
+      "tipo": "tomada",
+      "nome": "Entrada da suíte · tomada dupla de serviço",
+      "parede": "direita",
+      "dosFundos": 45,
+      "doPiso": 30,
+      "modulos": 2,
+      "amperagem": 10,
+      "orientacao": "horizontal",
+      "uso": "Limpeza e uso geral",
+      "status": "proposta",
+      "obs": "Eixo a 45 cm dos fundos do trecho de entrada e 30 cm do piso acabado. Fora do giro nominal da P7, cuja folha de 80 cm recolhe junto à parede direita; verificar guarnições e posição real da porta. Placa horizontal dupla 2P+T."
+    }
+  ]
 }
