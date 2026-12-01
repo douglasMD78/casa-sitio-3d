@@ -823,6 +823,75 @@ reg('sofa-biblioteca-8', {
 reg('tapete', { rotulo: 'Tapete', camada: 'decoracao', colide: false, dimensoes: () => ({ largura: 200, profundidade: 150, altura: 1 }), material: p => p.material || 'tecido-cru',
   construir(M, p, { L, P }) { M.cx(0, L, 0, 1, 0, P, p.material || 'tecido-cru', { sombra: false }); } });
 
+
+// Comparações locais da suíte; ações de escolha não alteram os dados nem outros objetos.
+function escolherSuite(M,grupos,nomes,inicial=0){
+  let atual=Math.max(0,Math.min(grupos.length-1,inicial)),botoes=[];
+  const atualizar=()=>{grupos.forEach((g,i)=>g.g.visible=i===atual);botoes.forEach((a,i)=>{a.v=a.alvo=i===atual?1:0;a.rotuloFechado=nomes[i];a.rotuloAberto=nomes[i]+' ✓';});};
+  grupos.forEach((g,i)=>{const a=M.acao(nomes[i],v=>{if(v>.5){atual=i;atualizar();}},i===atual);a.escolher=()=>{atual=i;atualizar();};botoes.push(a);});
+  atualizar();
+}
+reg('rack-suite-comparador',{rotulo:'Rack suspenso · 3 modelos',fixacao:'parede',dimensoes:()=>({largura:180,profundidade:36,altura:30}),material:p=>p.material||'madeira-mel',
+  construir(M,p,{L,P,A}){
+    const grupos=[],portas=[],m=p.material||'madeira-mel',e=1.6;
+    for(const t of p.modelos||[]){
+      const w=t.largura,h=t.altura,dep=t.profundidade,g=M.sub((L-w)/2,0,0);grupos.push(g);
+      g.cx(0,w,0,e,0,dep,m);g.cx(0,w,h-e,h,0,dep,m);
+      g.cx(0,e,e,h-e,0,dep,m);g.cx(w-e,w,e,h-e,0,dep,m);
+      // Sem painel traseiro fechado: reserva de acesso aos pontos elétricos.
+      const n=t.formato==='duas'?2:3,c=(w-2*e)/n;
+      for(let i=1;i<n;i++){const x=e+c*i;g.cx(x-e/2,x+e/2,e,h-e,4,dep-e,m);}
+      for(let i=0;i<n;i++){
+        const x=e+i*c+0.6,wc=c-1.2;
+        if(t.formato==='nicho'&&i===1){g.cx(x,x+wc,h/2-.7,h/2+.7,3,dep-2,m);continue;}
+        const a=g.sub(x,e,dep-e);
+        const frente=t.formato==='nicho'?'mdf-branco':m;
+        a.cx(0,wc,0,h-2*e-.6,0,e,frente);
+        if(t.formato==='tres')a.cx(wc/2-5,wc/2+5,h-2*e-2.2,h-2*e-1.1,e,e+.6,'metal-preto',{sombra:false});
+        portas.push(a);
+      }
+    }
+    if(!grupos.length)return;
+    escolherSuite(M,grupos,p.modelos.map(t=>t.nome),num(p.modeloInicial,0));
+    const a=M.acao('Portas do rack',v=>portas.forEach(g=>g.g.rotation.x=v*Math.PI/2),false);
+    a.rotuloFechado='Abrir portas do rack';a.rotuloAberto='Fechar portas do rack';
+  }});
+reg('tapete-suite-comparador',{rotulo:'Tapete · 2 tamanhos',camada:'decoracao',colide:false,dimensoes:()=>({largura:300,profundidade:200,altura:1}),material:p=>p.material||'tecido-cru',
+  construir(M,p,{L,P}){
+    const grupos=[];
+    for(const [w,m,borda] of [[250,'tecido-cru','#b9ae9d'],[300,'#c8bba6','#a28f75']]){
+      const g=M.sub((L-w)/2,0,0);grupos.push(g);
+      g.cx(0,w,0,.65,0,P,borda,{sombra:false});
+      g.cx(1,w-1,.65,.9,1,P-1,m,{sombra:false});
+      if(w===300){for(const x of [5,w-6])g.cx(x,x+1,.9,1,5,P-5,'#aa9b84',{sombra:false});for(const z of [5,P-6])g.cx(5,w-5,.9,1,z,z+1,'#aa9b84',{sombra:false});}
+    }
+    escolherSuite(M,grupos,['Discreto · 250 × 200 cm','Amplo · 300 × 200 cm'],num(p.modeloInicial,0));
+  }});
+reg('cortina-suite',{rotulo:'Cortina dupla · linho e blackout',camada:'decoracao',colide:false,
+  dimensoes:(p,{forro}={})=>({largura:180,profundidade:12,altura:num(forro,280)-num(p.doPiso,2)}),
+  construir(M,p,{L,P,A}){
+    // Camadas separadas e pregas contínuas. A abertura recolhe os painéis para as laterais.
+    for(const z of [3,9])M.cx(0,L,A-1.5,A,z-.65,z+.65,'aluminio');
+    for(const [nome,z,mat,inicial] of [['Blackout',3,'#c5baa8',true],['Linho',9,'tecido-cru',false]]){
+      const g1=M.sub(0,0,0),g2=M.sub(L/2,0,0),w=L/2,n=28,passo=w/n;
+      for(const g of [g1,g2])for(let i=0;i<n;i++){
+        const d=(i%2)*1.6;g.cx(i*passo,(i+1)*passo,0,A-1.5,z-1.1+d,z+1.1+d,mat,{sombra:false});
+      }
+      const a=M.acao(nome,v=>{const s=1-.76*v;g1.g.scale.x=s;g2.g.scale.x=s;g2.g.position.x=L-w*s;},inicial);
+      a.rotuloFechado='Abrir '+nome;a.rotuloAberto='Fechar '+nome;
+    }
+  }});
+reg('poltrona-suite',{rotulo:'Poltrona compacta',fixacao:'parede',dimensoes:()=>({largura:68,profundidade:65,altura:83}),material:p=>p.material||'tecido-cru',
+  construir(M,p,{L,P,A}){
+    const m=p.material||'tecido-cru',w=p.estrutura||'madeira-mel';
+    for(const x of [4,L-8])for(const z of [4,P-8])M.cx(x,x+4,0,22,z,z+4,w);
+    M.cx(4,L-4,21,32,3,P-3,w);
+    M.cx(6,L-6,32,43,8,P-4,m);
+    M.cx(5,L-5,30,A,2,12,w);
+    M.cx(7,L-7,43,A-2,10,23,m);
+    for(const x of [2,L-6]){M.cx(x,x+4,30,60,9,13,w);M.cx(x,x+4,31,60,P-12,P-8,w);M.cx(x,x+4,60,64,7,P-6,w);}
+  }});
+
 // TVs de 55, 65, 75, 85 e 98 polegadas, 16:9, SEM reproduzir marcas.
 // Borda inferior inicial = doPiso (70cm), permitindo rack de 35–55cm.
 // O segundo modo eleva a tela em 10cm para comparar rack mais alto.

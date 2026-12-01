@@ -1,6 +1,6 @@
 // Interface: gera o HTML dos painéis. Não guarda estado; quem manda é o app.js.
 import { cm, metros } from './base.js';
-import { TIPOS } from './catalogo.js?v=65';
+import { TIPOS } from './catalogo.js?v=66';
 
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -73,6 +73,7 @@ export function fichaPeca({ p, r, sala, acoes, luz, problemas, editar, mats, fol
   if (acoes.length || luz != null) h += `<div class="botoes">${acoes.map((a, i) => `<button data-acao="acionar" data-i="${i}">${esc(a.alvo ? (a.rotuloAberto || ('Fechar · '+a.rotulo)) : (a.rotuloFechado || ('Abrir · '+a.rotulo)))}</button>`).join('')}${luz != null ? `<button data-acao="luz" aria-pressed="${!!luz}" class="${luz?'ativo':''}">${luz ? 'Apagar' : 'Acender'}</button>` : ''}${['interruptor','interruptor-tomada'].includes(p.tipo) ? '<button data-acao="interruptor">Acionar interruptor</button>' : ''}</div>`;
   else if (['interruptor','interruptor-tomada'].includes(p.tipo)) h += '<div class="botoes"><button data-acao="interruptor">Acionar interruptor</button></div>';
   h += oculta ? '<p class="sub">Peça ocultada. Restaure em Camadas → Peças ocultas.</p>' : '<div class="botoes"><button data-acao="ocultar-peca">Ocultar peça</button></div>';
+  if(p.tipo==='rack-suite-comparador'&&Array.isArray(p.modelos))h+='<p class="obs">Escolha um modelo por vez. Medidas L × P × A:</p>'+linhas(p.modelos.map(t=>[t.nome,esc(t.largura+' × '+t.profundidade+' × '+t.altura+' cm')+' · <a href="'+esc(t.url)+'" target="_blank" rel="noopener noreferrer">Referência</a>']));
   if(p.id==='SUI-TV-COMPARADOR'&&p.raioxTV)h+='<div class="botoes"><button data-acao="raiox-tv">Raio-X TV · tubulação</button></div>';
   if(p.tipo==='abajur'&&luz!=null)h+='<p class="sub">'+(luz?'Ligado':'Desligado')+' · A cena respeita as fontes selecionadas. No campo pré-calculado, a iluminação do ambiente é atualizada após o cálculo.</p>';
   if (inventario && inventario.modelos && inventario.modelos.length) {
