@@ -1,7 +1,7 @@
 {
   "comodo": "closet",
-  "revisao": "03",
-  "obs": "Rev03 — Closet com mobiliário removível, espelho vertical 80×200 base 5 cm, penteadeira existente horizontal 120×70. Quatro placas de tomadas na alvenaria, oito módulos. Nenhum interruptor interno: único comando externo no quarto junto ao vão V1. Reservas no forro acessíveis pela circulação, apoio de armários no teto, perfil quente independente. Todas as posições e cargas são estudo, sem liberação de obra; preservar faixas livres. Enquadramentos geométricos, não filmagem real.",
+  "revisao": "04",
+  "obs": "Rev03 — Closet com mobiliário removível, espelho vertical 80×200 base 5 cm, penteadeira existente horizontal 120×70. Quatro placas de tomadas na alvenaria, oito módulos. Único comando interno na face do closet junto ao vão V1, eixo x307,5 e h120 cm. Reservas no forro acessíveis pela circulação, apoio de armários no teto, perfil quente independente. Todas as posições e cargas são estudo, sem liberação de obra; preservar faixas livres. Enquadramentos geométricos, não filmagem real. Rev04 — Comando invertido para face interna, com ajuste de 2,5 cm no eixo para centralizar na faixa livre.",
   "pecas": [
     {
       "id": "CLO-FUN-LONGOS",
@@ -355,6 +355,55 @@
       "circuito": "Closet · armários",
       "status": "proposta",
       "obs": "Difusor opalino independente da marcenaria; IRC ≥90, preferir ≥95, baixa cintilação. Fluxo e fotometria em estudo."
+    },
+    {
+      "id": "CLO-INT-ENT-1",
+      "tipo": "interruptor",
+      "nome": "Closet · comando interno 4×4",
+      "status": "proposta",
+      "parede": "frente",
+      "doPiso": 120,
+      "teclas": 4,
+      "teclasComandos": [
+        {
+          "nome": "Geral difusa",
+          "ids": [
+            "CLO-DIF-1",
+            "CLO-DIF-2"
+          ]
+        },
+        {
+          "nome": "Maquiagem / espelho",
+          "ids": [
+            "CLO-ESPELHO-PENT"
+          ]
+        },
+        {
+          "nome": "Apoio armários",
+          "ids": [
+            "CLO-APOIO-FUN",
+            "CLO-APOIO-FRE"
+          ]
+        },
+        {
+          "nome": "Aconchego",
+          "ids": [
+            "CLO-LUZ-AMBIENTE"
+          ]
+        }
+      ],
+      "comanda": [
+        "CLO-DIF-1",
+        "CLO-DIF-2",
+        "CLO-ESPELHO-PENT",
+        "CLO-APOIO-FUN",
+        "CLO-APOIO-FRE",
+        "CLO-LUZ-AMBIENTE"
+      ],
+      "obs": "Única placa do closet, na face interna da parede junto ao vão V1, eixo a 120 cm do piso acabado. Eixo x307,5 para centralizar a placa nominal de 12 cm na faixa livre de 15 cm entre o módulo atual e o vão. Preservar acesso independentemente da marcenaria futura; conferir dimensão real do espelho e folgas na obra. Ordem: superior esquerda geral, superior direita maquiagem, inferior esquerda apoio, inferior direita aconchego. Neutro e reserva para automação; compatibilidade do espelho a confirmar. Posição discreta nos enquadramentos voltados aos fundos e à extremidade esquerda, mas não garante invisibilidade em todos os reflexos.",
+      "daEsquerda": 307.5,
+      "layoutTeclas": "2x2",
+      "cor": "#e5ded0"
     }
   ]
 }

@@ -1,7 +1,7 @@
 {
   "comodo": "suite",
-  "revisao": "09",
-  "obs": "Rev01 — Área de dormir: proprietário definiu cama Queen e aprovou proposta de criados-mudos e tomadas ocultas. Parede fundos, trecho útil x=0..315 cm antes de V1; eixo cama x=157,5 cm. Colchão 158×198 cm; envelope do catálogo 164×206 cm. Criados ilustrativos 50×45×60 cm, folga lateral 5 cm em relação à estrutura da cama e afastamento traseiro inicial 6 cm para cabos/plugues, a conferir com mobiliário real. Tomadas duplas permanentes 10 A, 2P+T, em caixas 4×2 horizontais, eixos x=40 e 275 cm, h=40 cm do piso acabado. Placas horizontais de dois módulos 2P+T. Não há circuito, tensão ou eletroduto executivo definido. Não foram adicionadas luminárias, pontos de celular ou interruptores na Rev01. Rev02 — TV comparadora adicionada na parede frente, alinhada ao eixo da Queen x=157,5 cm, envelope x=47,5..267,5 cm dentro do trecho de parede de 300 cm. Borda inferior inicial 90 cm, alternativa 100 cm. TV inicial 55 polegadas; tamanho e altura de compra ainda em estudo. Nenhum rack, tomada de TV ou circuito adicionado. Rev03 — dois abajures de mesa sobre os criados, com cabos aparentes apenas no percurso atrás do móvel e plugues ligados à tomada correspondente. Ilustração de abajures em tecido cru, metal e luz quente 2700 K, inicialmente apagados, acionamento independente; potência/fluxo provisórios, não especificação de compra. Afastamento traseiro de 6 cm preservado; conferir plugue real e folga mínima do cabo. TV e demais pontos preservados. Rev04 — Abajures na camada Móveis, mantendo emissão de luz e controle individual. Fios e plugues somem junto ao objeto; tomadas ficam na camada Elétrica. Ocultar peça é apenas visibilidade temporária, sem editar dados. Restaurar em Camadas → Peças ocultas. Rev05 — Proposta elétrica de tomadas da suíte integrada à entrada: preservadas as duas placas duplas atrás dos criados; acrescentadas duas placas duplas acessíveis de cabeceira, duas placas duplas para TV (superior/inferior) e uma placa dupla de uso geral na parede esquerda. A entrada recebe a oitava placa dupla no arquivo suite-entrada.json. Total integrado: oito pontos, 16 módulos 2P+T 10 A. Comunicação TV: caixas 4×4 candidatas x=180 cm, h=130 e 30 cm, separadas da energia x=200 cm; passagem HDMI exclusiva 40 mm somente após compatibilização com a hidráulica real e espessura da parede de vedação. Tubos e caixas de comunicação registrados como previsão, sem geometria inventada. Interruptores e alimentação do split permanecem pendentes. Novos pontos são propostas, sem liberação executiva; tensão, circuitos, proteções, condutores, caixas e encaminhamento a definir com responsável habilitado. Rev06 — Caixas 4×4 alta e baixa de comunicação no eixo x=180 cm, alturas 130/30 cm, energia preservada no eixo x=200 cm. Raio-X exclusivo desta TV com parede nominal translúcida, caixas, conduítes independentes Ø25 mm e passagem PVC Ø40 mm. Entrada pelo piso e profundidade são ilustrativas. Conferir hidráulica, impermeabilização e suporte antes de qualquer execução. Rev07 — Quarto: comparadores exclusivos de rack (3 referências comerciais) e tapete (250×200 ou 300×200), cortina dupla J2 com abertura independente e poltrona compacta na parede direita. Sem decoração acima da cabeceira, sem LED, sem alteração da TV ou do Raio-X. Modelos comerciais são aproximações volumétricas; verificar acesso às caixas e fixação antes de comprar. Rev08 — Iluminação híbrida: difuso central 3600 lm Ø48 e quatro spots 600 lm Ø9, 4000 K, CRI ≥90 e baixa cintilação como requisitos de compra. Dois interruptores de três teclas junto aos criados e terceiro na entrada comandam independentemente principal, spots e entrada. Inicial principal ligada, demais desligadas; abajures independentes 2700 K preservados. Altura de forro atual da maquete preservada; confirmar 280 cm acabados antes de executar. Sem fita LED. Rev09 — Adicionado único comando externo do closet na face do quarto junto ao vão V1, eixo x305, h120 cm. Demais peças preservadas.",
+  "revisao": "10",
+  "obs": "Rev01 — Área de dormir: proprietário definiu cama Queen e aprovou proposta de criados-mudos e tomadas ocultas. Parede fundos, trecho útil x=0..315 cm antes de V1; eixo cama x=157,5 cm. Colchão 158×198 cm; envelope do catálogo 164×206 cm. Criados ilustrativos 50×45×60 cm, folga lateral 5 cm em relação à estrutura da cama e afastamento traseiro inicial 6 cm para cabos/plugues, a conferir com mobiliário real. Tomadas duplas permanentes 10 A, 2P+T, em caixas 4×2 horizontais, eixos x=40 e 275 cm, h=40 cm do piso acabado. Placas horizontais de dois módulos 2P+T. Não há circuito, tensão ou eletroduto executivo definido. Não foram adicionadas luminárias, pontos de celular ou interruptores na Rev01. Rev02 — TV comparadora adicionada na parede frente, alinhada ao eixo da Queen x=157,5 cm, envelope x=47,5..267,5 cm dentro do trecho de parede de 300 cm. Borda inferior inicial 90 cm, alternativa 100 cm. TV inicial 55 polegadas; tamanho e altura de compra ainda em estudo. Nenhum rack, tomada de TV ou circuito adicionado. Rev03 — dois abajures de mesa sobre os criados, com cabos aparentes apenas no percurso atrás do móvel e plugues ligados à tomada correspondente. Ilustração de abajures em tecido cru, metal e luz quente 2700 K, inicialmente apagados, acionamento independente; potência/fluxo provisórios, não especificação de compra. Afastamento traseiro de 6 cm preservado; conferir plugue real e folga mínima do cabo. TV e demais pontos preservados. Rev04 — Abajures na camada Móveis, mantendo emissão de luz e controle individual. Fios e plugues somem junto ao objeto; tomadas ficam na camada Elétrica. Ocultar peça é apenas visibilidade temporária, sem editar dados. Restaurar em Camadas → Peças ocultas. Rev05 — Proposta elétrica de tomadas da suíte integrada à entrada: preservadas as duas placas duplas atrás dos criados; acrescentadas duas placas duplas acessíveis de cabeceira, duas placas duplas para TV (superior/inferior) e uma placa dupla de uso geral na parede esquerda. A entrada recebe a oitava placa dupla no arquivo suite-entrada.json. Total integrado: oito pontos, 16 módulos 2P+T 10 A. Comunicação TV: caixas 4×4 candidatas x=180 cm, h=130 e 30 cm, separadas da energia x=200 cm; passagem HDMI exclusiva 40 mm somente após compatibilização com a hidráulica real e espessura da parede de vedação. Tubos e caixas de comunicação registrados como previsão, sem geometria inventada. Interruptores e alimentação do split permanecem pendentes. Novos pontos são propostas, sem liberação executiva; tensão, circuitos, proteções, condutores, caixas e encaminhamento a definir com responsável habilitado. Rev06 — Caixas 4×4 alta e baixa de comunicação no eixo x=180 cm, alturas 130/30 cm, energia preservada no eixo x=200 cm. Raio-X exclusivo desta TV com parede nominal translúcida, caixas, conduítes independentes Ø25 mm e passagem PVC Ø40 mm. Entrada pelo piso e profundidade são ilustrativas. Conferir hidráulica, impermeabilização e suporte antes de qualquer execução. Rev07 — Quarto: comparadores exclusivos de rack (3 referências comerciais) e tapete (250×200 ou 300×200), cortina dupla J2 com abertura independente e poltrona compacta na parede direita. Sem decoração acima da cabeceira, sem LED, sem alteração da TV ou do Raio-X. Modelos comerciais são aproximações volumétricas; verificar acesso às caixas e fixação antes de comprar. Rev08 — Iluminação híbrida: difuso central 3600 lm Ø48 e quatro spots 600 lm Ø9, 4000 K, CRI ≥90 e baixa cintilação como requisitos de compra. Dois interruptores de três teclas junto aos criados e terceiro na entrada comandam independentemente principal, spots e entrada. Inicial principal ligada, demais desligadas; abajures independentes 2700 K preservados. Altura de forro atual da maquete preservada; confirmar 280 cm acabados antes de executar. Sem fita LED. Rev09 — Adicionado único comando externo do closet na face do quarto junto ao vão V1, eixo x305, h120 cm. Demais peças preservadas. Rev10 — Comando do closet transferido à face interna do closet. Demais peças preservadas.",
   "pecas": [
     {
       "id": "SUI-CAMA-QUEEN",
@@ -538,55 +538,6 @@
       ],
       "status": "proposta",
       "obs": "Placa 4×2 vertical de três teclas; de cima para baixo: principal, spots, entrada. As três placas comandam os mesmos grupos, com estado sincronizado na maquete. Alimentação de abajures permanente, independente. Na obra prever comando de três locais por grupo (paralelo/intermediário ou relé com comando local), neutro e espaço para eventual automação, a dimensionar com eletricista. Sem especificar ligação, caixas finais ou tensão."
-    },
-    {
-      "id": "CLO-INT-ENT-1",
-      "tipo": "interruptor",
-      "nome": "Closet · comando externo 4×4",
-      "status": "proposta",
-      "parede": "fundos",
-      "doPiso": 120,
-      "teclas": 4,
-      "teclasComandos": [
-        {
-          "nome": "Geral difusa",
-          "ids": [
-            "CLO-DIF-1",
-            "CLO-DIF-2"
-          ]
-        },
-        {
-          "nome": "Maquiagem / espelho",
-          "ids": [
-            "CLO-ESPELHO-PENT"
-          ]
-        },
-        {
-          "nome": "Apoio armários",
-          "ids": [
-            "CLO-APOIO-FUN",
-            "CLO-APOIO-FRE"
-          ]
-        },
-        {
-          "nome": "Aconchego",
-          "ids": [
-            "CLO-LUZ-AMBIENTE"
-          ]
-        }
-      ],
-      "comanda": [
-        "CLO-DIF-1",
-        "CLO-DIF-2",
-        "CLO-ESPELHO-PENT",
-        "CLO-APOIO-FUN",
-        "CLO-APOIO-FRE",
-        "CLO-LUZ-AMBIENTE"
-      ],
-      "obs": "Única placa do closet, no quarto, junto ao vão V1, face oposta à área filmável. Ordem: superior esquerda geral, superior direita maquiagem, inferior esquerda apoio, inferior direita aconchego. Sem interruptores dentro do closet. Conferir caixa, guarnições, passagem e compatibilidade do espelho. Neutro e reserva para automação.",
-      "daEsquerda": 305,
-      "layoutTeclas": "2x2",
-      "cor": "#e5ded0"
     }
   ]
 }
