@@ -936,21 +936,11 @@ reg('box', { rotulo: 'Box de vidro', dimensoes: () => ({ largura: 120, profundid
 // ---------- ELÉTRICA ----------
 function placa(M, L, A, cor) { M.cx(0, L, 0, A, 0, 0.8, cor || 'placa-branca', { sombra: false }); }
 reg('tomada', { rotulo: 'Tomada', camada: 'eletrica', colide: false, ponto: true, fixacao: 'parede', etiqueta: 'T',
-  dimensoes: p => ({ largura: p.orientacao==='horizontal'?11.5:7.5, profundidade: 1.4, altura: p.orientacao==='horizontal'?7.5:11.5, doPiso: 30 }),
+  dimensoes: () => ({ largura: 7.5, profundidade: 1.4, altura: 11.5, doPiso: 30 }),
   construir(M, p, { L, A }) {
     placa(M, L, A, p.cor);
-    const n = clamp(num(p.modulos, 1), 1, 3), horizontal=p.orientacao==='horizontal';
-    if(horizontal){
-      const passo=n===3?3.4:4.6;
-      for(let i=0;i<n;i++){
-        const x=L/2+(i-(n-1)/2)*passo,y=A/2;
-        M.cx(x-1.9,x+1.9,y-1.8,y+1.8,.8,1.08,p.cor||'placa-branca',{sombra:false});
-        M.cilZ(x,y,1.08,.15,1.65,'#dedbd3',{seg:12,sombra:false});
-        for(const [dx,dy] of [[-.95,0],[.95,0],[0,-.75]])M.cilZ(x+dx,y+dy,1.23,.13,num(p.amperagem,10)>=20?.29:.23,'#272727',{seg:12,sombra:false});
-      }
-    }else{
-      for (let i = 0; i < n; i++) { const y = A / 2 + (i - (n - 1) / 2) * 3.4; M.cilZ(L / 2, y, 0.8, 0.5, 1.75, num(p.amperagem, 10) >= 20 ? '#7a2e22' : 'placa-furo', { seg: 14, sombra: false }); for (const dx of [-0.75, 0.75]) M.cilZ(L / 2 + dx, y, 1.3, 0.12, 0.22, '#111111', { seg: 6, sombra: false }); }
-    }
+    const n = clamp(num(p.modulos, 1), 1, 3);
+    for (let i = 0; i < n; i++) { const y = A / 2 + (i - (n - 1) / 2) * 3.4; M.cilZ(L / 2, y, 0.8, 0.5, 1.75, num(p.amperagem, 10) >= 20 ? '#7a2e22' : 'placa-furo', { seg: 14, sombra: false }); for (const dx of [-0.75, 0.75]) M.cilZ(L / 2 + dx, y, 1.3, 0.12, 0.22, '#111111', { seg: 6, sombra: false }); }
   } });
 reg('interruptor', { rotulo: 'Interruptor', camada: 'eletrica', colide: false, ponto: true, fixacao: 'parede', etiqueta: 'I',
   dimensoes: () => ({ largura: 7.5, profundidade: 1.6, altura: 11.5, doPiso: 110 }),
@@ -968,37 +958,6 @@ reg('interruptor-tomada', { rotulo: 'Interruptor + tomada', camada: 'eletrica', 
   } });
 
 // ---------- ILUMINAÇÃO ----------
-// Abajur apoiado em móvel; cabo externo ao envelope nominal e plugue na tomada indicada.
-reg('abajur', { rotulo:'Abajur de mesa', camada:'iluminacao', colide:false,
-  dimensoes:()=>({largura:28,profundidade:28,altura:42}),
-  material:p=>p.material||'tecido-cru',
-  construir(M,p,{L,P,A}){
-    const x=L/2,z=P/2,metal='metal-dourado',tecido=p.material||'tecido-cru';
-    M.cil(x,z,0,2.2,8,metal,{seg:32});
-    M.cil(x,z,2.2,19,1.25,metal,{seg:20});
-    M.cil(x,z,19,3,3.4,'#e5e1d8',{seg:20});
-    const em=M.emissivo(p.temperatura);
-    M.cil(x,z,22,.45,12.5,em,{seg:32,sombra:false});
-    M.cil(x,z,22.45,19,14,tecido,{rTopo:9.5,seg:40,sombra:false});
-    M.cil(x,z,41.45,.55,9.5,tecido,{seg:40,sombra:false});
-    M.luz({tipo:'ponto',x,y:21.5,z,potencia:num(p.potencia,5),lumens:num(p.lumens,350),temperatura:num(p.temperatura,2700),emissivos:[em]});
-    if(p.cabo){
-      const c=p.cabo,cor='#504238',pts=[[x,.95,z-7.5],[x,1.0,2],[x,.6,-2.3],[x,-2,-4.2],[x,-8,-4.2],[c.x,c.y+4,c.z],[c.x,c.y,c.z]];
-      for(let i=1;i<pts.length;i++){
-        const a=new THREE.Vector3(...pts[i-1]),b=new THREE.Vector3(...pts[i]),v=b.clone().sub(a),len=v.length();
-        if(len<.01)continue;
-        const m=M.cil(0,0,0,len,.19,cor,{seg:8,sombra:false});
-        // O registrador fotométrico executa este catálogo sem criar meshes.
-        if(!m)continue;
-        m.position.copy(a.clone().add(b).multiplyScalar(.5));m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v.normalize());
-      }
-      // Corpo de plugue encaixado, sem pinos expostos. A tomada continua fixa na alvenaria.
-      M.cx(c.x-1.6,c.x+1.6,c.y-1.4,c.y+1.4,c.z-2.45,c.z+.25,'#504238',{sombra:false});
-    }
-  }
-});
-
-
 reg('plafon', { rotulo: 'Plafon', camada: 'iluminacao', colide: false, fixacao: 'teto', etiqueta: 'L',
   dimensoes: p => ({ largura: num(p.diametro, 30), profundidade: num(p.diametro, 30), altura: 4 }),
   construir(M, p, { L, P, A }) { const em = M.emissivo(p.temperatura); if (p.quadrado) M.cx(0, L, 0, A, 0, P, em, { sombra: false }); else M.cil(L / 2, P / 2, 0, A, L / 2, em, { seg: 32, sombra: false });
