@@ -11,7 +11,7 @@ export function zonasAbertas(salas,aberturas,origem){
  const seen=new Set();if(!graph.has(origem))return seen;const queue=[origem];seen.add(origem);for(let i=0;i<queue.length;i++)for(const k of graph.get(queue[i]))if(!seen.has(k)){seen.add(k);queue.push(k);}return seen;
 }
 export function gruposLuz(sala,pecas,estudo){
- const all=pecas.filter(p=>['plafon','spot','pendente','arandela','fita-led','perfil-embutido'].includes(p.tipo)),used=new Set(),out=[];
+ const all=pecas.filter(p=>['plafon','spot','pendente','arandela','fita-led','perfil-embutido','abajur'].includes(p.tipo)),used=new Set(),out=[];
  for(const g of (estudo?.grupos||[]).filter(g=>(g.ambiente||'cozinha')===sala)){const ps=g.pontos.map(q=>all.find(p=>p.id===q.id)).filter(Boolean);if(!ps.length)continue;ps.forEach(p=>used.add(p.id));out.push({id:g.id,nome:g.nome,pecas:ps});}
  for(const p of all)if(!used.has(p.id))out.push({id:p.id,nome:p.nome||p.id,pecas:[p]});return out;
 }

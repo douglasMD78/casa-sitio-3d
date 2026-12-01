@@ -1,7 +1,7 @@
 {
   "comodo": "suite",
-  "revisao": "02",
-  "obs": "Rev01 — Área de dormir: proprietário definiu cama Queen e aprovou proposta de criados-mudos e tomadas ocultas. Parede fundos, trecho útil x=0..315 cm antes de V1; eixo cama x=157,5 cm. Colchão 158×198 cm; envelope do catálogo 164×206 cm. Criados ilustrativos 50×45×60 cm, folga lateral 5 cm em relação à estrutura da cama e afastamento traseiro inicial 6 cm para cabos/plugues, a conferir com mobiliário real. Tomadas duplas permanentes 10 A, 2P+T, em caixas 4×2 horizontais, eixos x=40 e 275 cm, h=40 cm do piso acabado. Catálogo representa placa na vertical; orientação horizontal consta na especificação de obra. Não há circuito, tensão ou eletroduto executivo definido. Não foram adicionadas luminárias, pontos de celular ou interruptores na Rev01. Rev02 — TV comparadora adicionada na parede frente, alinhada ao eixo da Queen x=157,5 cm, envelope x=47,5..267,5 cm dentro do trecho de parede de 300 cm. Borda inferior inicial 90 cm, alternativa 100 cm. TV inicial 55 polegadas; tamanho e altura de compra ainda em estudo. Nenhum rack, tomada de TV ou circuito adicionado.",
+  "revisao": "03",
+  "obs": "Rev01 — Área de dormir: proprietário definiu cama Queen e aprovou proposta de criados-mudos e tomadas ocultas. Parede fundos, trecho útil x=0..315 cm antes de V1; eixo cama x=157,5 cm. Colchão 158×198 cm; envelope do catálogo 164×206 cm. Criados ilustrativos 50×45×60 cm, folga lateral 5 cm em relação à estrutura da cama e afastamento traseiro inicial 6 cm para cabos/plugues, a conferir com mobiliário real. Tomadas duplas permanentes 10 A, 2P+T, em caixas 4×2 horizontais, eixos x=40 e 275 cm, h=40 cm do piso acabado. Placas horizontais de dois módulos 2P+T. Não há circuito, tensão ou eletroduto executivo definido. Não foram adicionadas luminárias, pontos de celular ou interruptores na Rev01. Rev02 — TV comparadora adicionada na parede frente, alinhada ao eixo da Queen x=157,5 cm, envelope x=47,5..267,5 cm dentro do trecho de parede de 300 cm. Borda inferior inicial 90 cm, alternativa 100 cm. TV inicial 55 polegadas; tamanho e altura de compra ainda em estudo. Nenhum rack, tomada de TV ou circuito adicionado. Rev03 — dois abajures de mesa sobre os criados, com cabos aparentes apenas no percurso atrás do móvel e plugues ligados à tomada correspondente. Ilustração de abajures em tecido cru, metal e luz quente 2700 K, inicialmente apagados, acionamento independente; potência/fluxo provisórios, não especificação de compra. Afastamento traseiro de 6 cm preservado; conferir plugue real e folga mínima do cabo. TV e demais pontos preservados.",
   "pecas": [
     {
       "id": "SUI-CAMA-QUEEN",
@@ -78,7 +78,8 @@
       "uso": "Abajur e reserva; alimentação permanente",
       "atrasDe": "SUI-CRIADO-E",
       "status": "definido",
-      "obs": "Posição aprovada: centro da caixa a 40 cm do piso acabado, x=40 cm da esquerda da parede; placa dupla 2P+T, caixa 4×2 horizontal na obra. Representação genérica do catálogo na vertical. Manter acesso, aterramento e espaço para plugues; circuito/tensão a definir com eletricista."
+      "obs": "Posição aprovada: centro da caixa a 40 cm do piso acabado, x=40 cm da esquerda da parede; placa dupla 2P+T, caixa 4×2 horizontal na obra. Manter acesso, aterramento e espaço para plugues; circuito/tensão a definir com eletricista.",
+      "orientacao": "horizontal"
     },
     {
       "id": "SUI-TUG-ABAJUR-D",
@@ -92,7 +93,8 @@
       "uso": "Abajur e reserva; alimentação permanente",
       "atrasDe": "SUI-CRIADO-D",
       "status": "definido",
-      "obs": "Posição aprovada: centro da caixa a 40 cm do piso acabado, x=275 cm da esquerda da parede; placa dupla 2P+T, caixa 4×2 horizontal na obra. Representação genérica do catálogo na vertical. Manter acesso, aterramento e espaço para plugues; circuito/tensão a definir com eletricista."
+      "obs": "Posição aprovada: centro da caixa a 40 cm do piso acabado, x=275 cm da esquerda da parede; placa dupla 2P+T, caixa 4×2 horizontal na obra. Manter acesso, aterramento e espaço para plugues; circuito/tensão a definir com eletricista.",
+      "orientacao": "horizontal"
     },
     {
       "id": "SUI-TV-COMPARADOR",
@@ -110,6 +112,58 @@
       "tvBit2": false,
       "tv98": false,
       "tvElevada": false
+    },
+    {
+      "id": "SUI-ABAJUR-E",
+      "tipo": "abajur",
+      "nome": "Abajur esquerdo · com fio e plugue",
+      "daEsquerda": 31.5,
+      "dosFundos": 8,
+      "doPiso": 60,
+      "largura": 28,
+      "profundidade": 28,
+      "altura": 42,
+      "sobre": "SUI-CRIADO-E",
+      "tomada": "SUI-TUG-ABAJUR-E",
+      "moduloTomada": 2,
+      "cabo": {
+        "x": 10.799999999999997,
+        "y": -20,
+        "z": -4.2
+      },
+      "material": "tecido-cru",
+      "potencia": 5,
+      "lumens": 350,
+      "temperatura": 2700,
+      "ligada": false,
+      "status": "proposta",
+      "obs": "Abajur ilustrativo com cúpula de tecido e base compacta. Cabo representado descendo pela traseira até o plugue na tomada horizontal de 40 cm de altura; alimentação permanente e acionamento individual. 350 lm/2700 K apenas estudo inicial, sem definir marca/modelo."
+    },
+    {
+      "id": "SUI-ABAJUR-D",
+      "tipo": "abajur",
+      "nome": "Abajur direito · com fio e plugue",
+      "daEsquerda": 255.5,
+      "dosFundos": 8,
+      "doPiso": 60,
+      "largura": 28,
+      "profundidade": 28,
+      "altura": 42,
+      "sobre": "SUI-CRIADO-D",
+      "tomada": "SUI-TUG-ABAJUR-D",
+      "moduloTomada": 1,
+      "cabo": {
+        "x": 17.19999999999999,
+        "y": -20,
+        "z": -4.2
+      },
+      "material": "tecido-cru",
+      "potencia": 5,
+      "lumens": 350,
+      "temperatura": 2700,
+      "ligada": false,
+      "status": "proposta",
+      "obs": "Abajur ilustrativo com cúpula de tecido e base compacta. Cabo representado descendo pela traseira até o plugue na tomada horizontal de 40 cm de altura; alimentação permanente e acionamento individual. 350 lm/2700 K apenas estudo inicial, sem definir marca/modelo."
     }
   ]
 }
