@@ -31,8 +31,8 @@ const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 export function criarArtificial({P,scene,pedir,onChange,ligada,fontesProjeto,comandar}){
   const $=id=>document.getElementById(id),group=new THREE.Group();group.name='Prévia luminotécnica';scene.add(group);
   let tests=[],overrides={},serial=0,signature='',active=false,editing=null;
-  try{const data=JSON.parse(localStorage.getItem('casa-sitio/testes-luz')||'[]');if(Array.isArray(data))tests=data.filter(l=>P.malha.porId[l.room]&&Array.isArray(l.pos)&&l.pos.every(Number.isFinite)&&l.lm>0).slice(0,100);serial=tests.length+Date.now();}catch{}
-  const save=()=>{try{localStorage.setItem('casa-sitio/testes-luz',JSON.stringify(tests));}catch{}};
+  try{const data=JSON.parse(localStorage.getItem('casa-sitio/testes-luz-v58')||'[]');if(Array.isArray(data))tests=data.filter(l=>P.malha.porId[l.room]&&Array.isArray(l.pos)&&l.pos.every(Number.isFinite)&&l.lm>0).slice(0,100);serial=tests.length+Date.now();}catch{}
+  const save=()=>{try{localStorage.setItem('casa-sitio/testes-luz-v58',JSON.stringify(tests));}catch{}};
   const mode=()=>$('luzFonte').value;
   function sources(){
     const out=[];
