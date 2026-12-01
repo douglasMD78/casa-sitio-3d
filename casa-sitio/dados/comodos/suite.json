@@ -1,6 +1,98 @@
 {
   "comodo": "suite",
-  "revisao": "00",
-  "obs": "Cômodo vazio. Preencher por prompt, seguindo o LEIA-ME-IA.md.",
-  "pecas": []
+  "revisao": "01",
+  "obs": "Rev01 — Área de dormir: proprietário definiu cama Queen e aprovou proposta de criados-mudos e tomadas ocultas. Parede fundos, trecho útil x=0..315 cm antes de V1; eixo cama x=157,5 cm. Colchão 158×198 cm; envelope do catálogo 164×206 cm. Criados ilustrativos 50×45×60 cm, folga lateral 5 cm em relação à estrutura da cama e afastamento traseiro inicial 6 cm para cabos/plugues, a conferir com mobiliário real. Tomadas duplas permanentes 10 A, 2P+T, em caixas 4×2 horizontais, eixos x=40 e 275 cm, h=40 cm do piso acabado. Catálogo representa placa na vertical; orientação horizontal consta na especificação de obra. Não há circuito, tensão ou eletroduto executivo definido. Não foram adicionadas luminárias, pontos de celular, TV ou interruptores nesta revisão.",
+  "pecas": [
+    {
+      "id": "SUI-CAMA-QUEEN",
+      "tipo": "cama",
+      "nome": "Cama Queen · colchão 158 × 198 cm",
+      "tamanho": "queen",
+      "parede": "fundos",
+      "daEsquerda": 75.5,
+      "estrutura": "madeira-mel",
+      "roupa": "tecido-cru",
+      "cabeceira": {
+        "altura": 110,
+        "material": "tecido-cru",
+        "espessura": 6
+      },
+      "status": "definido",
+      "obs": "Tamanho Queen aprovado; posição centralizada no trecho de 315 cm, eixo x=157,5. Estrutura, tecidos e cabeceira ilustrativos; catálogo ocupa 164×206 cm."
+    },
+    {
+      "id": "SUI-CRIADO-E",
+      "tipo": "armario",
+      "nome": "Criado-mudo esquerdo · 50 × 45 × 60 cm",
+      "parede": "fundos",
+      "daEsquerda": 20.5,
+      "largura": 50,
+      "profundidade": 45,
+      "altura": 60,
+      "afastamento": 6,
+      "corpo": "madeira-mel",
+      "frente": "madeira-mel",
+      "puxador": "barra",
+      "rodape": 8,
+      "modulos": [
+        {
+          "tipo": "gavetas",
+          "gavetas": 2
+        }
+      ],
+      "status": "proposta",
+      "obs": "Volume de estudo, não marcenaria definitiva. Manter acesso ao ponto de tomada atrás do móvel; conferir folga para plugues e cabos, sem prensar."
+    },
+    {
+      "id": "SUI-CRIADO-D",
+      "tipo": "armario",
+      "nome": "Criado-mudo direito · 50 × 45 × 60 cm",
+      "parede": "fundos",
+      "daEsquerda": 244.5,
+      "largura": 50,
+      "profundidade": 45,
+      "altura": 60,
+      "afastamento": 6,
+      "corpo": "madeira-mel",
+      "frente": "madeira-mel",
+      "puxador": "barra",
+      "rodape": 8,
+      "modulos": [
+        {
+          "tipo": "gavetas",
+          "gavetas": 2
+        }
+      ],
+      "status": "proposta",
+      "obs": "Volume de estudo, não marcenaria definitiva. Manter acesso ao ponto de tomada atrás do móvel; conferir folga para plugues e cabos, sem prensar."
+    },
+    {
+      "id": "SUI-TUG-ABAJUR-E",
+      "tipo": "tomada",
+      "nome": "Abajur esquerdo · tomada dupla oculta",
+      "parede": "fundos",
+      "daEsquerda": 40,
+      "doPiso": 40,
+      "modulos": 2,
+      "amperagem": 10,
+      "uso": "Abajur e reserva; alimentação permanente",
+      "atrasDe": "SUI-CRIADO-E",
+      "status": "definido",
+      "obs": "Posição aprovada: centro da caixa a 40 cm do piso acabado, x=40 cm da esquerda da parede; placa dupla 2P+T, caixa 4×2 horizontal na obra. Representação genérica do catálogo na vertical. Manter acesso, aterramento e espaço para plugues; circuito/tensão a definir com eletricista."
+    },
+    {
+      "id": "SUI-TUG-ABAJUR-D",
+      "tipo": "tomada",
+      "nome": "Abajur direito · tomada dupla oculta",
+      "parede": "fundos",
+      "daEsquerda": 275,
+      "doPiso": 40,
+      "modulos": 2,
+      "amperagem": 10,
+      "uso": "Abajur e reserva; alimentação permanente",
+      "atrasDe": "SUI-CRIADO-D",
+      "status": "definido",
+      "obs": "Posição aprovada: centro da caixa a 40 cm do piso acabado, x=275 cm da esquerda da parede; placa dupla 2P+T, caixa 4×2 horizontal na obra. Representação genérica do catálogo na vertical. Manter acesso, aterramento e espaço para plugues; circuito/tensão a definir com eletricista."
+    }
+  ]
 }
