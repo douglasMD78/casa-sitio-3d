@@ -5,6 +5,7 @@ const clone=o=>JSON.parse(JSON.stringify(o)),fmt=v=>Math.round(v).toLocaleString
 const load=async p=>{const r=await fetch(p,{cache:'no-store'});if(!r.ok)throw Error(p);return r.json();};
 try{
  const [plan,coz,casa,jan,est,social]=await Promise.all([load('dados/eletrica/cozinha-estudo.json'),load('dados/comodos/cozinha.json'),load('dados/casa.json'),load('dados/comodos/jantar.json'),load('dados/comodos/estar.json'),load('dados/eletrica/social-estudo.json')]),geo=socialGeometry(casa,coz,jan,est),initial=socialLights(plan,coz,social,geo);
+ if(!plan.grupos.length&&!social.grupos.length){$('status').textContent='Estudo anterior arquivado. A iluminação será redefinida cômodo por cômodo.';}else{
  const optimized=alternativaFuncional(initial,social,geo);
  let baseline=clone(initial),current=clone(optimized),baseOptions={body:'nenhum',factor:.8},opts={...baseOptions},selected='ilha',pending=null;
  const groups=[...plan.grupos,...social.grupos,...social.alternativaB.grupos];const groupName=id=>groups.find(g=>g.id===id)?.nome||id;
@@ -57,4 +58,4 @@ try{
  $('reset').onclick=()=>resetTo(optimized);$('original').onclick=()=>resetTo(initial);$('baseReset').onclick=()=>{baseline=clone(initial);baseOptions={body:'nenhum',factor:.8};render();};
  $('print').onclick=()=>window.print();$('export').onclick=()=>{const data={status:'estudo, não executar',referencia:'X desde a esquerda do vão; Z desde os fundos da cozinha; Y do piso acabado. Cotas em cm.',baseline,baseOptions,current,opts,result:evaluate(geo,current,opts)};const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download='social-estudo-luz.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);};
  controls();details();render();$('status').textContent='Vão social integrado · '+geo.w+' × '+geo.d+' cm · forro '+geo.h+' cm. Nenhuma edição altera o projeto oficial.';
-}catch(e){$('status').textContent='Erro: '+e.message;console.error(e);}
+}}catch(e){$('status').textContent='Erro: '+e.message;console.error(e);}
