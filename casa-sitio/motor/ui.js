@@ -1,6 +1,6 @@
 // Interface: gera o HTML dos painéis. Não guarda estado; quem manda é o app.js.
 import { cm, metros } from './base.js';
-import { TIPOS } from './catalogo.js?v=61';
+import { TIPOS } from './catalogo.js?v=63';
 
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -70,9 +70,10 @@ export function fichaPeca({ p, r, sala, acoes, luz, problemas, editar, mats, fol
   const e = r.env, def = r.def, W = sala.largura, D = sala.profundidade, ponto = def && def.ponto;
   const cx = (e.x0 + e.x1) / 2, cz = (e.z0 + e.z1) / 2, cy = (e.y0 + e.y1) / 2;
   let h = `<div class="cab"><div><small>${esc(def ? def.rotulo : p.tipo)} · ${esc(p.id || 'sem id')}</small><strong>${esc(p.nome || (def ? def.rotulo : p.tipo))}</strong></div>${chip(p.status)}</div>`;
-  if (acoes.length || luz != null) h += `<div class="botoes">${acoes.map((a, i) => `<button data-acao="acionar" data-i="${i}">${esc(a.alvo ? (a.rotuloAberto || ('Fechar · '+a.rotulo)) : (a.rotuloFechado || ('Abrir · '+a.rotulo)))}</button>`).join('')}${luz != null ? `<button data-acao="luz">${luz ? 'Apagar' : 'Acender'}</button>` : ''}${['interruptor','interruptor-tomada'].includes(p.tipo) ? '<button data-acao="interruptor">Acionar interruptor</button>' : ''}</div>`;
+  if (acoes.length || luz != null) h += `<div class="botoes">${acoes.map((a, i) => `<button data-acao="acionar" data-i="${i}">${esc(a.alvo ? (a.rotuloAberto || ('Fechar · '+a.rotulo)) : (a.rotuloFechado || ('Abrir · '+a.rotulo)))}</button>`).join('')}${luz != null ? `<button data-acao="luz" aria-pressed="${!!luz}" class="${luz?'ativo':''}">${luz ? 'Apagar' : 'Acender'}</button>` : ''}${['interruptor','interruptor-tomada'].includes(p.tipo) ? '<button data-acao="interruptor">Acionar interruptor</button>' : ''}</div>`;
   else if (['interruptor','interruptor-tomada'].includes(p.tipo)) h += '<div class="botoes"><button data-acao="interruptor">Acionar interruptor</button></div>';
   h += oculta ? '<p class="sub">Peça ocultada. Restaure em Camadas → Peças ocultas.</p>' : '<div class="botoes"><button data-acao="ocultar-peca">Ocultar peça</button></div>';
+  if(p.tipo==='abajur'&&luz!=null)h+='<p class="sub">'+(luz?'Ligado':'Desligado')+' · A cena respeita as fontes selecionadas. No campo pré-calculado, a iluminação do ambiente é atualizada após o cálculo.</p>';
   if (inventario && inventario.modelos && inventario.modelos.length) {
     h += `<h4>Inventário · trocar equipamento</h4><div class="novo"><select id="inventarioModelo" aria-label="Modelo de equipamento">${inventario.modelos.map(m => `<option value="${esc(m.id)}" ${p.modelo === m.modelo ? 'selected' : ''}>${esc(m.nome)}</option>`).join('')}</select><button data-acao="trocar-equipamento">Trocar</button></div>`;
     h += '<p class="obs">Um equipamento por posição. A troca preserva parede e local, atualiza as dimensões e permite abrir a porta ou tampa no 3D.</p>';

@@ -10,9 +10,9 @@ import { Materiais } from './materiais.js';
 import { Montagem, Lote, faceY, fundir } from './montagem.js?v=55';
 import { malhaCasa, facesParedes, aberturasDaSala } from './paredes.js';
 import { matrizAbertura, construirAbertura } from './esquadrias.js?v=43';
-import { TIPOS, tipoDe, materialPrincipal } from './catalogo.js?v=61';
+import { TIPOS, tipoDe, materialPrincipal } from './catalogo.js?v=63';
 import { validar } from './validar.js';
-import * as UI from './ui.js?v=62';
+import * as UI from './ui.js?v=63';
 import { criarMenu } from './menu.js?v=38';
 import { criarDesempenho } from './desempenho.js?v=47';
 import { idsComando, estadoLuz, zonasAbertas, gruposLuz } from './luzes.js?v=60';
@@ -1000,6 +1000,7 @@ function alternarLuz(ids, forcar) {
   ids=idsComando(ids);const acha=i=>Object.values(P.res).flat().find(q=>q.p.id===i);const existentes=ids.filter(i=>acha(i));const visiveis=new Set(sociaisTeto.flatMap(id=>registrosTeto(id).map(r=>r.p.id)));const valid=existentes.filter(i=>!sociaisTeto.some(id=>(P.res[id]||[]).some(r=>r.p.id===i))||visiveis.has(i));if(!valid.length)return;
   const idsAtuais=[...new Set(valid.flatMap(i=>modeloPendenteIlha==='linear'&&idsPendIlha.includes(i)?idsPendIlha:[i]))];const todas=idsAtuais.every(i=>luzLigada(acha(i).p));for(const i of idsAtuais)E.luz[i]=forcar??!todas;
   aplicarLuzes();
+  atualizarUI();
 }
 
 // toque / clique
@@ -1496,8 +1497,8 @@ document.addEventListener('click', ev => {
     case 'grupo-coz': {const g=luminarias(ambienteLuz()).find(g=>g.id===id);if(g)alternarLuz(g.pecas.map(p=>p.id));break;}
     case 'luzes-ambiente': alternarLuz(luminarias(ambienteLuz()).flatMap(g=>g.pecas.map(p=>p.id)),id==='on');break;
     case 'luzes-casa': alternarLuz(P.malha.salas.flatMap(s=>luminarias(s.id).flatMap(g=>g.pecas.map(p=>p.id))),id==='on');break;
-    case 'luz-auto': delete E.luz[id];aplicarLuzes();break;
-    case 'preset-coz': {const cena=P.eletricaCozinha?.cenas.find(c=>c.id===id);if(cena){for(const g of P.eletricaCozinha.grupos)for(const p of g.pontos)E.luz[p.id]=cena.grupos.includes(g.id);aplicarLuzes();renderCenasCoz();}break;}
+    case 'luz-auto': delete E.luz[id];aplicarLuzes();atualizarUI();break;
+    case 'preset-coz': {const cena=P.eletricaCozinha?.cenas.find(c=>c.id===id);if(cena){for(const g of P.eletricaCozinha.grupos)for(const p of g.pontos)E.luz[p.id]=cena.grupos.includes(g.id);aplicarLuzes();atualizarUI();}break;}
     case 'decisao-luz': aviso('Estudo anterior arquivado. Vamos definir a iluminação por cômodo.');break;
     case 'projeto-eletrico': window.location.href='eletrica.html?v=58';break;
     case 'luz-natural': if(estudoComodos)estudoDoComodo(false);fecharPaineis();luzNatural?.toggle();break;
@@ -1539,7 +1540,7 @@ document.addEventListener('click', ev => {
     }
     case 'modelo-porta': if(sel?.tipo==='abertura')trocarModeloPorta(sel.id,id);break;
     case 'acionar': { const g = grupoDa(sel),ac=g?.userData.acoes[+b.dataset.i]; if(ac){if(luzNatural?.ativo&&sel?.tipo==='abertura'&&g.userData.abertura?.tipo==='porta'){$('#luzPortas').value=ac.alvo?'fechadas':'abertas';$('#luzPortas').dispatchEvent(new Event('change'));}else acionar(ac);atualizarUI();} break; }
-    case 'luz': if (p) { alternarLuz([p.id]); atualizarUI(); } break;
+    case 'luz': if (p) alternarLuz([p.id]); break;
     case 'interruptor': if (p) { if (idsComando(p.comanda).length) alternarLuz(p.comanda); else aviso('Este interruptor ainda não comanda nenhuma luz ("comanda").'); atualizarUI(); } break;
     case 'passo': if (p) { p[b.dataset.k] = Math.round((num(p[b.dataset.k], 0) + (+b.dataset.d) * (ev.shiftKey ? 5 : 1)) * 10) / 10; aposEdicao(com); } break;
     case 'rem-campo': if (p) { delete p[b.dataset.k]; aposEdicao(com); } break;

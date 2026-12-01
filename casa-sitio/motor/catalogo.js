@@ -979,9 +979,18 @@ reg('abajur', { rotulo:'Abajur de mesa', camada:'moveis', emiteLuz:true, colide:
     M.cil(x,z,19,3,3.4,'#e5e1d8',{seg:20});
     const em=M.emissivo(p.temperatura);
     M.cil(x,z,22,.45,12.5,em,{seg:32,sombra:false});
-    M.cil(x,z,22.45,19,14,tecido,{rTopo:9.5,seg:40,sombra:false});
-    M.cil(x,z,41.45,.55,9.5,tecido,{seg:40,sombra:false});
-    M.luz({tipo:'ponto',x,y:21.5,z,potencia:num(p.potencia,5),lumens:num(p.lumens,350),temperatura:num(p.temperatura,2700),emissivos:[em]});
+    // Cúpula acompanha o estado da fonte sem depender do cálculo assíncrono de reflexão.
+    // O registrador fotométrico retorna null em emissivo; não exige material nem malha.
+    const cupula=M.emissivo(p.temperatura);
+    if(cupula){
+      const base=M.mat(tecido);
+      if(base?.color)cupula.color.copy(base.color);
+      if(base?.map)cupula.map=base.map;
+      cupula.roughness=base?.roughness??.85;
+    }
+    M.cil(x,z,22.45,19,14,cupula||tecido,{rTopo:9.5,seg:40,sombra:false});
+    M.cil(x,z,41.45,.55,9.5,cupula||tecido,{seg:40,sombra:false});
+    M.luz({tipo:'ponto',x,y:21.5,z,potencia:num(p.potencia,5),lumens:num(p.lumens,350),temperatura:num(p.temperatura,2700),emissivos:[em,cupula].filter(Boolean)});
     if(p.cabo){
       const c=p.cabo,cor='#504238',pts=[[x,.95,z-7.5],[x,1.0,2],[x,.6,-2.3],[x,-2,-4.2],[x,-8,-4.2],[c.x,c.y+4,c.z],[c.x,c.y,c.z]];
       for(let i=1;i<pts.length;i++){
