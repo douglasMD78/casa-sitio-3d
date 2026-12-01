@@ -1,7 +1,7 @@
 {
   "comodo": "suite-entrada",
-  "revisao": "02",
-  "obs": "Rev01 — Entrada integrada ao quarto suíte (V2), sem parede entre os dois. Tomada dupla de uso geral na parede direita, dosFundos=45 cm, doPiso=30 cm, proposta fora do giro nominal da P7. Interruptores a definir. Coordenadas locais em centímetros. Confirmar as dimensões reais e instalações antes de executar. Rev02 — Difuso de entrada 600 lm Ø25 a 4000 K, eixo x=55, z=75 cm, e interruptor triplo na parede esquerda, eixo z=45 e h=110 cm, antes do vão P6 nominal. Comando compartilhado dos três grupos da suíte; confirmar acesso e guarnições reais. Sem LED decorativo.",
+  "revisao": "03",
+  "obs": "Rev01 — Entrada integrada ao quarto suíte (V2), sem parede entre os dois. Tomada dupla de uso geral na parede direita, dosFundos=45 cm, doPiso=30 cm, proposta fora do giro nominal da P7. Interruptores a definir. Coordenadas locais em centímetros. Confirmar as dimensões reais e instalações antes de executar. Rev02 — Difuso de entrada 600 lm Ø25 a 4000 K, eixo x=55, z=75 cm, e interruptor triplo na parede esquerda, eixo z=45 e h=110 cm, antes do vão P6 nominal. Comando compartilhado dos três grupos da suíte; confirmar acesso e guarnições reais. Sem LED decorativo. Rev03 — Interruptor de entrada a 120 cm do piso acabado. Cabeceiras preservadas a 96 cm.",
   "pecas": [
     {
       "id": "SUE-TUG-GERAL-D",
@@ -41,7 +41,7 @@
       "tipo": "interruptor",
       "parede": "esquerda",
       "dosFundos": 45,
-      "doPiso": 110,
+      "doPiso": 120,
       "teclas": 3,
       "teclasComandos": [
         {
@@ -75,7 +75,7 @@
         "SUE-LUZ-DIFUSA"
       ],
       "status": "proposta",
-      "obs": "Placa 4×2 vertical de três teclas; de cima para baixo: principal, spots, entrada. As três placas comandam os mesmos grupos, com estado sincronizado na maquete. Alimentação de abajures permanente, independente. Na obra prever comando de três locais por grupo (paralelo/intermediário ou relé com comando local), neutro e espaço para eventual automação, a dimensionar com eletricista. Sem especificar ligação, caixas finais ou tensão."
+      "obs": "Placa 4×2 vertical de três teclas; de cima para baixo: principal, spots, entrada. As três placas comandam os mesmos grupos, com estado sincronizado na maquete. Alimentação de abajures permanente, independente. Na obra prever comando de três locais por grupo (paralelo/intermediário ou relé com comando local), neutro e espaço para eventual automação, a dimensionar com eletricista. Sem especificar ligação, caixas finais ou tensão. Altura do eixo revisada para 120 cm do piso acabado conforme padrão provisório aprovado pelo proprietário."
     }
   ]
 }
