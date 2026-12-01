@@ -10,7 +10,7 @@ import { Materiais } from './materiais.js';
 import { Montagem, Lote, faceY, fundir } from './montagem.js?v=55';
 import { malhaCasa, facesParedes, aberturasDaSala } from './paredes.js';
 import { matrizAbertura, construirAbertura } from './esquadrias.js?v=43';
-import { TIPOS, tipoDe, materialPrincipal } from './catalogo.js?v=60';
+import { TIPOS, tipoDe, materialPrincipal } from './catalogo.js?v=60b';
 import { validar } from './validar.js';
 import * as UI from './ui.js?v=57g';
 import { criarMenu } from './menu.js?v=38';

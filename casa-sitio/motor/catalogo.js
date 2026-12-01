@@ -988,6 +988,8 @@ reg('abajur', { rotulo:'Abajur de mesa', camada:'iluminacao', colide:false,
         const a=new THREE.Vector3(...pts[i-1]),b=new THREE.Vector3(...pts[i]),v=b.clone().sub(a),len=v.length();
         if(len<.01)continue;
         const m=M.cil(0,0,0,len,.19,cor,{seg:8,sombra:false});
+        // O registrador fotométrico executa este catálogo sem criar meshes.
+        if(!m)continue;
         m.position.copy(a.clone().add(b).multiplyScalar(.5));m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v.normalize());
       }
       // Corpo de plugue encaixado, sem pinos expostos. A tomada continua fixa na alvenaria.
