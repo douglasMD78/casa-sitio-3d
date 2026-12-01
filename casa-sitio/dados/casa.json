@@ -339,9 +339,10 @@
       "parede": "frente",
       "daEsquerda": 315,
       "largura": 100,
-      "altura": 210,
+      "altura": 300,
       "nome": "Quarto suíte – closet",
-      "status": "definido"
+      "status": "definido",
+      "obs": "Vão livre da suíte para o closet, sem porta e sem fechamento superior até o forro; largura de 100 cm e posição preservadas. Altura nominal conforme pé-direito da maquete; conferir altura acabada do drywall. Não implica retirar elemento estrutural."
     },
     {
       "id": "V2",
