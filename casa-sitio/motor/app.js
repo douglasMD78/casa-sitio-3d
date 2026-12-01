@@ -12,7 +12,7 @@ import { malhaCasa, facesParedes, aberturasDaSala } from './paredes.js';
 import { matrizAbertura, construirAbertura } from './esquadrias.js?v=43';
 import { TIPOS, tipoDe, materialPrincipal } from './catalogo.js?v=61';
 import { validar } from './validar.js';
-import * as UI from './ui.js?v=61';
+import * as UI from './ui.js?v=62';
 import { criarMenu } from './menu.js?v=38';
 import { criarDesempenho } from './desempenho.js?v=47';
 import { idsComando, estadoLuz, zonasAbertas, gruposLuz } from './luzes.js?v=60';
@@ -61,7 +61,7 @@ const LADOS = ['fundos', 'frente', 'esquerda', 'direita'];
 const P = { casa: null, mats: null, malha: null, dados: {}, originais: {}, res: {}, detalhe: {}, cascaSala: {}, aberturas: [], problemas: [], servidor: false,
   forroDe(id) { const s = this.malha.porId[id]; return s && s.aberto ? this.casa.peDireito : num(((this.dados[id] || {}).forro || {}).altura, this.casa.peDireito); } };
 const menus=criarMenu();
-const E = { mostrarEtiquetas: false, telhado: false, foco: null, ids: [], vistaServico: 'integrada', corteServico: false, visao: 'completa', cam: { ...UI.VISOES.completa.cam }, paredes: 'auto', noite: false, ref: true, editar: false, sel: null, pessoa: false, luz: {}, fichaMin: true };
+const E = { mostrarEtiquetas: false, telhado: false, foco: null, ids: [], vistaServico: 'integrada', corteServico: false, visao: 'completa', cam: { ...UI.VISOES.completa.cam }, paredes: 'auto', noite: false, ref: true, editar: false, sel: null, pessoa: false, luz: {}, ocultas: new Map(), fichaMin: true };
 P.notas = {}; P.instantaneo = {}; P.vocab = null; P.catalogoEquipamentos = { categorias: {} };
 window.CASA = { P, E };                      // para inspeção e testes (as funções entram no fim do arquivo)
 
@@ -421,11 +421,27 @@ function texturaDisco() {
   return (discoTex = new THREE.CanvasTexture(c));
 }
 const COR_CAMADA = { eletrica: 0xc8412c, iluminacao: 0xd99a1c, hidraulica: 0x2f6fb0 };
+// Visibilidade de inspeção, somente em memória. Nunca altera o inventário.
+function ocultasEfetivas(pecas,raizes){
+ const ids=new Set(raizes);
+ let mudou=true;
+ while(mudou){mudou=false;for(const p of pecas)if(p?.id&&!ids.has(p.id)&&(ids.has(p.sobre)||ids.has(p.dentroDe))){ids.add(p.id);mudou=true;}}
+ return ids;
+}
+let ocultasVista=new Set();
+function atualizarOcultasVista(){
+ ocultasVista=ocultasEfetivas(Object.values(P.dados).flatMap(d=>d.pecas||[]),E.ocultas.keys());
+}
+function mudarOcultas(){
+ atualizarOcultasVista();
+ if(E.sel?.tipo==='peca'&&ocultasVista.has(E.sel.id))E.sel=null;
+ construirBlocos();atualizarVisibilidade();desenharSelecao();refazerRotulos();atualizarUI();
+}
 function construirBlocos() {
   limpar(G.blocos); limpar(G.pontos);
   const itens = [], pts = { eletrica: [], iluminacao: [], hidraulica: [] };
   for (const s of P.malha.salas) for (const r of P.res[s.id] || []) {
-    if (!r.def || !r.env) continue;
+    if (!r.def || !r.env || ocultasVista.has(r.p.id)) continue;
     const e = r.env;
     if (r.def.camada === 'moveis' && r.def.colide) itens.push({ s, r });
     else if (pts[r.def.camada]) pts[r.def.camada].push(s.x + (e.x0 + e.x1) / 2, (e.y0 + e.y1) / 2, s.z + (e.z0 + e.z1) / 2);
@@ -588,7 +604,7 @@ function atualizarVisibilidade() {
     d.g.visible = on;
     if (!on) {if(d.g.parent===G.detalhes)G.detalhes.remove(d.g);continue;}
     if(d.g.parent!==G.detalhes)G.detalhes.add(d.g);
-    for (const pg of d.pecas) pg.visible = !!E.cam[pg.userData.camada];
+    for (const pg of d.pecas) pg.visible = !!E.cam[pg.userData.camada] && !ocultasVista.has(pg.userData.peca.id);
     if(d.forroBaixo)d.forroBaixo.visible=andando||!!E.cam.forro;
     if (d.forroCima) d.forroCima.visible = !andando&&!!E.cam.forro;
   }
@@ -664,7 +680,7 @@ function fontesProjeto({layout=tetoEstudo,modo='atual',salas=P.malha.salas}={}){
  if(rev!==cadastroRevisao){cadastroEmissores.clear();cadastroRevisao=rev;}
  const key=layout+'|'+salas.map(s=>s.id).join(',');
  if(!cadastroEmissores.has(key))cadastroEmissores.set(key,salas.flatMap(s=>registrosTeto(s.id,layout).map(r=>previaPendente(r,s.id)).filter(Boolean).flatMap(r=>recordEmitters(r,s).map(l=>({l,p:r.p})))));
- return cadastroEmissores.get(key).filter(({p})=>modo!=='teste'||p.tipo!=='pendente').map(({l,p})=>({...l,on:(p.tipo!=='abajur'||!!E.cam.moveis)&&(modo==='teste'||luzLigada(p))}));
+ return cadastroEmissores.get(key).filter(({p})=>modo!=='teste'||p.tipo!=='pendente').map(({l,p})=>({...l,on:modo==='teste'||(!ocultasVista.has(p.id)&&(p.tipo!=='abajur'||!!E.cam.moveis)&&luzLigada(p))}));
 }
 function fontesMedidor(geo,layout,modo){
  const salas=modo==='teste'?P.malha.salas.filter(s=>sociaisTeto.includes(s.id)):P.malha.salas;
@@ -858,7 +874,7 @@ function refazerRotulos() {
     for (const s of m.salas) if (!E.ids.includes(s.id)) novoRotulo(UI.esc(s.nome), (s.x0 + s.x1) / 2, 2, (s.z0 + s.z1) / 2, 'ctx');
     {
       for (const id of E.ids) { const s = m.porId[id];
-        for (const r of registrosTeto(id).map(r=>previaPendente(r,id)).filter(Boolean)) { if (!r.def || !r.env || !r.def.etiqueta || !E.cam[r.def.camada] || !r.p.id) continue; const e = r.env; novoRotulo(UI.esc(curto(r.p.id)), s.x + (e.x0 + e.x1) / 2, e.y1 + 7, s.z + (e.z0 + e.z1) / 2, 'tec ' + r.def.camada); }
+        for (const r of registrosTeto(id).map(r=>previaPendente(r,id)).filter(Boolean)) { if (!r.def || !r.env || !r.def.etiqueta || !E.cam[r.def.camada] || !r.p.id || ocultasVista.has(r.p.id)) continue; const e = r.env; novoRotulo(UI.esc(curto(r.p.id)), s.x + (e.x0 + e.x1) / 2, e.y1 + 7, s.z + (e.z0 + e.z1) / 2, 'tec ' + r.def.camada); }
         if (E.cam.forro && !s.aberto) novoRotulo(`Forro ${metros(P.forroDe(id))} m`, (s.x0 + s.x1) / 2, P.forroDe(id), (s.z0 + s.z1) / 2, 'cod');
       }
       for (const ab of P.aberturas) if (ab.lados.some(l => E.ids.includes(l.sala))) novoRotulo(UI.esc(ab.a.id), (ab.r.x0 + ab.r.x1) / 2, ab.r.y1 + 10, (ab.r.z0 + ab.r.z1) / 2, 'cod');
@@ -912,7 +928,7 @@ function folgasDe(id, r) {
 function desenharSelecao() {
   limpar(G.selecao); for (const r of rotSel) r.el.remove(); rotSel = [];
   const r = achar(E.sel);
-  if (r && r.env) {
+  if (r && r.env && !ocultasVista.has(r.p.id)) {
     const s = P.malha.porId[E.sel.comodo], e = r.env, cx = s.x + (e.x0 + e.x1) / 2, cz = s.z + (e.z0 + e.z1) / 2;
     const cubo = new THREE.LineSegments(geoAresta, matSel); cubo.renderOrder = 20;
     cubo.scale.set(e.x1 - e.x0 + 1, e.y1 - e.y0 + 1, e.z1 - e.z0 + 1); cubo.position.set(cx, (e.y0 + e.y1) / 2, cz); G.selecao.add(cubo);
@@ -1266,6 +1282,7 @@ function desfazer(volta) {
 
 // ---------- edição ----------
 function aposEdicao(id, casca) {
+  atualizarOcultasVista();
   registrar(id);
   resolverSala(id);
   if (casca) { construirCasca(); }
@@ -1399,7 +1416,7 @@ function atualizarUI() {
   const r = achar(E.sel);
   if (r && r.env) {
     const pg = grupoDa(E.sel), ud = pg ? pg.userData : { acoes: [], luzes: [] };
-    h = UI.fichaPeca({ p: r.p, r, sala: m.porId[E.sel.comodo], acoes: ud.acoes, luz: ud.luzes.length ? luzLigada(r.p) : null, problemas: P.problemas.filter(p => p.id === r.p.id), editar: E.editar, folgas: folgasDe(E.sel.comodo, r), inventario: P.catalogoEquipamentos.categorias[r.p.categoriaInventario] });
+    h = UI.fichaPeca({ p: r.p, r, sala: m.porId[E.sel.comodo], acoes: ud.acoes, luz: ud.luzes.length ? luzLigada(r.p) : null, problemas: P.problemas.filter(p => p.id === r.p.id), editar: E.editar, oculta: ocultasVista.has(r.p.id), folgas: folgasDe(E.sel.comodo, r), inventario: P.catalogoEquipamentos.categorias[r.p.categoriaInventario] });
   } else if (E.sel && E.sel.tipo === 'abertura') {
     const ab = P.aberturas.find(a => a.a.id === E.sel.id);
     h = ab ? UI.fichaAbertura({ a: ab.a, acoes: ab.g.userData.acoes, salas: m.porId }) : '';
@@ -1528,18 +1545,13 @@ document.addEventListener('click', ev => {
     case 'rem-campo': if (p) { delete p[b.dataset.k]; aposEdicao(com); } break;
     case 'add-campo': { const k = $('#novoK').value.trim(), v = $('#novoV').value.trim(); if (!p || !k) break; let val = v; try { val = JSON.parse(v); } catch (e) { /* texto */ } p[k] = val; aposEdicao(com); break; }
     case 'duplicar': if (p) { const c = JSON.parse(JSON.stringify(p)); c.id = idLivre(p.id); for (const k of ['daEsquerda', 'daDireita', 'dosFundos', 'daFrente']) if (typeof c[k] === 'number') { c[k] += 10; break; } c.status = 'proposta'; P.dados[com].pecas.push(c); aposEdicao(com); selecionar({ tipo: 'peca', comodo: com, id: c.id }); } break;
-    case 'remover': if (p && com) {
-      const pecas=P.dados[com].pecas, dependentes=pecas.filter(q=>q!==p&&(q.sobre===p.id||q.dentroDe===p.id||q.tomada===p.id));
-      if(dependentes.length){aviso('Remova primeiro as peças vinculadas: '+dependentes.map(q=>q.nome||q.id).join(', '),6000);break;}
-      if(!confirm('Remover '+(p.nome||p.id)+' da maquete? A alteração é local e pode ser desfeita.'))break;
-      P.dados[com].pecas=pecas.filter(q=>q!==p).map(q=>{
-        const v={...q};if(v.atrasDe===p.id)delete v.atrasDe;
-        if(Array.isArray(v.comanda))v.comanda=v.comanda.filter(x=>x!==p.id);
-        else if(v.comanda===p.id)v.comanda=[];
-        return v;
-      });
-      E.sel=null;aposEdicao(com);aviso('Peça removida localmente. Use Desfazer para recuperar.');
+    case 'ocultar-peca': if(p&&com&&!ocultasVista.has(p.id)){
+      E.ocultas.set(p.id,{nome:p.nome||p.id,comodo:P.malha.porId[com]?.nome||com});
+      mudarOcultas();aviso('Peça ocultada. Para restaurar, abra Camadas → Peças ocultas.');
     } break;
+    case 'mostrar-peca': if(E.ocultas.delete(id)){mudarOcultas();} break;
+    case 'mostrar-todas-pecas': if(E.ocultas.size){E.ocultas.clear();mudarOcultas();} break;
+    case 'remover': if (E.editar && p) { P.dados[com].pecas = P.dados[com].pecas.filter(q => q !== p); E.sel = null; aposEdicao(com); } break;
     case 'add-peca': {
       const tipo = $('#novoTipo').value, def = TIPOS[tipo], s = P.malha.porId[E.foco]; let nid = $('#novoId').value.trim();
       if (!def || !s) break;

@@ -40,6 +40,7 @@ export function listaComodos(salas,foco,contagem){
 export function painelCamadas(E) {
   return `<h3>Visão por profissional</h3><div class="grade">${Object.entries(VISOES).map(([k, v]) => `<button class="${E.visao === k ? 'ativo' : ''}" data-acao="visao" data-id="${k}">${v.nome}</button>`).join('')}</div>
   <h3>Camadas</h3><div class="grade"><button class="${!E.foco && E.telhado ? 'ativo' : ''}" data-acao="telhado" aria-pressed="${Boolean(!E.foco && E.telhado)}" title="Exibir ou ocultar a cobertura da casa">Telhado</button>${CAMADAS.map(([k, n]) => `<button class="${E.cam[k] ? 'ativo' : ''}" data-acao="camada" data-id="${k}">${n}</button>`).join('')}</div>
+  <h3>Peças ocultas (${E.ocultas?.size||0})</h3>${E.ocultas?.size?`<div class="botoes"><button data-acao="mostrar-todas-pecas">Mostrar todas</button></div>${[...E.ocultas].map(([id,p])=>`<button class="prob" data-acao="mostrar-peca" data-id="${esc(id)}"><span>${esc(p.nome)} <small>· ${esc(p.comodo)}</small></span><b>Mostrar</b></button>`).join('')}<p class="sub">Peças apoiadas ou contidas acompanham o móvel. A camada correspondente precisa estar ativa.</p>`:'<p class="sub">Clique numa peça e escolha Ocultar peça. Nada será excluído.</p>'}
   <h3>Paredes</h3><div class="grade">${[['auto', 'Maquete'], ['inteiras', 'Inteiras'], ['ocultas', 'Ocultas']].map(([k, n]) => `<button class="${E.paredes === k ? 'ativo' : ''}" data-acao="paredes" data-id="${k}">${n}</button>`).join('')}</div>
   <h3>Apoio</h3><p class="sub">As etiquetas têm um comando geral independente no menu principal.</p><div class="grade"><button class="${E.pessoa ? 'ativo' : ''}" data-acao="pessoa">Pessoa em escala</button></div><div class="botoes"><button data-acao="fechar-paineis">Fechar</button></div>`;
 }
@@ -65,12 +66,13 @@ function campo(k, v, mats) {
   return `<label for="${id}">${esc(rot(k))} <small>(lista/objeto em JSON)</small></label><div class="num"><textarea id="${id}" data-k="${esc(k)}" data-json="1" rows="${Math.min(8, JSON.stringify(v, null, 1).split('\n').length)}">${esc(JSON.stringify(v, null, 1))}</textarea>${rem}</div>`;
 }
 
-export function fichaPeca({ p, r, sala, acoes, luz, problemas, editar, mats, folgas, inventario }) {
+export function fichaPeca({ p, r, sala, acoes, luz, problemas, editar, mats, folgas, inventario, oculta=false }) {
   const e = r.env, def = r.def, W = sala.largura, D = sala.profundidade, ponto = def && def.ponto;
   const cx = (e.x0 + e.x1) / 2, cz = (e.z0 + e.z1) / 2, cy = (e.y0 + e.y1) / 2;
   let h = `<div class="cab"><div><small>${esc(def ? def.rotulo : p.tipo)} · ${esc(p.id || 'sem id')}</small><strong>${esc(p.nome || (def ? def.rotulo : p.tipo))}</strong></div>${chip(p.status)}</div>`;
   if (acoes.length || luz != null) h += `<div class="botoes">${acoes.map((a, i) => `<button data-acao="acionar" data-i="${i}">${esc(a.alvo ? (a.rotuloAberto || ('Fechar · '+a.rotulo)) : (a.rotuloFechado || ('Abrir · '+a.rotulo)))}</button>`).join('')}${luz != null ? `<button data-acao="luz">${luz ? 'Apagar' : 'Acender'}</button>` : ''}${['interruptor','interruptor-tomada'].includes(p.tipo) ? '<button data-acao="interruptor">Acionar interruptor</button>' : ''}</div>`;
   else if (['interruptor','interruptor-tomada'].includes(p.tipo)) h += '<div class="botoes"><button data-acao="interruptor">Acionar interruptor</button></div>';
+  h += oculta ? '<p class="sub">Peça ocultada. Restaure em Camadas → Peças ocultas.</p>' : '<div class="botoes"><button data-acao="ocultar-peca">Ocultar peça</button></div>';
   if (inventario && inventario.modelos && inventario.modelos.length) {
     h += `<h4>Inventário · trocar equipamento</h4><div class="novo"><select id="inventarioModelo" aria-label="Modelo de equipamento">${inventario.modelos.map(m => `<option value="${esc(m.id)}" ${p.modelo === m.modelo ? 'selected' : ''}>${esc(m.nome)}</option>`).join('')}</select><button data-acao="trocar-equipamento">Trocar</button></div>`;
     h += '<p class="obs">Um equipamento por posição. A troca preserva parede e local, atualiza as dimensões e permite abrir a porta ou tampa no 3D.</p>';
@@ -117,7 +119,6 @@ export function fichaPeca({ p, r, sala, acoes, luz, problemas, editar, mats, fol
     h += '<p class="obs">As cotas são estáticas e não incluem o volume varrido pelas portas abertas nem as folgas de ventilação exigidas pelo fabricante.</p></section>';
   }
   if (!editar) {
-    h += '<div class="botoes"><button class="perigo" data-acao="remover">Remover peça</button></div><p class="sub">Remoção local, reversível pelo comando Desfazer.</p>';
     const pos = ponto
       ? [['Parede', esc(p.parede || '—')], ['Eixo até a esquerda', `${cm(cx)} cm`], ['Eixo até a direita', `${cm(W - cx)} cm`], ['Eixo até os fundos', `${cm(cz)} cm`], ['Eixo até a frente', `${cm(D - cz)} cm`], ['Eixo até o piso', `<b>${cm(cy)} cm</b>`]]
           .filter(([k]) => !p.parede || (['fundos', 'frente'].includes(p.parede) ? !/fundos|frente/.test(k) : !/esquerda|direita/.test(k)))
