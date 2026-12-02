@@ -30,7 +30,7 @@ export function eixoJoystick(dx,dy,r=42){
 export function deslocamento(yaw,f,l,speed,dt){
  const n=Math.max(1,Math.hypot(f,l));return {dx:(Math.sin(yaw)*f-Math.cos(yaw)*l)*speed*dt/n,dz:(Math.cos(yaw)*f+Math.sin(yaw)*l)*speed*dt/n};
 }
-export function criarCaminhada({THREE,P,camera,tela,U,pedir,acionar,onLocal,onAviso,onInteragir}){
+export function criarCaminhada({THREE,P,camera,tela,U,pedir,acionar,onLocal,onAviso,onInteragir,onNivelar}){
  const keys=new Set(),hud=document.querySelector('#hudWalk'),local=document.querySelector('#walkLocal'),joy=document.querySelector('#walkJoy'),knob=document.querySelector('#walkKnob'),altBtn=hud.querySelector('[data-walk=altura]'),locSel=document.querySelector('#walkDestino');
  let ativo=false,x=0,z=0,yaw=0,pitch=0,ultimo=0,drag=null,jid=null,jx=0,jy=0,altura=157,salaAtual=null,olharMudou=false;
  const map={w:'frente',arrowup:'frente',s:'tras',arrowdown:'tras',a:'esquerda',arrowleft:'esquerda',d:'direita',arrowright:'direita',q:'giraE',r:'giraD',e:'interagir',f:'porta',pageup:'cima',pagedown:'baixo',shift:'rapido'};
@@ -40,7 +40,7 @@ export function criarCaminhada({THREE,P,camera,tela,U,pedir,acionar,onLocal,onAv
   if(melhor){acionar(melhor.g.userData.acoes[0]);onAviso(melhor.a.nome||melhor.a.id);}else onAviso('Aproxime-se de uma porta.');
  }
  const campo=e=>/INPUT|TEXTAREA|SELECT/.test(e.target?.tagName)||e.target?.isContentEditable;
- function zerar(){keys.clear();drag=null;jid=null;jx=jy=0;knob.style.transform='translate(-50%,-50%)';ultimo=0;}
+ function zerar(){const did=drag?.id,joystickId=jid;keys.clear();drag=null;jid=null;jx=jy=0;olharMudou=false;knob.style.transform='translate(-50%,-50%)';ultimo=0;for(const [el,id] of [[tela,did],[joy,joystickId]])if(id!=null){try{if(el.hasPointerCapture(id))el.releasePointerCapture(id);}catch{}}}
  window.addEventListener('keydown',e=>{if(!ativo||campo(e)||e.ctrlKey||e.metaKey||e.altKey)return;const k=map[e.key.toLowerCase()];if(!k)return;e.preventDefault();if(k==='porta'||k==='interagir'){if(!e.repeat)(k==='porta'?porta():onInteragir());return;}keys.add(k);pedir();});
  window.addEventListener('keyup',e=>{if(keys.delete(map[e.key.toLowerCase()])&&ativo)pedir();});
  window.addEventListener('blur',zerar);document.addEventListener('visibilitychange',()=>{if(document.hidden)zerar();});
@@ -55,7 +55,7 @@ export function criarCaminhada({THREE,P,camera,tela,U,pedir,acionar,onLocal,onAv
  for(const n of ['pointerup','pointercancel','lostpointercapture'])tela.addEventListener(n,e=>{if(drag?.id===e.pointerId)drag=null;});
  for(const b of hud.querySelectorAll('[data-walk]')){
   b.addEventListener('click',()=>{if(!ativo)return;const k=b.dataset.walk;
-   if(k==='porta')porta();else if(k==='interagir')onInteragir();else if(k==='nivel'){pitch=0;pedir();}
+   if(k==='porta')porta();else if(k==='interagir')onInteragir();else if(k==='nivel'){zerar();pitch=0;onNivelar?.();cam();pedir();}
    else if(k==='altura'){const alt=altura===157?175:157;if(!livre(P,x,z,RAIO,0,alt)){onAviso('Sem espaço livre para essa altura.');return;}altura=alt;atualizaAltura();pedir();}
   });
  }
