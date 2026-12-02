@@ -1,6 +1,128 @@
 {
   "comodo": "banho-suite",
-  "revisao": "00",
-  "obs": "Cômodo vazio. Preencher por prompt, seguindo o LEIA-ME-IA.md.",
-  "pecas": []
+  "revisao": "01",
+  "obs": "Estudo de mobiliário idêntico nos dois banheiros de 300 × 150 cm. Box ocupa x=0..110 cm, janela existente preservada. Posição hidráulica, esgoto, alturas e nicho devem ser conferidos em obra; não autoriza novos rasgos, cortes ou perfurações. Elétrica e iluminação adiadas.",
+  "pecas": [
+    {
+      "id": "BSU-BOX",
+      "tipo": "box",
+      "nome": "Box 110 × 150 cm · vidro de correr",
+      "parede": "esquerda",
+      "dosFundos": 0,
+      "largura": 150,
+      "profundidade": 2,
+      "afastamento": 108,
+      "altura": 200,
+      "vidros": [
+        "frente"
+      ],
+      "aberto": false,
+      "obs": "Divisória de vidro posicionada no limite x=110 cm. Catálogo representa apenas a faixa do vidro para não acusar colisão do envelope vazio com a janela. Área útil do box: 110 × 150 cm nominais; conferir após revestimento.",
+      "status": "proposta"
+    },
+    {
+      "id": "BSU-CHUVEIRO",
+      "tipo": "chuveiro",
+      "nome": "Chuveiro elétrico · modelo a escolher",
+      "parede": "fundos",
+      "daEsquerda": 50,
+      "doPiso": 210,
+      "obs": "Símbolo genérico de chuveiro; posição de estudo, não confirma trajeto existente. Alimentação elétrica, circuito, modelo e potência serão definidos depois.",
+      "status": "proposta"
+    },
+    {
+      "id": "BSU-NICHO-FUNDO",
+      "tipo": "revestimento",
+      "nome": "Nicho do box · fundo ilustrativo",
+      "parede": "frente",
+      "daEsquerda": 25,
+      "largura": 60,
+      "altura": 30,
+      "doPiso": 110,
+      "profundidade": 0.5,
+      "material": "pedra-clara",
+      "obs": "Indicação visual do fundo do nicho; não corta a alvenaria.",
+      "status": "proposta"
+    },
+    {
+      "id": "BSU-NICHO",
+      "tipo": "prateleiras",
+      "nome": "Nicho 60 × 30 cm · contorno ilustrativo",
+      "parede": "frente",
+      "daEsquerda": 25,
+      "largura": 60,
+      "profundidade": 2,
+      "niveis": [
+        112,
+        140
+      ],
+      "chapa": 2,
+      "laterais": true,
+      "material": "ceramica-banho",
+      "obs": "Nicho embutido pretendido, profundidade útil a confirmar. Contorno superficial ilustrativo; conferir tubulações, espessura do bloco, impermeabilização e estrutura antes de executar.",
+      "status": "proposta"
+    },
+    {
+      "id": "BSU-VASO",
+      "tipo": "vaso-sanitario",
+      "nome": "Vaso sanitário com caixa acoplada",
+      "parede": "fundos",
+      "daEsquerda": 148,
+      "obs": "Eixo x=167 cm; afastamentos nominais de 38 cm ao vidro e 39 cm à bancada. Confirmar saída de esgoto existente.",
+      "status": "proposta"
+    },
+    {
+      "id": "BSU-BANCADA",
+      "tipo": "bancada",
+      "nome": "Gabinete suspenso com cuba branca",
+      "parede": "fundos",
+      "daEsquerda": 225,
+      "largura": 65,
+      "profundidade": 42,
+      "altura": 60,
+      "doPiso": 25,
+      "corpo": "mdf-branco",
+      "frente": "mdf-branco",
+      "tampo": {
+        "material": "granito-branco-itaunas",
+        "espessura": 2
+      },
+      "base": "portas",
+      "modulos": [
+        {
+          "tipo": "portas",
+          "largura": 65
+        }
+      ],
+      "cuba": {
+        "largura": 40,
+        "profundidade": 28,
+        "fundura": 14,
+        "material": "louca-branca"
+      },
+      "obs": "Bancada a 85 cm de altura, acabamento provisório. Profundidade de 42 cm libera o giro nominal da porta que começa a 65 cm da parede dos fundos.",
+      "status": "proposta"
+    },
+    {
+      "id": "BSU-ESPELHO",
+      "tipo": "espelho",
+      "nome": "Espelho simples sem iluminação",
+      "parede": "fundos",
+      "daEsquerda": 227.5,
+      "largura": 60,
+      "altura": 75,
+      "doPiso": 105,
+      "obs": "Sem iluminação embutida nesta etapa.",
+      "status": "proposta"
+    },
+    {
+      "id": "BSU-RAL0",
+      "tipo": "ralo",
+      "nome": "Ralo do box · posição preliminar",
+      "daEsquerda": 55,
+      "dosFundos": 75,
+      "obs": "Local ilustrativo; compatibilizar com o ralo existente e caimento.",
+      "status": "proposta"
+    }
+  ]
 }
