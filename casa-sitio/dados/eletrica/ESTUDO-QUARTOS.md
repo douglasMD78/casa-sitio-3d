@@ -1,0 +1,6 @@
+# Estudo de quartos versáteis — propostas
+
+Quarto 2 (meio): escritório e hóspedes, 300 × 350 cm. Sofá-cama genérico fechado 195 × 90; máximo aberto 180 cm de profundidade, envelope x120–300 / z145–340. Mesa x10–170 / z0–65; cadeira estacionada x65–125 / z70–130; armário x0–60 / z245–350. Passagem de 60 cm aberto e 150 cm fechado diante do armário; portas de correr desejáveis. Não comprar sem verificar extensão total do mecanismo. Quarto 1 (frente): visitas 425 × 300 cm, cama casal (estrutura 144 × 196), cabeceira direita, janela livre, TV oposta e armário 125 × 55 na parede dos fundos. P3 pertence ao corredor; confirmar giro real. Tomadas baixas distribuídas, pontos de rede, dois pontos de cabeceira, uma luz geral por quarto. Prever AC, dreno, circuitos e dimensionamento depois. Não executar elétrica a partir deste estudo; posição e fluxos preliminares.
+
+## Pendência para retomar após os quartos
+Banheiros: proprietário prefere estudar a tomada compartilhada de pia/vaso na parede direita, antes da porta, sem depender de bancada ou espelho. A posição atual na parede fundos x215/h105 permanece apenas como proposta até revisão. Conferir áreas molhadas, hidráulica, batente, espelho/selfies, acesso e vedação. Não alterar os banheiros neste commit.

@@ -1,6 +1,181 @@
 {
   "comodo": "quarto2",
-  "revisao": "00",
-  "obs": "Cômodo vazio. Preencher por prompt, seguindo o LEIA-ME-IA.md.",
-  "pecas": []
+  "revisao": "01",
+  "obs": "Estudo escritório/hóspedes 300 × 350 cm. Mesa na parede fundos, sofá-cama na direita e armário na esquerda após janela. Sofá genérico fechado; envelope máximo aberto x=120..300, z=145..340, profundidade total 180 cm. Com mesa/cadeira mantidas, passagem nominal de 60 cm frente ao armário; preferir portas de correr no móvel real. Elétrica preliminar, não executar rasgos sem conferir. Reserva AC/dreno a definir.",
+  "pecas": [
+    {
+      "id": "Q2-MESA",
+      "tipo": "mesa",
+      "nome": "Mesa de escritório 160 × 65 cm",
+      "parede": "fundos",
+      "daEsquerda": 10,
+      "largura": 160,
+      "profundidade": 65,
+      "altura": 75,
+      "tampo": "madeira-clara",
+      "estrutura": "mdf-branco",
+      "obs": "Mesa independente, janela à esquerda, luz natural lateral. Tomadas baixas acessíveis sob mesa; usar régua certificada fixa sob tampo se necessário.",
+      "status": "proposta"
+    },
+    {
+      "id": "Q2-CADEIRA",
+      "tipo": "cadeira",
+      "nome": "Cadeira de escritório · envelope de estudo",
+      "daEsquerda": 65,
+      "dosFundos": 70,
+      "frentePara": "fundos",
+      "largura": 60,
+      "profundidade": 60,
+      "altura": 100,
+      "material": "metal-preto",
+      "estofado": "tecido-cinza",
+      "obs": "Símbolo de cadeira genérica, não modelo ergonômico comercial. Envelope estacionado; mover para trabalhar.",
+      "status": "proposta"
+    },
+    {
+      "id": "Q2-SOFA-CAMA",
+      "tipo": "sofa",
+      "nome": "Sofá-cama · fechado 195 × 90 cm",
+      "parede": "direita",
+      "dosFundos": 145,
+      "largura": 195,
+      "profundidade": 90,
+      "altura": 85,
+      "lugares": 2,
+      "material": "tecido-verde",
+      "obs": "Representação genérica fechada. Comprar sofá-cama cuja profundidade total aberta seja no máximo 180 cm, sem afastamento adicional da parede. Envelope aberto x120..300, z145..340; não colide com mesa/cadeira ou armário. Testar mecanismo real e área de abertura; catálogo não possui ação sofá-cama.",
+      "status": "proposta"
+    },
+    {
+      "id": "Q2-ARMARIO",
+      "tipo": "armario",
+      "nome": "Guarda-roupa independente",
+      "parede": "esquerda",
+      "dosFundos": 245,
+      "largura": 105,
+      "profundidade": 60,
+      "altura": 240,
+      "corpo": "mdf-branco",
+      "frente": "mdf-branco",
+      "rodape": 8,
+      "modulos": [
+        {
+          "tipo": "portas",
+          "largura": 52.5,
+          "portas": 1
+        },
+        {
+          "tipo": "portas",
+          "largura": 52.5,
+          "portas": 1,
+          "prateleiras": 4
+        }
+      ],
+      "obs": "Armário multiuso 105 × 60 cm, após janela. Cabideiro e prateleiras; preferir portas de correr para manter acesso com cama aberta. Representação usa portas comuns; modelo real a escolher.",
+      "status": "proposta"
+    },
+    {
+      "id": "Q2-TUG-MESA-E",
+      "tipo": "tomada",
+      "nome": "Mesa · energia lado esquerdo",
+      "parede": "fundos",
+      "daEsquerda": 40,
+      "doPiso": 30,
+      "modulos": 3,
+      "amperagem": 10,
+      "orientacao": "horizontal",
+      "obs": "Acessível sob mesa sem móvel fixo.",
+      "status": "proposta"
+    },
+    {
+      "id": "Q2-TUG-MESA-D",
+      "tipo": "tomada",
+      "nome": "Mesa · energia lado direito",
+      "parede": "fundos",
+      "daEsquerda": 160,
+      "doPiso": 30,
+      "modulos": 3,
+      "amperagem": 10,
+      "orientacao": "horizontal",
+      "obs": "Computador, monitor e acessórios; dimensionar conforme equipamentos.",
+      "status": "proposta"
+    },
+    {
+      "id": "Q2-COM-MESA",
+      "tipo": "caixa-comunicacao-tv",
+      "nome": "Escritório · caixa de rede",
+      "parede": "fundos",
+      "daEsquerda": 100,
+      "doPiso": 30,
+      "obs": "Ponto RJ45 por infraestrutura exclusiva, sem energia. Símbolo genérico 4×4 de comunicação.",
+      "status": "proposta"
+    },
+    {
+      "id": "Q2-TUG-LAT-E",
+      "tipo": "tomada",
+      "nome": "Tomada geral · lateral da janela",
+      "parede": "esquerda",
+      "dosFundos": 90,
+      "doPiso": 30,
+      "modulos": 2,
+      "amperagem": 10,
+      "orientacao": "horizontal",
+      "obs": "Antes da janela, livre de armário; atende configuração alternativa de mesa.",
+      "status": "proposta"
+    },
+    {
+      "id": "Q2-TUG-LAT-D",
+      "tipo": "tomada",
+      "nome": "Tomada geral · acesso e sofá",
+      "parede": "direita",
+      "dosFundos": 105,
+      "doPiso": 30,
+      "modulos": 2,
+      "amperagem": 10,
+      "orientacao": "horizontal",
+      "obs": "Após P4, antes do sofá; não atrás do móvel.",
+      "status": "proposta"
+    },
+    {
+      "id": "Q2-TUG-FRENTE",
+      "tipo": "tomada",
+      "nome": "Tomada geral · parede frontal",
+      "parede": "frente",
+      "daEsquerda": 150,
+      "doPiso": 30,
+      "modulos": 2,
+      "amperagem": 10,
+      "orientacao": "horizontal",
+      "obs": "Centro da parede livre, para usos e móveis futuros.",
+      "status": "proposta"
+    },
+    {
+      "id": "Q2-LUZ-GERAL",
+      "tipo": "difuso-estudo",
+      "nome": "Luz geral difusa",
+      "daEsquerda": 150,
+      "dosFundos": 175,
+      "diametro": 35,
+      "lumens": 2400,
+      "temperatura": 4000,
+      "abertura": 115,
+      "ligada": true,
+      "obs": "Único ponto geral; fluxo ilustrativo, sem cálculo fotométrico. Luz de tarefa e cabeceira por luminárias plugáveis.",
+      "status": "proposta"
+    },
+    {
+      "id": "Q2-INT-ENT",
+      "tipo": "interruptor",
+      "nome": "Comando geral junto à entrada",
+      "parede": "direita",
+      "dosFundos": 105,
+      "doPiso": 120,
+      "teclas": 1,
+      "comanda": [
+        "Q2-LUZ-GERAL"
+      ],
+      "obs": "Após P4, no lado do trinco, alinhado à tomada baixa. Conferir batente real. Prever neutro para futura automação.",
+      "status": "proposta"
+    }
+  ]
 }

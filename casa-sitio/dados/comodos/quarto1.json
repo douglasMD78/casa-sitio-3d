@@ -1,6 +1,231 @@
 {
   "comodo": "quarto1",
-  "revisao": "00",
-  "obs": "Cômodo vazio. Preencher por prompt, seguindo o LEIA-ME-IA.md.",
-  "pecas": []
+  "revisao": "01",
+  "obs": "Estudo quarto de visitas 425 × 300 cm. Cama casal centralizada na parede direita, janela livre, TV na esquerda e armário na parede dos fundos. Porta P3 pertence ao corredor. Pontos elétricos preliminares, não liberados para rasgos. Reserva para ar-condicionado a definir após conferir rota de dreno e tubulação. Móveis e acabamentos ajustáveis.",
+  "pecas": [
+    {
+      "id": "Q1-CAMA",
+      "tipo": "cama",
+      "nome": "Cama de casal 138 × 188 cm",
+      "parede": "direita",
+      "dosFundos": 78,
+      "tamanho": "casal",
+      "estrutura": "madeira-clara",
+      "roupa": "tecido-cru",
+      "cabeceira": {
+        "altura": 100,
+        "material": "tecido-cru"
+      },
+      "obs": "Envelope de estrutura 144 × 196 cm. Folgas nominais 78 cm nas laterais, antes dos criados; 229 cm da ponta ao muro da TV.",
+      "status": "proposta"
+    },
+    {
+      "id": "Q1-ARMARIO",
+      "tipo": "armario",
+      "nome": "Guarda-roupa independente",
+      "parede": "fundos",
+      "daEsquerda": 100,
+      "largura": 125,
+      "profundidade": 55,
+      "altura": 240,
+      "corpo": "mdf-branco",
+      "frente": "mdf-branco",
+      "rodape": 8,
+      "modulos": [
+        {
+          "tipo": "portas",
+          "largura": 62.5,
+          "portas": 1
+        },
+        {
+          "tipo": "portas",
+          "largura": 62.5,
+          "portas": 1,
+          "prateleiras": 4
+        }
+      ],
+      "obs": "Armário 125 × 55 cm. Fora do giro nominal de P3; portas e profundidade útil para cabides a confirmar. Preferir móvel independente, sem marcenaria obrigatória.",
+      "status": "proposta"
+    },
+    {
+      "id": "Q1-CRIADO-E",
+      "tipo": "armario",
+      "nome": "Criado-mudo móvel",
+      "parede": "direita",
+      "dosFundos": 32,
+      "largura": 40,
+      "profundidade": 35,
+      "altura": 55,
+      "corpo": "madeira-clara",
+      "frente": "madeira-clara",
+      "modulos": [
+        {
+          "tipo": "gavetas",
+          "gavetas": 2
+        }
+      ],
+      "obs": "Móvel solto, ilustrativo.",
+      "status": "proposta"
+    },
+    {
+      "id": "Q1-CRIADO-D",
+      "tipo": "armario",
+      "nome": "Criado-mudo móvel",
+      "parede": "direita",
+      "dosFundos": 228,
+      "largura": 40,
+      "profundidade": 35,
+      "altura": 55,
+      "corpo": "madeira-clara",
+      "frente": "madeira-clara",
+      "modulos": [
+        {
+          "tipo": "gavetas",
+          "gavetas": 2
+        }
+      ],
+      "obs": "Móvel solto, ilustrativo.",
+      "status": "proposta"
+    },
+    {
+      "id": "Q1-TV",
+      "tipo": "tv",
+      "nome": "TV 55 polegadas · referência",
+      "parede": "esquerda",
+      "dosFundos": 88.5,
+      "largura": 123,
+      "altura": 71,
+      "doPiso": 105,
+      "obs": "Tamanho provisório; posição permite tela maior sem ocupar janela. Fixação e suporte conforme alvenaria.",
+      "status": "proposta"
+    },
+    {
+      "id": "Q1-APOIO-TV",
+      "tipo": "prateleiras",
+      "nome": "Prateleira de apoio para TV",
+      "parede": "esquerda",
+      "dosFundos": 95,
+      "largura": 110,
+      "profundidade": 30,
+      "niveis": [
+        50
+      ],
+      "chapa": 3,
+      "material": "madeira-clara",
+      "obs": "Apoio opcional substituível por rack. Tomadas permanecem acessíveis abaixo.",
+      "status": "proposta"
+    },
+    {
+      "id": "Q1-TUG-CAB-E",
+      "tipo": "tomada",
+      "nome": "Tomada lateral da cama",
+      "parede": "direita",
+      "dosFundos": 50,
+      "doPiso": 75,
+      "modulos": 2,
+      "amperagem": 10,
+      "orientacao": "horizontal",
+      "obs": "Acima de criado de referência; continua utilizável sem criado. Abajur/carregador.",
+      "status": "proposta"
+    },
+    {
+      "id": "Q1-TUG-CAB-D",
+      "tipo": "tomada",
+      "nome": "Tomada lateral da cama",
+      "parede": "direita",
+      "dosFundos": 250,
+      "doPiso": 75,
+      "modulos": 2,
+      "amperagem": 10,
+      "orientacao": "horizontal",
+      "obs": "Acima de criado de referência; continua utilizável sem criado. Abajur/carregador.",
+      "status": "proposta"
+    },
+    {
+      "id": "Q1-TUG-TV-ALTA",
+      "tipo": "tomada",
+      "nome": "TV · alimentação alta",
+      "parede": "esquerda",
+      "dosFundos": 180,
+      "doPiso": 135,
+      "modulos": 2,
+      "amperagem": 10,
+      "orientacao": "horizontal",
+      "obs": "Atrás da tela; conferir suporte e plugues.",
+      "status": "proposta"
+    },
+    {
+      "id": "Q1-TUG-TV-BAIXA",
+      "tipo": "tomada",
+      "nome": "TV · tomada baixa de uso geral",
+      "parede": "esquerda",
+      "dosFundos": 180,
+      "doPiso": 30,
+      "modulos": 2,
+      "amperagem": 10,
+      "orientacao": "horizontal",
+      "status": "proposta"
+    },
+    {
+      "id": "Q1-COM-TV-ALTA",
+      "tipo": "caixa-comunicacao-tv",
+      "nome": "TV · dados e passagem alta",
+      "parede": "esquerda",
+      "dosFundos": 150,
+      "doPiso": 135,
+      "obs": "Eletroduto exclusivo comunicação, sem energia; conferir espessura e suporte.",
+      "status": "proposta"
+    },
+    {
+      "id": "Q1-COM-TV-BAIXA",
+      "tipo": "caixa-comunicacao-tv",
+      "nome": "TV · dados e passagem baixa",
+      "parede": "esquerda",
+      "dosFundos": 150,
+      "doPiso": 30,
+      "obs": "Rede cabeada e passagem até caixa alta, dimensionar eletroduto conforme conectores.",
+      "status": "proposta"
+    },
+    {
+      "id": "Q1-TUG-GERAL",
+      "tipo": "tomada",
+      "nome": "Tomada geral · parede frontal",
+      "parede": "frente",
+      "daEsquerda": 55,
+      "doPiso": 30,
+      "modulos": 2,
+      "amperagem": 10,
+      "orientacao": "horizontal",
+      "obs": "Fora da janela, serve limpeza e rearranjos.",
+      "status": "proposta"
+    },
+    {
+      "id": "Q1-LUZ-GERAL",
+      "tipo": "difuso-estudo",
+      "nome": "Luz geral difusa",
+      "daEsquerda": 212.5,
+      "dosFundos": 150,
+      "diametro": 35,
+      "lumens": 2200,
+      "temperatura": 3000,
+      "abertura": 115,
+      "ligada": true,
+      "obs": "Único ponto geral; fluxo ilustrativo, sem cálculo fotométrico. Luz de tarefa e cabeceira por luminárias plugáveis.",
+      "status": "proposta"
+    },
+    {
+      "id": "Q1-INT-ENT",
+      "tipo": "interruptor",
+      "nome": "Comando geral junto à entrada",
+      "parede": "esquerda",
+      "dosFundos": 25,
+      "doPiso": 120,
+      "teclas": 1,
+      "comanda": [
+        "Q1-LUZ-GERAL"
+      ],
+      "obs": "Lado do trinco de P3; confirmar batente e giro real. Prever neutro e caixa compatível com futura automação.",
+      "status": "proposta"
+    }
+  ]
 }
