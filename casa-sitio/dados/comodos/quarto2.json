@@ -1,60 +1,61 @@
 {
   "comodo": "quarto2",
-  "revisao": "01",
-  "obs": "Estudo escritório/hóspedes 300 × 350 cm. Mesa na parede fundos, sofá-cama na direita e armário na esquerda após janela. Sofá genérico fechado; envelope máximo aberto x=120..300, z=145..340, profundidade total 180 cm. Com mesa/cadeira mantidas, passagem nominal de 60 cm frente ao armário; preferir portas de correr no móvel real. Elétrica preliminar, não executar rasgos sem conferir. Reserva AC/dreno a definir.",
+  "revisao": "02",
+  "obs": "Estudo de alto padrão farmhouse contemporâneo, escritório 300×350. Mesa 180×70 com estação de trabalho ilustrativa, armário aéreo opcional, roupeiro, cortina dupla e sofá-cama. Envelope sofá aberto x120..300/z145..340, circulação 60 cm até roupeiro. P4 preservada; tomadas anteriores mantidas. AC/dreno pendentes, não liberar rasgos.",
   "pecas": [
     {
       "id": "Q2-MESA",
       "tipo": "mesa",
-      "nome": "Mesa de escritório 160 × 65 cm",
+      "nome": "Estação de trabalho · 180 × 70 cm",
       "parede": "fundos",
       "daEsquerda": 10,
-      "largura": 160,
-      "profundidade": 65,
+      "largura": 180,
+      "profundidade": 70,
       "altura": 75,
-      "tampo": "madeira-clara",
+      "tampo": "carvalho-mel-horizontal",
       "estrutura": "mdf-branco",
-      "obs": "Mesa independente, janela à esquerda, luz natural lateral. Tomadas baixas acessíveis sob mesa; usar régua certificada fixa sob tampo se necessário.",
-      "status": "proposta"
+      "obs": "Mesa independente de 180×70, x10..190/z0..70; distância de 30 cm até zona conservadora da porta. Tomadas baixas e dados mantidos, cabeamento sob tampo; não definir marcenaria fixa.",
+      "status": "proposta",
+      "espessura": 3
     },
     {
       "id": "Q2-CADEIRA",
       "tipo": "cadeira",
-      "nome": "Cadeira de escritório · envelope de estudo",
+      "nome": "Cadeira ergonômica · envelope de referência",
       "daEsquerda": 65,
-      "dosFundos": 70,
+      "dosFundos": 75,
       "frentePara": "fundos",
       "largura": 60,
       "profundidade": 60,
-      "altura": 100,
+      "altura": 105,
       "material": "metal-preto",
       "estofado": "tecido-cinza",
-      "obs": "Símbolo de cadeira genérica, não modelo ergonômico comercial. Envelope estacionado; mover para trabalhar.",
+      "obs": "Modelo geométrico genérico, não reproduz rodízios, ajustes ou ergonomia real. Envelope estacionado x65..125/z75..135.",
       "status": "proposta"
     },
     {
       "id": "Q2-SOFA-CAMA",
       "tipo": "sofa",
-      "nome": "Sofá-cama · fechado 195 × 90 cm",
+      "nome": "Sofá-cama estofado · 195 × 90 cm",
       "parede": "direita",
       "dosFundos": 145,
       "largura": 195,
       "profundidade": 90,
       "altura": 85,
       "lugares": 2,
-      "material": "tecido-verde",
-      "obs": "Representação genérica fechada. Comprar sofá-cama cuja profundidade total aberta seja no máximo 180 cm, sem afastamento adicional da parede. Envelope aberto x120..300, z145..340; não colide com mesa/cadeira ou armário. Testar mecanismo real e área de abertura; catálogo não possui ação sofá-cama.",
+      "material": "tecido-cru",
+      "obs": "Sofá de tecido claro, representação fechada. Profundidade total aberta ≤180 cm sem afastamento adicional da parede. Envelope x120..300/z145..340. Passagem de 60 cm diante do armário; verificar mecanismo real. Catálogo sem ação de abrir.",
       "status": "proposta"
     },
     {
       "id": "Q2-ARMARIO",
       "tipo": "armario",
-      "nome": "Guarda-roupa independente",
+      "nome": "Roupeiro multiuso farmhouse · 105 × 60 × 260 cm",
       "parede": "esquerda",
       "dosFundos": 245,
       "largura": 105,
       "profundidade": 60,
-      "altura": 240,
+      "altura": 260,
       "corpo": "mdf-branco",
       "frente": "mdf-branco",
       "rodape": 8,
@@ -62,17 +63,29 @@
         {
           "tipo": "portas",
           "largura": 52.5,
-          "portas": 1
+          "portas": 1,
+          "prateleiras": [
+            205
+          ],
+          "uso": "Cabides e maleiro"
         },
         {
           "tipo": "portas",
           "largura": 52.5,
           "portas": 1,
-          "prateleiras": 4
+          "prateleiras": [
+            55,
+            95,
+            135,
+            175,
+            205
+          ],
+          "uso": "Arquivo e roupas"
         }
       ],
-      "obs": "Armário multiuso 105 × 60 cm, após janela. Cabideiro e prateleiras; preferir portas de correr para manter acesso com cama aberta. Representação usa portas comuns; modelo real a escolher.",
-      "status": "proposta"
+      "obs": "Preferir portas de correr no móvel real para uso com sofá aberto. Motor representa portas de giro e prateleiras; cabideiro não modelado. Conferir altura do forro.",
+      "status": "proposta",
+      "estilo": "farmhouse-shaker"
     },
     {
       "id": "Q2-TUG-MESA-E",
@@ -175,6 +188,146 @@
         "Q2-LUZ-GERAL"
       ],
       "obs": "Após P4, no lado do trinco, alinhado à tomada baixa. Conferir batente real. Prever neutro para futura automação.",
+      "status": "proposta"
+    },
+    {
+      "id": "Q2-ARM-AEREO",
+      "tipo": "armario",
+      "nome": "Armário aéreo · 170 cm de armazenamento",
+      "parede": "fundos",
+      "daEsquerda": 15,
+      "largura": 170,
+      "profundidade": 30,
+      "altura": 50,
+      "doPiso": 180,
+      "corpo": "mdf-branco",
+      "frente": "mdf-branco",
+      "estilo": "farmhouse-shaker",
+      "modulos": [
+        {
+          "tipo": "portas",
+          "largura": 85,
+          "portas": 2
+        },
+        {
+          "tipo": "portas",
+          "largura": 85,
+          "portas": 2
+        }
+      ],
+      "obs": "Opcional e independente da mesa. Base a 180 cm, afastamento de 105 cm do tampo; confirmar fixação e acesso.",
+      "status": "proposta"
+    },
+    {
+      "id": "Q2-MONITOR-BASE",
+      "tipo": "objeto",
+      "nome": "Monitor · base",
+      "daEsquerda": 68,
+      "dosFundos": 20,
+      "largura": 48,
+      "profundidade": 22,
+      "altura": 1.5,
+      "doPiso": 75,
+      "material": "metal-preto",
+      "sobre": "Q2-MESA",
+      "obs": "Volume ilustrativo.",
+      "status": "proposta"
+    },
+    {
+      "id": "Q2-MONITOR-HASTE",
+      "tipo": "objeto",
+      "nome": "Monitor · suporte",
+      "daEsquerda": 88,
+      "dosFundos": 28,
+      "largura": 8,
+      "profundidade": 5,
+      "altura": 17,
+      "doPiso": 76.5,
+      "material": "metal-preto",
+      "sobre": "Q2-MESA",
+      "status": "proposta"
+    },
+    {
+      "id": "Q2-MONITOR",
+      "tipo": "objeto",
+      "nome": "Monitor ultrawide · volume de referência",
+      "daEsquerda": 57,
+      "dosFundos": 27,
+      "largura": 70,
+      "profundidade": 4,
+      "altura": 31,
+      "doPiso": 90,
+      "material": "vidro-escuro",
+      "sobre": "Q2-MESA",
+      "obs": "Representação de tela desligada, sem marca. Altura final conforme ergonomia.",
+      "status": "proposta"
+    },
+    {
+      "id": "Q2-TECLADO",
+      "tipo": "objeto",
+      "nome": "Teclado · volume de referência",
+      "daEsquerda": 68,
+      "dosFundos": 49,
+      "largura": 43,
+      "profundidade": 15,
+      "altura": 2,
+      "doPiso": 75,
+      "material": "metal-preto",
+      "sobre": "Q2-MESA",
+      "status": "proposta"
+    },
+    {
+      "id": "Q2-MOUSE",
+      "tipo": "objeto",
+      "nome": "Mouse · volume de referência",
+      "daEsquerda": 119,
+      "dosFundos": 51,
+      "largura": 7,
+      "profundidade": 12,
+      "altura": 3,
+      "doPiso": 75,
+      "material": "metal-preto",
+      "sobre": "Q2-MESA",
+      "status": "proposta"
+    },
+    {
+      "id": "Q2-ABAJUR",
+      "tipo": "abajur",
+      "nome": "Luminária de apoio plugável",
+      "daEsquerda": 149,
+      "dosFundos": 14,
+      "doPiso": 75,
+      "sobre": "Q2-MESA",
+      "material": "tecido-cru",
+      "temperatura": 3000,
+      "lumens": 450,
+      "ligada": false,
+      "obs": "Apoio decorativo, iluminação de tarefa real a escolher; sem novos pontos de parede.",
+      "status": "proposta"
+    },
+    {
+      "id": "Q2-CORTINA",
+      "tipo": "cortina-suite",
+      "nome": "Cortina dupla · linho e blackout",
+      "parede": "esquerda",
+      "dosFundos": 105,
+      "largura": 140,
+      "profundidade": 12,
+      "doPiso": 2,
+      "material": "tecido-cru",
+      "obs": "Janela J3 z115..235. Apenas 10 cm de sobra lateral por causa do armário; preferir persiana interna se houver conflito entre cortina e roupeiro. Sem automação definida.",
+      "status": "proposta"
+    },
+    {
+      "id": "Q2-TAPETE",
+      "tipo": "tapete",
+      "nome": "Tapete discreto na área de descanso",
+      "daEsquerda": 65,
+      "dosFundos": 150,
+      "largura": 170,
+      "profundidade": 190,
+      "material": "tecido-cru",
+      "obs": "Fora da zona de rodízios da cadeira e giro da porta. Verificar compatibilidade com mecanismo do sofá.",
       "status": "proposta"
     }
   ]

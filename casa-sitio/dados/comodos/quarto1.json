@@ -1,33 +1,35 @@
 {
   "comodo": "quarto1",
-  "revisao": "02",
-  "obs": "Revisão após conferência da visita virtual. P3 está no trecho x325..405 da parede dos fundos, não no canto esquerdo. Cabeceira transferida para a esquerda, TV para a direita, armário x195..305 na parede dos fundos; preserva janela e área de giro nominal da porta. Pontos elétricos preliminares; conferir batente, acabamento, alvenaria e móveis reais. AC/dreno a definir.",
+  "revisao": "03",
+  "obs": "Estudo de alto padrão farmhouse/hotel boutique. Cabeceira esquerda e TV direita mantêm P3 x325..405 e janela livres. Roupeiro 110×60×260, rack suspenso, cortina dupla e abajures plugáveis. Móveis ajustáveis, não detalhamento de fabricação; pontos elétricos existentes preservados, AC/dreno pendentes.",
   "pecas": [
     {
       "id": "Q1-CAMA",
       "tipo": "cama",
-      "nome": "Cama de casal 138 × 188 cm",
+      "nome": "Cama casal · estofada, estilo hotel",
       "parede": "esquerda",
       "dosFundos": 78,
       "tamanho": "casal",
-      "estrutura": "madeira-clara",
+      "estrutura": "tecido-cru",
       "roupa": "tecido-cru",
       "cabeceira": {
-        "altura": 100,
+        "altura": 120,
+        "espessura": 8,
         "material": "tecido-cru"
       },
-      "obs": "Estrutura 144 × 196 cm, x0..196/z78..222. Folgas de 78 cm nas laterais antes dos criados. Cabeceira oposta à entrada; 229 cm até parede TV.",
-      "status": "proposta"
+      "obs": "Colchão casal 138 × 188; envelope nominal 144 × 196 preservado. Cabeceira estofada 120 cm. Roupa e acabamento ilustrativos; não é especificação de compra.",
+      "status": "proposta",
+      "altura": 62
     },
     {
       "id": "Q1-ARMARIO",
       "tipo": "armario",
-      "nome": "Guarda-roupa independente",
+      "nome": "Roupeiro farmhouse · 110 × 60 × 260 cm",
       "parede": "fundos",
       "daEsquerda": 195,
       "largura": 110,
-      "profundidade": 55,
-      "altura": 240,
+      "profundidade": 60,
+      "altura": 260,
       "corpo": "mdf-branco",
       "frente": "mdf-branco",
       "rodape": 8,
@@ -35,22 +37,34 @@
         {
           "tipo": "portas",
           "largura": 55,
-          "portas": 1
+          "portas": 1,
+          "prateleiras": [
+            205
+          ],
+          "uso": "Cabideiro e maleiro"
         },
         {
           "tipo": "portas",
           "largura": 55,
           "portas": 1,
-          "prateleiras": 4
+          "prateleiras": [
+            55,
+            95,
+            135,
+            175,
+            205
+          ],
+          "uso": "Roupas dobradas"
         }
       ],
-      "obs": "Armário independente de 110 × 55 cm; x195..305. Mantém 20 cm livres até vão P3 x325..405; verificar guarnição. A cama sobrepõe apenas 1 cm em X e começa 23 cm após frente do armário, sem colisão; área principal diante do armário livre.",
-      "status": "proposta"
+      "obs": "Móvel independente x195..305, z0..60; 20 cm até vão P3. Cabideiro real e ferragens a especificar (motor mostra apenas prateleiras). Conferir altura sob forro, rodapé e guarnição.",
+      "status": "proposta",
+      "estilo": "farmhouse-shaker"
     },
     {
       "id": "Q1-CRIADO-E",
       "tipo": "armario",
-      "nome": "Criado-mudo móvel",
+      "nome": "Criado farmhouse · 2 gavetas",
       "parede": "esquerda",
       "dosFundos": 32,
       "largura": 40,
@@ -65,12 +79,13 @@
         }
       ],
       "obs": "Móvel solto, ilustrativo.",
-      "status": "proposta"
+      "status": "proposta",
+      "estilo": "farmhouse-shaker"
     },
     {
       "id": "Q1-CRIADO-D",
       "tipo": "armario",
-      "nome": "Criado-mudo móvel",
+      "nome": "Criado farmhouse · 2 gavetas",
       "parede": "esquerda",
       "dosFundos": 228,
       "largura": 40,
@@ -85,7 +100,8 @@
         }
       ],
       "obs": "Móvel solto, ilustrativo.",
-      "status": "proposta"
+      "status": "proposta",
+      "estilo": "farmhouse-shaker"
     },
     {
       "id": "Q1-TV",
@@ -101,19 +117,31 @@
     },
     {
       "id": "Q1-APOIO-TV",
-      "tipo": "prateleiras",
-      "nome": "Prateleira de apoio para TV",
+      "tipo": "armario",
+      "nome": "Rack suspenso · 140 × 35 cm",
       "parede": "direita",
-      "dosFundos": 95,
-      "largura": 110,
-      "profundidade": 30,
-      "niveis": [
-        50
-      ],
-      "chapa": 3,
-      "material": "madeira-clara",
-      "obs": "Apoio opcional substituível por rack. Tomadas permanecem acessíveis abaixo.",
-      "status": "proposta"
+      "dosFundos": 85,
+      "largura": 140,
+      "profundidade": 35,
+      "obs": "Apoio para TV substituível, base a 40 cm, tomada e comunicação baixas livres por baixo. Envelope x390..425/z85..225; 5 cm após giro conservador da porta. Confirmar fixação, ventilação e aberturas.",
+      "status": "proposta",
+      "altura": 30,
+      "doPiso": 40,
+      "corpo": "mdf-branco",
+      "frente": "madeira-clara",
+      "estilo": "farmhouse-shaker",
+      "modulos": [
+        {
+          "tipo": "gavetas",
+          "largura": 70,
+          "gavetas": 2
+        },
+        {
+          "tipo": "portas",
+          "largura": 70,
+          "portas": 2
+        }
+      ]
     },
     {
       "id": "Q1-TUG-CAB-E",
@@ -226,6 +254,74 @@
       "obs": "Centro no trecho x305..325 entre armário e vão P3, lado do trinco. Confirmar largura de guarnição e placa no local; proposta não liberada. Neutro para automação.",
       "status": "proposta",
       "daEsquerda": 315
+    },
+    {
+      "id": "Q1-CORTINA",
+      "tipo": "cortina-suite",
+      "nome": "Cortina dupla · linho e blackout",
+      "parede": "frente",
+      "daEsquerda": 93,
+      "largura": 240,
+      "profundidade": 12,
+      "doPiso": 2,
+      "material": "tecido-cru",
+      "obs": "Janela J1 x123..303; 30 cm em cada lado. Trilho duplo com acionamento independente; altura conforme forro.",
+      "status": "proposta"
+    },
+    {
+      "id": "Q1-TAPETE",
+      "tipo": "tapete",
+      "nome": "Tapete amplo sob a cama",
+      "daEsquerda": 45,
+      "dosFundos": 45,
+      "largura": 220,
+      "profundidade": 210,
+      "material": "tecido-cru",
+      "obs": "Avanço de 69 cm além do pé da cama; não entra no giro da porta. Textura ilustrativa.",
+      "status": "proposta"
+    },
+    {
+      "id": "Q1-ABAJUR-E",
+      "tipo": "abajur",
+      "nome": "Abajur de leitura · esquerdo",
+      "daEsquerda": 4,
+      "dosFundos": 38,
+      "doPiso": 55,
+      "sobre": "Q1-CRIADO-E",
+      "material": "tecido-cru",
+      "temperatura": 2700,
+      "lumens": 350,
+      "ligada": false,
+      "obs": "Plugável, sem ponto fixo adicional; cabo não representado.",
+      "status": "proposta"
+    },
+    {
+      "id": "Q1-ABAJUR-D",
+      "tipo": "abajur",
+      "nome": "Abajur de leitura · direito",
+      "daEsquerda": 4,
+      "dosFundos": 234,
+      "doPiso": 55,
+      "sobre": "Q1-CRIADO-D",
+      "material": "tecido-cru",
+      "temperatura": 2700,
+      "lumens": 350,
+      "ligada": false,
+      "obs": "Plugável, sem ponto fixo adicional; cabo não representado.",
+      "status": "proposta"
+    },
+    {
+      "id": "Q1-ESPELHO",
+      "tipo": "espelho",
+      "nome": "Espelho de corpo inteiro",
+      "parede": "fundos",
+      "daEsquerda": 110,
+      "largura": 55,
+      "altura": 180,
+      "doPiso": 15,
+      "moldura": "madeira-mel",
+      "obs": "Faixa livre entre a cabeceira e o roupeiro; sem elétrica. Pode ser removido.",
+      "status": "proposta"
     }
   ]
 }

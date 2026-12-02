@@ -4,3 +4,6 @@ Quarto 2 (meio): escritório e hóspedes, 300 × 350 cm. Sofá-cama genérico fe
 
 ## Pendência para retomar após os quartos
 Banheiros: proprietário prefere estudar a tomada compartilhada de pia/vaso na parede direita, antes da porta, sem depender de bancada ou espelho. A posição atual na parede fundos x215/h105 permanece apenas como proposta até revisão. Conferir áreas molhadas, hidráulica, batente, espelho/selfies, acesso e vedação. Não alterar os banheiros neste commit.
+
+## Revisão alto padrão — 02/12/2026
+Quarto de visitas: cama estofada, roupeiro 110×60×260, rack suspenso 140×35, cortina dupla, espelho, tapete e abajures. Escritório: mesa 180×70, armário aéreo opcional 170×30×50, monitor ilustrativo, roupeiro 105×60×260, sofá-cama claro e cortina. Pontos elétricos existentes intactos. Conferência geométrica nominal de móveis de piso e envelopes de giro; sem teste renderizado. Marcenaria, acabamentos, cabideiros, mecanismo de sofá e cortina ainda sujeitos à escolha real.
