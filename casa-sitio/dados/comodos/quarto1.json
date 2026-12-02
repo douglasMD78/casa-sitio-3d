@@ -1,13 +1,13 @@
 {
   "comodo": "quarto1",
-  "revisao": "01",
-  "obs": "Estudo quarto de visitas 425 × 300 cm. Cama casal centralizada na parede direita, janela livre, TV na esquerda e armário na parede dos fundos. Porta P3 pertence ao corredor. Pontos elétricos preliminares, não liberados para rasgos. Reserva para ar-condicionado a definir após conferir rota de dreno e tubulação. Móveis e acabamentos ajustáveis.",
+  "revisao": "02",
+  "obs": "Revisão após conferência da visita virtual. P3 está no trecho x325..405 da parede dos fundos, não no canto esquerdo. Cabeceira transferida para a esquerda, TV para a direita, armário x195..305 na parede dos fundos; preserva janela e área de giro nominal da porta. Pontos elétricos preliminares; conferir batente, acabamento, alvenaria e móveis reais. AC/dreno a definir.",
   "pecas": [
     {
       "id": "Q1-CAMA",
       "tipo": "cama",
       "nome": "Cama de casal 138 × 188 cm",
-      "parede": "direita",
+      "parede": "esquerda",
       "dosFundos": 78,
       "tamanho": "casal",
       "estrutura": "madeira-clara",
@@ -16,7 +16,7 @@
         "altura": 100,
         "material": "tecido-cru"
       },
-      "obs": "Envelope de estrutura 144 × 196 cm. Folgas nominais 78 cm nas laterais, antes dos criados; 229 cm da ponta ao muro da TV.",
+      "obs": "Estrutura 144 × 196 cm, x0..196/z78..222. Folgas de 78 cm nas laterais antes dos criados. Cabeceira oposta à entrada; 229 cm até parede TV.",
       "status": "proposta"
     },
     {
@@ -24,8 +24,8 @@
       "tipo": "armario",
       "nome": "Guarda-roupa independente",
       "parede": "fundos",
-      "daEsquerda": 100,
-      "largura": 125,
+      "daEsquerda": 195,
+      "largura": 110,
       "profundidade": 55,
       "altura": 240,
       "corpo": "mdf-branco",
@@ -34,24 +34,24 @@
       "modulos": [
         {
           "tipo": "portas",
-          "largura": 62.5,
+          "largura": 55,
           "portas": 1
         },
         {
           "tipo": "portas",
-          "largura": 62.5,
+          "largura": 55,
           "portas": 1,
           "prateleiras": 4
         }
       ],
-      "obs": "Armário 125 × 55 cm. Fora do giro nominal de P3; portas e profundidade útil para cabides a confirmar. Preferir móvel independente, sem marcenaria obrigatória.",
+      "obs": "Armário independente de 110 × 55 cm; x195..305. Mantém 20 cm livres até vão P3 x325..405; verificar guarnição. A cama sobrepõe apenas 1 cm em X e começa 23 cm após frente do armário, sem colisão; área principal diante do armário livre.",
       "status": "proposta"
     },
     {
       "id": "Q1-CRIADO-E",
       "tipo": "armario",
       "nome": "Criado-mudo móvel",
-      "parede": "direita",
+      "parede": "esquerda",
       "dosFundos": 32,
       "largura": 40,
       "profundidade": 35,
@@ -71,7 +71,7 @@
       "id": "Q1-CRIADO-D",
       "tipo": "armario",
       "nome": "Criado-mudo móvel",
-      "parede": "direita",
+      "parede": "esquerda",
       "dosFundos": 228,
       "largura": 40,
       "profundidade": 35,
@@ -91,7 +91,7 @@
       "id": "Q1-TV",
       "tipo": "tv",
       "nome": "TV 55 polegadas · referência",
-      "parede": "esquerda",
+      "parede": "direita",
       "dosFundos": 88.5,
       "largura": 123,
       "altura": 71,
@@ -103,7 +103,7 @@
       "id": "Q1-APOIO-TV",
       "tipo": "prateleiras",
       "nome": "Prateleira de apoio para TV",
-      "parede": "esquerda",
+      "parede": "direita",
       "dosFundos": 95,
       "largura": 110,
       "profundidade": 30,
@@ -119,7 +119,7 @@
       "id": "Q1-TUG-CAB-E",
       "tipo": "tomada",
       "nome": "Tomada lateral da cama",
-      "parede": "direita",
+      "parede": "esquerda",
       "dosFundos": 50,
       "doPiso": 75,
       "modulos": 2,
@@ -132,7 +132,7 @@
       "id": "Q1-TUG-CAB-D",
       "tipo": "tomada",
       "nome": "Tomada lateral da cama",
-      "parede": "direita",
+      "parede": "esquerda",
       "dosFundos": 250,
       "doPiso": 75,
       "modulos": 2,
@@ -145,7 +145,7 @@
       "id": "Q1-TUG-TV-ALTA",
       "tipo": "tomada",
       "nome": "TV · alimentação alta",
-      "parede": "esquerda",
+      "parede": "direita",
       "dosFundos": 180,
       "doPiso": 135,
       "modulos": 2,
@@ -158,7 +158,7 @@
       "id": "Q1-TUG-TV-BAIXA",
       "tipo": "tomada",
       "nome": "TV · tomada baixa de uso geral",
-      "parede": "esquerda",
+      "parede": "direita",
       "dosFundos": 180,
       "doPiso": 30,
       "modulos": 2,
@@ -170,7 +170,7 @@
       "id": "Q1-COM-TV-ALTA",
       "tipo": "caixa-comunicacao-tv",
       "nome": "TV · dados e passagem alta",
-      "parede": "esquerda",
+      "parede": "direita",
       "dosFundos": 150,
       "doPiso": 135,
       "obs": "Eletroduto exclusivo comunicação, sem energia; conferir espessura e suporte.",
@@ -180,7 +180,7 @@
       "id": "Q1-COM-TV-BAIXA",
       "tipo": "caixa-comunicacao-tv",
       "nome": "TV · dados e passagem baixa",
-      "parede": "esquerda",
+      "parede": "direita",
       "dosFundos": 150,
       "doPiso": 30,
       "obs": "Rede cabeada e passagem até caixa alta, dimensionar eletroduto conforme conectores.",
@@ -217,15 +217,15 @@
       "id": "Q1-INT-ENT",
       "tipo": "interruptor",
       "nome": "Comando geral junto à entrada",
-      "parede": "esquerda",
-      "dosFundos": 25,
+      "parede": "fundos",
       "doPiso": 120,
       "teclas": 1,
       "comanda": [
         "Q1-LUZ-GERAL"
       ],
-      "obs": "Lado do trinco de P3; confirmar batente e giro real. Prever neutro e caixa compatível com futura automação.",
-      "status": "proposta"
+      "obs": "Centro no trecho x305..325 entre armário e vão P3, lado do trinco. Confirmar largura de guarnição e placa no local; proposta não liberada. Neutro para automação.",
+      "status": "proposta",
+      "daEsquerda": 315
     }
   ]
 }
