@@ -1,7 +1,7 @@
 {
   "comodo": "banho-suite",
-  "revisao": "01",
-  "obs": "Estudo de mobiliário idêntico nos dois banheiros de 300 × 150 cm. Box ocupa x=0..110 cm, janela existente preservada. Posição hidráulica, esgoto, alturas e nicho devem ser conferidos em obra; não autoriza novos rasgos, cortes ou perfurações. Elétrica e iluminação adiadas.",
+  "revisao": "02",
+  "obs": "Estudo de mobiliário idêntico nos dois banheiros de 300 × 150 cm. Box ocupa x=0..110 cm, janela existente preservada. Posição hidráulica, esgoto, alturas e nicho devem ser conferidos em obra; não autoriza novos rasgos, cortes ou perfurações. Elétrica e iluminação adiadas, salvo estudo de uma tomada de uso compartilhado pia/vaso.",
   "pecas": [
     {
       "id": "BSU-BOX",
@@ -123,6 +123,19 @@
       "dosFundos": 75,
       "obs": "Local ilustrativo; compatibilizar com o ralo existente e caimento.",
       "status": "proposta"
+    },
+    {
+      "id": "BSU-TUG-PIA-VASO",
+      "tipo": "tomada",
+      "nome": "Tomada discreta · pia e vaso",
+      "parede": "fundos",
+      "daEsquerda": 215,
+      "doPiso": 105,
+      "modulos": 1,
+      "amperagem": 20,
+      "uso": "Secador e acessórios; possibilidade futura de assento eletrônico, conforme cabo, potência e fabricante.",
+      "status": "proposta",
+      "obs": "Centro a 215 cm da parede esquerda, 10 cm antes da bancada, 105 cm do piso acabado. Mesma face do espelho, fora de sua largura; enquadramento de selfies a testar. Placa 4×2 clara, proteção vedada adequada à exposição à água; modelo visual genérico. Prever aterramento, DR 30 mA e circuito dimensionado; não direcionar jatos de água. Conferir zonas do box, hidráulica existente e, na suíte, caixas/eletrodutos da TV na face oposta antes de abrir rasgo. Não constitui liberação de execução."
     }
   ]
 }
