@@ -13,7 +13,8 @@ import { matrizAbertura, construirAbertura } from './esquadrias.js?v=43';
 import { TIPOS, tipoDe, materialPrincipal } from './catalogo.js?v=70';
 import { abrirRaioXTV } from './raiox-tv.js?v=65';
 import { validar } from './validar.js?v=70';
-import * as UI from './ui.js?v=70';
+import * as UI from './ui.js?v=72';
+import { cotasPosicao, alterarPosicao } from './posicionamento.js?v=72';
 import { criarMenu } from './menu.js?v=38';
 import { criarDesempenho } from './desempenho.js?v=47';
 import { idsComando, estadoLuz, zonasAbertas, gruposLuz } from './luzes.js?v=60';
@@ -135,7 +136,7 @@ function quadro(t) {
   if (sombraSuja) { renderer.shadowMap.needsUpdate = true; sombraSuja = false; }
   medidorFrame.before(t);const inicioRender=performance.now();renderer.render(cena,camera);
   if(simulacaoCompartilhada())medidorFrame.after(t,performance.now()-inicioRender,renderer.info.render.calls,walkMoving||orbitando);
-  if(E.mostrarEtiquetas&&!caminhada?.ativo&&(!pedido||t-ultimoRotulo>65)){ultimoRotulo=t;posicionarRotulos();}
+  if((E.mostrarEtiquetas||rotSel.length)&&!caminhada?.ativo&&(!pedido||t-ultimoRotulo>65)){ultimoRotulo=t;posicionarRotulos();}
   if(regua.ativa)posicionarRegua();
 }
 controles.addEventListener('change', pedir);
@@ -898,10 +899,10 @@ function refazerRotulos() {
   pedir();
 }
 function posicionarRotulos() {
-  if(!E.mostrarEtiquetas)return;
+  if(!E.mostrarEtiquetas&&!rotSel.length)return;
   const w = tela.clientWidth / 2, h = tela.clientHeight / 2, postos = [], peles=[];if(E.foco&&E.paredes!=='ocultas')for(const id of E.ids)P.cascaSala[id].g.traverseVisible(o=>{if(o.isMesh)peles.push(o);});
   // os mais importantes primeiro; quem bater em um já colocado fica escondido
-  for (const r of rotSel.concat(rotulos).sort((a, b) => a.pr - b.pr)) {
+  for (const r of rotSel.concat(E.mostrarEtiquetas?rotulos:[]).sort((a, b) => a.pr - b.pr)) {
     v3.copy(r.v).project(camera);
     let ok = v3.z < 1 && Math.abs(v3.x) < 1.05 && Math.abs(v3.y) < 1.05;
     const x = v3.x * w + w, y = -v3.y * h + h;
@@ -941,18 +942,15 @@ function desenharSelecao() {
     const cubo = new THREE.LineSegments(geoAresta, matSel); cubo.renderOrder = 20;
     cubo.scale.set(e.x1 - e.x0 + 1, e.y1 - e.y0 + 1, e.z1 - e.z0 + 1); cubo.position.set(cx, (e.y0 + e.y1) / 2, cz); G.selecao.add(cubo);
     const pts = [], linha = (a, b) => pts.push(new THREE.Vector3(...a), new THREE.Vector3(...b));
-    if (r.def.ponto && EIXO[r.p.parede]) {
-      // tomada, interruptor, ponto: distância do eixo até os dois cantos da parede e até o piso
-      const ax = EIXO[r.p.parede] === 'x', y = (e.y0 + e.y1) / 2, tot = ax ? s.largura : s.profundidade, c = ax ? (e.x0 + e.x1) / 2 : (e.z0 + e.z1) / 2;
-      const fixo = { fundos: 1, frente: s.profundidade - 1, esquerda: 1, direita: s.largura - 1 }[r.p.parede], pt = v => (ax ? [s.x + v, y, s.z + fixo] : [s.x + fixo, y, s.z + v]);
-      linha(pt(0), pt(c)); linha(pt(c), pt(tot));
-      const base = pt(c); linha([base[0], 0, base[2]], base);
-      const m1 = pt(c / 2), m2 = pt((c + tot) / 2);
-      novoRotulo(cm(c), m1[0], m1[1], m1[2], 'cota', rotSel); novoRotulo(cm(tot - c), m2[0], m2[1], m2[2], 'cota', rotSel); novoRotulo(cm(y), base[0], y / 2, base[2], 'cota', rotSel);
-    } else {
-      const y = Math.max(2, e.y0 + 2);
-      for (const f of folgasDe(E.sel.comodo, r)) { linha([s.x + f.p0[0], y, s.z + f.p0[1]], [s.x + f.p1[0], y, s.z + f.p1[1]]); novoRotulo(cm(f.dist), s.x + (f.p0[0] + f.p1[0]) / 2, y, s.z + (f.p0[1] + f.p1[1]) / 2, 'cota', rotSel); }
-    }
+    const c=cotasPosicao(r,s,P.forroDe(E.sel.comodo)), y=r.def.ponto?c.cy:Math.max(2,e.y0+2);
+    const x0=c.centro?c.cx:e.x0,x1=c.centro?c.cx:e.x1,z0=c.centro?c.cz:e.z0,z1=c.centro?c.cz:e.z1;
+    const dim=(nome,v,a,b)=>{if(v<=.05)return;linha(a,b);novoRotulo(UI.esc(nome)+' '+cm(v)+' cm',(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2,'cota',rotSel);};
+    const pt=(x,h,z)=>[s.x+x,h,s.z+z];
+    dim('E',c.esquerda,pt(0,y,c.cz),pt(x0,y,c.cz));
+    dim('D',c.direita,pt(x1,y,c.cz),pt(s.largura,y,c.cz));
+    dim('Fds',c.fundos,pt(c.cx,y,0),pt(c.cx,y,z0));
+    dim('Fr',c.frente,pt(c.cx,y,z1),pt(c.cx,y,s.profundidade));
+    dim(r.def.ponto?'Eixo':'Base',c.altura,pt(c.cx,0,c.cz),pt(c.cx,c.altura,c.cz));
     if (pts.length) { const geo = new THREE.BufferGeometry().setFromPoints(pts); geo.userData.descartavel = true; const ln = new THREE.LineSegments(geo, matCota); ln.renderOrder = 21; G.selecao.add(ln); }
   } else if (E.sel && E.sel.tipo === 'abertura') {
     const ab = P.aberturas.find(a => a.a.id === E.sel.id);
@@ -1446,7 +1444,7 @@ function atualizarUI() {
   const r = achar(E.sel);
   if (r && r.env) {
     const pg = grupoDa(E.sel), ud = pg ? pg.userData : { acoes: [], luzes: [] };
-    h = UI.fichaPeca({ p: r.p, r, sala: m.porId[E.sel.comodo], acoes: ud.acoes, luz: ud.luzes.length ? luzLigada(r.p) : null, problemas: P.problemas.filter(p => p.id === r.p.id), editar: E.editar, comandosTeclas:teclasDaPeca(r.p), oculta: ocultasVista.has(r.p.id), folgas: folgasDe(E.sel.comodo, r), inventario: P.catalogoEquipamentos.categorias[r.p.categoriaInventario] });
+    h = UI.fichaPeca({ p: r.p, r, sala: m.porId[E.sel.comodo], acoes: ud.acoes, luz: ud.luzes.length ? luzLigada(r.p) : null, problemas: P.problemas.filter(p => p.id === r.p.id), editar: E.editar, comandosTeclas:teclasDaPeca(r.p), oculta: ocultasVista.has(r.p.id), folgas: folgasDe(E.sel.comodo, r), inventario: P.catalogoEquipamentos.categorias[r.p.categoriaInventario], forro:P.forroDe(E.sel.comodo), ligados:(P.dados[E.sel.comodo]?.pecas||[]).filter(q=>q.id!==r.p.id&&[q.sobre,q.dentroDe,q.atrasDe].includes(r.p.id)).map(q=>q.id) });
   } else if (E.sel && E.sel.tipo === 'abertura') {
     const ab = P.aberturas.find(a => a.a.id === E.sel.id);
     h = ab ? UI.fichaAbertura({ a: ab.a, acoes: ab.g.userData.acoes, salas: m.porId }) : '';
@@ -1580,6 +1578,7 @@ document.addEventListener('click', ev => {
     case 'luz': if (p) alternarLuz([p.id]); break;
     case 'interruptor-tecla': {const t=teclasDaPeca(p)[Number(b.dataset.i)];if(t)alternarLuz(t.ids);break;}
     case 'interruptor': if (p) { if(teclasDaPeca(p).length)break; if (idsComando(p.comanda).length) alternarLuz(p.comanda); else aviso('Este interruptor ainda não comanda nenhuma luz ("comanda").'); atualizarUI(); } break;
+    case 'pos-copiar': {const r=achar(E.sel);if(r?.env){const c=cotasPosicao(r,P.malha.porId[com],P.forroDe(com));copiar((r.p.nome||r.p.id)+' ('+r.p.id+') · '+P.malha.porId[com].nome+'\n'+['esquerda','direita','fundos','frente','altura'].map(k=>k+': '+cm(c[k])+' cm').join('\n')+'\nReferência: '+(c.centro?'eixo':'borda/base')+'\n'+JSON.stringify(r.p,null,2),'Cotas copiadas.');}break;}
     case 'passo': if (p) { p[b.dataset.k] = Math.round((num(p[b.dataset.k], 0) + (+b.dataset.d) * (ev.shiftKey ? 5 : 1)) * 10) / 10; aposEdicao(com); } break;
     case 'rem-campo': if (p) { delete p[b.dataset.k]; aposEdicao(com); } break;
     case 'add-campo': { const k = $('#novoK').value.trim(), v = $('#novoV').value.trim(); if (!p || !k) break; let val = v; try { val = JSON.parse(v); } catch (e) { /* texto */ } p[k] = val; aposEdicao(com); break; }
@@ -1625,7 +1624,21 @@ document.addEventListener('click', ev => {
     case 'descartar': P.dados[E.foco] = JSON.parse(P.originais[E.foco]); E.sel = null; aposEdicao(E.foco, true); aviso('Alterações descartadas.'); break;
   }
 });
+$('#ficha').addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.matches('input[data-pos]')){ev.preventDefault();ev.target.blur();}});
 $('#ficha').addEventListener('change', ev => {
+  if(ev.target.dataset.pos){
+   const r=achar(E.sel);if(!r?.env)return;
+   const id=E.sel.comodo,s=P.malha.porId[id],forro=P.forroDe(id);
+   try{
+    const p=alterarPosicao(r,s,forro,ev.target.dataset.pos,ev.target.value);
+    if(JSON.stringify(p)===JSON.stringify(r.p))return;
+    p.status='proposta';
+    P.dados[id].pecas=P.dados[id].pecas.map(q=>q.id===p.id?p:q);
+    aposEdicao(id,false);
+    aviso('Posição atualizada no rascunho.');
+   }catch(e){const c=cotasPosicao(r,s,forro),k=ev.target.dataset.pos;ev.target.value=k==='parede'?(c.parede||'livre'):c[k];aviso(e.message,4500);}
+   return;
+  }
   const k = ev.target.dataset.k, p = pecaSel();
   if (!k || !p) return;
   let v;

@@ -1,5 +1,6 @@
 // Interface: gera o HTML dos painéis. Não guarda estado; quem manda é o app.js.
 import { cm, metros } from './base.js';
+import { cotasPosicao, podeEditarCota } from './posicionamento.js?v=72';
 import { TIPOS } from './catalogo.js?v=70';
 
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -66,10 +67,28 @@ function campo(k, v, mats) {
   return `<label for="${id}">${esc(rot(k))} <small>(lista/objeto em JSON)</small></label><div class="num"><textarea id="${id}" data-k="${esc(k)}" data-json="1" rows="${Math.min(8, JSON.stringify(v, null, 1).split('\n').length)}">${esc(JSON.stringify(v, null, 1))}</textarea>${rem}</div>`;
 }
 
-export function fichaPeca({ p, r, sala, acoes, luz, problemas, editar, mats, folgas, inventario, oculta=false, comandosTeclas=[] }) {
+function painelPosicao(p,r,sala,forro,ligados=[]){
+ const c=cotasPosicao(r,sala,forro),fixo=c.fix==='teto'||c.fix==='pontoPiso';
+ const nomes={esquerda:'Esquerda',direita:'Direita',fundos:'Fundos',frente:'Frente',livre:'Livre no cômodo'};
+ const opts=['fundos','frente','esquerda','direita',...(r.def.fixacao==='parede'?[]:['livre'])];
+ const field=(k,label,v,editable=true)=>'<label class="pos-campo"><span>'+label+'</span><span class="pos-input"><input aria-label="'+label+' (cm)" type="number" inputmode="decimal" step="0.1" min="0" data-pos="'+k+'" value="'+v+'" '+(editable?'':'readonly')+'><small>cm</small></span></label>';
+ const select=(k,label,valor,opcoes)=>'<label class="pos-campo"><span>'+label+'</span><select data-pos="'+k+'">'+opcoes.map(w=>'<option value="'+w+'" '+(valor===w?'selected':'')+'>'+nomes[w]+'</option>').join('')+'</select></label>';
+ const orientacao=c.livre?select('orientacao','Frente do móvel',c.orientacao,opts.filter(x=>x!=='livre')):'';
+ const parede=fixo?'<p class="sub">Fixação: '+(c.fix==='teto'?'teto':'piso')+'</p>':select('parede','Parede de referência',c.parede||'livre',opts);
+ return '<section class="pos-painel"><h4>Posicionamento preciso</h4><p class="sub">'+(c.centro?'Cotas ao eixo da peça.':'Cotas da parede à borda da peça.')+' Edite uma medida e confirme com Enter ou saia do campo.</p>'+parede+orientacao+
+ '<div class="pos-grid">'+field('esquerda','Esquerda',c.esquerda,podeEditarCota(c,'esquerda',p))+field('direita','Direita',c.direita,podeEditarCota(c,'direita',p))+field('fundos','Fundos',c.fundos,podeEditarCota(c,'fundos',p))+field('frente','Frente',c.frente,podeEditarCota(c,'frente',p))+field('altura',r.def.ponto?'Altura do eixo':'Altura da base',c.altura,c.podeAltura)+'</div>'+
+ '<p class="pos-info">L × P × A: <b>'+cm(c.largura)+' × '+cm(c.profundidade)+' × '+cm(c.alturaPeca)+' cm</b> · Topo '+cm(c.topo)+' cm · '+(sala.aberto?'Referência superior':'Folga até o forro')+' '+cm(c.forro)+' cm.</p>'+
+ '<p class="sub">Campos cinza dependem da fixação. Cotas 3D usam limites nominais do cômodo, inclusive transições abertas.</p>'+
+ (ligados.length?'<p class="alerta aviso">Peças vinculadas independentes ('+ligados.map(esc).join(', ')+') não são movidas automaticamente. Confira-as depois.</p>':'')+
+ ((p.cuba||p.cooktop||p.lavaLoucas||p.fornoEstudo||p.microondas||p.torre)?'<p class="sub">Componentes embutidos acompanham o móvel; ainda não têm posicionamento individual.</p>':'')+
+ '<div class="botoes"><button data-acao="pos-copiar">Copiar cotas</button><button data-acao="desfazer">Desfazer</button><button data-acao="refazer">Refazer</button></div><p class="sub">Alterações ficam no rascunho local. Não alteram a obra nem o GitHub.</p></section>';
+}
+
+export function fichaPeca({ p, r, sala, acoes, luz, problemas, editar, mats, folgas, inventario, oculta=false, comandosTeclas=[], forro=280, ligados=[] }) {
   const e = r.env, def = r.def, W = sala.largura, D = sala.profundidade, ponto = def && def.ponto;
   const cx = (e.x0 + e.x1) / 2, cz = (e.z0 + e.z1) / 2, cy = (e.y0 + e.y1) / 2;
   let h = `<div class="cab"><div><small>${esc(def ? def.rotulo : p.tipo)} · ${esc(p.id || 'sem id')}</small><strong>${esc(p.nome || (def ? def.rotulo : p.tipo))}</strong></div>${chip(p.status)}</div>`;
+  if(e&&def) h += painelPosicao(p,r,sala,forro,ligados);
   if (acoes.length || luz != null) h += `<div class="botoes">${acoes.map((a, i) => `<button data-acao="acionar" data-i="${i}">${esc(a.alvo ? (a.rotuloAberto || ('Fechar · '+a.rotulo)) : (a.rotuloFechado || ('Abrir · '+a.rotulo)))}</button>`).join('')}${luz != null ? `<button data-acao="luz" aria-pressed="${!!luz}" class="${luz?'ativo':''}">${luz ? 'Apagar' : 'Acender'}</button>` : ''}${!comandosTeclas.length&&['interruptor','interruptor-tomada'].includes(p.tipo) ? '<button data-acao="interruptor">Acionar interruptor</button>' : ''}</div>`;
   else if (!comandosTeclas.length&&['interruptor','interruptor-tomada'].includes(p.tipo)) h += '<div class="botoes"><button data-acao="interruptor">Acionar interruptor</button></div>';
   if(comandosTeclas.length)h+='<h4>Teclas · '+(p.layoutTeclas==='2x2'?'esquerda para direita, de cima para baixo':'de cima para baixo')+'</h4><div class="botoes">'+comandosTeclas.map((t,i)=>'<button data-acao="interruptor-tecla" data-i="'+i+'" class="'+(t.on?'ativo':'')+'" aria-pressed="'+t.on+'">'+(i+1)+'. '+esc(t.nome)+' · '+(t.on?'Ligada':'Desligada')+'</button>').join('')+'</div><p class="sub">Os comandos repetidos permanecem sincronizados.</p>';

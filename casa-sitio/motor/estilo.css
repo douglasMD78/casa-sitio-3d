@@ -212,3 +212,7 @@ body.primeira-pessoa #pCenasCoz button { touch-action:manipulation; }
 @media (pointer:coarse) {
  #hudWalk select, body.primeira-pessoa #painelLuz :is(select,input[type=date],input[type=number],input[type=text]) { font-size:16px; }
 }
+
+/* V72: posicionamento universal. */
+body.sem-etiquetas #rotulos{visibility:visible!important}body.sem-etiquetas #rotulos .rot:not(.cota){visibility:hidden!important}body.primeira-pessoa #rotulos{display:none!important}
+.pos-painel{border:1px solid #b6cbbd;border-radius:12px;padding:10px;margin:10px 0;background:#f4f8f4}.pos-painel h4{margin:0 0 6px!important;font-size:12px!important;letter-spacing:0!important;text-transform:none!important}.pos-painel .sub{font-size:11px;line-height:1.4;margin:5px 0}.pos-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;margin:8px 0}.pos-campo{display:grid;gap:3px;font-size:11px;font-weight:600;margin:4px 0;color:var(--tinta)}.pos-input{display:flex;align-items:center;gap:5px}.pos-campo input,.pos-campo select{border:1px solid #b8c9bf;border-radius:7px;padding:7px 6px;background:white;min-width:0;width:100%;font-size:14px;font-variant-numeric:tabular-nums}.pos-campo input[readonly]{background:#e8ece8;color:#65736a;border-color:#d2dad3}.pos-input small{font-size:10px;color:var(--suave)}.pos-info{font-size:11px;line-height:1.5;margin:8px 0}.pos-painel .botoes button{min-height:38px}@media(pointer:coarse){.pos-campo input,.pos-campo select{font-size:16px;min-height:40px}}
