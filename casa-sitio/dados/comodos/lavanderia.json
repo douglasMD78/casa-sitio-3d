@@ -1,7 +1,7 @@
 {
   "comodo": "lavanderia",
-  "revisao": "15",
-  "obs": "Revisão 08: tanquinho deslocado 20 cm para esquerda ao longo da parede dos fundos, aumentando separação lateral da lavadora de 18,5 para 38,5 cm sem invadir a porta P8. Tomadas dos equipamentos reposicionadas atrás de seus corpos, fora de vista direta, mas acessíveis por deslocamento dos aparelhos; confirmar alcance dos cabos, proteção DR ≤30mA, aterramento e circuitos com profissional. Lavadora LED13: saída 90–140 cm segundo guia Electrolux, conexão água 3/4 pol. Tanquinho Suggar: saída baixa de gravidade a confirmar manual exato. Pontos hidráulicos e ralo seguem propostas, não projeto executivo. Revisão 09: tampo alterado para material exclusivo granito-branco-itaunas; garagem do robô e armário de limpeza em estudo, ainda não posicionados para não prejudicar circulação. Revisão 10: armazenamento compacto proposto na parede esquerda, com armário de vassouras e módulo superior; garagem de robô reservada como requisito de marcenaria sob gabinete da pia, pendente de modelo e verificação do sifão (não representada como volume independente para evitar sobreposição). Revisão 12: cesto de roupas removido; garagem do robô na parede frontal e demais itens preservados. Revisão 13: setorização elétrica/hidráulica, sem simulação de tubulações embutidas. Todas as posições são pontos terminais preliminares. Antes de furar, consultar levantamento as-built com fotos e cotas, localizar redes com detector apropriado e confirmar no local. Não cruzar tubulação hidráulica e elétrica na mesma caixa ou conduíte. Não posicionar conexões sob risco de gotejamento. Robô de base simples conforme imagem enviada, modelo exato não identificado. V58: iluminação artificial anterior retirada por decisão do proprietário; novo estudo por cômodo. Arquitetura, forro e demais pontos preservados.",
+  "revisao": "16",
+  "obs": "Revisão 08: tanquinho deslocado 20 cm para esquerda ao longo da parede dos fundos, aumentando separação lateral da lavadora de 18,5 para 38,5 cm sem invadir a porta P8. Tomadas dos equipamentos reposicionadas atrás de seus corpos, fora de vista direta, mas acessíveis por deslocamento dos aparelhos; confirmar alcance dos cabos, proteção DR ≤30mA, aterramento e circuitos com profissional. Lavadora LED13: saída 90–140 cm segundo guia Electrolux, conexão água 3/4 pol. Tanquinho Suggar: saída baixa de gravidade a confirmar manual exato. Pontos hidráulicos e ralo seguem propostas, não projeto executivo. Revisão 09: tampo alterado para material exclusivo granito-branco-itaunas; garagem do robô e armário de limpeza em estudo, ainda não posicionados para não prejudicar circulação. Revisão 10: armazenamento compacto proposto na parede esquerda, com armário de vassouras e módulo superior; garagem de robô reservada como requisito de marcenaria sob gabinete da pia, pendente de modelo e verificação do sifão (não representada como volume independente para evitar sobreposição). Revisão 12: cesto de roupas removido; garagem do robô na parede frontal e demais itens preservados. Revisão 13: setorização elétrica/hidráulica, sem simulação de tubulações embutidas. Todas as posições são pontos terminais preliminares. Antes de furar, consultar levantamento as-built com fotos e cotas, localizar redes com detector apropriado e confirmar no local. Não cruzar tubulação hidráulica e elétrica na mesma caixa ou conduíte. Não posicionar conexões sob risco de gotejamento. Robô de base simples conforme imagem enviada, modelo exato não identificado. V58: iluminação artificial anterior retirada por decisão do proprietário; novo estudo por cômodo. Arquitetura, forro e demais pontos preservados.\nRev16: acrescentado comando externo dos fundos próximo à P8, demais itens intactos.",
   "pecas": [
     {
       "id": "LAV-TANQUE",
@@ -302,6 +302,18 @@
       "amperagem": 10,
       "status": "proposta",
       "obs": "Tomada 2P+T de uso geral para base simples do robô, atrás da garagem na parede da frente, alinhada à região do interruptor (x145) mas em eletroduto separado e alimentação permanente, NÃO comandada pelo interruptor. Confirmar tensão e potência do carregador; tomada e plugue devem ficar acessíveis retirando a base, protegidos de água e longe de produtos de limpeza. Evitar perfuração na faixa vertical de x163 e conferir posição final com a marcenaria."
+    },
+    {
+      "id": "LAV-INT-FUNDOS",
+      "tipo": "interruptor",
+      "nome": "Comando externo · fundos",
+      "parede": "fundos",
+      "daEsquerda": 120,
+      "doPiso": 120,
+      "teclas": 1,
+      "comanda": [],
+      "status": "proposta",
+      "obs": "Funções em estudo: iluminação dos fundos. Entre P8 (x20..100) e J7 (x132,5..252,5), acima da altura nominal do tanquinho. Cota ajustada de x125 para x120 para margem à janela; conferir guarnição e estrutura. Comando interno; não muda interruptor existente. Sem luminárias vinculadas; quantidade de teclas ilustrativa, não projeto executivo."
     }
   ],
   "instalacoes": {
