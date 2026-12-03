@@ -1,0 +1,84 @@
+# Memorial vivo de intenções — Casa do Sítio
+
+Atualização: 02/12/2026. Este documento registra o programa de necessidades e os critérios dos proprietários. Não é projeto executivo, laudo, dimensionamento de engenharia ou autorização de obra. As coordenadas e dimensões atuais da maquete estão em `casa-sitio/dados/casa.json` e `casa-sitio/dados/comodos/`.
+
+## 1. Identidade e finalidade da casa
+
+- Residência de um casal; uma das moradoras trabalha com criação de conteúdo digital, especialmente receitas e alimentação. A casa é simultaneamente moradia e ambiente de trabalho, mas não deve parecer um estúdio profissional o tempo inteiro.
+- Estilo farmhouse contemporâneo, acolhedor e de alto padrão. Priorizar materiais e acabamentos coerentes, proporções equilibradas, conforto, organização, manutenção fácil e visual limpo.
+- Funcionalidade, segurança, praticidade e versatilidade são prioridades. Sofisticação não significa multiplicar equipamentos, recortes no teto ou soluções caras e difíceis de manter.
+- O orçamento deve ser bem empregado: investir em infraestrutura durável, segurança e conforto; comparar custo total, manutenção e benefícios. Não presumir orçamento ilimitado nem definir marcas sem necessidade.
+- A maquete deve permitir tomar decisões com confiança antes da execução, e não apenas produzir imagens bonitas. Mostrar limites das simulações, interferências, alternativas e medidas reais.
+- Privacidade: o repositório é público. Não registrar nomes pessoais, perfis de redes sociais, dados de saúde, credenciais, rotinas de ausência, localização precisa ou outros dados pessoais desnecessários.
+
+## 2. Critérios de decisão
+
+Ordem de avaliação: segurança e viabilidade técnica; funcionalidade e circulação; flexibilidade ao longo dos anos; conforto visual/acústico/térmico; estética; custo e manutenção. Não são pesos matemáticos nem autorização para ignorar preferências explícitas.
+
+- Separar infraestrutura permanente, mobiliário removível e decoração. A primeira deve servir a vários arranjos, não depender exclusivamente do móvel atual.
+- Antes de fixar um ponto, testar ao menos a configuração atual e uma alternativa plausível. Em quartos, testar quarto de casal, escritório e, quando couber, uso híbrido.
+- Usar envelopes completos de móveis, portas, gavetas, cadeiras em uso, sofá-cama aberto, cortinas, cabos, acesso a tomadas e manutenção. Não confundir área livre nominal com circulação efetiva.
+- Preferir móveis independentes/modulares, ferragens e padrões substituíveis. Marcenaria fixa só quando o ganho funcional justificar a perda de liberdade; móveis altos devem ter proteção antitombamento apropriada.
+- Preservar o que já foi decidido e executado. Não modificar alvenaria, vãos, estrutura, hidráulica existente ou pontos de outro cômodo por conveniência visual. Se houver conflito, registrar e apresentar alternativas.
+
+## 3. Elétrica: abundante, discreta e adaptável
+
+**Requisito do proprietário:** ter muitas tomadas, em posições estratégicas, evitando extensões espalhadas, placas aleatórias e dependência excessiva de móveis específicos. Não transformar quantidade em meta isolada.
+
+- Mapear usos simultâneos e futuros: equipamentos de cozinha, gravação, computador/monitores, carregadores, aspirador, robô, luminárias, TV, climatização, rede e equipamentos externos. Separar quantidade de placas da quantidade de módulos/entradas.
+- Em quartos e escritório, estudar tomadas baixas distribuídas por paredes úteis, com acesso mesmo após mudanças de cama/mesa/TV/armário. Alturas e coordenadas finais não são universais: conferir rodapés, medidas dos móveis, tomadas escondidas e ergonomia. Tomadas altas somente quando justificadas, ou reserva de eletroduto.
+- Nas zonas de gravação, prever energia acessível para aparelhos, iluminação auxiliar, câmeras e carregadores, sem cabos cruzando circulação ou aparecendo desnecessariamente no enquadramento. Manter tomadas de bancada realmente utilizáveis; evitar ocultá-las em locais inacessíveis.
+- Na cozinha, compatibilizar pontos com bancada, ilha, eletrodomésticos e manutenção. Prever circuitos e potência conforme fichas técnicas. Na lavanderia/despensa, acesso a conexões sem desmontar o ambiente, atenção a umidade, ventilação e eletros.
+- Nos banheiros, aparência discreta não pode prevalecer sobre segurança. Respeitar volumes de proteção, exposição à água, aterramento, DR e grau de proteção conforme projeto elétrico. Não prometer resistência a jatos com plugue conectado. Considerar limpeza com água, espelho/selfies, posição da cuba, secador e eventual equipamento de vaso.
+- Em áreas externas e varanda, prever tomadas e iluminação úteis, apropriadas à exposição, sem poluir a fachada; avaliar circuitos, sensores e câmeras de forma proporcional, sem definir pontos sensíveis neste documento público.
+- Não definir tensão, corrente, bitola, disjuntores, eletrodutos, quantidade de circuitos ou capacidade do quadro apenas pela aparência da maquete. Conferir normas brasileiras vigentes, equipamentos, condições da concessionária, proteção e profissional habilitado. Nenhum ponto proposto autoriza corte/rasgo, perfuração ou energização.
+
+## 4. Automação progressiva, sem dependência obrigatória de tecnologia
+
+**Requisito do proprietário:** poder automatizar a casa aos poucos, sem precisar quebrar paredes ou refazer toda a elétrica.
+
+- A instalação convencional precisa funcionar bem desde o primeiro dia e continuar utilizável sem internet, aplicativo ou servidor. Preservar acionamento manual e prever comportamento seguro após falta de energia.
+- Estudar alimentação permanente e neutro nas caixas de comando quando aplicável, caixas com volume suficiente, eletrodutos e reservas acessíveis, quadro com espaço para expansão e caminhos de passagem de cabos. Compatibilizar com normas, dissipação térmica e módulos reais. Evitar escolher caixa ou protocolo antes da necessidade técnica.
+- Estudar infraestrutura de dados cabeada para pontos estratégicos (escritórios, TVs, pontos de acesso), separando comunicação de energia conforme projeto. Rede cabeada onde trouxer benefício; Wi-Fi onde for adequado. Deixar caminho para futuras ampliações, sem impor uma arquitetura proprietária.
+- Considerar Home Assistant e dispositivos interoperáveis como possibilidades, não como decisão final. Comparar controle local, confiabilidade, compatibilidade, segurança, privacidade, custo, facilidade de troca e manutenção. Não assumir que tomadas inteligentes resolvem todos os usos nem que automação integral é necessária.
+- Priorizar por utilidade: iluminação e comandos, depois climatização, sensores, monitoramento e outros equipamentos conforme necessidade. A segurança elétrica, proteção de acesso e funcionamento básico não podem depender da automação.
+- Central, protocolos, sensores, quantidade de pontos de rede e topologia: ainda em estudo. Não registrar credenciais nem expor detalhes operacionais de segurança da residência.
+
+## 5. Iluminação e criação de conteúdo
+
+- A cozinha e áreas sociais devem servir à produção de receitas e vídeos com luz natural aproveitável, iluminação artificial uniforme, sombras controladas e reprodução de cores adequada. Desejo: gravar com boa qualidade sem depender de acessórios de iluminação em toda gravação.
+- Ao mesmo tempo, sala de estar e jantar precisam ser aconchegantes à noite. Avaliar luz geral, apoio de tarefa e cenas separadas; temperatura de cor e intensidade ajustáveis quando houver benefício real.
+- Preferir forro de drywall visualmente limpo, com luminárias discretas, difusas, de manutenção simples; não restringir o projeto a plafons, nem multiplicar spots por hábito. Avaliar pendentes proporcionais na ilha, luz sob armários e iluminação indireta onde fizer sentido.
+- Comparar luz natural por horário e orientação, efeito de beirais e esquadrias, sombras no rosto/mãos/bancada, reflexos em telas e espelhos, e modo noturno. Iluminação para vídeo deve considerar IRC, cintilação, consistência cromática, ofuscamento e possibilidade de ajuste; valores finais dependem de luminárias e validação real.
+- A luz geral dos quartos deve permanecer útil após rearranjos. Abajures e luminárias de mesa plugáveis podem dar flexibilidade. Evitar comprometer teto com pontos direcionados a um móvel provisório.
+- Não declarar simulação fotométrica como medição real. Fluxo, níveis de iluminância e conforto precisam ser calculados e verificados de acordo com aplicação e normas pertinentes.
+
+## 6. Quartos intercambiáveis de alto padrão
+
+Requisitos confirmados no diálogo:
+- Quarto da frente (`quarto1`): 425 × 300 cm na maquete. Uso inicial de visitas, cama de casal, guarda-roupa de casal, TV; a região da TV deve poder virar estação de trabalho futuramente.
+- Quarto do meio (`quarto2`): 300 × 350 cm. Uso inicial de escritório com mesa, sofá-cama e guarda-roupa; deve poder virar quarto de casal completo, **incluindo TV**.
+- Guarda-roupas devem ser pensados para casal nos dois ambientes, não apenas como pequenos armários de hóspedes. Dimensões exatas e modelo ainda não aprovados. Avaliar módulos combináveis de 90–100 cm como hipótese, não exigência.
+- Permitir trocar a função dos quartos, girar camas, deslocar mesas/racks e substituir móveis durante os anos. Testar layouts antes de fechar elétrica, rede, climatização e luminárias.
+- Investigar conforto acústico entre quartos, especialmente diálogo de TV em volume moderado, portas, frestas, paredes e caminho acima do forro. Não presumir que drywall ou lã mineral isolam por si só; estudar conjunto, ventilação e segurança.
+- Alturas, TVs, painéis, posições das tomadas e arranjos alternativos ainda são propostas. O estudo histórico em `casa-sitio/dados/eletrica/ESTUDO-QUARTOS.md` documenta versões anteriores; não confundir guarda-roupas de 105/110 cm atualmente desenhados com requisito futuro de casal.
+
+## 7. Banheiros: pendência a retomar
+
+- Dois banheiros de 300 × 150 cm na maquete; box de 110 × 150 cm nominal foi aceito como referência de estudo. Bancada e espelho ainda não escolhidos em definitivo.
+- Preferência mais recente: estudar tomada discreta na parede direita, antes da porta, sem depender das dimensões de bancada/espelho, avaliando reflexo nas selfies, ergonomia e segurança em área molhada.
+- A tomada hoje representada na parede dos fundos não é a posição final. Conferir guarnições, volumes de proteção, tubulações e possíveis interferências com o outro lado da parede antes de mudar ou executar.
+- Retomar essa discussão quando o estudo dos quartos estiver concluído; perguntar ao proprietário se deseja retornar ao banheiro. Não mover a tomada silenciosamente.
+
+## 8. Arquitetura e demais sistemas
+
+- Preservar o estilo farmhouse, geometria, cobertura, esquadrias e implantação cadastrados. Dados existentes podem conter estimativas de obra: cotejar com planta e medições antes de tratar como definitivo.
+- Em água, esgoto e demais instalações, priorizar disponibilidade, facilidade de manutenção, baixo ruído, segurança sanitária e custo-benefício. Não presumir que uma solução ilustrada na maquete constitui projeto hidráulico aprovado.
+- Validar dimensões de aparelhos, folgas técnicas, acessos, ventilação, impermeabilização e interferências entre sistemas. Não criar novas prescrições estruturais com base em visualização 3D.
+
+## 9. Como registrar evolução
+
+- Distinguir **requisito do proprietário**, **decisão aprovada**, **proposta de estudo**, **pendência** e **constatação em obra**. Uma sugestão aceita para simulação não equivale à aprovação de execução.
+- Atualizar este memorial quando o proprietário definir uma nova preferência duradoura ou mudar uma decisão. Não promover inferência de uma IA a requisito sem confirmação. Registrar data, motivo e impacto em outros sistemas.
+- Manter histórico no Git e preservar os dados de cada cômodo. Para decisões específicas, usar notas de estudo e observações nos JSONs; evitar duplicar cotas mutáveis neste memorial.
+- Ao concluir, apresentar mudanças, hipóteses, conflitos, testes efetuados, limitações e o que requer aprovação/verificação. Se a versão publicada não foi testada, informar.

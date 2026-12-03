@@ -1,0 +1,15 @@
+# AGENTS.md — Casa do Sítio 3D
+
+## Leitura obrigatória
+1. [MEMORIAL.md](MEMORIAL.md): requisitos, preferências, critérios de projeto e pendências. Leia antes de propor ou implementar mudanças; preservar o propósito de moradia + criação de conteúdo.
+2. [casa-sitio/LEIA-ME-IA.md](casa-sitio/LEIA-ME-IA.md): convenções de dados, coordenadas, catálogo e conferência.
+3. Leia os arquivos reais do ambiente e do motor afetados, conforme o pedido. A fonte dimensional é `casa-sitio/dados/casa.json`; inventário em `casa-sitio/dados/comodos/`.
+
+## Regras de trabalho
+- Escopo: modificar somente o que foi pedido. Para edição de ambiente, use dados JSON e catálogo existente. Não alterar estrutura, arquitetura, outros cômodos, recursos de navegação ou motor para acomodar um pedido de mobiliário. Alteração do motor apenas quando o proprietário solicitar funcionalidade, correção ou modelo que exija código.
+- Diferencie modo de mesclagem pelo botão IA (seguir JSON do guia) de edição direta do Git. Não aplicar formato de mesclagem ao arquivo inteiro. IDs estáveis e únicos, unidades em centímetros, status correto, incremento de revisão ao editar cômodo; preserve campos e peças não relacionados.
+- Pedidos de estudo permitem propor alternativas com hipóteses explícitas e status `proposta`, sem tratar isso como execução aprovada. Pergunte quando falta informação essencial para uma decisão definitiva/irreversível. Se o pedido é só discutir, não editar.
+- Teste colisões, portas/janelas, móveis abertos, passagem, tomadas acessíveis, interferências entre paredes e sistemas; confira catálogo e materiais reais. Para alterações no motor, execute testes pertinentes, considere desktop e móvel, preserve recursos existentes e indique se não houve teste real de navegador.
+- Preferir branches `feature/*` e PR para mudanças de ambientes/novos recursos, conforme README; respeitar autorização explícita do proprietário para o fluxo adotado. Nunca sobrescrever trabalho concorrente; conferir HEAD antes do commit e utilizar atualização segura.
+- O repositório é público. Não armazenar dados pessoais ou segredos. Nenhuma maquete ou proposta substitui projeto executivo e conferência em obra.
+- Ao concluir, informe mudanças e decisões adotadas, verificações e limitações. Atualize o memorial quando uma preferência duradoura for confirmada. Se houver atualização publicada, forneça link com revisão; não confunda commit com implantação verificada.

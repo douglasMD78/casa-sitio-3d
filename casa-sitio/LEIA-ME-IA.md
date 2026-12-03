@@ -2,6 +2,12 @@
 
 Você vai editar a maquete 3D de uma casa. A casa inteira é descrita por arquivos de dados (JSON). O motor lê esses dados e desenha. **Seu trabalho é mudar os dados, nunca o motor.**
 
+## 0. Contexto permanente do projeto
+
+Antes de propor soluções, leia o [memorial de intenções](../MEMORIAL.md) e as [instruções de agentes](../AGENTS.md). Se este guia foi copiado pelo botão IA e você não tem acesso ao repositório, preserve estas diretrizes: residência de casal com criadora de conteúdo de receitas; farmhouse acolhedor de alto padrão; funcionalidade, segurança, manutenção e custo-benefício; muitas tomadas estrategicamente distribuídas; infraestrutura preparada para automação gradual sem perder comandos manuais; iluminação que favoreça gravações e aconchego; dois quartos flexíveis com guarda-roupas de casal e possibilidade de trocar entre quarto, escritório e TV. Não condicione pontos permanentes a mobiliário provisório. A tomada dos banheiros na parede direita é pendência de estudo, não decisão executiva.
+
+As regras abaixo se aplicam ao **modo de mesclagem de dados pelo botão IA**. Para agentes com acesso direto ao Git, siga também AGENTS.md: preserve dados, escopo e status, e só altere o motor quando o pedido for explicitamente de funcionalidade/correção. Estudos podem usar propostas identificadas, não autorizando execução.
+
 ## 1. Regras (leia antes de qualquer coisa)
 
 1. **Edite só `dados/`** (e `texturas/`, para imagens). Nunca altere `motor/`, `vendor/`, `index.html` ou `servidor.js`.
