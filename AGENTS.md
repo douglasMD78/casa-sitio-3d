@@ -45,3 +45,5 @@
 - V104: preservar opção de sentido da P2 independente da P1 e das alturas 210/240; reconstruir geometria/arcos e invalidar caches ao inverter, sem alterar vão ou layout. Original fora 180°, estudo dentro 90°.
 
 - V105: nunca inserir painel de um móvel não selecionado antes da ficha corrente. Estudo de banquetas exclusivo da ilha/banquetas da cozinha; botão dedicado é ação explícita. Cadeiras do jantar são outro sistema.
+
+- V106: P2 aceita fora 180°, dentro 90° e dentro 180°, com estado distinto e persistência compatível. Não aprovar execução apenas com simulação de giro.

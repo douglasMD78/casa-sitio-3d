@@ -5,7 +5,7 @@
 //   z: 0 na face da parede do lado do cômodo "dono"; z = espessura do outro lado.
 import * as THREE from 'three';
 import { num, pontaFinal } from './base.js';
-import { ehPortal,layoutPortal,pivoPortal,pontosPivo } from './portal-farmhouse.js?v=104';
+import { ehPortal,layoutPortal,pivoPortal,pontosPivo } from './portal-farmhouse.js?v=106';
 
 export function matrizAbertura(a, r, s) {
   let ox, oz, ax, az;

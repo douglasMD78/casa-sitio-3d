@@ -192,3 +192,6 @@ Requisitos confirmados no diálogo:
 
 ### V105 — correção urgente das fichas
 - A ficha do objeto selecionado vem primeiro. O painel de teste das banquetas fica restrito à ilha e às banquetas da cozinha; não aparece ao selecionar mesa, sofá, bancada, eletrodoméstico, abertura ou cômodo. Botão Banquetas seleciona explicitamente a ilha e abre o controle. Troca de seleção volta ao início da ficha. Nenhuma dimensão ou posição alterada. Estudos das cadeiras de jantar ainda separados e pendentes.
+
+### V106 — abertura interna P2 a 180°
+- Acrescenta terceiro modo `dentro180` (interno 180°), preservando `dentro` (90°) e `fora` (180°). Compatível com histórico, URL, preferências existentes, visita, alturas e desenho. O giro de 180° é alternativa virtual; confirmar dobradiças, marco, guarnições, puxadores, paredes e móveis antes de fabricar.

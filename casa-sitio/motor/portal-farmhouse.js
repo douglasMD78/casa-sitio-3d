@@ -31,10 +31,12 @@ export function transmisPortal(a,x,y,aberto,tr){const q=layoutPortal(a);if(abert
 export function aplicarEstudoPortais(casa,modo,id=null){const cfg=casa.estudoPortais?.opcoes?.[modo];if(!cfg)return false;for(const a of casa.aberturas){if(!['P1','P2'].includes(a.id)||!a.portal||id&&a.id!==id)continue;a.altura=cfg.altura;a.portal.bandeira=cfg.bandeira;}return true;}
 
  // Alternativa de montagem P2: não altera dimensões, marco nem a porta principal.
-export function sentidoP2(a){return a?.abrePara==='jantar'||a?.abrePara==='dentro'?'dentro':'fora';}
+export const MODOS_P2=['fora','dentro','dentro180'];
+export const rotuloSentidoP2=modo=>modo==='fora'?'Para fora · 180°':modo==='dentro180'?'Para dentro · 180°':'Para dentro · 90°';
+export function sentidoP2(a){return a?.abrePara==='jantar'||a?.abrePara==='dentro'?(a.angulo===180?'dentro180':'dentro'):'fora';}
 export function aplicarSentidoP2(a,modo){
- if(a?.id!=='P2'||!['dentro','fora'].includes(modo))return false;
- a.abrePara=modo==='dentro'?'jantar':'varanda-lateral';
+ if(a?.id!=='P2'||!MODOS_P2.includes(modo))return false;
+ a.abrePara=modo==='fora'?'varanda-lateral':'jantar';
  a.angulo=modo==='dentro'?90:180;
  return true;
 }

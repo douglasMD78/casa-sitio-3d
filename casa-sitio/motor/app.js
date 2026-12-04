@@ -9,13 +9,13 @@ import { U, EIXO, num, cm, metros, resolver, matrizLocal } from './base.js';
 import { Materiais } from './materiais.js?v=85';
 import { Montagem, Lote, faceX, faceY, faceZ, fundir } from './montagem.js?v=55';
 import { malhaCasa, facesParedes, aberturasDaSala } from './paredes.js';
-import { matrizAbertura, construirAbertura } from './esquadrias.js?v=104';
-import { ehPortal,mascaraPortal,aplicarEstudoPortais,sentidoP2,aplicarSentidoP2 } from './portal-farmhouse.js?v=104';
+import { matrizAbertura, construirAbertura } from './esquadrias.js?v=106';
+import { ehPortal,mascaraPortal,aplicarEstudoPortais,sentidoP2,aplicarSentidoP2,MODOS_P2,rotuloSentidoP2 } from './portal-farmhouse.js?v=106';
 import { TIPOS, tipoDe, materialPrincipal } from './catalogo.js?v=92';
 import { Q2_LAYOUTS, aplicarLayoutQ2 } from './quarto2-layouts.js?v=80';
 import { abrirRaioXTV } from './raiox-tv.js?v=65';
 import { validar } from './validar.js?v=76';
-import * as UI from './ui.js?v=104';
+import * as UI from './ui.js?v=106';
 import { cotasPosicao, alterarPosicao, referenciasFolga, alterarFolga, redimensionarPeca, dimensoesEditaveis, escolherFolga, distanciaPlanta, pontosCaixa, ajustarVaoDireito, moverReferenciaFolga, corredorPiaIlha, podeEditarCota, transladarGrupo } from './posicionamento.js?v=98';
 import { criarMenu } from './menu.js?v=38';
 import { criarGuia, guiaValida, pontosGuia } from './guias-livres.js?v=103';
@@ -1386,7 +1386,7 @@ function comandosWalk(g){
  const teclas=teclasDaPeca(p);if(teclas.length)for(const t of teclas)arr.push({nome:(t.on?'Apagar ':'Acender ')+t.nome,fn:()=>alternarLuz(t.ids)});else if(idsComando(p?.comanda).length)arr.push({nome:'Acionar interruptor',fn:()=>alternarLuz(p.comanda)});
  if(p&&u.luzes?.length)arr.push({nome:luzLigada(p)?'Apagar luz':'Acender luz',fn:()=>alternarLuz(p.modeloPendente==='linear'?idsPendIlha:[p.id])});
  if(portaAlternativa(u.abertura?.id)){for(const h of ['210','240'])arr.push({nome:(alturaPortal(u.abertura.id)===h&&ehPortal(u.abertura)?'✓ ':'')+(h==='210'?'Portal 2,10 m · sem bandeira':'Portal 2,40 m · com bandeira'),fn:()=>trocarEstudoPortal(h,u.abertura.id)});}
- if(u.abertura?.id==='P2')for(const modo of ['fora','dentro'])arr.push({nome:(sentidoP2(u.abertura)===modo?'✓ ':'')+(modo==='fora'?'Abrir para fora · 180°':'Abrir para dentro · 90°'),fn:()=>trocarSentidoP2(modo)});
+ if(u.abertura?.id==='P2')for(const modo of MODOS_P2)arr.push({nome:(sentidoP2(u.abertura)===modo?'✓ ':'')+rotuloSentidoP2(modo),fn:()=>trocarSentidoP2(modo)});
  return arr;
 }
 function pertoWalk(g){if(!caminhada?.ativo||!g)return false;const p=caminhada.pos,box=new THREE.Box3().setFromObject(g);if(box.isEmpty())return false;
@@ -1866,7 +1866,7 @@ function atualizarBotoesPortal(){
 }
 function portaLateral(){return P.casa?.aberturas.find(a=>a.id==='P2');}
 function trocarSentidoP2(modo,registrar=true){
- const a=portaLateral();if(!a||!['dentro','fora'].includes(modo)||sentidoP2(a)===modo)return;
+ const a=portaLateral();if(!a||!MODOS_P2.includes(modo)||sentidoP2(a)===modo)return;
  if(registrar)registrarVisibilidade();
  aplicarSentidoP2(a,modo);const v=P.malha.vaos.find(v=>v.a.id==='P2');if(v?.a!==a)aplicarSentidoP2(v?.a,modo);
  guardar('casa-sitio/p2-sentido',modo);
@@ -1877,7 +1877,7 @@ function trocarSentidoP2(modo,registrar=true){
  construirEsquadrias(true);P.problemas=conferir();luzNatural?.invalidate();
  atualizarVisibilidade();atualizarLados();desenharSelecao();refazerRotulos();atualizarUI();
  if(caminhada?.ativo&&anteriorWalk)painelWalk(P.aberturas.find(ab=>ab.a.id===anteriorWalk)?.g||null);
- if(registrar)aviso(modo==='dentro'?'P2 · abre para dentro (90°)':'P2 · abre para a varanda (180°)');
+ if(registrar)aviso('P2 · '+rotuloSentidoP2(modo));
 }
 function trocarEstudoPortal(modo,id=null){
  if(!P.casa?.estudoPortais?.opcoes?.[modo]||id&&!portaAlternativa(id))return;
@@ -2382,7 +2382,7 @@ async function iniciar() {
   const extras=Promise.all([lerJSON('dados/catalogo-equipamentos.json').then(v=>P.catalogoEquipamentos=v).catch(e=>console.warn('Inventário indisponível',e)),lerJSON('dados/eletrica/cozinha-estudo.json').then(v=>P.eletricaCozinha=v).catch(e=>console.warn('Estudo elétrico indisponível',e)),lerJSON('dados/eletrica/social-estudo.json').then(v=>P.eletricaSocial=v).catch(e=>console.warn('Estudo social indisponível',e))]);
   const query=new URLSearchParams(location.search);
   for(const id of ['P1','P2']){const modo=query.get(id.toLowerCase())||query.get('portal');aplicarEstudoPortais(casa,casa.estudoPortais?.opcoes?.[modo]?modo:(casa.estudoPortais?.padrao||'210'),id);}
-  const p2modo=query.get('p2sentido')||ler('casa-sitio/p2-sentido');if(['fora','dentro'].includes(p2modo))aplicarSentidoP2(casa.aberturas.find(a=>a.id==='P2'),p2modo);
+  const p2modo=query.get('p2sentido')||ler('casa-sitio/p2-sentido');if(MODOS_P2.includes(p2modo))aplicarSentidoP2(casa.aberturas.find(a=>a.id==='P2'),p2modo);
   if(query.get('fachada')==='1'){E.telhado=true;E.paredes='inteiras';}
   externasLigadas=query.get('externas')==='1'||(query.get('fachada')==='1'&&query.get('externas')!=='0');
   if(query.get('noite')==='1')E.noite=true;
