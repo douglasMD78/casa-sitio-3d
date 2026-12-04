@@ -1,6 +1,6 @@
 {
   "projeto": "Casa do Sítio — Estêvão / Alagoinhas-BA",
-  "revisao": "07",
+  "revisao": "08",
   "data": "2026-11-12",
   "fonte": "Planta baixa de marcação, folhas 1/3 a 3/3, rev. 00",
   "unidade": "cm",
@@ -219,7 +219,7 @@
         "metal": "portal-bronze",
         "decoracao": true
       },
-      "obs": "Portal farmhouse com laterais fixas de vidro liso, madeira tom mel e folha central almofadada e par de lanternas decorativas.Estudo A: vão 180 × 210 cm, sem bandeira fixa. Estudo B: vão virtual 180 × 240 cm com bandeira fixa superior de 25 cm; depende de avaliação das vergas. Passagem efetiva desconta marco e soleira. Decoração e acabamento são propostas visuais, não especificações de fabricação."
+      "obs": "Portal farmhouse com laterais fixas de vidro liso, madeira tom mel e folha central almofadada e par de lanternas decorativas. Estudo A: vão 180 × 210 cm, sem bandeira fixa. Estudo B: vão virtual 180 × 240 cm com bandeira fixa superior de 25 cm; depende de avaliação das vergas. Passagem efetiva desconta marco e soleira. Decoração e acabamento são propostas visuais, não especificações de fabricação. Mesma altura de folha nas duas alternativas; bandeira apenas em 2,40 m. Referência visual aprovada em 04/12/2026. Lanternas e paisagismo ilustrativos."
     },
     {
       "id": "P2",
@@ -235,7 +235,7 @@
       "material": "portal-carvalho-vertical",
       "nome": "Varanda lateral · portal francês",
       "status": "proposta",
-      "obs": "Posição original: z850..1030 cm globais, preservada. Portal farmhouse com laterais fixas de vidro liso, madeira tom mel e duas folhas centrais envidraçadas, abertura externa de 180° e almofadas inferiores. Estudo A: vão 180 × 210 cm, sem bandeira fixa. Estudo B: vão virtual 180 × 240 cm com bandeira fixa superior de 25 cm; depende de avaliação das vergas. Passagem efetiva desconta marco e soleira. Decoração e acabamento são propostas visuais, não especificações de fabricação.",
+      "obs": "Posição original: z850..1030 cm globais, preservada. Portal farmhouse com laterais fixas de vidro liso, madeira tom mel e duas folhas centrais envidraçadas, abertura externa de 180° e almofadas inferiores. Estudo A: vão 180 × 210 cm, sem bandeira fixa. Estudo B: vão virtual 180 × 240 cm com bandeira fixa superior de 25 cm; depende de avaliação das vergas. Passagem efetiva desconta marco e soleira. Decoração e acabamento são propostas visuais, não especificações de fabricação. Mesma altura de folha nas duas alternativas; bandeira apenas em 2,40 m. Referência visual aprovada em 04/12/2026. Lanternas e paisagismo ilustrativos.",
       "marco": "portal-carvalho-vertical",
       "angulo": 180,
       "dobradica": "direita",
@@ -244,7 +244,7 @@
         "fixo": 25,
         "bandeira": 0,
         "centro": "vidro",
-        "arandelas": false,
+        "arandelas": true,
         "materialHorizontal": "portal-carvalho-horizontal",
         "metal": "portal-bronze",
         "decoracao": true
@@ -644,6 +644,6 @@
         "nome": "Completo · bandeira superior fixa (estudo estrutural)"
       }
     },
-    "obs": "Comparação visual reversível. Opção 240 não altera o vão oficial nem autoriza remover vergas; conferir altura livre, apoio e estrutura em obra. Decoração ilustrativa."
+    "obs": "Alternativas independentes para P1 e P2 ou em conjunto. Mesmo desenho e altura nominal das folhas; 240 acrescenta bandeira de vidro. Vão oficial permanece 210. Não autoriza alterar vergas. Medidas livres descontam batente e soleira."
   }
 }

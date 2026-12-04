@@ -1,5 +1,5 @@
 // Caminhada: medidas em cm, corpo de 175 cm, colisões aproximadas.
-import {ehPortal,layoutPortal} from './portal-farmhouse.js?v=74';
+import {ehPortal,layoutPortal} from './portal-farmhouse.js?v=75';
 export const ALTURA=175,RAIO=18;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const toca=(x,z,r,b)=>Math.hypot(x-clamp(x,b.x0,b.x1),z-clamp(z,b.z0,b.z1))<r;

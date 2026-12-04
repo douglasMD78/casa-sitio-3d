@@ -90,3 +90,8 @@ Requisitos confirmados no diálogo:
 ### Comparação de alturas e fachada — rev. 74
 - A: vão original 180 × 210 cm sem bandeira fixa, tal como referência visual aprovada. B: simulação reversível de 180 × 240 cm com bandeira de 25 cm, sujeita à avaliação estrutural; nenhuma remoção de verga autorizada.
 - Fachada externa em bege quente (aproximação visual da referência; selecionar amostra real posteriormente). Pintura interna mantida. Vasos floridos, capachos e lanternas clássicas ilustrativos; preservar geometria, telhas e beirais da cobertura existente. Não definir pontos elétricos ou alterações estruturais a partir da decoração.
+
+### V75 — referência aprovada de 04/12/2026
+- P1 maciça com quatro almofadas, laterais fixas de 30 cm; P2 duas folhas envidraçadas lisas, almofadas inferiores, laterais fixas de 25 cm; ambos com molduras profundas, madeira mel, ferragens escuras, lanternas clássicas, vasos floridos e capachos. Bege quente apenas no exterior. Manter telhado, pisos, posição dos vãos e todo o restante.
+- Opções na ficha de cada portal e no menu, independentes ou em conjunto. 2,10 m sem bandeira e 2,40 m com bandeira fixa em quatro vidros. Altura visual da folha idêntica, passagem livre desconta soleira e marcos. A alternativa alta é estudo, não autorização de obra. A comparação antiga de vidro quadriculado pertence somente ao ensaio luminotécnico.
+- A troca refaz paredes e esquadrias (preserva os estados das folhas), sem refazer telhado, terreno, móveis, foco ou câmera. Verificação visual em navegador ainda necessária.

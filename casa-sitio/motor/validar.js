@@ -3,8 +3,8 @@
 import * as THREE from 'three';
 import { EIXO, cm, num } from './base.js';
 import { aberturasDaSala } from './paredes.js';
-import { matrizAbertura, ladoQueAbre, comprimentoFolha } from './esquadrias.js?v=74';
-import {ehPortal,layoutPortal} from './portal-farmhouse.js?v=74';
+import { matrizAbertura, ladoQueAbre, comprimentoFolha } from './esquadrias.js?v=75';
+import {ehPortal,layoutPortal} from './portal-farmhouse.js?v=75';
 
 const CHAVES_MATERIAL = new Set(['material', 'corpo', 'frente', 'estrutura', 'estofado', 'roupa', 'moldura', 'vaso', 'piso', 'corRodape', 'marco']);
 const relacionadas = (a, b) => a.dentroDe === b.id || b.dentroDe === a.id || a.sobre === b.id || b.sobre === a.id;
