@@ -323,5 +323,40 @@
   "portal-lampada": {
     "cor": "#ffe1a7",
     "rugosidade": 0.45
+  },
+  "fachada-bege-farmhouse": {
+    "cor": "#d9c1a3",
+    "rugosidade": 0.94,
+    "descricao": "Bege quente inspirado na referência visual; amostra real e fabricante a definir."
+  },
+  "portal-vaso": {
+    "cor": "#a88e73",
+    "textura": "concreto",
+    "tamanho": [
+      42,
+      42
+    ],
+    "rugosidade": 0.88
+  },
+  "portal-flor": {
+    "cor": "#f4f0da",
+    "rugosidade": 0.86
+  },
+  "portal-folha-escura": {
+    "cor": "#355b36",
+    "rugosidade": 0.83
+  },
+  "portal-folha-clara": {
+    "cor": "#66804a",
+    "rugosidade": 0.82
+  },
+  "portal-capacho": {
+    "cor": "#b89966",
+    "textura": "palha",
+    "tamanho": [
+      20,
+      20
+    ],
+    "rugosidade": 1
   }
 }

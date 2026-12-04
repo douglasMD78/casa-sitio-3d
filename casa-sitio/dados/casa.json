@@ -9,7 +9,7 @@
   "corteMaquete": 110,
   "acabamentos": {
     "paredeInterna": "suvinil-ouro-branco",
-    "fachada": "suvinil-ouro-branco",
+    "fachada": "fachada-bege-farmhouse",
     "corte": "corte-parede",
     "soleira": "granito-cinza"
   },
@@ -212,13 +212,14 @@
       "estado": "fechada",
       "portal": {
         "fixo": 30,
-        "bandeira": 18,
+        "bandeira": 0,
         "centro": "almofadas",
         "arandelas": true,
         "materialHorizontal": "portal-carvalho-horizontal",
-        "metal": "portal-bronze"
+        "metal": "portal-bronze",
+        "decoracao": true
       },
-      "obs": "Portal visual em madeira, laterais fixas lisas e quatro vidros superiores. Vão bruto 180 × 210 cm e posição preservados. Bandeira de 18 cm dentro do vão reduz passagem a cerca de 188 cm: NÃO fabricar; conferir verga e estudar altura normal de folha com bandeira acima. 30 + 120 + 30 nominais, folha única de quatro almofadas; duas lanternas decorativas. Sem especificação executiva de vidro, acústica ou segurança."
+      "obs": "Portal farmhouse com laterais fixas de vidro liso, madeira tom mel e folha central almofadada e par de lanternas decorativas.Estudo A: vão 180 × 210 cm, sem bandeira fixa. Estudo B: vão virtual 180 × 240 cm com bandeira fixa superior de 25 cm; depende de avaliação das vergas. Passagem efetiva desconta marco e soleira. Decoração e acabamento são propostas visuais, não especificações de fabricação."
     },
     {
       "id": "P2",
@@ -234,18 +235,19 @@
       "material": "portal-carvalho-vertical",
       "nome": "Varanda lateral · portal francês",
       "status": "proposta",
-      "obs": "Conferido na planta original (folha 1/3): P2 tem largura 180 cm e começa 150 cm após o limite cozinha/jantar, chegando a z=1030 cm. Ultrapassa em 30 cm a linha imaginária jantar/estar (z=1000), o que é correto porque são ambientes integrados, sem divisória. Não centralizar nem reposicionar.\nPortal visual em madeira, laterais fixas lisas e quatro vidros superiores. Vão bruto 180 × 210 cm e posição preservados. Bandeira de 18 cm dentro do vão reduz passagem a cerca de 188 cm: NÃO fabricar; conferir verga e estudar altura normal de folha com bandeira acima. 25 + 65 + 65 + 25 nominais, duas folhas centrais envidraçadas e almofadas inferiores, giro externo 180° ilustrativo com eixo deslocado. Conferir despensa, ferragens, vento e fixadores. Sem especificação executiva de vidro, acústica ou segurança.",
+      "obs": "Posição original: z850..1030 cm globais, preservada. Portal farmhouse com laterais fixas de vidro liso, madeira tom mel e duas folhas centrais envidraçadas, abertura externa de 180° e almofadas inferiores. Estudo A: vão 180 × 210 cm, sem bandeira fixa. Estudo B: vão virtual 180 × 240 cm com bandeira fixa superior de 25 cm; depende de avaliação das vergas. Passagem efetiva desconta marco e soleira. Decoração e acabamento são propostas visuais, não especificações de fabricação.",
       "marco": "portal-carvalho-vertical",
       "angulo": 180,
       "dobradica": "direita",
       "estado": "fechada",
       "portal": {
         "fixo": 25,
-        "bandeira": 18,
+        "bandeira": 0,
         "centro": "vidro",
         "arandelas": false,
         "materialHorizontal": "portal-carvalho-horizontal",
-        "metal": "portal-bronze"
+        "metal": "portal-bronze",
+        "decoracao": true
       }
     },
     {
@@ -627,5 +629,21 @@
     "azimuteFrente": 45,
     "status": "a-confirmar",
     "obs": "Coordenadas aproximadas da cidade de Alagoinhas. Frente 45 graus assume poente de equinócio na diagonal fundos-direita (vista da rua); calibrar orientação real no painel. Nenhuma coordenada precisa do lote usada."
+  },
+  "estudoPortais": {
+    "padrao": "210",
+    "opcoes": {
+      "210": {
+        "altura": 210,
+        "bandeira": 0,
+        "nome": "Adaptado · verga existente"
+      },
+      "240": {
+        "altura": 240,
+        "bandeira": 25,
+        "nome": "Completo · bandeira superior fixa (estudo estrutural)"
+      }
+    },
+    "obs": "Comparação visual reversível. Opção 240 não altera o vão oficial nem autoriza remover vergas; conferir altura livre, apoio e estrutura em obra. Decoração ilustrativa."
   }
 }

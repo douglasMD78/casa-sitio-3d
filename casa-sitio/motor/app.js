@@ -9,25 +9,25 @@ import { U, EIXO, num, cm, metros, resolver, matrizLocal } from './base.js';
 import { Materiais } from './materiais.js';
 import { Montagem, Lote, faceY, fundir } from './montagem.js?v=55';
 import { malhaCasa, facesParedes, aberturasDaSala } from './paredes.js';
-import { matrizAbertura, construirAbertura } from './esquadrias.js?v=73';
-import { ehPortal,mascaraPortal } from './portal-farmhouse.js?v=73';
+import { matrizAbertura, construirAbertura } from './esquadrias.js?v=74';
+import { ehPortal,mascaraPortal,aplicarEstudoPortais } from './portal-farmhouse.js?v=74';
 import { TIPOS, tipoDe, materialPrincipal } from './catalogo.js?v=70';
 import { abrirRaioXTV } from './raiox-tv.js?v=65';
-import { validar } from './validar.js?v=73';
+import { validar } from './validar.js?v=74';
 import * as UI from './ui.js?v=72';
 import { cotasPosicao, alterarPosicao } from './posicionamento.js?v=72';
 import { criarMenu } from './menu.js?v=38';
 import { criarDesempenho } from './desempenho.js?v=47';
 import { idsComando, estadoLuz, zonasAbertas, gruposLuz } from './luzes.js?v=60';
 import { criarEstudoSolar } from './estudo-solar.js?v=46';
-import { criarLuzNatural } from './luz-natural.js?v=73';
+import { criarLuzNatural } from './luz-natural.js?v=74';
 import { socialGeometry } from './decisao-luz.js?v=55';
 import {recordEmitters} from './luz-nucleo.js?v=61';
 import {corTemperatura} from './base.js';
 import { lerJSONTolerante, higienizar, combinar, pareceArquivoInteiro, vocabularioDe } from './protecao.js';
 
 import { conjunto, chaveDivisoria, ocultarDivisoria, limitesProximos } from './vistas.js?v=27';
-import { criarCaminhada } from './caminhada.js?v=73';
+import { criarCaminhada } from './caminhada.js?v=74';
 import {criarMedidorFrame,chaveCampo,lerCampo,gravarCampo} from './performance-visita.js?v=56d';
 const $ = s => document.querySelector(s);
 let caminhada=null,voltaCaminhada=null,alvoWalk=null;
@@ -1354,6 +1354,21 @@ async function salvarNoServidor(id, forcar) {
 }
 // Nova textura a partir de uma foto: reduz a imagem no aparelho, envia ao servidor e cria o material.
 const slug = t => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
+let estudoPortalAtivo='210';
+function atualizarBotoesPortal(){for(const b of document.querySelectorAll('[data-acao="estudo-portal"]')){const on=b.dataset.id===estudoPortalAtivo;b.classList.toggle('ativo',on);b.setAttribute('aria-pressed',String(on));}}
+function trocarEstudoPortal(modo){
+ if(!P.casa?.estudoPortais?.opcoes?.[modo])return;
+ if(caminhada?.ativo)sairCaminhada(false);
+ if(luzNatural?.ativo)luzNatural.toggle();
+ estudoPortalAtivo=modo;aplicarEstudoPortais(P.casa,modo);
+ for(const d of P.casa.aberturas)if(['P1','P2'].includes(d.id)){d.modelo='portal-farmhouse';modelosOriginais.set(d.id,d.modelo);$('#luz'+d.id).value='original';}
+ P.malha=malhaCasa(P.casa);revisaoGeometria++;chaveMundo='';mundoCache=null;ultimoLado='';chaveZona='';
+ for(const s of P.malha.salas)resolverSala(s.id);
+ E.telhado=true;E.paredes='inteiras';E.sel=null;E.foco=null;E.ids=[];
+ refazerTudo();luzNatural?.invalidate();focar(null);atualizarBotoesPortal();
+ const url=new URL(location.href);url.searchParams.set('portal',modo);url.searchParams.set('fachada','1');history.replaceState(null,'',url);
+ aviso(modo==='240'?'Portal 2,40 m · estudo virtual, conferir vergas':'Portal 2,10 m · vão atual preservado',5000);
+}
 function refazerTudo() {
   construirCasca(); construirEsquadrias(); construirBlocos();
   for (const id of Object.keys(P.detalhe)) construirDetalhe(id);
@@ -1492,6 +1507,7 @@ document.addEventListener('click', ev => {
   const acao = b.dataset.acao, id = b.dataset.id, sel = E.sel, com = sel && sel.tipo === 'peca' ? sel.comodo : E.foco, p = pecaSel();
   if(menus.isAction(b)&&acao!=='menu-fechar')menus.close();
   switch (acao) {
+    case 'estudo-portal': trocarEstudoPortal(id);break;
     case 'telhado': if(caminhada?.ativo)break; E.telhado=!G.telhado.visible; if(E.foco && E.telhado) focar(null); else {atualizarVisibilidade();refazerRotulos();atualizarUI();} break;
     case 'etiquetas-geral': E.mostrarEtiquetas=!E.mostrarEtiquetas; guardar('casa-sitio/mostrar-etiquetas',String(E.mostrarEtiquetas)); if(!E.mostrarEtiquetas){sondaPend=null;mostrarSonda(null);elFixa.hidden=true;} G.ref.visible=!!E.foco&&E.ref&&E.mostrarEtiquetas; desenharEixos();refazerRotulos();atualizarUI();pedir();break;
     case 'regua': ativarRegua(!regua.ativa); break;
@@ -1786,6 +1802,7 @@ async function iniciar() {
   const [casa,defsMat,cenarios]=await Promise.all([lerJSON('dados/casa.json'),lerJSON('dados/materiais.json'),lerJSON('dados/eletrica/cenarios-luz.json?v=58')]);
   TETOS=cenarios.layouts;const prefs=lerCenario(cenarios.defaults);tetoEstudo=prefs.layout;modeloPendenteIlha=prefs.pendente;acabamentoTeto=prefs.acabamento;
   const extras=Promise.all([lerJSON('dados/catalogo-equipamentos.json').then(v=>P.catalogoEquipamentos=v).catch(e=>console.warn('Inventário indisponível',e)),lerJSON('dados/eletrica/cozinha-estudo.json').then(v=>P.eletricaCozinha=v).catch(e=>console.warn('Estudo elétrico indisponível',e)),lerJSON('dados/eletrica/social-estudo.json').then(v=>P.eletricaSocial=v).catch(e=>console.warn('Estudo social indisponível',e))]);
+  const query=new URLSearchParams(location.search);estudoPortalAtivo=casa.estudoPortais?.opcoes?.[query.get('portal')]?query.get('portal'):(casa.estudoPortais?.padrao||'210');aplicarEstudoPortais(casa,estudoPortalAtivo);atualizarBotoesPortal();if(query.get('fachada')==='1'){E.telhado=true;E.paredes='inteiras';}
   P.casa = casa; P.mats = new Materiais(defsMat, () => { P.problemas = conferir(); atualizarUI(); pedir(); });
   P.malha = malhaCasa(casa);
   try { const fontes = await Promise.all(['catalogo.js', 'base.js', 'validar.js'].map(f => fetch('motor/' + f).then(r => (r.ok ? r.text() : '')))); if (fontes[0]) P.vocab = vocabularioDe(...fontes); } catch (e) { P.vocab = null; }

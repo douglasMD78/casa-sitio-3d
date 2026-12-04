@@ -5,7 +5,7 @@
 //   z: 0 na face da parede do lado do cômodo "dono"; z = espessura do outro lado.
 import * as THREE from 'three';
 import { num, pontaFinal } from './base.js';
-import { ehPortal,layoutPortal } from './portal-farmhouse.js?v=73';
+import { ehPortal,layoutPortal } from './portal-farmhouse.js?v=74';
 
 export function matrizAbertura(a, r, s) {
   let ox, oz, ax, az;
@@ -59,8 +59,8 @@ function portalFarmhouse(M,a,w,t){
  cx(0,E,0,H,-1,t+1);cx(W-E,W,0,H,-1,t+1);cx(E,W-E,H-E,H,-1,t+1,mh);
  for(const side of [-1,1])for(const [b,d,off] of [[5,1.3,0],[3.4,.9,1.3],[1.6,.7,2.2]]){const face=side<0?0:t,z0=face+side*off,z1=face+side*(off+d),zl=Math.min(z0,z1),zh=Math.max(z0,z1);cx(-b,0,0,H+b,zl,zh);cx(W,W+b,0,H+b,zl,zh);cx(0,W,H,H+b,zl,zh,mh);}
  cx(0,W,0,base,-1,t+2,"granito-preto");for(const x of [f,W-f])cx(x-J/2,x+J/2,base,top,-1,t+1);cx(E,W-E,top,top+3,-1,t+1,mh);
- for(const [x0,x1,y0,y1] of q.vidros.slice(0,6)){const side=y0<top-10,xa=x0-(side?4:1),xb=x1+(side?4:1),ya=y0-(side?13.8:1),yb=y1+(side?7:1);cx(xa,x0,ya,yb,zc-2.25,zc+2.25);cx(x1,xb,ya,yb,zc-2.25,zc+2.25);cx(x0,x1,ya,y0,zc-2.25,zc+2.25,mh);cx(x0,x1,y1,yb,zc-2.25,zc+2.25,mh);cx(x0,x1,y0,y1,zc-.4,zc+.4,'vidro',{sombra:false});for(const sign of [-1,1]){const z=zc+sign*2.25;mold(M,x0-.6,x1+.6,y0-.6,y1+.6,Math.min(z,z+sign*.65),Math.max(z,z+sign*.65),.8);}}
- const tw=(W-2*E-3*J)/4;for(let i=1;i<4;i++){const x=E+i*tw+(i-1)*J;cx(x,x+J,top+3,H-E,-1,t+1);}
+ for(const [x0,x1,y0,y1] of q.vidros.slice(0,q.nFixos)){const side=y0<top-10,xa=x0-(side?4:1),xb=x1+(side?4:1),ya=y0-(side?13.8:1),yb=y1+(side?7:1);cx(xa,x0,ya,yb,zc-2.25,zc+2.25);cx(x1,xb,ya,yb,zc-2.25,zc+2.25);cx(x0,x1,ya,y0,zc-2.25,zc+2.25,mh);cx(x0,x1,y1,yb,zc-2.25,zc+2.25,mh);cx(x0,x1,y0,y1,zc-.4,zc+.4,'vidro',{sombra:false});for(const sign of [-1,1]){const z=zc+sign*2.25;mold(M,x0-.6,x1+.6,y0-.6,y1+.6,Math.min(z,z+sign*.65),Math.max(z,z+sign*.65),.8);}}
+ const tw=(W-2*E-3*J)/4;if(a.portal.bandeira>0)for(let i=1;i<4;i++){const x=E+i*tw+(i-1)*J;cx(x,x+J,top+3,H-E,-1,t+1);}
  function painel(S,x0,x1,y0,y1){for(const sign of [-1,1])for(const [inset,depth,thick] of [[0,2.25,.75],[.8,3,.65],[1.7,2.5,.55]]){const z=sign*depth;mold(S,x0+inset,x1-inset,y0+inset,y1-inset,Math.min(z,z+sign*thick),Math.max(z,z+sign*thick),.85);}}
  function ferragem(S,x,dir,principal){for(const sign of [-1,1]){const z=sign*2.4;S.cx(x-1.4,x+1.4,91,114,Math.min(z,z+sign*.65),Math.max(z,z+sign*.65),metal);S.cilZ(x,111,Math.min(z,z+sign*1.1),1.1,1.1,metal,{seg:16});if(principal){for(const yy of [94,105])S.cilZ(x,yy,Math.min(z,z+sign*4.7),4.7,.8,metal,{seg:16});S.cx(x-.65,x+.65,94,105,Math.min(z+sign*3.7,z+sign*5),Math.max(z+sign*3.7,z+sign*5),metal);S.cilZ(x,118,Math.min(z,z+sign*1),1,1.7,metal,{seg:18});}else{S.cilZ(x,101,Math.min(z,z+sign*3.7),3.7,.8,metal,{seg:16});S.cx(Math.min(x,x-dir*8),Math.max(x,x-dir*8),100.4,101.6,Math.min(z+sign*3,z+sign*4.4),Math.max(z+sign*3,z+sign*4.4),metal);}}}
  const pivos=folhas===2?[[lo,1],[hi,-1]]:[[a.dobradica==='direita'?hi:lo,a.dobradica==='direita'?-1:1]],mov=[],arcos=[],ang=(a.angulo||90)*Math.PI/180;
@@ -72,6 +72,20 @@ function portalFarmhouse(M,a,w,t){
  const act=M.acao(folhas===2?'Folhas centrais':'Folha principal',v=>mov.forEach(fn=>fn(v)),a.estado==='aberta');act.rotuloFechado=folhas===2?'Abrir as duas folhas':'Abrir porta principal';act.rotuloAberto='Fechar porta';
  // Par de lanternas clássicas, apenas decorativo.
  if(a.portal.arandelas)for(const x of [-27,W+27]){const S=M.sub(x,150,t+1),black='metal-preto',z=13;S.cx(-3.5,3.5,-20,10,0,2,black);S.cilZ(0,-8,1,13,1.2,black,{seg:12});S.cil(0,z,-21,3,2.8,black,{rTopo:1.1,seg:12});S.cil(0,z,-18,5,1.2,black,{seg:12});S.cil(0,z,-13,2,5.9,black,{seg:4});S.cil(0,z,-11,25,5.8,'vidro',{rTopo:8.1,seg:4,sombra:false});for(const dx of [-1,1])for(const dz of [-1,1]){const bar=S.cx(dx*4-.45,dx*4+.45,-11,14,z+dz*4-.45,z+dz*4+.45,black);if(bar)bar.rotation.z=-dx*.07;}S.cil(0,z,14,2,8.5,black,{seg:4});S.cil(0,z,16,7,8.5,black,{rTopo:2,seg:4});S.esfera(0,24,z,2,black);S.cil(0,z,-8,8,1.4,black,{seg:12});S.esfera(0,2,z,1.8,'portal-lampada',{escala:[.7,1.7,.7],sombra:false});}
+ // Composição externa inspirada na referência: vasos de pedra, folhas e flores claras, capacho com borda.
+ if(a.portal.decoracao){
+   const lateral=a.id==='P2',dist=lateral?118:48,potX=lateral?27:35;
+   for(const [i,x] of [-potX,W+potX].entries()){
+     const S=M.sub(x,0,t+dist),pot='portal-vaso';let seed=(i+1)*1729+(lateral?17:0);
+     const r=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+     // Silhueta de vaso bojudo em camadas, aro e terra.
+     S.cil(0,0,0,3,10,pot,{rTopo:12,seg:24});S.cil(0,0,3,12,12,pot,{rTopo:16.5,seg:24});S.cil(0,0,15,13,16.5,pot,{rTopo:15,seg:24});S.cil(0,0,28,4,15,pot,{rTopo:13.5,seg:24});S.cil(0,0,32,3,14,pot,{rTopo:14.5,seg:24});S.cil(0,0,34.8,.5,12.5,'#534635',{seg:20});
+     for(let n=0;n<19;n++){const phi=n*2.39996,rad=4+r()*9,y=37+r()*19,xx=Math.cos(phi)*rad,zz=Math.sin(phi)*rad;const leaf=S.esfera(xx,y,zz,4.8,n%3?'portal-folha-escura':'portal-folha-clara',{escala:[1.15,.36,.67]});leaf.rotation.y=phi;leaf.rotation.z=(r()-.5)*.7;}
+     for(let n=0;n<7;n++){const phi=n*2.39996,rad=n===0?0:9+r()*2,y=55+r()*7,xx=Math.cos(phi)*rad,zz=Math.sin(phi)*rad;S.cil(xx*.5,zz*.5,35,y-35,0.38,'portal-folha-escura',{seg:6});for(let k=0;k<7;k++){const ph=k*2.39996,rr=k===0?0:3.1;S.esfera(xx+Math.cos(ph)*rr,y+(k%3)*.8,zz+Math.sin(ph)*rr,2.5,'portal-flor',{escala:[1,.82,1],sombra:false});}}
+   }
+   const mw=lateral?118:110,x0=(W-mw)/2,x1=(W+mw)/2,z0=t+11,z1=t+62;
+   cx(x0,x1,.05,.65,z0,z1,'portal-capacho',{sombra:false});for(const [xa,xb,za,zb] of [[x0,x0+2,z0,z1],[x1-2,x1,z0,z1],[x0+2,x1-2,z0,z0+2],[x0+2,x1-2,z1-2,z1]])cx(xa,xb,.65,.88,za,zb,'metal-preto',{sombra:false});
+ }
  return arcos;
 }
 

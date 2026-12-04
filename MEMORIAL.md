@@ -86,3 +86,7 @@ Requisitos confirmados no diálogo:
 ## 10. Portais — direção estética confirmada
 - Frente e varanda: madeira tom mel, molduras profundas, laterais fixas lisas, bandeira em quatro módulos. Frente com folha almofadada e duas lanternas clássicas; lateral com duas folhas envidraçadas, almofadas inferiores e giro externo, sem trilho.
 - Preservar vãos originais até conferir a obra. Bandeira no vão de 210 cm apenas estudo visual com passagem baixa; altura, verga, ferragens, acústica e segurança dependem de detalhamento profissional. Não registrar detalhes operacionais de segurança no repositório público.
+
+### Comparação de alturas e fachada — rev. 74
+- A: vão original 180 × 210 cm sem bandeira fixa, tal como referência visual aprovada. B: simulação reversível de 180 × 240 cm com bandeira de 25 cm, sujeita à avaliação estrutural; nenhuma remoção de verga autorizada.
+- Fachada externa em bege quente (aproximação visual da referência; selecionar amostra real posteriormente). Pintura interna mantida. Vasos floridos, capachos e lanternas clássicas ilustrativos; preservar geometria, telhas e beirais da cobertura existente. Não definir pontos elétricos ou alterações estruturais a partir da decoração.

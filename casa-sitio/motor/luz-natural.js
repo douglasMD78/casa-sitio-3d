@@ -1,6 +1,6 @@
 // Luz natural: traçado reverso, céu empírico e reflexão média opcional (não radiosidade).
 import * as THREE from 'three';
-import { ehPortal,transmisPortal } from './portal-farmhouse.js?v=73';
+import { ehPortal,transmisPortal } from './portal-farmhouse.js?v=74';
 import { astronomia,direcao } from './estudo-solar.js?v=1';
 import { criarArtificial } from './luz-artificial.js?v=58';
 function hitBox(p,d,b){let lo=.05,hi=1e8;for(let i=0;i<3;i++){let k=i*2;if(Math.abs(d[i])<1e-10){if(p[i]<b[k]||p[i]>b[k+1])return false;continue;}let a=(b[k]-p[i])/d[i],z=(b[k+1]-p[i])/d[i];lo=Math.max(lo,Math.min(a,z));hi=Math.min(hi,Math.max(a,z));if(hi<lo)return false;}return true;}
