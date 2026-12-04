@@ -6,7 +6,7 @@ const mesa=(parede,s,l,d,escura=false)=>p('MESA','mesa','Mesa independente · '+
 const cadeira=(x,z,f)=>p('CADEIRA','cadeira-office','Cadeira ergonômica com rodízios',{daEsquerda:x,dosFundos:z,frentePara:f},[68,68,120],{material:'metal-preto',estofado:'tecido-cinza'});
 const arm=(parede,s,l=100)=>p('ARM','armario','Roupeiro independente · '+l+' × 55 × 210',{parede,...(['frente','fundos'].includes(parede)?{daEsquerda:s}:{dosFundos:s})},[l,55,210],{corpo:'mdf-branco',frente:'mdf-branco',rodape:6,modulos:[{tipo:'portas',largura:l/2,portas:1,uso:'Cabides e maleiro'},{tipo:'portas',largura:l/2,portas:1,prateleiras:[55,95,145,190],uso:'Arquivo e roupas de cama'}]});
 const sofa=(parede,x,aberto)=>p('SOFA','sofa-cama-estudo',aberto?'Sofá-cama aberto · envelope máximo 195 × 140':'Sofá-cama fechado · 195 × 90',{parede,daEsquerda:x},[195,aberto?140:90,aberto?45:85],{material:'tecido-cru',aberto,obs:'Conceito geométrico; comprar somente modelo com medidas abertas compatíveis e mecanismo confirmado.'});
-const persiana=()=>p('PERSIANA','persiana-q2','Persiana rolô · controle de luz',{parede:'esquerda',dosFundos:110,doPiso:90},[130,5,125],{material:'tecido-cru'});
+const persiana=()=>p('PERSIANA','persiana-q2','Persiana rolô · linho marfim claro',{parede:'esquerda',dosFundos:105,doPiso:85},[140,7,140],{material:'q2-linho-marfim',obs:'Vão J3 120 × 120 cm; sobra lateral de 10 cm, acabamento marfim e barra inferior discreta. Abertura manual simulada; tecido e grau de transparência a confirmar para gravação.'});
 const box=(id,nome,x,z,f,l,d,h,y,m,sobre)=>p(id,'objeto',nome,{daEsquerda:x,dosFundos:z,frentePara:f,doPiso:y},[l,d,h],{material:m,...(sobre?{sobre}:{} )});
 function setup(parede,s,l,d){
  const f={frente:'fundos',fundos:'frente',esquerda:'direita',direita:'esquerda'}[parede],m='Q2-LYT-MESA';
@@ -30,6 +30,6 @@ export const Q2_LAYOUTS={
 export function aplicarLayoutQ2(d,original,id,aberto=false){
  const l=Q2_LAYOUTS[id];if(!l)return d;
  const outras=d.pecas.filter(p=>!gerenciadoQ2(p));
- const moveis=id==='original'?original.filter(gerenciadoQ2):l.pecas(aberto&&l.sofa);
+ const moveis=id==='original'?[...original.filter(p=>gerenciadoQ2(p)&&p.id!=='Q2-CORTINA'),persiana()]:l.pecas(aberto&&l.sofa);
  return {...d,pecas:[...outras,...JSON.parse(JSON.stringify(moveis))]};
 }

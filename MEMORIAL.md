@@ -110,3 +110,6 @@ Requisitos confirmados no diálogo:
 
 ### V79 — Quarto 2, alternativa E (biblioteca contemporânea)
 - Referência visual de armários superiores com moldura greige, bancada de carvalho claro e torre de livros. Adaptado ao quarto 300 × 350 cm: mesa 170 × 80, módulo aéreo 170 × 32 (base 155 cm), torre 35 × 38, roupeiro 85 × 55, altura máxima 250 cm; móveis independentes de composição modular. Sofá-cama fora da janela, aberto/fechado, demais alternativas preservadas. Não foram adicionadas fitas LED, tomadas, interruptores nem luminárias; definir após escolha de layout. Testes geométricos e de sintaxe aprovados; falta conferir no navegador e testar produtos reais.
+
+### V80 — Persiana Quarto 2
+- Persiana rolô em linho marfim claro, bandô e barra inferior off-white. Envelope 140 × 140 cm, base a 85 cm e topo a 225 cm; janela J3 120 × 120 cm com peitoril modelado a 90 cm. Abertura/fechamento interativos, inicialmente fechada para avaliar o acabamento. Todos os cinco layouts recebem a mesma persiana (substitui cortina antiga apenas na alternativa D). Não muda elétrica nem mobiliário restante. Tecido/transmissão luminosa real e medida de instalação a confirmar.

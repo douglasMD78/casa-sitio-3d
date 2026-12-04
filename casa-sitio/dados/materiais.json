@@ -378,5 +378,20 @@
     "cor": "#a6a095",
     "rugosidade": 0.78,
     "descricao": "Greige quente acetinado, inspirado na referência de biblioteca contemporânea; amostra visual."
+  },
+  "q2-linho-marfim": {
+    "cor": "#F1EBDE",
+    "textura": "tecido",
+    "tamanho": [
+      40,
+      40
+    ],
+    "rugosidade": 0.96,
+    "descricao": "Linho marfim claro de referência visual para persiana rolô."
+  },
+  "q2-persiana-acabamento": {
+    "cor": "#F3EFE6",
+    "rugosidade": 0.79,
+    "descricao": "Bandô e barra inferior em off-white acetinado."
   }
 }

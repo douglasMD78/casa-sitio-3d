@@ -1241,8 +1241,17 @@ reg('painel-q2',{rotulo:'Painel cenário tecnológico',fixacao:'parede',camada:'
  for(let x=0;x<L*.30-2;x+=5)M.cx(x,x+2.6,0,A,1.2,P,'carvalho-mel-vertical');
  for(let x=L*.84;x<L-2;x+=5)M.cx(x,x+2.6,0,A,1.2,P,'carvalho-mel-vertical');
 }});
-reg('persiana-q2',{rotulo:'Persiana rolô',fixacao:'parede',camada:'decoracao',colide:false,dimensoes:()=>({largura:130,profundidade:5,altura:125}),construir(M,p,{L,P,A}){
- M.cx(0,L,A-4,A,0,P,'mdf-branco');const S=M.sub(0,A-4,0);S.cx(1,L-1,-A+4,0,2,3,p.material||'tecido-cru',{sombra:false});const ac=M.acao('Persiana',v=>{S.g.scale.y=Math.max(.025,1-v);},true);ac.rotuloFechado='Abrir persiana';ac.rotuloAberto='Fechar persiana';
+reg('persiana-q2',{rotulo:'Persiana rolô · linho marfim',fixacao:'parede',camada:'decoracao',colide:false,dimensoes:()=>({largura:140,profundidade:7,altura:140}),material:p=>p.material||'q2-linho-marfim',construir(M,p,{L,P,A}){
+ const tecido=p.material||'q2-linho-marfim',acab='q2-persiana-acabamento',top=A-6;
+ // Bandô fino, rolo embutido e tampas laterais.
+ M.cx(0,L,top,A,0,P,acab);M.cx(.6,L-.6,top-.35,top+.3,P-.5,P,acab);
+ for(const x of [0,L-1.2])M.cx(x,x+1.2,top-1,A,0,P,acab);
+ // Tecido e barra inferior se movem juntos, mantendo a espessura da barra.
+ const S=M.sub(0,top,0),B=M.sub(0,0,0);
+ S.cx(1.2,L-1.2,-top+.9,0,P-2.8,P-2.35,tecido,{sombra:false});
+ B.cx(.85,L-.85,-.9,.9,P-3.1,P-1.8,acab);
+ const ac=M.acao('Persiana',v=>{const f=Math.max(.035,1-v);S.g.scale.y=f;B.g.position.y=top-top*f;},false);
+ ac.rotuloFechado='Abrir persiana';ac.rotuloAberto='Fechar persiana';
 }});
 
  // Estante vertical clássica: marcenaria modular de referência, sem iluminação elétrica nova.
