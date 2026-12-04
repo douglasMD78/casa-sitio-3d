@@ -853,6 +853,7 @@
     "largura": 50,
     "material": "cimento-varanda",
     "status": "proposta",
-    "obs": "Faixa de 50 cm no perímetro externo da casa e varandas, sem sobreposição com pisos existentes; canteiro J1 preservado. Caimento e cotas finais a definir."
+    "obs": "Calçada contínua de 50 cm acompanhando toda a ala íntima, da fachada frontal até os fundos, nas laterais expostas e nos recuos da casa. Inclui o perímetro restante das varandas e da área de serviço. Canteiro frontal preservado como abertura na faixa; acabamento em cimento claro. Caimento e cotas executivas a definir.",
+    "alaDormitoriosContinua": true
   }
 }

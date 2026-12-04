@@ -412,19 +412,30 @@ function construirTelhado(){
 function retangulosCalcada(casa,malha){
  const cfg=casa.calcada;if(!cfg)return [];
  const t=casa.espessuraParede,w=cfg.largura,rs=malha.salas.map(s=>{const e=s.aberto?0:t;return [s.x0-e,s.x1+e,s.z0-e,s.z1+e];});
+ // A ala íntima constitui um único volume contínuo, sem interrupções nas divisões dos quartos.
+ if(cfg.alaDormitoriosContinua){
+   const ids=new Set(['closet','suite','banho-suite','suite-entrada','banho-social','corredor','quarto2','quarto1']);
+   const ala=malha.salas.filter(s=>ids.has(s.id));
+   if(ala.length)rs.push([Math.min(...ala.map(s=>s.x0))-t,Math.max(...ala.map(s=>s.x1))+t,Math.min(...ala.map(s=>s.z0))-t,Math.max(...ala.map(s=>s.z1))+t]);
+ }
  const ext=rs.map(([x0,x1,z0,z1])=>[x0-w,x1+w,z0-w,z1+w]);
  const j=malha.vaos.find(v=>v.a.id==='J1'&&v.r),p=j?.a.jardineira;
  const jardim=p?[(j.r.x0+j.r.x1-p.largura)/2,(j.r.x0+j.r.x1+p.largura)/2,j.sala.z1+t+p.afastamento,j.sala.z1+t+p.afastamento+p.profundidade]:null;
  const all=[...rs,...ext,...(jardim?[jardim]:[])],xs=[...new Set(all.flatMap(r=>r.slice(0,2)))].sort((a,b)=>a-b),zs=[...new Set(all.flatMap(r=>r.slice(2,4)))].sort((a,b)=>a-b);
  const dentro=(x,z,r)=>x>r[0]&&x<r[1]&&z>r[2]&&z<r[3],out=[];
  for(let k=0;k<zs.length-1;k++){const z=(zs[k]+zs[k+1])/2;let ini=null;for(let i=0;i<xs.length-1;i++){const x=(xs[i]+xs[i+1])/2,on=ext.some(r=>dentro(x,z,r))&&!rs.some(r=>dentro(x,z,r))&&!(jardim&&dentro(x,z,jardim));if(on&&ini===null)ini=xs[i];if(ini!==null&&(!on||i===xs.length-2)){const fim=on?xs[i+1]:xs[i];if(fim>ini)out.push([ini,fim,zs[k],zs[k+1]]);ini=null;}}}
- return out;
+ // Une trechos contíguos de mesma largura: a lateral longa vira uma faixa única.
+ const merged=[];
+ for(const r of out){const last=merged.find(q=>q[0]===r[0]&&q[1]===r[1]&&q[3]===r[2]);if(last)last[3]=r[3];else merged.push([...r]);}
+ return merged;
 }
 function construirCalcada(){
  const cfg=P.casa.calcada;if(!cfg)return;
  const l=new Lote();
- for(const [x0,x1,z0,z1] of retangulosCalcada(P.casa,P.malha)){const [pts,n]=faceY(-.15,x0,x1,z0,z1,1);l.face(pts,n);}
- const m=l.malha(P.mats.get(cfg.material));m.receiveShadow=true;G.chao.add(m);
+ for(const [x0,x1,z0,z1] of retangulosCalcada(P.casa,P.malha)){const [pts,n]=faceY(.15,x0,x1,z0,z1,1);l.face(pts,n);}
+ // Evita que o gramado encubra a faixa em câmera distante, sem mudar o acabamento.
+ const mat=P.mats.get(cfg.material).clone();mat.polygonOffset=true;mat.polygonOffsetFactor=-3;mat.polygonOffsetUnits=-4;mat.userData.descartavel=true;
+ const m=l.malha(mat);m.name='Calçada contínua 50 cm';m.receiveShadow=true;G.chao.add(m);
 }
 function construirCasca(somenteParedes=false) {
   for (const n of somenteParedes?['baixas','altas','salas']:['chao', 'muro', 'pisos', 'baixas', 'altas', 'salas', 'varandaBaixa', 'varandaAlta']) limpar(G[n]);

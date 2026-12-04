@@ -132,3 +132,6 @@ Requisitos confirmados no diálogo:
 
 ### V86 — prévia de luzes externas
 - Duas arandelas P1 e cinco pendentes da varanda em luz quente ilustrativa, com emissividade da lâmpada e fontes pontuais de baixo custo sem sombras individuais. Botão Externas no menu; `externas=1/0`, `noite=1` e fachada=1 (prévia ligada por padrão na vista fachada). Não é circuito definitivo, nem cálculo de iluminância. Pilastras V85 e demais acabamentos preservados.
+
+### V87 — continuidade da calçada da ala íntima
+- A faixa de cimento claro de 50 cm acompanha explicitamente todo o volume contínuo dos dormitórios, incluindo frente, lateral esquerda e fundos, e as faces expostas do lado direito e demais setores. Jardineira frontal mantida na abertura de 210 × 45 cm. Segmentos contíguos unificados e ajuste de profundidade de renderização para evitar interferência visual do gramado. Preservadas as pilastras marrons e a prévia das luzes externas. Caimento e drenagem ainda em estudo.
