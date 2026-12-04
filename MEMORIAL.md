@@ -168,3 +168,6 @@ Requisitos confirmados no diálogo:
 
 ### V97 — cotas reversíveis e corredor pia/ilha
 - Cotas entre peças permitem escolher qual se move, preservando a outra. Default: referência livre quando a selecionada é apoiada na parede. Campo destacado Corredor pia ↔ ilha nas duas fichas move apenas a ilha no eixo Z, mantém a bancada e seus equipamentos, e respeita o limite nominal do cômodo. Na ilha, a bancada da pia é a referência padrão dos fundos quando disponível; geladeira continua selecionável. Banquetas e instalações independentes não acompanham automaticamente. Nenhuma dimensão original alterada.
+
+### V98 — seleção múltipla
+- Ctrl/Shift+clique ou Selecionar vários; peça principal e lista de companheiras na ficha, atalho Ilha + banquetas. Translação conjunta X/Z/Y no mesmo cômodo com validação atômica e histórico único. Cotas automáticas ignoram companheiras. Rotação e dimensões alteram somente a peça principal. Instalações independentes só acompanham por seleção explícita.

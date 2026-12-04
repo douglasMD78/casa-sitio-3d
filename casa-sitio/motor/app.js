@@ -16,7 +16,7 @@ import { Q2_LAYOUTS, aplicarLayoutQ2 } from './quarto2-layouts.js?v=80';
 import { abrirRaioXTV } from './raiox-tv.js?v=65';
 import { validar } from './validar.js?v=76';
 import * as UI from './ui.js?v=97';
-import { cotasPosicao, alterarPosicao, referenciasFolga, alterarFolga, redimensionarPeca, dimensoesEditaveis, escolherFolga, distanciaPlanta, pontosCaixa, ajustarVaoDireito, moverReferenciaFolga, corredorPiaIlha, podeEditarCota } from './posicionamento.js?v=97';
+import { cotasPosicao, alterarPosicao, referenciasFolga, alterarFolga, redimensionarPeca, dimensoesEditaveis, escolherFolga, distanciaPlanta, pontosCaixa, ajustarVaoDireito, moverReferenciaFolga, corredorPiaIlha, podeEditarCota, transladarGrupo } from './posicionamento.js?v=98';
 import { criarMenu } from './menu.js?v=38';
 import { criarDesempenho } from './desempenho.js?v=47';
 import { idsComando, estadoLuz, zonasAbertas, gruposLuz } from './luzes.js?v=60';
@@ -65,7 +65,7 @@ const LADOS = ['fundos', 'frente', 'esquerda', 'direita'];
 const P = { casa: null, mats: null, malha: null, dados: {}, originais: {}, res: {}, detalhe: {}, cascaSala: {}, aberturas: [], problemas: [], servidor: false,
   forroDe(id) { const s = this.malha.porId[id]; return s && s.aberto ? this.casa.peDireito : num(((this.dados[id] || {}).forro || {}).altura, this.casa.peDireito); } };
 const menus=criarMenu();
-const E = { mostrarEtiquetas: false, telhado: false, foco: null, ids: [], vistaServico: 'integrada', corteServico: false, visao: 'completa', cam: { ...UI.VISOES.completa.cam }, paredes: 'auto', noite: false, ref: true, editar: false, sel: null, pessoa: false, luz: {}, ocultas: new Map(), fichaMin: true };
+const E = { mostrarEtiquetas: false, telhado: false, foco: null, ids: [], vistaServico: 'integrada', corteServico: false, visao: 'completa', cam: { ...UI.VISOES.completa.cam }, paredes: 'auto', noite: false, ref: true, editar: false, sel: null, pessoa: false, luz: {}, ocultas: new Map(), fichaMin: true, grupo:[], multi:false };
 P.notas = {}; P.instantaneo = {}; P.vocab = null; P.catalogoEquipamentos = { categorias: {} };
 window.CASA = { P, E };                      // para inspeção e testes (as funções entram no fim do arquivo)
 
@@ -96,6 +96,7 @@ const G = {};
 for (const n of ['chao', 'muro', 'telhado', 'luzesExternas', 'pisos', 'baixas', 'altas', 'salas', 'varandaBaixa', 'varandaAlta', 'blocos', 'pontos', 'esquadrias', 'arcos', 'detalhes', 'pessoa', 'selecao', 'ref']) { G[n] = new THREE.Group(); G[n].name = n; raiz.add(G[n]); }
 const matArco = new THREE.LineBasicMaterial({ color: 0x7c8a82 });
 const matSel = new THREE.LineBasicMaterial({ color: ACENTO, depthTest: false, transparent: true });
+const matGrupo=new THREE.LineBasicMaterial({color:0x508bd2,depthTest:false,transparent:true});
 const matCota = new THREE.LineBasicMaterial({ color: 0xc8412c, depthTest: false, transparent: true });
 const matPar=new THREE.LineBasicMaterial({color:0x813bb7,depthTest:false}),matParPonto=new THREE.MeshBasicMaterial({color:0x813bb7,depthTest:false});
 const geoAresta = new THREE.EdgesGeometry(new THREE.BoxGeometry(1, 1, 1));
@@ -1161,7 +1162,7 @@ function registrosMedida(id,integrados=false){
  return ids.flatMap(i=>(P.res[i]||[]).filter(q=>q.env&&!ocultasVista.has(q.p.id)).map(q=>{const t=P.malha.porId[i],e=q.env;return {...q,comodo:i,env:{...e,x0:e.x0+t.x-s.x,x1:e.x1+t.x-s.x,z0:e.z0+t.z-s.z,z1:e.z1+t.z-s.z}};}));
 }
 function folgasDe(id,r){
- const s=P.malha.porId[id],regs=registrosMedida(id);
+ const s=P.malha.porId[id],ids=E.sel?.comodo===id&&E.sel.id===r.p.id?grupoAtual():[],regs=registrosMedida(id).filter(q=>q.p.id===r.p.id||!ids.includes(q.p.id));
  return referenciasFolga(r,s,regs).map(g=>{
   // Na ilha, privilegia a bancada de trabalho, não o pequeno trecho diante da geladeira.
   const preferida=id==='cozinha'&&r.p.id==='COZ-ILHA-APOIO'&&g.lado==='fundos'?'COZ-BANCADA-FUNDOS':undefined;
@@ -1211,11 +1212,19 @@ function editarCota(campo,valor){
  else if(campo.startsWith('dim-'))p=redimensionarPeca(r,s,forro,campo.slice(4),valor,ancoraDim);
  else p=alterarPosicao(r,s,forro,campo,valor);
  const original=P.dados[id].pecas.find(q=>q.id===p.id);if(JSON.stringify(p)===JSON.stringify(original))return;
+ const ids=grupoAtual(),translacao=!campo.startsWith('dim-')&&!['parede','orientacao'].includes(campo);
+ if(translacao&&ids.length>1&&ids.includes(p.id)){
+  if(campo==='corredor-pia-ilha'&&ids.includes('COZ-BANCADA-FUNDOS'))throw Error('Retire a bancada do grupo para mantê-la fixa.');
+  const regs=ids.map(i=>P.res[id].find(q=>q.p.id===i));if(regs.some(q=>!q?.env))throw Error('Peça indisponível.');
+  const alteradas=transladarGrupo(regs,s,forro,p.id,p),map=new Map(alteradas.map(q=>[q.id,{...q,status:'proposta'}]));
+  P.dados[id].pecas=P.dados[id].pecas.map(q=>map.get(q.id)||q);aposEdicao(id,false);aviso('Grupo deslocado: '+ids.length+' peças. Ctrl+Z desfaz tudo.');return;
+ }
  p.status='proposta';P.dados[id].pecas=P.dados[id].pecas.map(q=>q.id===p.id?p:q);aposEdicao(id,false);
  aviso('Movido: '+(p.nome||p.id)+'. Ajuste salvo no rascunho local. Confira interferências.');
 }
 function desenharSelecao() {
   limpar(G.selecao); for (const r of rotSel) r.el.remove(); rotSel = [];
+  for(const id of grupoAtual().filter(i=>i!==E.sel?.id)){const q=(P.res[E.sel.comodo]||[]).find(q=>q.p.id===id),s=P.malha.porId[E.sel.comodo];if(!q?.env)continue;const e=q.env,c=new THREE.LineSegments(geoAresta,matGrupo);c.renderOrder=20;c.scale.set(e.x1-e.x0+1,e.y1-e.y0+1,e.z1-e.z0+1);c.position.set(s.x+(e.x0+e.x1)/2,(e.y0+e.y1)/2,s.z+(e.z0+e.z1)/2);G.selecao.add(c);}
   const r = achar(E.sel);
   if (r && r.env && !ocultasVista.has(r.p.id)) {
     const s = P.malha.porId[E.sel.comodo], e = r.env, cx = s.x + (e.x0 + e.x1) / 2, cz = s.z + (e.z0 + e.z1) / 2;
@@ -1284,7 +1293,26 @@ function interagirWalk(){
  aviso('Aproxime-se e mire no objeto, ou toque nele.');
 }
 
-function selecionar(sel) { if(E.sel?.id!==sel?.id||E.sel?.comodo!==sel?.comodo){refsCotas={};refPar='';moverCotas={};} E.sel = sel; if (sel&&!caminhada?.ativo) E.fichaMin = false; desenharSelecao(); atualizarUI(); }
+function grupoAtual(){
+ if(E.sel?.tipo!=='peca'){E.grupo=[];return [];}
+ const validos=(P.res[E.sel.comodo]||[]).filter(q=>q.env&&!ocultasVista.has(q.p.id)).map(q=>q.p.id);
+ E.grupo=[...new Set([E.sel.id,...E.grupo])].filter(i=>validos.includes(i));return E.grupo;
+}
+function selecionar(sel,somar=false){
+ if(somar&&sel?.tipo==='peca'&&E.sel?.tipo==='peca'){
+  if(sel.comodo!==E.sel.comodo){aviso('Selecione peças do mesmo cômodo.');return;}
+  const ids=grupoAtual();
+  if(ids.includes(sel.id)){E.grupo=ids.filter(i=>i!==sel.id);sel=E.sel.id===sel.id?(E.grupo.length?{tipo:'peca',comodo:sel.comodo,id:E.grupo[0]}:null):E.sel;}
+  else{E.grupo=[...ids,sel.id];sel=E.sel;}
+ }else E.grupo=sel?.tipo==='peca'?[sel.id]:[];
+ if(E.sel?.id!==sel?.id||E.sel?.comodo!==sel?.comodo){refsCotas={};refPar='';moverCotas={};}
+ E.sel=sel;if(sel&&!caminhada?.ativo)E.fichaMin=false;desenharSelecao();atualizarUI();
+}
+function painelGrupo(){
+ if(E.sel?.tipo!=='peca')return '';
+ const id=E.sel.comodo,ids=grupoAtual(),regs=(P.res[id]||[]).filter(q=>q.env&&!ocultasVista.has(q.p.id)),nome=q=>UI.esc(q?.p.nome||q?.p.id||'Peça');
+ return '<section class="pos-painel grupo-painel"><h4>Seleção múltipla · '+ids.length+'</h4><p class="sub">Ctrl/Shift + clique ou modo Selecionar vários. A principal define as cotas; as demais acompanham o deslocamento.</p>'+ids.map(i=>'<div class="grupo-item"><button data-acao="grupo-principal" data-id="'+UI.esc(i)+'" class="'+(i===E.sel.id?'ativo':'')+'">'+(i===E.sel.id?'Principal · ':'')+nome(regs.find(q=>q.p.id===i))+'</button><button data-acao="grupo-retirar" data-id="'+UI.esc(i)+'" aria-label="Retirar">×</button></div>').join('')+'<label class="pos-campo"><span>Adicionar peça</span><select data-grupo-add="1"><option value="">Escolher…</option>'+regs.filter(q=>!ids.includes(q.p.id)).map(q=>'<option value="'+UI.esc(q.p.id)+'">'+nome(q)+'</option>').join('')+'</select></label><div class="botoes"><button data-acao="grupo-modo" aria-pressed="'+E.multi+'">'+(E.multi?'Encerrar seleção múltipla':'Selecionar vários')+'</button>'+(ids.length>1?'<button data-acao="grupo-limpar">Manter só principal</button>':'')+(id==='cozinha'&&ids.includes('COZ-ILHA-APOIO')?'<button data-acao="grupo-ilha">Ilha + banquetas</button>':'')+'</div><small>Somente translação conjunta. Instalações só acompanham se selecionadas explicitamente. Todos devem caber no cômodo.</small></section>';
+}
 
 function trocarModeloPorta(id,modelo){
   if(!portaAlternativa(id)||!['original','vidro'].includes(modelo))return;
@@ -1422,6 +1450,7 @@ tela.addEventListener('pointerup', e => {
     if(caminhada?.ativo){if(pertoWalk(o)&&comandosWalk(o).length)painelWalk(o);else aviso('Aproxime-se de um objeto interativo.');return;}
     if (o.userData.abertura) { if(!portaAlternativa(o.userData.abertura.id))for (const a of o.userData.acoes) acionar(a); selecionar({ tipo: 'abertura', id: o.userData.abertura.id }); return; }
     const p = o.userData.peca;
+    if(E.multi||e.ctrlKey||e.shiftKey||e.metaKey){selecionar({tipo:'peca',comodo:o.userData.comodo,id:p.id},true);return;}
     if (!E.editar) {
       const ts=teclasDaPeca(p);
       if(ts.length){
@@ -1578,7 +1607,7 @@ function conferir() {
 
 // ---------- desfazer / refazer ----------
 const pilha = [], refeitos = []; let gravando = true;
-const copiarSel=()=>E.sel?{...E.sel}:null;
+const copiarSel=()=>E.sel?{...E.sel,grupo:[...E.grupo]}:null;
 function empilharHistorico(item){
  if(!gravando)return;
  pilha.push(item);if(pilha.length>100)pilha.shift();refeitos.length=0;
@@ -1594,6 +1623,7 @@ function registrarVisibilidade(){
 function restaurarSel(sel){
  E.sel=sel?.tipo==='peca'&&!(P.dados[sel.comodo]?.pecas||[]).some(p=>p.id===sel.id)?null:sel;
  if(E.sel?.tipo==='peca'&&ocultasVista.has(E.sel.id))E.sel=null;
+ E.grupo=E.sel?.tipo==='peca'?(sel.grupo||[sel.id]).slice():[];
  if(E.sel)E.fichaMin=false;
  refsCotas={};refPar='';moverCotas={};
 }
@@ -1792,6 +1822,7 @@ const cachePainel=new Map();
 function atualizarPainel(id,markup){if(cachePainel.get(id)!==markup){$(id).innerHTML=markup;cachePainel.set(id,markup);}}
 function atualizarUI() {
   atualizarHistoricoUI();
+  const btMulti=$('#btMulti');btMulti.classList.toggle('ativo',E.multi);btMulti.setAttribute('aria-pressed',String(E.multi));btMulti.textContent=E.multi?'Seleção: '+grupoAtual().length:'Selecionar vários';
   document.body.classList.toggle('sem-etiquetas',!E.mostrarEtiquetas);
   $('#btEtiquetas').classList.toggle('ativo',E.mostrarEtiquetas);
   $('#btEtiquetas').setAttribute('aria-pressed',String(E.mostrarEtiquetas));$('#btEtiquetas').textContent=E.mostrarEtiquetas?'Etiquetas: sim':'Etiquetas: não';
@@ -1831,7 +1862,7 @@ function atualizarUI() {
   } else if (s) {
     h = [E.foco].map(id => UI.fichaComodo({ sala: m.porId[id], dados: P.dados[id] || {}, res: P.res[id] || [], forro: P.forroDe(id), problemas: P.problemas.filter(p => p.comodo === id), editar: E.editar && id === E.foco, sujo: sujo(id), alteracoes: sujo(id) ? alteracoes(id) : [], servidor: P.servidor })).join('<hr>');
   } else h = UI.fichaCasa({ casa: P.casa, salas: m.salas, total: Object.values(P.res).reduce((t, l) => t + l.length, 0), problemas: P.problemas, editar: E.editar, servidor: P.servidor });
-  atualizarPainel('#fichaCorpo',h);
+  atualizarPainel('#fichaCorpo',painelGrupo()+h);
   }
   $('#ficha').hidden=E.fichaMin;$('#btFichaMenu').classList.toggle('ativo',!E.fichaMin);$('#btFichaMenu').setAttribute('aria-expanded',String(!E.fichaMin));$('#fichaTitulo').textContent=E.sel?'Objeto selecionado':s?'Detalhes · '+s.nome:'Detalhes da casa';margens();camera.updateProjectionMatrix();
   const partes = [E.foco || '', E.visao !== 'completa' ? E.visao : ''].filter(Boolean);
@@ -1985,6 +2016,11 @@ document.addEventListener('click', ev => {
     case 'luz': if (p) alternarLuz([p.id]); break;
     case 'interruptor-tecla': {const t=teclasDaPeca(p)[Number(b.dataset.i)];if(t)alternarLuz(t.ids);break;}
     case 'interruptor': if (p) { if(teclasDaPeca(p).length)break; if (idsComando(p.comanda).length) alternarLuz(p.comanda); else aviso('Este interruptor ainda não comanda nenhuma luz ("comanda").'); atualizarUI(); } break;
+    case 'grupo-modo': E.multi=!E.multi;atualizarUI();aviso(E.multi?'Clique nas peças para adicionar ou retirar.':'Modo múltiplo desligado; grupo mantido.');break;
+    case 'grupo-limpar': if(E.sel?.tipo==='peca')selecionar(E.sel);break;
+    case 'grupo-principal': if(E.sel?.tipo==='peca'&&grupoAtual().includes(id)){E.sel={tipo:'peca',comodo:E.sel.comodo,id};refsCotas={};refPar='';moverCotas={};desenharSelecao();atualizarUI();}break;
+    case 'grupo-retirar': if(E.sel?.tipo==='peca'&&grupoAtual().includes(id))selecionar({tipo:'peca',comodo:E.sel.comodo,id},true);break;
+    case 'grupo-ilha': {if(E.sel?.comodo==='cozinha'){const regs=(P.res.cozinha||[]).filter(q=>q.env&&!ocultasVista.has(q.p.id)&&/^COZ-(ILHA-APOIO|BANQUETA-\d+)$/.test(q.p.id));if(regs.some(q=>q.p.id==='COZ-ILHA-APOIO')){E.sel={tipo:'peca',comodo:'cozinha',id:'COZ-ILHA-APOIO'};E.grupo=regs.map(q=>q.p.id);refsCotas={};refPar='';moverCotas={};desenharSelecao();atualizarUI();}}break;}
     case 'editar-cota': {if(E.fichaMin){E.fichaMin=false;atualizarUI();}const inp=$('#ficha input[data-pos="'+id+'"]');if(inp&&!inp.readOnly){inp.focus();inp.select();inp.scrollIntoView({block:'nearest'});}else aviso('Cota vinculada ao modelo ou à fixação.');break;}
     case 'pos-centralizar': {try{const r=achar(E.sel),s=P.malha.porId[com],c=cotasPosicao(r,s,P.forroDe(com));const k=id==='x'?'esquerda':'fundos',v=id==='x'?(s.largura-(c.centro?0:r.env.x1-r.env.x0))/2:(s.profundidade-(c.centro?0:r.env.z1-r.env.z0))/2;editarCota(k,v);}catch(e){aviso(e.message,4500);}break;}
     case 'pos-copiar': {const r=achar(E.sel);if(r?.env){const c=cotasPosicao(r,P.malha.porId[com],P.forroDe(com));copiar((r.p.nome||r.p.id)+' ('+r.p.id+') · '+P.malha.porId[com].nome+'\n'+['esquerda','direita','fundos','frente','altura'].map(k=>k+': '+cm(c[k])+' cm').join('\n')+'\nReferência: '+(c.centro?'eixo':'borda/base')+'\n'+JSON.stringify(r.p,null,2),'Cotas copiadas.');}break;}
@@ -2037,6 +2073,7 @@ document.addEventListener('click', ev => {
 });
 $('#ficha').addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.matches('input[data-pos]')){ev.preventDefault();ev.target.blur();}});
 $('#ficha').addEventListener('change', ev => {
+  if(ev.target.dataset.grupoAdd&&ev.target.value&&E.sel?.tipo==='peca'){selecionar({tipo:'peca',comodo:E.sel.comodo,id:ev.target.value},true);return;}
   if(ev.target.dataset.parMedida){refPar=ev.target.value;desenharSelecao();atualizarUI();return;}
   if(ev.target.dataset.cotasModo){modoCotas=ev.target.value;desenharSelecao();atualizarUI();return;}
   if(ev.target.dataset.ancoraDim){ancoraDim=ev.target.value;return;}

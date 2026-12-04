@@ -29,3 +29,5 @@
 - V96: manter Ctrl+Z, Ctrl+Y e Ctrl+Shift+Z acessíveis durante ajustes, sem obrigar fechar ficha. Histórico cronológico de alterações de dados e visibilidade individual, com preservação de seleção e botões rápidos. Digitação não confirmada deve ser cancelada antes de desfazer alterações aplicadas.
 
 - V97: cotas de folga devem indicar explicitamente qual peça será deslocada. Corredor pia/ilha mantém bancada fixa e move somente a ilha, independente de qual das duas foi selecionada. Preservar escolha de referência e não deslocar instalações sem decisão explícita.
+
+- V98: preservar seleção múltipla, principal explícita e translação atômica validada de todas as peças, uma ação de histórico. Não escalar secundárias nem mover instalações não selecionadas.

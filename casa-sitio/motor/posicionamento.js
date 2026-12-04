@@ -154,3 +154,17 @@ export function corredorPiaIlha(b,i,s,forro,valor){
  if(Math.min(b.env.x1,i.env.x1)-Math.max(b.env.x0,i.env.x0)<=.001)throw Error('Bancada e ilha não têm sobreposição no eixo X.');
  return alterarPosicao(i,s,forro,'fundos',r3(b.env.z1+v));
 }
+
+export function transladarGrupo(registros,s,forro,principal,novo){
+ const r=registros.find(q=>q.p.id===principal);if(!r)throw Error('Peça principal indisponível.');
+ const e=resolver(novo,s,r.def,forro),dx=r3(e.x0-r.env.x0),dz=r3(e.z0-r.env.z0),dy=r3(e.y0-r.env.y0);
+ return registros.map(q=>{
+  if(q.p.id===principal)return novo;
+  let p=q.p,rr=q;
+  for(const [campo,delta] of [['esquerda',dx],['fundos',dz],['altura',dy]]){
+   if(Math.abs(delta)<.001)continue;
+   try{p=alterarPosicao(rr,s,forro,campo,r3(cotasPosicao(rr,s,forro)[campo]+delta));rr={...q,p,env:resolver(p,s,q.def,forro)};}
+   catch(err){throw Error((q.p.nome||q.p.id)+': '+err.message+' Nenhuma peça foi movida.');}
+  }return p;
+ });
+}
