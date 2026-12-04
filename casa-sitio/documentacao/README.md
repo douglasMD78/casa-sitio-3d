@@ -20,6 +20,8 @@ A galeria é acessível em [Galeria visual](https://douglasmd78.github.io/casa-s
 
 ## Vistas técnicas
 
+- [Cozinha · 02 — Vão reservado da geladeira](cozinha/02-vao-geladeira-v91.svg) — 118,5 cm entre a ponta da bancada e a parede direita; geladeira 83,5 cm, folgas 10 e 25 cm; 7,5 cm atrás. Vista proporcional; V91, cozinha rev. 28. Dados: commit ae58d0f, 04/12/2026; vigente no modelo, sem aprovação executiva.
+
 - [Cozinha · 01 — Planta de bancadas e circulação](cozinha/01-planta-bancadas-v91.svg) — Medidas atuais 331,5 × 65, 235 × 60, ilha 180 × 90; corredores de 110, 90 e 120 cm.
 - [Exterior · 01 — Níveis V89 (histórico)](externo/01-niveis-v89.svg) — Estudo anterior, não utilizar como cota atual.
 - [Exterior · 02 — Caimento V90 (histórico)](externo/02-caimento-v90.svg) — Estudo anterior: 10/9 cm, substituído na V91.
