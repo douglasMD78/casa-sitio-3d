@@ -29,3 +29,12 @@ export function transmisPortal(a,x,y,aberto,tr){const q=layoutPortal(a);if(abert
 
 // Aplica a alternativa somente na cópia em memória da arquitetura.
 export function aplicarEstudoPortais(casa,modo,id=null){const cfg=casa.estudoPortais?.opcoes?.[modo];if(!cfg)return false;for(const a of casa.aberturas){if(!['P1','P2'].includes(a.id)||!a.portal||id&&a.id!==id)continue;a.altura=cfg.altura;a.portal.bandeira=cfg.bandeira;}return true;}
+
+ // Alternativa de montagem P2: não altera dimensões, marco nem a porta principal.
+export function sentidoP2(a){return a?.abrePara==='jantar'||a?.abrePara==='dentro'?'dentro':'fora';}
+export function aplicarSentidoP2(a,modo){
+ if(a?.id!=='P2'||!['dentro','fora'].includes(modo))return false;
+ a.abrePara=modo==='dentro'?'jantar':'varanda-lateral';
+ a.angulo=modo==='dentro'?90:180;
+ return true;
+}

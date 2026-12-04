@@ -41,3 +41,5 @@
 - V102: preservar guia longitudinal central opcional, independente das divisões transversais e travas de comprimento. Calcular pelo centro geométrico do vão social, sem mover objetos ou criar obstáculo.
 
 - V103: preservar guias personalizadas independentes, criação por dois pontos com eixo X/Z, edição numérica, visibilidade individual e geral, histórico e armazenamento local. Não confundir guias com divisões do ambiente, geometria, instalações ou régua. Manter guias anteriores intactas ao acrescentar novas.
+
+- V104: preservar opção de sentido da P2 independente da P1 e das alturas 210/240; reconstruir geometria/arcos e invalidar caches ao inverter, sem alterar vão ou layout. Original fora 180°, estudo dentro 90°.

@@ -186,3 +186,6 @@ Requisitos confirmados no diálogo:
 
 ### V103 — guias personalizadas
 - Camadas → Guias personalizadas / botão Guias: segmentos horizontais X, verticais Z ou eixo automático, dois toques na vista superior. Traçado contínuo de várias guias, Esc ou botão Guias para encerrar; coordenadas locais em cm, edição de posição/início/fim, nomes, visibilidade individual, exclusão e camada geral independente. Escopo: vão social ou ambiente selecionado. Até 200 guias, persistência local e histórico. Guias são traços visuais, não paredes, nem medidas de régua; não alteram móveis, divisões transversais ou eixo central.
+
+### V104 — sentido da porta lateral P2
+- Ficha da P2 e comandos da visita: abertura externa 180° (original) ou interna 90° (alternativa de estudo), persistência local e URL p2sentido, Ctrl+Z/Y. Reconstrói folhas, dobradiças, arcos de giro e caches de geometria; preserva estado aberto/fechado, altura selecionada, posição, vão e desenho. Não altera P1 nem casa.json. Montagem real requer conferir batentes, ferragens, vedação e interferências.

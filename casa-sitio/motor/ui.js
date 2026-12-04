@@ -1,6 +1,6 @@
 // Interface: gera o HTML dos painéis. Não guarda estado; quem manda é o app.js.
 import { cm, metros } from './base.js';
-import { pivoPortal, passagemPortal } from './portal-farmhouse.js?v=76';
+import { pivoPortal, passagemPortal, sentidoP2 } from './portal-farmhouse.js?v=104';
 import { cotasPosicao, podeEditarCota, dimensoesEditaveis } from './posicionamento.js?v=97';
 import { TIPOS } from './catalogo.js?v=92';
 
@@ -208,6 +208,7 @@ export function fichaAbertura({ a, acoes, salas }) {
     const atual=String(a.altura),portal=a.modelo==='portal-farmhouse';
     h+='<h4>Portal farmhouse · alturas</h4><div class="botoes">'+['210','240'].map(m=>`<button data-acao="estudo-portal" data-portal="${a.id}" data-id="${m}" aria-pressed="${portal&&atual===m}" class="${portal&&atual===m?'ativo':''}">${m==='210'?'2,10 m · sem bandeira':'2,40 m · com bandeira'}${portal&&atual===m?' ✓':''}</button>`).join('')+'</div><p class="sub">Mesma folha e laterais de vidro liso. A opção 2,40 m acrescenta somente a bandeira superior (estudo virtual de verga).</p>';
   }
+  if(a.id==='P2'){const modo=sentidoP2(a);h+='<h4>Sentido de abertura</h4><div class="botoes">'+['fora','dentro'].map(m=>'<button data-acao="p2-sentido" data-id="'+m+'" aria-pressed="'+(modo===m)+'" class="'+(modo===m?'ativo':'')+'">'+(m==='fora'?'Para fora · 180°':'Para dentro · 90°')+(modo===m?' ✓':'')+'</button>').join('')+'</div><p class="sub">Compare as duas montagens, sem alterar o vão ou o desenho das folhas. Clique em Abrir para avaliar a circulação. Ângulos de estudo; confirme dobradiças, batentes e interferências na obra.</p>';}
   const pivo=pivoPortal(a);if(pivo){const [l,r]=passagemPortal(a)[0];h+='<h4>Porta pivotante</h4>'+linhas([['Eixo a partir da borda direita',cm(pivo.recuo)+' cm'],['Projeção interna a 90°',cm(pivo.longo)+' cm'],['Passagem principal a 90° (estimada)',cm(r-l)+' cm']]);}
   if (acoes.length) h += `<div class="botoes">${acoes.map((x, i) => `<button data-acao="acionar" data-i="${i}">${x.alvo ? 'Fechar' : 'Abrir'}</button>`).join('')}</div>`;
   const pos = ['daEsquerda', 'daDireita', 'dosFundos', 'daFrente'].filter(k => typeof a[k] === 'number').map(k => [rot(k), `${cm(a[k])} cm`]);
@@ -215,7 +216,7 @@ export function fichaAbertura({ a, acoes, salas }) {
   const pulo = new Set(['id', 'tipo', 'nome', 'status', 'obs', 'comodo', 'parede', 'largura', 'altura', 'peitoril', 'daEsquerda', 'daDireita', 'dosFundos', 'daFrente']);
   const resto = Object.entries(a).filter(([k]) => !pulo.has(k));
   if (resto.length) h += '<h4>Especificação</h4>' + linhas(resto.map(([k, v]) => [rot(k), esc(val(k, v))]));
-  if (a.obs) h += `<p class="obs">${esc(a.obs)}</p>`;
+  if (a.obs) h += `<p class="obs">${esc(a.id==='P2'?a.obs.replace('abertura externa de 180°','abertura original externa de 180° (sentido alternável no estudo)'):a.obs)}</p>`;
   h += '<p class="obs">Portas e janelas ficam em <code>dados/casa.json</code>.</p>';
   return h;
 }

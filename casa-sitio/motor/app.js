@@ -9,13 +9,13 @@ import { U, EIXO, num, cm, metros, resolver, matrizLocal } from './base.js';
 import { Materiais } from './materiais.js?v=85';
 import { Montagem, Lote, faceX, faceY, faceZ, fundir } from './montagem.js?v=55';
 import { malhaCasa, facesParedes, aberturasDaSala } from './paredes.js';
-import { matrizAbertura, construirAbertura } from './esquadrias.js?v=83';
-import { ehPortal,mascaraPortal,aplicarEstudoPortais } from './portal-farmhouse.js?v=76';
+import { matrizAbertura, construirAbertura } from './esquadrias.js?v=104';
+import { ehPortal,mascaraPortal,aplicarEstudoPortais,sentidoP2,aplicarSentidoP2 } from './portal-farmhouse.js?v=104';
 import { TIPOS, tipoDe, materialPrincipal } from './catalogo.js?v=92';
 import { Q2_LAYOUTS, aplicarLayoutQ2 } from './quarto2-layouts.js?v=80';
 import { abrirRaioXTV } from './raiox-tv.js?v=65';
 import { validar } from './validar.js?v=76';
-import * as UI from './ui.js?v=103';
+import * as UI from './ui.js?v=104';
 import { cotasPosicao, alterarPosicao, referenciasFolga, alterarFolga, redimensionarPeca, dimensoesEditaveis, escolherFolga, distanciaPlanta, pontosCaixa, ajustarVaoDireito, moverReferenciaFolga, corredorPiaIlha, podeEditarCota, transladarGrupo } from './posicionamento.js?v=98';
 import { criarMenu } from './menu.js?v=38';
 import { criarGuia, guiaValida, pontosGuia } from './guias-livres.js?v=103';
@@ -1385,6 +1385,7 @@ function comandosWalk(g){
  const teclas=teclasDaPeca(p);if(teclas.length)for(const t of teclas)arr.push({nome:(t.on?'Apagar ':'Acender ')+t.nome,fn:()=>alternarLuz(t.ids)});else if(idsComando(p?.comanda).length)arr.push({nome:'Acionar interruptor',fn:()=>alternarLuz(p.comanda)});
  if(p&&u.luzes?.length)arr.push({nome:luzLigada(p)?'Apagar luz':'Acender luz',fn:()=>alternarLuz(p.modeloPendente==='linear'?idsPendIlha:[p.id])});
  if(portaAlternativa(u.abertura?.id)){for(const h of ['210','240'])arr.push({nome:(alturaPortal(u.abertura.id)===h&&ehPortal(u.abertura)?'✓ ':'')+(h==='210'?'Portal 2,10 m · sem bandeira':'Portal 2,40 m · com bandeira'),fn:()=>trocarEstudoPortal(h,u.abertura.id)});}
+ if(u.abertura?.id==='P2')for(const modo of ['fora','dentro'])arr.push({nome:(sentidoP2(u.abertura)===modo?'✓ ':'')+(modo==='fora'?'Abrir para fora · 180°':'Abrir para dentro · 90°'),fn:()=>trocarSentidoP2(modo)});
  return arr;
 }
 function pertoWalk(g){if(!caminhada?.ativo||!g)return false;const p=caminhada.pos,box=new THREE.Box3().setFromObject(g);if(box.isEmpty())return false;
@@ -1734,7 +1735,7 @@ function registrar(id){
  P.instantaneo[id]=agora;
 }
 function registrarVisibilidade(){
- empilharHistorico({tipo:'visibilidade',ocultas:[...E.ocultas],pessoa:E.pessoa,divisoes:E.divisoes.slice(),divisoesOn:E.divisoesOn,eixoCentralOn:E.eixoCentralOn,travasDivisoes:E.travasDivisoes.slice(),compensacaoDivisoes:E.compensacaoDivisoes,banquetasAfastamento:E.banquetasAfastamento,guias:E.guias.map(g=>({...g})),guiasOn:E.guiasOn,sel:copiarSel()});
+ empilharHistorico({tipo:'visibilidade',ocultas:[...E.ocultas],pessoa:E.pessoa,divisoes:E.divisoes.slice(),divisoesOn:E.divisoesOn,eixoCentralOn:E.eixoCentralOn,travasDivisoes:E.travasDivisoes.slice(),compensacaoDivisoes:E.compensacaoDivisoes,banquetasAfastamento:E.banquetasAfastamento,guias:E.guias.map(g=>({...g})),guiasOn:E.guiasOn,sentidoP2:sentidoP2(portaLateral()),sel:copiarSel()});
 }
 function restaurarSel(sel){
  E.sel=sel?.tipo==='peca'&&!(P.dados[sel.comodo]?.pecas||[]).some(p=>p.id===sel.id)?null:sel;
@@ -1755,9 +1756,10 @@ function desfazer(volta){
  gravando=false;
  try{
   if(it.tipo==='visibilidade'){
-   para.push({tipo:'visibilidade',ocultas:[...E.ocultas],pessoa:E.pessoa,divisoes:E.divisoes.slice(),divisoesOn:E.divisoesOn,eixoCentralOn:E.eixoCentralOn,travasDivisoes:E.travasDivisoes.slice(),compensacaoDivisoes:E.compensacaoDivisoes,banquetasAfastamento:E.banquetasAfastamento,guias:E.guias.map(g=>({...g})),guiasOn:E.guiasOn,sel:selAtual});
+   para.push({tipo:'visibilidade',ocultas:[...E.ocultas],pessoa:E.pessoa,divisoes:E.divisoes.slice(),divisoesOn:E.divisoesOn,eixoCentralOn:E.eixoCentralOn,travasDivisoes:E.travasDivisoes.slice(),compensacaoDivisoes:E.compensacaoDivisoes,banquetasAfastamento:E.banquetasAfastamento,guias:E.guias.map(g=>({...g})),guiasOn:E.guiasOn,sentidoP2:sentidoP2(portaLateral()),sel:selAtual});
    cancelarGuia();if(it.guias){E.guias=it.guias.map(g=>({...g}));E.guiasOn=it.guiasOn;guardar('casa-sitio/guias-livres-v1',JSON.stringify(E.guias));guardar('casa-sitio/guias-livres-on',E.guiasOn?'1':'0');}
    E.ocultas=new Map(it.ocultas);E.pessoa=it.pessoa;if(it.divisoes){E.divisoes=it.divisoes.slice();E.divisoesOn=it.divisoesOn;E.eixoCentralOn=!!it.eixoCentralOn;E.travasDivisoes=it.travasDivisoes?.slice()||[false,false,false];E.compensacaoDivisoes=it.compensacaoDivisoes||'auto';salvarDivisoes();}atualizarOcultasVista();restaurarSel(it.sel);
+   if(it.sentidoP2)trocarSentidoP2(it.sentidoP2,false);
    if(it.banquetasAfastamento!==undefined&&it.banquetasAfastamento!==E.banquetasAfastamento)aplicarEstudoBanquetas(it.banquetasAfastamento,false);
    mudarOcultas();
   }else{
@@ -1858,6 +1860,21 @@ function atualizarBotoesPortal(){
   const ids=b.dataset.portal?[b.dataset.portal]:['P1','P2'],on=ids.every(id=>alturaPortal(id)===b.dataset.id);
   b.classList.toggle('ativo',on);b.setAttribute('aria-pressed',String(on));
  }
+}
+function portaLateral(){return P.casa?.aberturas.find(a=>a.id==='P2');}
+function trocarSentidoP2(modo,registrar=true){
+ const a=portaLateral();if(!a||!['dentro','fora'].includes(modo)||sentidoP2(a)===modo)return;
+ if(registrar)registrarVisibilidade();
+ aplicarSentidoP2(a,modo);const v=P.malha.vaos.find(v=>v.a.id==='P2');if(v?.a!==a)aplicarSentidoP2(v?.a,modo);
+ guardar('casa-sitio/p2-sentido',modo);
+ const url=new URL(location.href);url.searchParams.set('p2sentido',modo);history.replaceState(null,'',url);
+ revisaoGeometria++;chaveMundo='';mundoCache=null;ultimoLado='';chaveZona='';
+ if(regua.medidas.length||regua.pontos.length)limparRegua();
+ const anteriorWalk=alvoWalk?.userData?.abertura?.id;
+ construirEsquadrias(true);P.problemas=conferir();luzNatural?.invalidate();
+ atualizarVisibilidade();atualizarLados();desenharSelecao();refazerRotulos();atualizarUI();
+ if(caminhada?.ativo&&anteriorWalk)painelWalk(P.aberturas.find(ab=>ab.a.id===anteriorWalk)?.g||null);
+ if(registrar)aviso(modo==='dentro'?'P2 · abre para dentro (90°)':'P2 · abre para a varanda (180°)');
 }
 function trocarEstudoPortal(modo,id=null){
  if(!P.casa?.estudoPortais?.opcoes?.[modo]||id&&!portaAlternativa(id))return;
@@ -2044,6 +2061,7 @@ document.addEventListener('click', ev => {
     case 'abrir-fachada': fecharPaineis();renderCoresFachada();$('#pFachada').hidden=false;break;
     case 'cor-fachada': trocarCorFachada(id);break;
     case 'vista-fachada': E.telhado=true;E.paredes='inteiras';focar(null);$('#pFachada').hidden=false;break;
+    case 'p2-sentido': trocarSentidoP2(id);break;
     case 'estudo-portal': trocarEstudoPortal(id,b.dataset.portal||null);break;
     case 'telhado': if(caminhada?.ativo)break; E.telhado=!G.telhado.visible; if(E.foco && E.telhado) focar(null); else {atualizarVisibilidade();refazerRotulos();atualizarUI();} break;
     case 'etiquetas-geral': E.mostrarEtiquetas=!E.mostrarEtiquetas; guardar('casa-sitio/mostrar-etiquetas',String(E.mostrarEtiquetas)); if(!E.mostrarEtiquetas){sondaPend=null;mostrarSonda(null);elFixa.hidden=true;} G.ref.visible=!!E.foco&&E.ref&&E.mostrarEtiquetas; desenharEixos();refazerRotulos();atualizarUI();pedir();break;
@@ -2361,6 +2379,7 @@ async function iniciar() {
   const extras=Promise.all([lerJSON('dados/catalogo-equipamentos.json').then(v=>P.catalogoEquipamentos=v).catch(e=>console.warn('Inventário indisponível',e)),lerJSON('dados/eletrica/cozinha-estudo.json').then(v=>P.eletricaCozinha=v).catch(e=>console.warn('Estudo elétrico indisponível',e)),lerJSON('dados/eletrica/social-estudo.json').then(v=>P.eletricaSocial=v).catch(e=>console.warn('Estudo social indisponível',e))]);
   const query=new URLSearchParams(location.search);
   for(const id of ['P1','P2']){const modo=query.get(id.toLowerCase())||query.get('portal');aplicarEstudoPortais(casa,casa.estudoPortais?.opcoes?.[modo]?modo:(casa.estudoPortais?.padrao||'210'),id);}
+  const p2modo=query.get('p2sentido')||ler('casa-sitio/p2-sentido');if(['fora','dentro'].includes(p2modo))aplicarSentidoP2(casa.aberturas.find(a=>a.id==='P2'),p2modo);
   if(query.get('fachada')==='1'){E.telhado=true;E.paredes='inteiras';}
   externasLigadas=query.get('externas')==='1'||(query.get('fachada')==='1'&&query.get('externas')!=='0');
   if(query.get('noite')==='1')E.noite=true;
