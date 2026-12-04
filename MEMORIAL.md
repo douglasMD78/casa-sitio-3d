@@ -129,3 +129,6 @@ Requisitos confirmados no diálogo:
 
 ### V85 — pilastras revestidas de tijolinho marrom
 - Seis pilastras quadradas com tijolinho marrom quente, juntas bege e textura procedural em escala de centímetros. Mantida seção nominal de 20 × 20 cm e altura de 250 cm até a viga. Unificadas as posições das seis pilastras entre vista cortada, completa e com telhado (antes havia cinco na cobertura). Vigas de madeira, telhado, pendentes, portas e calçada preservados. Estudo de acabamento; espessura real do revestimento e apoios a confirmar.
+
+### V86 — prévia de luzes externas
+- Duas arandelas P1 e cinco pendentes da varanda em luz quente ilustrativa, com emissividade da lâmpada e fontes pontuais de baixo custo sem sombras individuais. Botão Externas no menu; `externas=1/0`, `noite=1` e fachada=1 (prévia ligada por padrão na vista fachada). Não é circuito definitivo, nem cálculo de iluminância. Pilastras V85 e demais acabamentos preservados.

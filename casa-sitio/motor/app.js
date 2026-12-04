@@ -93,7 +93,7 @@ try { const pm = new THREE.PMREMGenerator(renderer); cena.environment = pm.fromS
 
 const raiz = new THREE.Group(); raiz.scale.setScalar(U); cena.add(raiz);
 const G = {};
-for (const n of ['chao', 'muro', 'telhado', 'pisos', 'baixas', 'altas', 'salas', 'varandaBaixa', 'varandaAlta', 'blocos', 'pontos', 'esquadrias', 'arcos', 'detalhes', 'pessoa', 'selecao', 'ref']) { G[n] = new THREE.Group(); G[n].name = n; raiz.add(G[n]); }
+for (const n of ['chao', 'muro', 'telhado', 'luzesExternas', 'pisos', 'baixas', 'altas', 'salas', 'varandaBaixa', 'varandaAlta', 'blocos', 'pontos', 'esquadrias', 'arcos', 'detalhes', 'pessoa', 'selecao', 'ref']) { G[n] = new THREE.Group(); G[n].name = n; raiz.add(G[n]); }
 const matArco = new THREE.LineBasicMaterial({ color: 0x7c8a82 });
 const matSel = new THREE.LineBasicMaterial({ color: ACENTO, depthTest: false, transparent: true });
 const matCota = new THREE.LineBasicMaterial({ color: 0xc8412c, depthTest: false, transparent: true });
@@ -459,7 +459,7 @@ function construirCasca(somenteParedes=false) {
     g.visible = false; G.salas.add(g); P.cascaSala[s.id] = { g, extras, divisoria, extrasDiv };
   }
   if(somenteParedes)return;
-  construirTelhado();
+  construirTelhado();construirLuzesExternas();
   const v = casa.varanda;
   if (v && v.pilares) {
     const altura=P.casa.telhado.varanda.alturaTopoViga-P.casa.telhado.varanda.alturaViga;
@@ -833,6 +833,29 @@ function atualizarMedidor(){
  }catch(e){out.textContent='Medidor indisponível: '+e.message;medidorCache='';}
 }
 function agendarMedidor(){if(!simulacaoCompartilhada()||!$('#walkMedidor').open)return;clearTimeout(medidorTimer);medidorTimer=setTimeout(atualizarMedidor,160);}
+// Prévia temporária de iluminação externa; não participa dos circuitos ou do cálculo de lux.
+let externasLigadas=false;
+function posicoesLuzesExternas(casa,malha){
+ const out=[],v=malha.vaos.find(v=>v.a.id==='P1'&&v.r&&v.a.portal?.arandelas);
+ if(v)for(const x of [-27,v.a.largura+27])out.push({x:v.r.x0+x,y:152,z:v.sala.z1+casa.espessuraParede+14,tipo:'arandela'});
+ const p=casa.varanda?.pendentes;
+ if(p)for(const v of p.posicoes)out.push({x:v.x,y:p.alturaInferior+14,z:v.z,tipo:'pendente'});
+ return out;
+}
+function construirLuzesExternas(){
+ limpar(G.luzesExternas);
+ for(const p of posicoesLuzesExternas(P.casa,P.malha)){
+  const l=new THREE.PointLight(0xffd4a0,0,4.5,2);
+  l.position.set(p.x,p.y,p.z);l.userData.tipoExterno=p.tipo;l.castShadow=false;G.luzesExternas.add(l);
+ }
+}
+function atualizarLuzesExternas(n,estudoAtivo,fonte){
+ const exterior=!E.foco||E.ids.some(id=>P.malha.porId[id]?.aberto);
+ const on=externasLigadas&&exterior&&E.paredes!=='ocultas'&&!luzNatural?.ativo&&!(estudoAtivo&&estudoSolar.natural)&&fonte!=='natural';
+ for(const l of G.luzesExternas.children){const ativa=on&&(l.userData.tipoExterno!=='pendente'||G.telhado.visible);l.visible=ativa;l.intensity=ativa?(n?46:13):0;}
+ const m=P.mats.get('portal-lampada');m.emissive.set('#ffd19a');m.emissiveIntensity=on?(n?3.5:1.15):0;
+ const b=$('#btExternas');if(b){b.textContent='Externas: '+(externasLigadas?'acesas':'apagadas');b.classList.toggle('ativo',externasLigadas);b.setAttribute('aria-pressed',String(externasLigadas));}
+}
 function aplicarLuzes() {
  if(medidorFrame.running){medidorFrame.stop();$('#walkFPS').textContent='Cena alterada · repita o benchmark';}
  const estudoAtivo=!!estudoSolar?.ativo,n=estudoAtivo?estudoSolar.noite:E.noite,visita=simulacaoCompartilhada(),fonte=visita?$('#walkFonte').value:null;
@@ -851,6 +874,7 @@ function aplicarLuzes() {
   l.luz.castShadow=!!cast;const ativa=on&&!assado;l.luz.visible=ativa;l.luz.intensity=ativa?l.base*(visita?1:n?1:.12):0;l.ultimoOn=on;for(const m of l.emissivos)m.emissiveIntensity=on?(n?2.4:.9):0;
  }
  if(visita){$('#walkLuzStatus').textContent=entradas.filter(c=>c.on).length+' fontes ativas · '+(assado?'0 dinâmicas artificiais':'integral');agendarMedidor();}
+ atualizarLuzesExternas(n,estudoAtivo,fonte);
  sombraSuja=true;luzNatural?.update();if(!$('#pCenasCoz').hidden)renderCenasCoz();pedir();
 }
 
@@ -1705,6 +1729,7 @@ document.addEventListener('click', ev => {
  case 'obra-medidor': {const el=$('#walkMedidor');const abrir=el.hidden||!el.open;el.hidden=!abrir;el.open=abrir;if(abrir)agendarMedidor();break;}
  
     case 'solar': if(estudoComodos)estudoDoComodo(false);fecharPaineis();if(luzNatural?.ativo)luzNatural.toggle();else estudoSolar?.toggle();break;
+    case 'externas': externasLigadas=!externasLigadas;{const url=new URL(location.href);url.searchParams.set('externas',externasLigadas?'1':'0');history.replaceState(null,'',url);}aplicarLuzes();break;
     case 'noite': if(estudoComodos)estudoDoComodo(false);if(luzNatural?.ativo)luzNatural.toggle(); if(estudoSolar?.ativo)estudoSolar.toggle(); E.noite = !E.noite; aplicarLuzes(); atualizarUI(); break;
     case 'editar': E.editar = !E.editar; E.fichaMin = !E.editar; atualizarUI(); if (E.editar) aviso('Modo de edição: toque numa peça e altere as medidas.'); break;
     case 'ficha-min': menus.close();E.fichaMin=!E.fichaMin;atualizarUI();pedir();break;
@@ -1937,6 +1962,8 @@ async function iniciar() {
   const query=new URLSearchParams(location.search);
   for(const id of ['P1','P2']){const modo=query.get(id.toLowerCase())||query.get('portal');aplicarEstudoPortais(casa,casa.estudoPortais?.opcoes?.[modo]?modo:(casa.estudoPortais?.padrao||'210'),id);}
   if(query.get('fachada')==='1'){E.telhado=true;E.paredes='inteiras';}
+  externasLigadas=query.get('externas')==='1'||(query.get('fachada')==='1'&&query.get('externas')!=='0');
+  if(query.get('noite')==='1')E.noite=true;
   corFachadaAtiva=corFachada(query.get('cor'),casa)?.id||corFachada(ler(chaveCorFachada),casa)?.id||casa.estudoFachada.padrao;
   defsMat['fachada-estudo'].cor=corFachada(corFachadaAtiva,casa).cor;
   P.casa = casa; atualizarBotoesPortal(); P.mats = new Materiais(defsMat, () => { P.problemas = conferir(); atualizarUI(); pedir(); });
