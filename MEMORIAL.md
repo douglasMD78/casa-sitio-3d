@@ -189,3 +189,6 @@ Requisitos confirmados no diálogo:
 
 ### V104 — sentido da porta lateral P2
 - Ficha da P2 e comandos da visita: abertura externa 180° (original) ou interna 90° (alternativa de estudo), persistência local e URL p2sentido, Ctrl+Z/Y. Reconstrói folhas, dobradiças, arcos de giro e caches de geometria; preserva estado aberto/fechado, altura selecionada, posição, vão e desenho. Não altera P1 nem casa.json. Montagem real requer conferir batentes, ferragens, vedação e interferências.
+
+### V105 — correção urgente das fichas
+- A ficha do objeto selecionado vem primeiro. O painel de teste das banquetas fica restrito à ilha e às banquetas da cozinha; não aparece ao selecionar mesa, sofá, bancada, eletrodoméstico, abertura ou cômodo. Botão Banquetas seleciona explicitamente a ilha e abre o controle. Troca de seleção volta ao início da ficha. Nenhuma dimensão ou posição alterada. Estudos das cadeiras de jantar ainda separados e pendentes.
