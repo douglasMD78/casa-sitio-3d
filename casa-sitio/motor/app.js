@@ -15,8 +15,8 @@ import { TIPOS, tipoDe, materialPrincipal } from './catalogo.js?v=92';
 import { Q2_LAYOUTS, aplicarLayoutQ2 } from './quarto2-layouts.js?v=80';
 import { abrirRaioXTV } from './raiox-tv.js?v=65';
 import { validar } from './validar.js?v=76';
-import * as UI from './ui.js?v=92';
-import { cotasPosicao, alterarPosicao, referenciasFolga, alterarFolga, redimensionarPeca, dimensoesEditaveis } from './posicionamento.js?v=92';
+import * as UI from './ui.js?v=93';
+import { cotasPosicao, alterarPosicao, referenciasFolga, alterarFolga, redimensionarPeca, dimensoesEditaveis, escolherFolga, distanciaPlanta, pontosCaixa } from './posicionamento.js?v=93';
 import { criarMenu } from './menu.js?v=38';
 import { criarDesempenho } from './desempenho.js?v=47';
 import { idsComando, estadoLuz, zonasAbertas, gruposLuz } from './luzes.js?v=60';
@@ -97,6 +97,7 @@ for (const n of ['chao', 'muro', 'telhado', 'luzesExternas', 'pisos', 'baixas', 
 const matArco = new THREE.LineBasicMaterial({ color: 0x7c8a82 });
 const matSel = new THREE.LineBasicMaterial({ color: ACENTO, depthTest: false, transparent: true });
 const matCota = new THREE.LineBasicMaterial({ color: 0xc8412c, depthTest: false, transparent: true });
+const matPar=new THREE.LineBasicMaterial({color:0x813bb7,depthTest:false}),matParPonto=new THREE.MeshBasicMaterial({color:0x813bb7,depthTest:false});
 const geoAresta = new THREE.EdgesGeometry(new THREE.BoxGeometry(1, 1, 1));
 const geoCubo = new THREE.BoxGeometry(1, 1, 1);
 const matBloco = new THREE.MeshStandardMaterial({ roughness: 0.85 });
@@ -1142,12 +1143,18 @@ function posicionarRotulos() {
 // ---------- seleção, folgas e cotas ----------
 const achar = sel => (sel && sel.tipo === 'peca' ? (P.res[sel.comodo] || []).find(r => r.p.id === sel.id) : null);
 const grupoDa = sel => (sel && sel.tipo === 'peca' && P.detalhe[sel.comodo] ? P.detalhe[sel.comodo].pecas.find(g => g.userData.peca.id === sel.id) : sel && sel.tipo === 'abertura' ? (P.aberturas.find(a => a.a.id === sel.id) || {}).g : null);
-let modoCotas='obstaculos',ancoraDim='inicio',refsCotas={};
+let modoCotas='obstaculos',ancoraDim='inicio',refsCotas={},refPar='';
+function registrosMedida(id,integrados=false){
+ const s=P.malha.porId[id],social=['cozinha','jantar','estar'],ids=integrados&&social.includes(id)?social:[id];
+ return ids.flatMap(i=>(P.res[i]||[]).filter(q=>q.env&&!ocultasVista.has(q.p.id)).map(q=>{const t=P.malha.porId[i],e=q.env;return {...q,comodo:i,env:{...e,x0:e.x0+t.x-s.x,x1:e.x1+t.x-s.x,z0:e.z0+t.z-s.z,z1:e.z1+t.z-s.z}};}));
+}
 function folgasDe(id,r){
- const s=P.malha.porId[id],social=['cozinha','jantar','estar'],ids=social.includes(id)?social:[id];
- const registros=ids.flatMap(i=>(P.res[i]||[]).filter(q=>q.env).map(q=>{const t=P.malha.porId[i],e=q.env;return {...q,env:{...e,x0:e.x0+t.x-s.x,x1:e.x1+t.x-s.x,z0:e.z0+t.z-s.z,z1:e.z1+t.z-s.z}};}));
- const salas=ids.map(i=>P.malha.porId[i]),lim={x0:0,x1:s.largura,z0:Math.min(...salas.map(q=>q.z))-s.z,z1:Math.max(...salas.map(q=>q.z+q.profundidade))-s.z};
- return referenciasFolga(r,s,registros,lim).map(g=>({...g.refs.find(f=>f.ref===refsCotas[g.lado])||g.refs[0],refs:g.refs}));
+ const s=P.malha.porId[id],regs=registrosMedida(id);
+ return referenciasFolga(r,s,regs).map(g=>({...escolherFolga(g.refs,refsCotas[g.lado]),refs:g.refs.map(f=>({...f,nome:f.tipo==='parede'&&['cozinha','jantar','estar'].includes(id)&&((id!=='cozinha'&&f.lado==='fundos')||(id!=='estar'&&f.lado==='frente'))?'Limite aberto · '+f.lado:f.nome}))}));
+}
+function paresDe(id,r){
+ if(!r?.env||r.def.ponto)return [];
+ return registrosMedida(id,true).filter(q=>q.p.id!==r.p.id&&q.def?.colide&&!q.def.ponto&&q.p.dentroDe!==r.p.id&&r.p.dentroDe!==q.p.id&&q.p.sobre!==r.p.id&&r.p.sobre!==q.p.id).map(q=>({...distanciaPlanta(r.env,q.env),id:q.p.id,nome:q.p.nome||q.p.id,comodo:q.comodo,vertical:Math.max(0,q.env.y0-r.env.y1,r.env.y0-q.env.y1)})).sort((a,b)=>(a.comodo!==id)-(b.comodo!==id)||a.dist-b.dist);
 }
 function editarCota(campo,valor){
  const r=achar(E.sel);if(!r?.env)return;
@@ -1186,6 +1193,8 @@ function desenharSelecao() {
       dim('Prof.',c.profundidade,horizontal?pt(e.x1,h,e.z0):pt(e.x0,h,e.z1),horizontal?pt(e.x1,h,e.z1):pt(e.x1,h,e.z1),'dim-profundidade','tamanho');
     }
     dim(r.def.ponto?'Eixo':'Base',c.altura,pt(c.cx,0,c.cz),pt(c.cx,c.altura,c.cz),'altura');
+    const par=refPar&&paresDe(E.sel.comodo,r).find(q=>q.id===refPar);
+    if(par){const a=pt(par.p0[0],3,par.p0[1]),b=pt(par.p1[0],3,par.p1[1]);const geo=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(...a),new THREE.Vector3(...b)]);geo.userData.descartavel=true;const ln=new THREE.Line(geo,matPar);ln.renderOrder=24;G.selecao.add(ln);for(const v of [a,b]){const g=new THREE.SphereGeometry(2.2,10,8);g.userData.descartavel=true;const m=new THREE.Mesh(g,matParPonto);m.position.set(...v);m.renderOrder=25;G.selecao.add(m);}novoRotulo('Par · '+cm(par.dist)+' cm',(a[0]+b[0])/2,5,(a[2]+b[2])/2,'cota par-medida',rotSel);}
     if (pts.length) { const geo = new THREE.BufferGeometry().setFromPoints(pts); geo.userData.descartavel = true; const ln = new THREE.LineSegments(geo, matCota); ln.renderOrder = 21; G.selecao.add(ln); }
   } else if (E.sel && E.sel.tipo === 'abertura') {
     const ab = P.aberturas.find(a => a.a.id === E.sel.id);
@@ -1227,7 +1236,7 @@ function interagirWalk(){
  aviso('Aproxime-se e mire no objeto, ou toque nele.');
 }
 
-function selecionar(sel) { if(E.sel?.id!==sel?.id||E.sel?.comodo!==sel?.comodo)refsCotas={}; E.sel = sel; if (sel&&!caminhada?.ativo) E.fichaMin = false; desenharSelecao(); atualizarUI(); }
+function selecionar(sel) { if(E.sel?.id!==sel?.id||E.sel?.comodo!==sel?.comodo){refsCotas={};refPar='';} E.sel = sel; if (sel&&!caminhada?.ativo) E.fichaMin = false; desenharSelecao(); atualizarUI(); }
 
 function trocarModeloPorta(id,modelo){
   if(!portaAlternativa(id)||!['original','vidro'].includes(modelo))return;
@@ -1252,94 +1261,88 @@ function alternarLuz(ids, forcar) {
 // toque / clique
 const raio = new THREE.Raycaster(), ndc = new THREE.Vector2();
 let toque = null;
-// Régua: coordenadas mundiais em metros; trava de eixo e prévia sem alterar a geometria.
-const regua={ativa:false,pontos:[],grupo:new THREE.Group(),previa:null,modo:'auto',snap:true,bruto:null};
+// Régua V93: medidas independentes por sessão, pontos reais e projeção explícita.
+const regua={ativa:false,pontos:[],grupo:new THREE.Group(),previa:null,modo:'auto',snap:true,bruto:null,medidas:[],seq:0,labels:[],hover:null};
 cena.add(regua.grupo);
 const painelRegua=$('#painelRegua'),etiquetaRegua=$('#etiquetaRegua');
 const materialRegua=new THREE.MeshBasicMaterial({color:0xe55225,depthTest:false});
+const materialBruto=new THREE.MeshBasicMaterial({color:0x2288bb,depthTest:false});
 const linhaRegua=new THREE.LineBasicMaterial({color:0xe55225,depthTest:false});
 const guiaRegua=new THREE.LineBasicMaterial({color:0x2288bb,depthTest:false,transparent:true,opacity:.8});
-const formatoRegua=v=>v.toLocaleString('pt-BR',{minimumFractionDigits:3,maximumFractionDigits:3})+' m';
-const nomesEixo={x:'Largura X',z:'Comprimento Z',y:'Altura Y',livre:'Livre',planta:'Horizontal'};
+const formatoRegua=v=>cm(v/U)+' cm';
+const nomesEixo={x:'Largura X',z:'Comprimento Z',y:'Altura Y',livre:'Livre 3D',planta:'Planta'};
+const coordRegua=p=>'X '+cm(p.x/U)+' · Y '+cm(p.y/U)+' · Z '+cm(p.z/U)+' cm';
 function textoRegua(t){$('#resultadoRegua').textContent=t;}
-function limparRegua(){regua.pontos=[];regua.previa=null;regua.bruto=null;desenharRegua();textoRegua('Marque o ponto A.');}
+function cancelarRegua(){regua.pontos=[];regua.previa=null;regua.bruto=null;regua.hover=null;desenharRegua();textoRegua('Marque A; depois B.');}
+function atualizarListaRegua(){
+ $('#listaRegua').innerHTML=regua.medidas.map(m=>'<div class="regua-item"><div><b>M'+m.id+' · '+formatoRegua(m.a.p.distanceTo(m.b))+'</b> <small>'+nomesEixo[m.modo]+'</small><br><small>A: '+UI.esc(m.a.nome)+' · '+UI.esc(coordRegua(m.a.p))+'</small><br><small>B: '+UI.esc(m.hit.nome)+' · '+UI.esc(coordRegua(m.hit.p))+'</small>'+(m.hit.p.distanceTo(m.b)>.001?'<br><small>B projetado: '+UI.esc(coordRegua(m.b))+'</small>':'')+'</div><button data-acao="regua-remover" data-id="'+m.id+'" aria-label="Excluir medida '+m.id+'">×</button></div>').join('');
+}
+function limparRegua(){regua.medidas=[];regua.seq=0;cancelarRegua();atualizarListaRegua();}
 function ativarRegua(on){
-  regua.ativa=on;limparRegua();painelRegua.hidden=!on;$('#miraRegua').hidden=!on||!$('#centroRegua').checked;
-  $('#btRegua').classList.toggle('ativo',on);$('#btRegua').setAttribute('aria-pressed',String(on));
-  tela.style.cursor=on?'crosshair':'';
-  if(on){elFixa.hidden=true;mostrarSonda(null);}
+ regua.ativa=on;cancelarRegua();regua.grupo.visible=on;painelRegua.hidden=!on;$('#miraRegua').hidden=!on||!$('#centroRegua').checked;
+ $('#btRegua').classList.toggle('ativo',on);$('#btRegua').setAttribute('aria-pressed',String(on));tela.style.cursor=on?'crosshair':'';
+ if(on){elFixa.hidden=true;mostrarSonda(null);atualizarListaRegua();}else for(const l of regua.labels)l.el.hidden=true;
+ pedir();
 }
 function raioRegua(px,py){
-  const b=tela.getBoundingClientRect();
-  ndc.set((px-b.left)/b.width*2-1,-(py-b.top)/b.height*2+1);
-  camera.updateMatrixWorld(true);raio.setFromCamera(ndc,camera);
-  const alvos=[];
-  cena.updateMatrixWorld(true);
-  for(const k of ['chao','muro','telhado','pisos','baixas','altas','salas','varandaBaixa','varandaAlta','blocos','detalhes','esquadrias'])
-    if(G[k]?.visible)G[k].traverseVisible(o=>{if(o.isMesh)alvos.push(o);});
-  const hit=raio.intersectObjects(alvos,false)[0];if(!hit)return null;
-  let p=hit.point.clone(),captura='superfície';
-  // Ímã opcional para vértices próximos do triângulo atingido. Não atrai para pontos distantes.
-  if(regua.snap&&hit.face&&!hit.object.isInstancedMesh){
-    const pos=hit.object.geometry.attributes.position;
-    const vertices=[hit.face.a,hit.face.b,hit.face.c].map(i=>new THREE.Vector3().fromBufferAttribute(pos,i).applyMatrix4(hit.object.matrixWorld));
-    let melhor=14;
-    for(const v of vertices){
-      const q=v.clone().project(camera),dist=Math.hypot(b.left+(q.x+1)*b.width/2-px,b.top+(1-q.y)*b.height/2-py);
-      if(q.z>=-1&&q.z<=1&&dist<melhor){melhor=dist;p=v;captura='vértice';}
-    }
-  }
-  return {p,captura};
+ const b=tela.getBoundingClientRect();ndc.set((px-b.left)/b.width*2-1,-(py-b.top)/b.height*2+1);
+ camera.updateMatrixWorld(true);raio.setFromCamera(ndc,camera);cena.updateMatrixWorld(true);
+ const alvos=[];for(const k of ['chao','muro','telhado','pisos','baixas','altas','salas','varandaBaixa','varandaAlta','blocos','detalhes','esquadrias'])if(G[k]?.visible)G[k].traverseVisible(o=>{if(o.isMesh)alvos.push(o);});
+ const hit=raio.intersectObjects(alvos,false)[0];if(!hit)return null;
+ let g=hit.object;while(g&&!g.userData.peca&&!g.userData.abertura&&!g.userData.comodo)g=g.parent;
+ const nome=g?.userData.peca?.id||g?.userData.abertura?.id||g?.userData.comodo||'superfície visível';
+ let p=hit.point.clone(),captura='clique livre';
+ if(regua.snap){
+  const cand=[],r=g?.userData.r,s=g&&P.malha.porId[g.userData.comodo];
+  if(r?.env&&s)for(const q of pontosCaixa(r.env))cand.push({p:new THREE.Vector3((s.x+q.x)*U,q.y*U,(s.z+q.z)*U),tipo:q.tipo+' nominal'});
+  else if(hit.face&&!hit.object.isInstancedMesh){const pos=hit.object.geometry.attributes.position;const vs=[hit.face.a,hit.face.b,hit.face.c].map(i=>new THREE.Vector3().fromBufferAttribute(pos,i).applyMatrix4(hit.object.matrixWorld));for(const v of vs)cand.push({p:v,tipo:'vértice da malha'});}
+  let melhor=16;for(const c of cand){const q=c.p.clone().project(camera),dist=Math.hypot(b.left+(q.x+1)*b.width/2-px,b.top+(1-q.y)*b.height/2-py);if(q.z>=-1&&q.z<=1&&dist<melhor&&c.p.distanceTo(hit.point)<.45){melhor=dist;p=c.p;captura=c.tipo;}}
+ }
+ return {p,captura,nome:nome+' · '+captura};
 }
 function travarRegua(p){
-  const a=regua.pontos[0];let modo=regua.modo;
-  if(!a)return {p:p.clone(),modo:'livre'};
-  const d=p.clone().sub(a);
-  if(modo==='auto')modo=Math.abs(d.x)>=Math.abs(d.z)?'x':'z';
-  if(modo==='livre')return {p:p.clone(),modo};
-  if(modo==='planta')return {p:new THREE.Vector3(p.x,a.y,p.z),modo};
-  const q=a.clone();q[modo]=p[modo];return {p:q,modo};
+ const a=regua.pontos[0]?.p;let modo=regua.modo;if(!a)return {p:p.clone(),modo:'livre'};
+ const d=p.clone().sub(a);if(modo==='auto')modo=Math.abs(d.x)>=Math.abs(d.z)?'x':'z';
+ if(modo==='livre')return {p:p.clone(),modo};if(modo==='planta')return {p:new THREE.Vector3(p.x,a.y,p.z),modo};
+ const q=a.clone();q[modo]=p[modo];return {p:q,modo};
 }
 function desenharRegua(){
-  for(const o of [...regua.grupo.children]){regua.grupo.remove(o);o.geometry.dispose();}
-  const a=regua.pontos[0],b=regua.pontos[1]||regua.previa?.p;
-  const marca=(p,mat)=>{const o=new THREE.Mesh(new THREE.SphereGeometry(.035,12,8),mat);o.position.copy(p);o.renderOrder=100;regua.grupo.add(o);};
-  const linha=(a,b,mat)=>{const o=new THREE.Line(new THREE.BufferGeometry().setFromPoints([a,b]),mat);o.renderOrder=101;regua.grupo.add(o);};
-  if(a)marca(a,materialRegua);
-  if(b){marca(b,materialRegua);linha(a,b,linhaRegua);
-    if(regua.bruto&&regua.bruto.distanceTo(b)>.001)linha(b,regua.bruto,guiaRegua);
-    etiquetaRegua.textContent=formatoRegua(a.distanceTo(b));}
-  etiquetaRegua.hidden=!b;pedir();
+ for(const o of [...regua.grupo.children]){regua.grupo.remove(o);o.geometry.dispose();}
+ for(const l of regua.labels)l.el.remove();regua.labels=[];etiquetaRegua.hidden=true;
+ const marca=(p,mat)=>{const o=new THREE.Mesh(new THREE.SphereGeometry(.025,10,8),mat);o.position.copy(p);o.renderOrder=100;regua.grupo.add(o);};
+ const linha=(a,b,mat)=>{const o=new THREE.Line(new THREE.BufferGeometry().setFromPoints([a,b]),mat);o.renderOrder=101;regua.grupo.add(o);};
+ const label=(p,t,cls)=>{const el=document.createElement('span');el.className='regua-label '+cls;el.textContent=t;document.body.append(el);regua.labels.push({el,p:p.clone()});};
+ const desenha=(a,b,hit,id)=>{marca(a,materialRegua);marca(b,materialRegua);linha(a,b,linhaRegua);label(a,id+' A','extremo');label(b,id+' B','extremo');label(a.clone().lerp(b,.5),id+' · '+formatoRegua(a.distanceTo(b)),'valor');if(hit&&hit.distanceTo(b)>.001){marca(hit,materialBruto);linha(b,hit,guiaRegua);label(hit,id+' B real','bruto');}};
+ for(const m of regua.medidas)desenha(m.a.p,m.b,m.hit.p,'M'+m.id);
+ const a=regua.pontos[0]?.p,b=regua.previa?.p;if(a&&b)desenha(a,b,regua.bruto,'Prévia');else if(a){marca(a,materialRegua);label(a,'A','extremo');}
+ if(regua.hover){marca(regua.hover.p,materialBruto);label(regua.hover.p,regua.hover.captura,'bruto');}
+ regua.grupo.visible=regua.ativa;pedir();
 }
 function resultadoRegua(a,b,modo,previa){
-  const d=b.clone().sub(a);
-  textoRegua((previa?'Prévia · ':'')+nomesEixo[modo]+': '+formatoRegua(d.length())+' | X '+formatoRegua(Math.abs(d.x))+' · Z '+formatoRegua(Math.abs(d.z))+' · Y '+formatoRegua(Math.abs(d.y)));
+ const d=b.clone().sub(a);textoRegua((previa?'Prévia · ':'')+nomesEixo[modo]+': '+formatoRegua(d.length())+' | X '+formatoRegua(Math.abs(d.x))+' · Z '+formatoRegua(Math.abs(d.z))+' · Y '+formatoRegua(Math.abs(d.y)));
+}
+function aceitarRegua(hit,previa=false){
+ if(!hit)return;
+ if(!regua.pontos.length){if(previa){regua.hover=hit;desenharRegua();textoRegua('A · '+hit.nome+' · '+coordRegua(hit.p));return;}regua.hover=null;regua.pontos=[hit];textoRegua('A: '+hit.nome+' · '+coordRegua(hit.p)+'. Marque B.');desenharRegua();return;}
+ const q=travarRegua(hit.p);regua.bruto=hit.p;regua.previa=q;
+ if(previa){resultadoRegua(regua.pontos[0].p,q.p,q.modo,true);desenharRegua();return;}
+ if(regua.medidas.length>=30){textoRegua('Limite de 30 medidas. Exclua uma para continuar.');return;}
+ const m={id:++regua.seq,a:regua.pontos[0],b:q.p.clone(),hit,modo:q.modo};regua.medidas.push(m);regua.pontos=[];regua.previa=null;regua.bruto=null;regua.hover=null;
+ resultadoRegua(m.a.p,m.b,m.modo,false);atualizarListaRegua();desenharRegua();
 }
 function pontoRegua(px,py,previa=false){
-  if(!regua.ativa|| (previa&&regua.pontos.length!==1))return;
-  const hit=raioRegua(px,py);
-  if(!hit){if(!previa)textoRegua('Clique sobre uma superfície visível.');return;}
-  if(!previa&&regua.pontos.length===2)limparRegua();
-  if(!regua.pontos.length){regua.pontos.push(hit.p);textoRegua('A marcado ('+hit.captura+'). Marque B.');desenharRegua();return;}
-  const q=travarRegua(hit.p);regua.bruto=hit.p;regua.previa=q;
-  if(!previa)regua.pontos.push(q.p);
-  resultadoRegua(regua.pontos[0],q.p,q.modo,previa);desenharRegua();
+ if(!regua.ativa)return;const hit=raioRegua(px,py);
+ if(!hit){if(!previa)textoRegua('Clique sobre uma superfície visível.');else if(regua.hover){regua.hover=null;desenharRegua();}return;}
+ aceitarRegua(hit,previa);
 }
 function posicionarRegua(){
-  const a=regua.pontos[0],b=regua.pontos[1]||regua.previa?.p;
-  if(!a||!b||!regua.ativa){etiquetaRegua.hidden=true;return;}
-  const p=a.clone().lerp(b,.5).project(camera),r=tela.getBoundingClientRect();
-  etiquetaRegua.hidden=p.z< -1||p.z>1||Math.abs(p.x)>1||Math.abs(p.y)>1;
-  etiquetaRegua.style.left=(r.left+(p.x+1)*r.width/2)+'px';
-  etiquetaRegua.style.top=(r.top+(1-p.y)*r.height/2)+'px';
+ const r=tela.getBoundingClientRect();for(const l of regua.labels){const p=l.p.clone().project(camera);l.el.hidden=!regua.ativa||p.z< -1||p.z>1||Math.abs(p.x)>1||Math.abs(p.y)>1;l.el.style.left=(r.left+(p.x+1)*r.width/2)+'px';l.el.style.top=(r.top+(1-p.y)*r.height/2)+'px';}
 }
-$('#modoRegua').addEventListener('change',e=>{
-  regua.modo=e.target.value;
-  if(regua.pontos.length&&regua.bruto){const q=travarRegua(regua.bruto);regua.previa=q;if(regua.pontos.length===2)regua.pontos[1]=q.p;resultadoRegua(regua.pontos[0],q.p,q.modo,regua.pontos.length===1);desenharRegua();}
-});
+$('#modoRegua').addEventListener('change',e=>{regua.modo=e.target.value;if(regua.pontos.length&&regua.bruto){regua.previa=travarRegua(regua.bruto);desenharRegua();}});
 $('#snapRegua').addEventListener('change',e=>{regua.snap=e.target.checked;});
 $('#centroRegua').addEventListener('change',e=>{$('#miraRegua').hidden=!e.target.checked||!regua.ativa;});
 $('#marcarRegua').addEventListener('click',()=>{const b=tela.getBoundingClientRect();pontoRegua(b.left+b.width/2,b.top+b.height/2);});
+$('#reguaCoordenada').addEventListener('click',()=>{const vals=['X','Y','Z'].map(k=>$('#regua'+k).value);if(vals.some(v=>v.trim()===''||!Number.isFinite(Number(v)))){textoRegua('Preencha X, Y e Z em cm.');return;}aceitarRegua({p:new THREE.Vector3(...vals.map(v=>Number(v)*U)),nome:'coordenada digitada',captura:'exata'});});
 let ultimaPreviaRegua=0;
 tela.addEventListener('pointermove',e=>{if(regua.ativa&&e.pointerType==='mouse'&&!e.buttons&&performance.now()-ultimaPreviaRegua>45){ultimaPreviaRegua=performance.now();pontoRegua(e.clientX,e.clientY,true);}});
 tela.addEventListener('pointerdown', e => { if(caminhada?.ativo&&toque)return;toque = { x: e.clientX, y: e.clientY, t: performance.now(), id:e.pointerId }; });
@@ -1544,6 +1547,7 @@ function desfazer(volta) {
 
 // ---------- edição ----------
 function aposEdicao(id, casca) {
+  if(regua.medidas.length||regua.pontos.length){limparRegua();aviso('Geometria alterada: medidas manuais anteriores limpas para evitar cotas desatualizadas.');}
   atualizarOcultasVista();
   registrar(id);
   resolverSala(id);
@@ -1721,7 +1725,7 @@ function atualizarUI() {
   const r = achar(E.sel);
   if (r && r.env) {
     const pg = grupoDa(E.sel), ud = pg ? pg.userData : { acoes: [], luzes: [] };
-    h = UI.fichaPeca({ p: r.p, r, sala: m.porId[E.sel.comodo], acoes: ud.acoes, luz: ud.luzes.length ? luzLigada(r.p) : null, problemas: P.problemas.filter(p => p.id === r.p.id), editar: E.editar, comandosTeclas:teclasDaPeca(r.p), oculta: ocultasVista.has(r.p.id), folgas: folgasDe(E.sel.comodo, r), inventario: P.catalogoEquipamentos.categorias[r.p.categoriaInventario], forro:P.forroDe(E.sel.comodo), modoCotas, ancoraDim, ligados:(P.dados[E.sel.comodo]?.pecas||[]).filter(q=>q.id!==r.p.id&&[q.sobre,q.dentroDe,q.atrasDe].includes(r.p.id)).map(q=>q.id) });
+    h = UI.fichaPeca({ p: r.p, r, sala: m.porId[E.sel.comodo], acoes: ud.acoes, luz: ud.luzes.length ? luzLigada(r.p) : null, problemas: P.problemas.filter(p => p.id === r.p.id), editar: E.editar, comandosTeclas:teclasDaPeca(r.p), oculta: ocultasVista.has(r.p.id), folgas: folgasDe(E.sel.comodo, r), inventario: P.catalogoEquipamentos.categorias[r.p.categoriaInventario], forro:P.forroDe(E.sel.comodo), modoCotas, ancoraDim, pares:paresDe(E.sel.comodo,r),refPar, ligados:(P.dados[E.sel.comodo]?.pecas||[]).filter(q=>q.id!==r.p.id&&[q.sobre,q.dentroDe,q.atrasDe].includes(r.p.id)).map(q=>q.id) });
   } else if (E.sel && E.sel.tipo === 'abertura') {
     const ab = P.aberturas.find(a => a.a.id === E.sel.id);
     h = ab ? UI.fichaAbertura({ a: ab.a, acoes: ab.g.userData.acoes, salas: m.porId }) : '';
@@ -1795,6 +1799,9 @@ document.addEventListener('click', ev => {
     case 'etiquetas-geral': E.mostrarEtiquetas=!E.mostrarEtiquetas; guardar('casa-sitio/mostrar-etiquetas',String(E.mostrarEtiquetas)); if(!E.mostrarEtiquetas){sondaPend=null;mostrarSonda(null);elFixa.hidden=true;} G.ref.visible=!!E.foco&&E.ref&&E.mostrarEtiquetas; desenharEixos();refazerRotulos();atualizarUI();pedir();break;
     case 'regua': ativarRegua(!regua.ativa); break;
     case 'regua-limpar': limparRegua(); break;
+    case 'regua-cancelar': cancelarRegua(); break;
+    case 'regua-remover': regua.medidas=regua.medidas.filter(m=>m.id!==Number(id));atualizarListaRegua();desenharRegua();break;
+    case 'regua-copiar': copiar(regua.medidas.map(m=>'M'+m.id+' · '+formatoRegua(m.a.p.distanceTo(m.b))+' · '+nomesEixo[m.modo]+'\nA '+m.a.nome+' '+coordRegua(m.a.p)+'\nB '+m.hit.nome+' '+coordRegua(m.hit.p)+'\nB projetado '+coordRegua(m.b)).join('\n\n'),'Medidas copiadas.');break;
     case 'menu-categoria': for(const p of PAINEIS_UI)$(p).hidden=true;abaObra='livre';mostrarPainelLuz();menus.toggle(id);if(menus.current==='comodos')menus.renderRooms(UI.listaComodos(P.malha.salas,E.foco,contagem()));break;
     case 'qualidade': {const modos=['auto','rapido','alta'],q=desempenho.config().modo,novo=modos[(modos.indexOf(q)+1)%modos.length];desempenho.setMode(novo);guardar('casa-sitio/qualidade',novo);aviso('Qualidade '+({auto:'automática',rapido:'rápida',alta:'alta'}[novo]));break;}
     case 'menu-fechar': menus.close();break;
@@ -1929,6 +1936,7 @@ document.addEventListener('click', ev => {
 });
 $('#ficha').addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.matches('input[data-pos]')){ev.preventDefault();ev.target.blur();}});
 $('#ficha').addEventListener('change', ev => {
+  if(ev.target.dataset.parMedida){refPar=ev.target.value;desenharSelecao();atualizarUI();return;}
   if(ev.target.dataset.cotasModo){modoCotas=ev.target.value;desenharSelecao();atualizarUI();return;}
   if(ev.target.dataset.ancoraDim){ancoraDim=ev.target.value;return;}
   if(ev.target.dataset.refFolga){refsCotas[ev.target.dataset.refFolga]=ev.target.value;desenharSelecao();atualizarUI();return;}
@@ -2105,6 +2113,7 @@ async function iniciar() {
     const rasc = ler(chaveRascunho(c.id));
     if (rasc) { try { const rj = JSON.parse(rasc); if (rj && Array.isArray(rj.pecas)) P.dados[c.id] = migrarRascunhoLuz58(rj,c.id); else throw 0; } catch (e) { guardar(chaveRascunho(c.id), null); } }
     if(!rasc)guardar('casa-sitio/reset-luz-v58/'+c.id,'1');
+    if(c.id==='cozinha'){const f=P.dados[c.id].pecas.find(q=>q.id==='COZ-GELADEIRA-RM905');if(f&&f.parede==='fundos'&&f.afastamento===undefined&&f.dosFundos===7.5){f.afastamento=7.5;delete f.dosFundos;}}
     P.instantaneo[c.id] = JSON.stringify(P.dados[c.id]);
   }));
   q2Original=JSON.parse(P.originais.quarto2||'{"pecas":[]}').pecas;

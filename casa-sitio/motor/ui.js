@@ -1,7 +1,7 @@
 // Interface: gera o HTML dos painéis. Não guarda estado; quem manda é o app.js.
 import { cm, metros } from './base.js';
 import { pivoPortal, passagemPortal } from './portal-farmhouse.js?v=76';
-import { cotasPosicao, podeEditarCota, dimensoesEditaveis } from './posicionamento.js?v=92';
+import { cotasPosicao, podeEditarCota, dimensoesEditaveis } from './posicionamento.js?v=93';
 import { TIPOS } from './catalogo.js?v=92';
 
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -79,20 +79,25 @@ function painelPosicao(p,r,sala,forro,ligados=[],folgas=[],modoCotas='obstaculos
  const parede=fixo?'<p class="sub">Fixação: '+(c.fix==='teto'?'teto':'piso')+'</p>':select('parede','Parede de referência',c.parede||'livre',opts);
  return '<section class="pos-painel"><h4>Posicionamento preciso</h4><p class="sub">'+(c.centro?'Cotas ao eixo da peça.':'Cotas da parede à borda da peça.')+' Edite uma medida e confirme com Enter ou saia do campo.</p>'+optsModo+parede+orientacao+
  '<h4>Dimensões da peça</h4><div class="pos-grid">'+field('dim-largura','Comprimento / largura',c.largura,editDim)+field('dim-profundidade','Profundidade',c.profundidade,editDim)+field('dim-altura','Altura',c.alturaPeca,editDim)+'</div>'+ (editDim?'<label class="pos-campo"><span>Ao mudar tamanho, manter</span><select data-ancora-dim="1">'+[['inicio','Borda inicial'],['centro','Centro'],['fim','Borda final']].map(([v,n])=>'<option value="'+v+'" '+(ancoraDim===v?'selected':'')+'>'+n+'</option>').join('')+'</select></label>':'<p class="sub">Dimensões de modelo fixo: escolha outro modelo, sem deformar produto.</p>')+
- (folgas.length?'<h4>Folgas editáveis · escolha referência</h4>'+folgas.map(f=>'<div class="folga-editor"><label>'+nomes[f.lado]+'<select data-ref-folga="'+f.lado+'">'+f.refs.map(q=>'<option value="'+esc(q.ref)+'" '+(q.ref===f.ref?'selected':'')+'>'+esc(q.nome||q.quem)+'</option>').join('')+'</select></label>'+field('gap-'+f.lado,'Distância',Math.max(0,f.dist),podeEditarCota(c,f.lado,p))+'</div>').join(''):'')+
+ (folgas.length?'<h4>Folgas editáveis · escolha referência</h4>'+folgas.map(f=>'<div class="folga-editor"><label>'+nomes[f.lado]+'<select data-ref-folga="'+f.lado+'">'+f.refs.map(q=>'<option value="'+esc(q.ref)+'" '+(q.ref===f.ref?'selected':'')+'>'+esc(q.nome||q.quem)+' · '+cm(q.dist)+' cm</option>').join('')+'</select></label>'+field('gap-'+f.lado,'Distância',Math.max(0,f.dist),podeEditarCota(c,f.lado,p))+'</div>').join(''):'')+
  '<h4>Distâncias às paredes / limites</h4><div class="pos-grid">'+field('esquerda','Esquerda',c.esquerda,podeEditarCota(c,'esquerda',p))+field('direita','Direita',c.direita,podeEditarCota(c,'direita',p))+field('fundos','Fundos',c.fundos,podeEditarCota(c,'fundos',p))+field('frente','Frente',c.frente,podeEditarCota(c,'frente',p))+field('altura',r.def.ponto?'Altura do eixo':'Altura da base',c.altura,c.podeAltura)+'</div>'+
  (c.livre?'<div class="botoes"><button data-acao="pos-centralizar" data-id="x">Centralizar X</button><button data-acao="pos-centralizar" data-id="z">Centralizar Z</button></div>':'')+
  '<p class="pos-info">L × P × A: <b>'+cm(c.largura)+' × '+cm(c.profundidade)+' × '+cm(c.alturaPeca)+' cm</b> · Topo '+cm(c.topo)+' cm · '+(sala.aberto?'Referência superior':'Folga até o forro')+' '+cm(c.forro)+' cm.</p>'+
- '<p class="sub">Campos cinza dependem da fixação. Cotas nominais da caixa fechada; não incluem portas abertas, cadeiras afastadas ou puxadores. Na área social, as folgas podem considerar móveis dos ambientes integrados. Alterações não movem pontos elétricos nem peças independentes.</p>'+
+ '<p class="sub">Campos cinza dependem da fixação. Cotas nominais da caixa fechada; não incluem portas abertas, cadeiras afastadas ou puxadores. Folgas automáticas são do próprio cômodo; para outros ambientes use Medir até outra peça. Contatos de 0 cm continuam disponíveis na lista. Alterações não movem pontos elétricos nem peças independentes.</p>'+
  (ligados.length?'<p class="alerta aviso">Peças vinculadas independentes ('+ligados.map(esc).join(', ')+') não são movidas automaticamente. Confira-as depois.</p>':'')+
  ((p.cuba||p.cooktop||p.lavaLoucas||p.fornoEstudo||p.microondas||p.torre)?'<p class="sub">Componentes embutidos acompanham o móvel; ainda não têm posicionamento individual.</p>':'')+
  '<div class="botoes"><button data-acao="pos-copiar">Copiar cotas</button><button data-acao="desfazer">Desfazer</button><button data-acao="refazer">Refazer</button></div><p class="sub">Alterações ficam no rascunho local. Não alteram a obra nem o GitHub.</p></section>';
 }
 
-export function fichaPeca({ p, r, sala, acoes, luz, problemas, editar, mats, folgas, inventario, oculta=false, comandosTeclas=[], forro=280, ligados=[], modoCotas='obstaculos', ancoraDim='inicio' }) {
+export function fichaPeca({ p, r, sala, acoes, luz, problemas, editar, mats, folgas, inventario, oculta=false, comandosTeclas=[], forro=280, ligados=[], modoCotas='obstaculos', ancoraDim='inicio',pares=[],refPar='' }) {
   const e = r.env, def = r.def, W = sala.largura, D = sala.profundidade, ponto = def && def.ponto;
   const cx = (e.x0 + e.x1) / 2, cz = (e.z0 + e.z1) / 2, cy = (e.y0 + e.y1) / 2;
   let h = `<div class="cab"><div><small>${esc(def ? def.rotulo : p.tipo)} · ${esc(p.id || 'sem id')}</small><strong>${esc(p.nome || (def ? def.rotulo : p.tipo))}</strong></div>${chip(p.status)}</div>`;
+  if(pares.length){const par=pares.find(q=>q.id===refPar),nomeCurto=q=>q.id.replace(/^(COZ|JAN|EST)-/,'')+' · '+q.nome;
+    h+='<section class="pos-painel par-painel"><h4>Medir até outra peça</h4><label class="pos-campo"><span>Referência independente da direção</span><select data-par-medida="1"><option value="">Escolher peça…</option>'+pares.map(q=>'<option value="'+esc(q.id)+'" '+(q.id===refPar?'selected':'')+'>'+esc(nomeCurto(q))+'</option>').join('')+'</select></label>'+
+    (par?'<div class="par-resumo"><b>'+cm(par.dist)+' cm</b> · menor distância em planta<br>X '+cm(par.dx)+' cm · Z '+cm(par.dz)+' cm'+(par.vertical>0?' · separação vertical '+cm(par.vertical)+' cm':'')+(par.sobrepoe?' · projeções sobrepostas':'')+'</div><p class="sub">Linha roxa entre pontos mais próximos das caixas nominais; não é passagem livre quando diagonal. Medida projetada no piso.</p>':'')+
+    '<details><summary>Ver todas as peças deste cômodo</summary>'+linhas(pares.filter(q=>q.comodo===sala.id).map(q=>[q.id,cm(q.dist)+' cm · X '+cm(q.dx)+' / Z '+cm(q.dz)]))+'</details></section>';
+  }
   if(e&&def) h += painelPosicao(p,r,sala,forro,ligados,folgas,modoCotas,ancoraDim);
   if (acoes.length || luz != null) h += `<div class="botoes">${acoes.map((a, i) => `<button data-acao="acionar" data-i="${i}">${esc(a.alvo ? (a.rotuloAberto || ('Fechar · '+a.rotulo)) : (a.rotuloFechado || ('Abrir · '+a.rotulo)))}</button>`).join('')}${luz != null ? `<button data-acao="luz" aria-pressed="${!!luz}" class="${luz?'ativo':''}">${luz ? 'Apagar' : 'Acender'}</button>` : ''}${!comandosTeclas.length&&['interruptor','interruptor-tomada'].includes(p.tipo) ? '<button data-acao="interruptor">Acionar interruptor</button>' : ''}</div>`;
   else if (!comandosTeclas.length&&['interruptor','interruptor-tomada'].includes(p.tipo)) h += '<div class="botoes"><button data-acao="interruptor">Acionar interruptor</button></div>';

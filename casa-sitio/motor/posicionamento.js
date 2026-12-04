@@ -112,3 +112,18 @@ export function redimensionarPeca(r,s,forro,campo,valor,ancora='inicio'){
  if(z.erros.length||z.x0< -ep||z.z0< -ep||z.y0< -ep||z.x1>s.largura+ep||z.z1>s.profundidade+ep||z.y1>forro+ep)throw Error('Dimensão ultrapassa o cômodo ou o forro.');
  return p;
 }
+
+export function escolherFolga(refs,ref){
+ return refs.find(f=>f.ref===ref)||refs.find(f=>f.tipo==='peca'&&f.dist>.05)||refs.find(f=>f.tipo==='parede')||refs[0];
+}
+// Distância mínima entre projeções retangulares, incluindo cantos diagonais.
+export function distanciaPlanta(a,b){
+ const eixo=(a0,a1,b0,b1)=>a1<b0?[a1,b0]:b1<a0?[a0,b1]:[(Math.max(a0,b0)+Math.min(a1,b1))/2,(Math.max(a0,b0)+Math.min(a1,b1))/2];
+ const x=eixo(a.x0,a.x1,b.x0,b.x1),z=eixo(a.z0,a.z1,b.z0,b.z1),dx=r3(Math.abs(x[1]-x[0])),dz=r3(Math.abs(z[1]-z[0]));
+ return {dx,dz,dist:r3(Math.hypot(dx,dz)),p0:[x[0],z[0]],p1:[x[1],z[1]],sobrepoe:Math.min(a.x1,b.x1)>Math.max(a.x0,b.x0)&&Math.min(a.z1,b.z1)>Math.max(a.z0,b.z0)};
+}
+// Pontos geométricos nominais em cm: cantos, meios de arestas, centros de faces.
+export function pontosCaixa(e){
+ const xs=[e.x0,(e.x0+e.x1)/2,e.x1],ys=[e.y0,(e.y0+e.y1)/2,e.y1],zs=[e.z0,(e.z0+e.z1)/2,e.z1],out=[];
+ for(let i=0;i<3;i++)for(let j=0;j<3;j++)for(let k=0;k<3;k++){const n=[i,j,k].filter(v=>v===1).length;if(n===3)continue;out.push({x:xs[i],y:ys[j],z:zs[k],tipo:['canto','meio da aresta','centro da face'][n]});}return out;
+}
