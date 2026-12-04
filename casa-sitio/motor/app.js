@@ -255,15 +255,15 @@ let materialFechamentoExterno=null;
 function construirPilastrasVaranda(grupo,h){
  const p=P.casa.varanda?.pilares;if(!p||h<=0)return;
  const r=(p.secao||P.casa.telhado.varanda.pilarSecao)/2;
- const M=new Montagem({mats:P.mats},grupo),rev=p.revestimento,e=Math.max(0,rev?.espessura||0),R=r+e;
+ const M=new Montagem({mats:P.mats},grupo),rev=p.revestimento,e=Math.max(0,rev?.espessura||0),R=r+e,y0=P.casa.varanda.nivelPiso??0;
  for(const [x,z] of p.posicoes||[]){
   // Núcleo estrutural de 20 cm: a cerâmica e sua argamassa não fazem parte dessa dimensão.
-  M.cx(x-r,x+r,0,h,z-r,z+r,p.material||'cimento-varanda');
+  M.cx(x-r,x+r,y0,h,z-r,z+r,p.material||'cimento-varanda');
   if(e>0&&rev?.material){
-   M.cx(x-R,x-r,0,h,z-R,z+R,rev.material);
-   M.cx(x+r,x+R,0,h,z-R,z+R,rev.material);
-   M.cx(x-r,x+r,0,h,z-R,z-r,rev.material);
-   M.cx(x-r,x+r,0,h,z+r,z+R,rev.material);
+   M.cx(x-R,x-r,y0,h,z-R,z+R,rev.material);
+   M.cx(x+r,x+R,y0,h,z-R,z+R,rev.material);
+   M.cx(x-r,x+r,y0,h,z-R,z-r,rev.material);
+   M.cx(x-r,x+r,y0,h,z+r,z+R,rev.material);
   }
  }
 
@@ -441,52 +441,66 @@ function retangulosCalcada(casa,malha){
  return merged;
 }
 // Níveis independentes de piso, calçada da ala íntima e solo.
-function zonaCalcadaIntima(casa,malha){
- const ids=new Set(['closet','suite','banho-suite','suite-entrada','banho-social','corredor','quarto2','quarto1']),s=malha.salas.filter(s=>ids.has(s.id)),e=casa.espessuraParede+casa.calcada.largura;
+function limitesAlaIntima(casa,malha){
+ const ids=new Set(['closet','suite','banho-suite','suite-entrada','banho-social','corredor','quarto2','quarto1']),s=malha.salas.filter(s=>ids.has(s.id)),e=casa.espessuraParede;
  return s.length?[Math.min(...s.map(s=>s.x0))-e,Math.max(...s.map(s=>s.x1))+e,Math.min(...s.map(s=>s.z0))-e,Math.max(...s.map(s=>s.z1))+e]:null;
 }
 function retangulosCalcadaComNivel(casa,malha){
- const cfg=casa.calcada,z=zonaCalcadaIntima(casa,malha),out=[];
+ const cfg=casa.calcada,b=limitesAlaIntima(casa,malha),w=cfg.largura,z=b?[b[0]-w,b[1]+w,b[2]-w,b[3]+w]:null,out=[];
  for(const r of retangulosCalcada(casa,malha)){
-  const X=[r[0],...(z?z.slice(0,2).filter(x=>x>r[0]&&x<r[1]):[]),r[1]].sort((a,b)=>a-b),Z=[r[2],...(z?z.slice(2,4).filter(x=>x>r[2]&&x<r[3]):[]),r[3]].sort((a,b)=>a-b);
+  const X=[...new Set([r[0],r[1],...([...(b?b.slice(0,2):[]),...(z?z.slice(0,2):[])].filter(x=>x>r[0]&&x<r[1]))])].sort((a,b)=>a-b),Z=[...new Set([r[2],r[3],...([...(b?b.slice(2,4):[]),...(z?z.slice(2,4):[])].filter(x=>x>r[2]&&x<r[3]))])].sort((a,b)=>a-b);
   for(let i=0;i<X.length-1;i++)for(let k=0;k<Z.length-1;k++){
    const x=(X[i]+X[i+1])/2,zz=(Z[k]+Z[k+1])/2,intima=z&&x>z[0]&&x<z[1]&&zz>z[2]&&zz<z[3];
-   out.push([X[i],X[i+1],Z[k],Z[k+1],intima?(cfg.nivelAlaDormitorios??0):(cfg.nivelRelativoPiso??0)]);
+   out.push([X[i],X[i+1],Z[k],Z[k+1],intima?(cfg.nivelAlaDormitorios??0):(cfg.nivelRelativoPiso??0),!!intima]);
   }
  }
  return out;
 }
+function alturaCalcada(casa,b,r,x,z){
+ const d=r[5]&&b?Math.max(0,b[0]-x,x-b[1],b[2]-z,z-b[3]):0;
+ return r[4]-Math.min(casa.calcada.largura,d)*(casa.calcada.caimentoAlaDormitorios??0)/100;
+}
 function jardimComNivel(casa,malha){
  const j=malha.vaos.find(v=>v.a.id==='J1'&&v.r),p=j?.a.jardineira;
- return p?[(j.r.x0+j.r.x1-p.largura)/2,(j.r.x0+j.r.x1+p.largura)/2,j.sala.z1+casa.espessuraParede+p.afastamento,j.sala.z1+casa.espessuraParede+p.afastamento+p.profundidade,casa.calcada?.nivelAlaDormitorios??0]:null;
+ return p?[(j.r.x0+j.r.x1-p.largura)/2,(j.r.x0+j.r.x1+p.largura)/2,j.sala.z1+casa.espessuraParede+p.afastamento,j.sala.z1+casa.espessuraParede+p.afastamento+p.profundidade,casa.calcada?.nivelAlaDormitorios??0,false]:null;
 }
-// Fecha as faces verticais dos pequenos degraus para que a casa e a calçada não flutuem.
 function segmentosEmbasamento(casa,malha,calcadas){
- const solo=nivelSolo(casa),t=casa.espessuraParede;
- const casaRects=malha.salas.map(s=>{const e=s.aberto?0:t;return [s.x0-e,s.x1+e,s.z0-e,s.z1+e,0];});
+ const solo=nivelSolo(casa),t=casa.espessuraParede,b=limitesAlaIntima(casa,malha);
+ const casaRects=malha.salas.map(s=>{const e=s.aberto?0:t;return [s.x0-e,s.x1+e,s.z0-e,s.z1+e,s.aberto?(casa.varanda?.nivelPiso??0):0,false];});
  const jardim=jardimComNivel(casa,malha),all=[...casaRects,...calcadas,...(jardim?[jardim]:[])];
  const X=[...new Set(all.flatMap(r=>r.slice(0,2)))].sort((a,b)=>a-b),Z=[...new Set(all.flatMap(r=>r.slice(2,4)))].sort((a,b)=>a-b);
  const dentro=(x,z,r)=>x>r[0]&&x<r[1]&&z>r[2]&&z<r[3];
- const alturas=X.slice(0,-1).map((x,i)=>Z.slice(0,-1).map((z,k)=>{const cx=(x+X[i+1])/2,cz=(z+Z[k+1])/2;return all.find(r=>dentro(cx,cz,r))?.[4]??solo;}));
- const out=[];
+ const cells=X.slice(0,-1).map((x,i)=>Z.slice(0,-1).map((z,k)=>all.find(r=>dentro((x+X[i+1])/2,(z+Z[k+1])/2,r))));
+ const height=(r,x,z)=>r?alturaCalcada(casa,b,r,x,z):solo,out=[];
  for(let i=0;i<X.length-1;i++)for(let k=0;k<Z.length-1;k++){
-  const h=alturas[i][k];if(h<=solo)continue;
+  const r=cells[i][k];if(!r)continue;
   for(const [di,dk] of [[-1,0],[1,0],[0,-1],[0,1]]){
-   const baixo=alturas[i+di]?.[k+dk]??solo;if(h<=baixo)continue;
-   if(di)out.push(['x',di>0?X[i+1]:X[i],Z[k],Z[k+1],baixo,h,di]);
-   else out.push(['z',dk>0?Z[k+1]:Z[k],X[i],X[i+1],baixo,h,dk]);
+   const n=cells[i+di]?.[k+dk],f=di?(di>0?X[i+1]:X[i]):(dk>0?Z[k+1]:Z[k]),a=di?Z[k]:X[i],bb=di?Z[k+1]:X[i+1],mid=(a+bb)/2,dir=di||dk;
+   const H=(r,u)=>di?height(r,f,u):height(r,u,f);
+   if(H(r,mid)<=H(n,mid)+.001)continue;
+   const hi0=H(r,a),hi1=H(r,bb),lo0=Math.min(hi0,H(n,a)),lo1=Math.min(hi1,H(n,bb));
+   out.push([di?'x':'z',f,a,bb,lo0,lo1,hi0,hi1,dir]);
   }
  }
  return out;
 }
 function construirCalcada(){
  const cfg=P.casa.calcada;if(!cfg)return;
- const l=new Lote(),emb=new Lote(),calcadas=retangulosCalcadaComNivel(P.casa,P.malha),jardim=jardimComNivel(P.casa,P.malha);
- for(const [x0,x1,z0,z1,y] of [...calcadas,...(jardim?[jardim]:[])]){const [pts,n]=faceY(y,x0,x1,z0,z1,1);l.face(pts,n);}
- for(const [e,f,a,b,y0,y1,d] of segmentosEmbasamento(P.casa,P.malha,calcadas)){const [pts,n]=(e==='x'?faceX:faceZ)(f,a,b,y0,y1,d);emb.face(pts,n);}
+ const l=new Lote(),emb=new Lote(),calcadas=retangulosCalcadaComNivel(P.casa,P.malha),jardim=jardimComNivel(P.casa,P.malha),b=limitesAlaIntima(P.casa,P.malha);
+ for(const r of [...calcadas,...(jardim?[jardim]:[])]){
+  const [x0,x1,z0,z1]=r,[pts]=faceY(0,x0,x1,z0,z1,1);
+  for(const p of pts)p[1]=alturaCalcada(P.casa,b,r,p[0],p[2]);
+  const u=pts[1].map((v,i)=>v-pts[0][i]),v=pts[3].map((v,i)=>v-pts[0][i]),n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],len=Math.hypot(...n);
+  l.face(pts,n.map(v=>v/len));
+ }
+ for(const [e,f,a,bb,l0,l1,h0,h1,d] of segmentosEmbasamento(P.casa,P.malha,calcadas)){
+  const [pts,n]=(e==='x'?faceX:faceZ)(f,a,bb,0,1,d);
+  for(const p of pts){const t=((e==='x'?p[2]:p[0])-a)/(bb-a);p[1]=p[1]===0?l0+(l1-l0)*t:h0+(h1-h0)*t;}
+  emb.face(pts,n);
+ }
  const mat=P.mats.get(cfg.material).clone();mat.polygonOffset=true;mat.polygonOffsetFactor=-2;mat.polygonOffsetUnits=-2;mat.userData.descartavel=true;
- const m=l.malha(mat);m.name='Calçada contínua 50 cm · níveis';m.receiveShadow=true;G.chao.add(m);
- const b=emb.malha(P.mats.get(cfg.material));b.name='Embasamento e degraus';b.castShadow=b.receiveShadow=true;G.chao.add(b);
+ const m=l.malha(mat);m.name='Calçada 50 cm · caimento';m.receiveShadow=true;G.chao.add(m);
+ const bm=emb.malha(P.mats.get(cfg.material));bm.name='Embasamento e degraus';bm.castShadow=bm.receiveShadow=true;G.chao.add(bm);
 }
 function construirCasca(somenteParedes=false) {
   for (const n of somenteParedes?['baixas','altas','salas']:['chao', 'muro', 'pisos', 'baixas', 'altas', 'salas', 'varandaBaixa', 'varandaAlta']) limpar(G[n]);
@@ -496,7 +510,7 @@ function construirCasca(somenteParedes=false) {
   if (!construirTerreno()) { const l = new Lote(), [pts, n] = faceY(nivelSolo(), X0 - 2500, X1 + 2500, Z0 - 2500, Z1 + 2500, 1); l.face(pts, n); const me = l.malha(P.mats.get('grama')); me.receiveShadow = true; G.chao.add(me); }
   construirCalcada();
   for (const s of m.salas) {
-    const l = new Lote(), [pts, n] = faceY(0, s.x0, s.x1, s.z0, s.z1, 1); l.face(pts, n);
+    const l = new Lote(), [pts, n] = faceY(s.aberto?(casa.varanda?.nivelPiso??0):0, s.x0, s.x1, s.z0, s.z1, 1); l.face(pts, n);
     const me = l.malha(P.mats.get(pisoDe(s.id))); me.receiveShadow = true; me.userData.comodo = s.id; G.pisos.add(me);
   }
   }

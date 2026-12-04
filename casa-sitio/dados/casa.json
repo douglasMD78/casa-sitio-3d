@@ -28,7 +28,7 @@
       "material": "parede-branca",
       "status": "proposta"
     },
-    "obs": "Implantação preliminar: lateral esquerda perpendicular à frente; cotas do loteamento, ângulos e alinhamento a confirmar em campo. Recuos medidos da face interna do muro à implantação (incluindo varanda). Piso acabado da casa e das varandas a 9 cm acima do solo, referência informada de 8–10 cm; terreno visual plano.",
+    "obs": "Implantação preliminar: lateral esquerda perpendicular à frente; cotas do loteamento, ângulos e alinhamento a confirmar em campo. Recuos medidos da face interna do muro à implantação (incluindo varanda). Piso acabado interno a 9 cm acima do solo (referência 8–10 cm); varanda a 7 cm. Terreno visual plano.",
     "desnivelCasa": 9
   },
   "comodos": [
@@ -591,7 +591,7 @@
         ]
       ],
       "secao": 20,
-      "obs": "Pilar de concreto estrutural quadrado 20 × 20 cm sem revestimento, informado pelo proprietário. Revestimento cerâmico adicional de 1,5 cm por face como hipótese de estudo; seção acabada 23 × 23 cm. Posições e altura preservadas.",
+      "obs": "Pilar de concreto estrutural quadrado 20 × 20 cm sem revestimento, informado pelo proprietário. Revestimento cerâmico adicional de 1,5 cm por face como hipótese de estudo; seção acabada 23 × 23 cm. Posições e altura preservadas. Base aparente no piso da varanda, a 7 cm do solo. Apoios estruturais não detalhados.",
       "revestimento": {
         "espessura": 1.5,
         "material": "tijolinho-marrom-varanda",
@@ -650,7 +650,8 @@
         }
       ],
       "obs": "Dois na frente e três na lateral, lanternas decorativas pendentes alinhadas por varanda. Não representa circuito elétrico nem cálculo luminotécnico."
-    }
+    },
+    "nivelPiso": -2
   },
   "pessoa": {
     "altura": 158
@@ -859,9 +860,10 @@
     "largura": 50,
     "material": "cimento-varanda",
     "status": "proposta",
-    "obs": "Calçada contínua de 50 cm acompanhando toda a ala íntima, da fachada frontal até os fundos, nas laterais expostas e nos recuos da casa. Inclui o perímetro restante das varandas e da área de serviço. Canteiro frontal preservado como abertura na faixa; acabamento em cimento claro. Caimento e cotas executivas a definir. Calçada da ala íntima 2 cm acima do piso da varanda, ou 11 cm acima do gramado; restante da calçada 1,5 cm abaixo do piso. Hipótese visual para representar diferença pequena; caimento e transições a confirmar.",
+    "obs": "Faixa de proteção da ala íntima 50 cm, +10 cm do solo junto à parede e +9 cm na borda, caimento de 2% para fora. Piso e faixa da varanda +7 cm do solo. Canteiro preservado. Cotas visuais; drenagem e impermeabilização a conferir.",
     "alaDormitoriosContinua": true,
-    "nivelRelativoPiso": -1.5,
-    "nivelAlaDormitorios": 2
+    "nivelRelativoPiso": -2,
+    "nivelAlaDormitorios": 1,
+    "caimentoAlaDormitorios": 2
   }
 }
