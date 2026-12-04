@@ -37,3 +37,5 @@
 - V100: zoneamento visual por três comprimentos com travas individuais; preservar soma total do vão social e jamais alterar ambiente travado por compensação. Reset explicitamente destrava. Manter histórico e persistência independentes da geometria física.
 
 - V101: manter controle acessível de afastamento das banquetas em prévia, sem alterar posições definitivas; permitir cruzar limite virtual cozinha/jantar durante o estudo. Distinguir envelope de mesa/cadeiras de medida de pessoa sentada. Não usar a prévia como posição de instalação.
+
+- V102: preservar guia longitudinal central opcional, independente das divisões transversais e travas de comprimento. Calcular pelo centro geométrico do vão social, sem mover objetos ou criar obstáculo.

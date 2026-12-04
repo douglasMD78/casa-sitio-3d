@@ -31,3 +31,9 @@ export function ajustarTamanhoSocial(s,v,travas,i,valor,preferencia='auto'){
  if(t.some(n=>n<1)||t.reduce((a,b)=>a+b,0)!==total)throw Error('Comprimentos inválidos.');
  return [t[0]/10,(t[0]+t[1])/10];
 }
+
+// Eixo longitudinal do vão social: independente das divisões transversais.
+export function eixoCentralSocial(s){
+ if(!s||![s.x0,s.x1,s.z0,s.z1].every(Number.isFinite)||s.x1<=s.x0||s.z1<=s.z0)return null;
+ return {x:(s.x0+s.x1)/2,z0:s.z0,z1:s.z1};
+}

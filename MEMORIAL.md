@@ -180,3 +180,6 @@ Requisitos confirmados no diálogo:
 
 ### V101 — estudo de circulação com banquetas
 - Botão Banquetas na área social e painel na ficha. Recolher, afastar +30/+50 cm ou informar 0–100 cm; deslocamento visual adicional em Z rumo ao jantar, sem alterar dados de móveis. Mede tampo/banquetas, linha virtual e folga longitudinal até envelope 3D do conjunto de jantar incluindo cadeiras; atualiza após animações da mesa. Linha roxa da passagem quando positiva. Recolher antes de editar cotas da cozinha. Histórico de visibilidade inclui prévia. Conferência oficial usa dados recolhidos. Sem simulação de corpo sentado.
+
+### V102 — eixo central longitudinal do vão social
+- Camadas → Linhas invisíveis → Linha central longitudinal: guia fina tracejada, independente das duas divisões transversais, desligada por padrão e persistente. Coordenada X global 665 cm (225 cm de cada parede lateral), Z global 370–1400 cm, comprimento 1030 cm. Não altera malha, móveis, cotas ou dimensões dos ambientes; Ctrl+Z/Y inclui alternância. Oculta em visita e sob cobertura na vista geral.
