@@ -8,6 +8,8 @@ Antes de propor soluções, leia o [memorial de intenções](../MEMORIAL.md) e a
 
 As regras abaixo se aplicam ao **modo de mesclagem de dados pelo botão IA**. Para agentes com acesso direto ao Git, siga também AGENTS.md: preserve dados, escopo e status, e só altere o motor quando o pedido for explicitamente de funcionalidade/correção. Estudos podem usar propostas identificadas, não autorizando execução.
 
+**Documentação visual permanente:** leia o [README visual](documentacao/README.md). Toda planta, corte, vista, render ou esquema específico desta casa deve receber nome, revisão, situação e acesso individual, e ser arquivado no acervo para o documento futuro. Para agentes com Git, atualizar o índice e a galeria; no modo de mesclagem JSON, não misturar documentação com o JSON. Se não houver acesso de gravação, informar a pendência.
+
 ## 1. Regras (leia antes de qualquer coisa)
 
 1. **Edite só `dados/`** (e `texturas/`, para imagens). Nunca altere `motor/`, `vendor/`, `index.html` ou `servidor.js`.

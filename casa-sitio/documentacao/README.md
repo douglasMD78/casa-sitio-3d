@@ -4,6 +4,20 @@ Acervo de vistas do projeto para futura documentação. Cada vista tem nome, amb
 
 [Galeria de vistas](https://douglasmd78.github.io/casa-sitio-3d/casa-sitio/documentacao/)
 
+## Regra permanente — acervo visual do projeto (04/12/2026)
+
+Toda vista criada especificamente para estudar ou documentar esta casa deve ser arquivada no acervo visual, mesmo que o pedido original seja apenas uma consulta no chat. Isso inclui plantas, vistas superiores e em perspectiva, cortes, esquemas com cotas, mapas de circulação, iluminação, pontos elétricos e hidráulicos, renders e comparativos de alternativas. Referências externas de inspiração não são vistas da casa e devem ser identificadas separadamente.
+
+1. Antes de criar uma vista, consultar a revisão atual e os dados reais do ambiente; não inventar dimensões, geometria ou instalações. Registrar a origem e as hipóteses.
+2. Salvar um arquivo reutilizável, preferencialmente SVG para diagramas técnicos e PNG/JPEG para imagens, com nome descritivo no padrão `ambiente/NN-descricao-vXX.ext`. Não reutilizar um número ou nome para sobrescrever uma vista histórica.
+3. Manter as vistas técnicas publicáveis em `casa-sitio/documentacao/<ambiente>/`, com título legível, ambiente, revisão/commit de origem, medidas relevantes, data e situação: vigente, proposta, aprovada para estudo, histórica ou rejeitada. Atualizar o índice deste README e a galeria `index.html` na mesma alteração. Se uma vista se tornar obsoleta, preservar seu arquivo e atualizar seu status; nunca apresentar uma imagem de IA como representação dimensional exata.
+4. Arquivar imagens fotorrealistas e materiais privados na Biblioteca ChatGPT, pasta Casa do Sitio/README-visual, organizada por ambiente. Não publicar capturas com dados pessoais nem links privados no repositório público. Usar o acervo de imagens para o futuro documento da casa; separar versões rejeitadas.
+5. Cada vista deve poder ser aberta individualmente por link direto, sem procurar no histórico do chat. Ao entregar, informar o nome e o acesso à vista, à galeria ou à pasta pertinente. Se houver publicação no GitHub Pages, verificar o resultado da implantação e, quando possível, a URL pública; se ainda não estiver disponível, fornecer a alternativa do arquivo no GitHub ou na biblioteca e informar a limitação.
+6. Em uma nova conversa, ler AGENTS.md, MEMORIAL.md, LEIA-ME-IA.md e este índice antes de retomar o projeto. Consultar as vistas existentes antes de recriá-las. A documentação é cumulativa e será a base do documento consolidado da casa.
+7. Se faltar acesso ao repositório, ao arquivo ou à biblioteca, não afirmar que foi salvo: entregar o arquivo disponível e indicar explicitamente o que ainda precisa ser arquivado. O modo de mesclagem JSON do botão IA continua restrito a dados; a manutenção da galeria ocorre em fluxo de documentação separado.
+
+A galeria é acessível em [Galeria visual](https://douglasmd78.github.io/casa-sitio-3d/casa-sitio/documentacao/index.html). A aprovação de uma vista visual não equivale a aprovação de execução da obra.
+
 ## Vistas técnicas
 
 - [Cozinha · 01 — Planta de bancadas e circulação](cozinha/01-planta-bancadas-v91.svg) — Medidas atuais 331,5 × 65, 235 × 60, ilha 180 × 90; corredores de 110, 90 e 120 cm.

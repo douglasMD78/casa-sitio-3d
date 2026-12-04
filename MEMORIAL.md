@@ -147,3 +147,6 @@ Requisitos confirmados no diálogo:
 
 ### V91 — jardim lateral de pedriscos e pisadas
 - Ao lado externo da calçada de 50 cm, faixa mineral creme de 105 cm, afastada 8 cm da calçada, com placas de 65 × 40 cm a cada 60 cm e vegetação baixa pontual. Leito inferior à calçada, bordas rasas, sem obstruir o escoamento; gramado restante preservado. Textura e pedras instanciadas para desempenho. Cotas de calçada atualizadas para a última sugestão: +6 cm junto à parede, +5 cm na borda, varanda +7 cm, piso interno +9 cm, solo 0. Canteiro frontal mantido. Não é projeto executivo de drenagem ou paisagismo.
+
+### 04/12/2026 — acervo visual obrigatório
+- Decisão permanente do proprietário: arquivar todas as vistas da casa com nomes claros, ambiente, revisão, situação e acesso individual fácil. Plantas, cortes, diagramas técnicos e renders compõem um acervo cumulativo para o futuro documento consolidado da residência. Preservar histórico, distinguir conceito de medidas reais e separar imagens rejeitadas. A galeria não depende do histórico de uma conversa. Regras completas no [README visual](casa-sitio/documentacao/README.md), de leitura obrigatória na retomada do projeto.

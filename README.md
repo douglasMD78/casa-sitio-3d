@@ -5,6 +5,8 @@ Maquete interativa em Three.js para estudo de uma residência farmhouse contempo
 **[Abrir a maquete](https://douglasmd78.github.io/casa-sitio-3d/casa-sitio/)**
 
 ## Documentação
+- **[Abrir galeria visual da casa](https://douglasmd78.github.io/casa-sitio-3d/casa-sitio/documentacao/index.html)** — vistas nomeadas e acessíveis individualmente.
+- [README do acervo visual e regra permanente](casa-sitio/documentacao/README.md) — toda vista específica da casa deve ser arquivada para o documento futuro.
 - [Memorial vivo de intenções](MEMORIAL.md) — requisitos, preferências, critérios e pendências dos proprietários.
 - [AGENTS.md](AGENTS.md) — instruções para agentes de programação e outras IAs.
 - [CLAUDE.md](CLAUDE.md) — contexto de projeto para Claude Code.
