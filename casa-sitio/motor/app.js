@@ -254,8 +254,18 @@ let materialFechamentoExterno=null;
 function construirPilastrasVaranda(grupo,h){
  const p=P.casa.varanda?.pilares;if(!p||h<=0)return;
  const r=(p.secao||P.casa.telhado.varanda.pilarSecao)/2;
- const M=new Montagem({mats:P.mats},grupo);
- for(const [x,z] of p.posicoes||[])M.cx(x-r,x+r,0,h,z-r,z+r,p.material||'madeira-mel');
+ const M=new Montagem({mats:P.mats},grupo),rev=p.revestimento,e=Math.max(0,rev?.espessura||0),R=r+e;
+ for(const [x,z] of p.posicoes||[]){
+  // Núcleo estrutural de 20 cm: a cerâmica e sua argamassa não fazem parte dessa dimensão.
+  M.cx(x-r,x+r,0,h,z-r,z+r,p.material||'cimento-varanda');
+  if(e>0&&rev?.material){
+   M.cx(x-R,x-r,0,h,z-R,z+R,rev.material);
+   M.cx(x+r,x+R,0,h,z-R,z+R,rev.material);
+   M.cx(x-r,x+r,0,h,z-R,z-r,rev.material);
+   M.cx(x-r,x+r,0,h,z+r,z+R,rev.material);
+  }
+ }
+
 }
 function construirTelhado(){
   limpar(G.telhado);

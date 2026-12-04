@@ -135,3 +135,6 @@ Requisitos confirmados no diálogo:
 
 ### V87 — continuidade da calçada da ala íntima
 - A faixa de cimento claro de 50 cm acompanha explicitamente todo o volume contínuo dos dormitórios, incluindo frente, lateral esquerda e fundos, e as faces expostas do lado direito e demais setores. Jardineira frontal mantida na abertura de 210 × 45 cm. Segmentos contíguos unificados e ajuste de profundidade de renderização para evitar interferência visual do gramado. Preservadas as pilastras marrons e a prévia das luzes externas. Caimento e drenagem ainda em estudo.
+
+### V88 — dimensão estrutural dos pilares
+- Confirmado pelo proprietário: todos os seis pilares têm núcleo de concreto 20 × 20 cm, sem cerâmica. Revestimento tijolinho separado do núcleo, estimado em 1,5 cm por face (cerâmica + argamassa), total acabado de 23 × 23 cm para o estudo visual. Espessura real a confirmar pelo produto. Eixos e altura preservados.

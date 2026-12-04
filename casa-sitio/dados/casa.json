@@ -562,8 +562,7 @@
     "status": "proposta",
     "obs": "A planta diz: pilares e estrutura a definir. Posições abaixo são proposta para visualização.",
     "pilares": {
-      "diametro": 18,
-      "material": "tijolinho-marrom-varanda",
+      "material": "cimento-varanda",
       "posicoes": [
         [
           1196,
@@ -591,7 +590,13 @@
         ]
       ],
       "secao": 20,
-      "obs": "Revestimento visual em tijolinho marrom quente nas seis pilastras de seção quadrada; sem alterar seção estrutural nominal de 20 cm. Mesmas posições em todas as vistas."
+      "obs": "Pilar de concreto estrutural quadrado 20 × 20 cm sem revestimento, informado pelo proprietário. Revestimento cerâmico adicional de 1,5 cm por face como hipótese de estudo; seção acabada 23 × 23 cm. Posições e altura preservadas.",
+      "revestimento": {
+        "espessura": 1.5,
+        "material": "tijolinho-marrom-varanda",
+        "status": "proposta",
+        "obs": "Espessura total de cerâmica e argamassa por face, estimativa visual a confirmar conforme produto."
+      }
     },
     "vigas": {
       "altura": 20,
