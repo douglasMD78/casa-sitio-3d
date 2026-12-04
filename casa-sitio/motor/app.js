@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { U, EIXO, num, cm, metros, resolver, matrizLocal } from './base.js';
-import { Materiais } from './materiais.js';
+import { Materiais } from './materiais.js?v=85';
 import { Montagem, Lote, faceY, fundir } from './montagem.js?v=55';
 import { malhaCasa, facesParedes, aberturasDaSala } from './paredes.js';
 import { matrizAbertura, construirAbertura } from './esquadrias.js?v=83';
@@ -250,6 +250,13 @@ function construirTerreno() {
 // Cobertura ilustrativa: telha americana Santana em todas as águas; unidades em cm.
 // Alturas de referência do proprietário: 310 (quartos), 440 (central), 370 (apoio varanda).
 let materialFechamentoExterno=null;
+// Mesma geometria e material para pilastras em vista cortada, completa e com cobertura.
+function construirPilastrasVaranda(grupo,h){
+ const p=P.casa.varanda?.pilares;if(!p||h<=0)return;
+ const r=(p.secao||P.casa.telhado.varanda.pilarSecao)/2;
+ const M=new Montagem({mats:P.mats},grupo);
+ for(const [x,z] of p.posicoes||[])M.cx(x-r,x+r,0,h,z-r,z+r,p.material||'madeira-mel');
+}
 function construirTelhado(){
   limpar(G.telhado);
   const telha=new THREE.MeshStandardMaterial({color:0xb99a77,roughness:.9,side:THREE.DoubleSide});
@@ -393,9 +400,7 @@ function construirTelhado(){
   for(let i=0;i<37;i++){const z=-15+i*1580/36;barra([-15-B,q(-15-B,z)-7,z],[440,q(440,z)-7,z],3,5,madeiraEstrutural);}
   for(let i=0;i<12;i++){const z=355+i*435/11;barra([905,serv(905,z)-7,z],[1205+B,serv(1205+B,z)-7,z],3,5,madeiraEstrutural);}
   const h=V.alturaTopoViga-V.alturaViga;
-  for(const [x,z] of [[1195,810],[1195,1205],[1195,1605],[820,1605],[450,1605]]){
-    const g=new THREE.BoxGeometry(V.pilarSecao,h,V.pilarSecao);g.userData.descartavel=true;const m=new THREE.Mesh(g,concreto);m.position.set(x,h/2,z);m.castShadow=m.receiveShadow=true;G.telhado.add(m);
-  }
+  construirPilastrasVaranda(G.telhado,h);
   const yV=V.alturaTopoViga-V.alturaViga/2;
   barra([1195,yV,800],[1195,yV,1615],12,V.alturaViga,madeiraEstrutural);
   barra([440,yV,1605],[1205,yV,1605],12,V.alturaViga,madeiraEstrutural);
@@ -457,10 +462,9 @@ function construirCasca(somenteParedes=false) {
   construirTelhado();
   const v = casa.varanda;
   if (v && v.pilares) {
-    const r = num(v.pilares.diametro, 18) / 2, mat = P.mats.get(v.pilares.material || 'madeira-mel');
-    for (const [x, z] of v.pilares.posicoes || []) for (const [grupo, h] of [[G.varandaBaixa, corte], [G.varandaAlta, H]]) {
-      const me = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 18), mat); me.geometry.userData.descartavel = true; me.position.set(x, h / 2, z); me.castShadow = me.receiveShadow = true; grupo.add(me);
-    }
+    const altura=P.casa.telhado.varanda.alturaTopoViga-P.casa.telhado.varanda.alturaViga;
+    construirPilastrasVaranda(G.varandaBaixa,Math.min(corte,altura));
+    construirPilastrasVaranda(G.varandaAlta,altura);
     const vg = v.vigas || {}, ha = num(vg.altura, 20), la = num(vg.largura, 12);
     for (const [xa, za, xb, zb] of vg.trechos || []) {
       const me = new THREE.Mesh(new THREE.BoxGeometry(Math.abs(xb - xa) + la, ha, Math.abs(zb - za) + la), P.mats.get(vg.material || 'madeira-mel'));

@@ -563,7 +563,7 @@
     "obs": "A planta diz: pilares e estrutura a definir. Posições abaixo são proposta para visualização.",
     "pilares": {
       "diametro": 18,
-      "material": "madeira-mel",
+      "material": "tijolinho-marrom-varanda",
       "posicoes": [
         [
           1196,
@@ -589,7 +589,9 @@
           449,
           1606
         ]
-      ]
+      ],
+      "secao": 20,
+      "obs": "Revestimento visual em tijolinho marrom quente nas seis pilastras de seção quadrada; sem alterar seção estrutural nominal de 20 cm. Mesmas posições em todas as vistas."
     },
     "vigas": {
       "altura": 20,

@@ -126,3 +126,6 @@ Requisitos confirmados no diálogo:
 ### V84 — varandas com pendentes clássicos e calçada perimetral
 - Cinco lanternas pendentes pretas inspiradas nas arandelas P1, duas na frente e três na lateral; base dos corpos a 235 cm, suspensão adaptada à altura de cada água. Estudo decorativo, não circuito nem cálculo de iluminação.
 - Calçada de 50 cm em cimento claro ao redor da implantação (incluindo varandas), sem sobrepor pisos; canteiro frontal preservado dentro da faixa de 50 cm, com afastamento de 5 cm e profundidade 45 cm. O canteiro fica visível mesmo sem o telhado. Caimento/drenagem e materiais executivos a definir.
+
+### V85 — pilastras revestidas de tijolinho marrom
+- Seis pilastras quadradas com tijolinho marrom quente, juntas bege e textura procedural em escala de centímetros. Mantida seção nominal de 20 × 20 cm e altura de 250 cm até a viga. Unificadas as posições das seis pilastras entre vista cortada, completa e com telhado (antes havia cinco na cobertura). Vigas de madeira, telhado, pendentes, portas e calçada preservados. Estudo de acabamento; espessura real do revestimento e apoios a confirmar.

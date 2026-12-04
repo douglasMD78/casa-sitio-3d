@@ -10,6 +10,23 @@ import { semente } from './base.js';
 function tom(cor, dl) { const c = new THREE.Color(cor), h = {}; c.getHSL(h); c.setHSL(h.h, h.s, Math.min(1, Math.max(0, h.l + dl))); return '#' + c.getHexString(); }
 
 const PADROES = {
+  tijolinho(g,w,h,cor,r) {
+    // Dois tijolos por fiada, quatro fiadas; repetição contínua com amarração alternada.
+    const bw=w/2,bh=h/4,jx=w*.7/40,jy=h*.7/24;
+    g.fillStyle='#c4ad96';g.fillRect(0,0,w,h);
+    for(let row=0;row<4;row++)for(let col=0;col<2;col++){
+      const x=(col+(row%2)*.5)*bw,y=row*bh,base=tom(cor,(r()-.5)*.115);
+      const flecks=Array.from({length:55},()=>[r(),r(),r(),r()]);
+      for(const shift of [-w,0,w]){
+        const xx=x+shift+jx/2,yy=y+jy/2,W=bw-jx,H=bh-jy;
+        g.fillStyle=base;g.fillRect(xx,yy,W,H);
+        g.fillStyle=tom(base,-.10);g.fillRect(xx,yy+H-1.8,W,1.8);
+        g.fillStyle=tom(base,.12);g.fillRect(xx,yy,W,1.1);
+        for(const [u,v,s,d] of flecks){g.fillStyle=tom(base,(d-.5)*.12);g.globalAlpha=.35;g.fillRect(xx+u*(W-2),yy+v*(H-2),1+s,1+s*.7);}
+        g.globalAlpha=1;
+      }
+    }
+  },
   madeira(g, w, h, cor, r) {
     g.fillStyle = cor; g.fillRect(0, 0, w, h);
     for (let i = 0; i < 9; i++) { g.fillStyle = tom(cor, (r() - 0.5) * 0.06); g.globalAlpha = 0.5; g.fillRect(0, (i / 9) * h, w, h / 9 + 1); }

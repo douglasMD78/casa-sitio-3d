@@ -410,5 +410,15 @@
   "jardineira-flor-amarela": {
     "cor": "#e3bd61",
     "rugosidade": 0.85
+  },
+  "tijolinho-marrom-varanda": {
+    "cor": "#A47554",
+    "textura": "tijolinho",
+    "tamanho": [
+      40,
+      24
+    ],
+    "rugosidade": 0.95,
+    "descricao": "Tijolinho marrom quente com variação suave de tons e juntas bege de aproximadamente 7 mm, visual farmhouse."
   }
 }
