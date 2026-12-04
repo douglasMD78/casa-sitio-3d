@@ -56,3 +56,59 @@ export function alterarPosicao(r,s,forro,campo,valor){
  if(q.erros.length||q.x0< -eps||q.z0< -eps||q.y0< -eps||q.x1>W+eps||q.z1>D+eps||q.y1>forro+eps)throw Error('A peça ultrapassaria os limites do cômodo ou do forro.');
  return p;
 }
+
+// Cotas direcionais: a interseção transversal determina o trecho real da folga.
+export function referenciasFolga(r,s,registros,limites={x0:0,x1:s.largura,z0:0,z1:s.profundidade}){
+ const e=r.env;if(!e||r.def.ponto||['teto','pontoPiso'].includes(r.def.fixacao))return [];
+ const ep=.001,defs=[['esquerda','x0','x1','z0','z1',-1],['direita','x1','x0','z0','z1',1],['fundos','z0','z1','x0','x1',-1],['frente','z1','z0','x0','x1',1]];
+ return defs.map(([lado,borda,op,t0,t1,dir])=>{
+  const eixo=borda[0],meio=(e[t0]+e[t1])/2,make=(lim,t,quem,nome,ref,tipo)=>({lado,dist:r3(dir*(lim-e[borda])),quem,nome,ref,tipo,lim,dir,p0:eixo==='x'?[e[borda],t]:[t,e[borda]],p1:eixo==='x'?[lim,t]:[t,lim]});
+  const parede=make(limites[borda],meio,'parede '+lado,'Parede / limite '+lado,'parede','parede'),refs=[parede];
+  for(const q of registros){
+   const o=q.env;if(!o||q.p.id===r.p.id||!q.def?.colide||q.p.dentroDe===r.p.id||r.p.dentroDe===q.p.id||q.p.sobre===r.p.id||r.p.sobre===q.p.id||o.y0>=e.y1-.5||o.y1<=e.y0+.5)continue;
+   const lo=Math.max(e[t0],o[t0]),hi=Math.min(e[t1],o[t1]);if(hi-lo<=ep)continue;
+   const v=dir*(o[op]-e[borda]);if(v<-.5||v>parede.dist+.5)continue;
+   refs.push(make(o[op],(lo+hi)/2,q.p.id,q.p.nome||q.p.id,q.p.id,'peca'));
+  }
+  refs.sort((a,b)=>a.dist-b.dist||(a.tipo==='peca'?-1:1));return {lado,refs};
+ });
+}
+export function alterarFolga(r,s,forro,f,valor){
+ const v=Number(valor);if(valor===''||!Number.isFinite(v)||v<0)throw Error('Informe uma folga não negativa.');
+ const c=cotasPosicao(r,s,forro);
+ // Uma distância a um obstáculo desloca a peça, não o obstáculo.
+ return alterarPosicao(r,s,forro,f.lado,r3(c[f.lado]+v-f.dist));
+}
+export function dimensoesEditaveis(r){
+ const t=r.p.tipo,fixo=r.def.ponto||r.p.categoriaInventario||/geladeira|freezer|lava-loucas|lavadora|tanquinho|tv-comparador|rack-suite-comparador|sofa-biblioteca-8|modulo-alto-fischer|persiana|comparador/.test(t);
+ return !fixo;
+}
+export function redimensionarPeca(r,s,forro,campo,valor,ancora='inicio'){
+ if(!dimensoesEditaveis(r))throw Error('Dimensões vinculadas ao modelo; use o seletor de equipamento ou modelo.');
+ const v=Number(valor);if(!['largura','profundidade','altura'].includes(campo)||valor===''||!Number.isFinite(v)||v<=0)throw Error('Informe uma dimensão positiva em cm.');
+ const p=JSON.parse(JSON.stringify(r.p)),e=r.env,def=r.def,antes={largura:e.L,profundidade:e.P,altura:e.A};
+ if(Math.abs(antes[campo]-v)<.001)return p;
+ p[campo]=r3(v);if(campo==='largura')delete p.comprimento;
+ const L=p.largura??p.comprimento??e.L,P=p.profundidade??e.P,A=p.altura??e.A;
+ if(p.tipo==='ilha-gravacao'&&(L<95||P<86||A<82))throw Error('Ilha com Fischer e torre: mínimo visual 95 × 86 × 82 cm; abaixo disso, redesenhe os módulos.');
+ if(p.tipo==='conjunto-jantar-duas-opcoes'&&(L<120||P<65||A<65))throw Error('Mesa de seis lugares: reduza somente dentro do envelope de estudo (120 × 65 × 65 cm).');
+ if(p.cuba&&(L<(p.cuba.daEsquerda||0)+p.cuba.largura+3||P<(p.cuba.dosFundos||0)+p.cuba.profundidade+3))throw Error('A cuba sairia do tampo.');
+ if(p.cooktop&&(L<(p.cooktop.daEsquerda??p.cooktop.dosFundos??0)+p.cooktop.largura+12||P<p.cooktop.profundidade+10))throw Error('O cooktop perderia espaço no tampo.');
+ if(p.lavaLoucas&&(P<60||A<88||L<(p.lavaLoucas.daEsquerda||0)+p.lavaLoucas.largura))throw Error('A lava-louças não cabe no envelope proposto.');
+ if(p.fornoEstudo&&P<60)throw Error('Profundidade insuficiente para o forno de estudo.');
+ if(campo==='largura'&&Array.isArray(p.modulos)&&p.modulos.length&&p.modulos.every(m=>Number.isFinite(m.largura))){
+  const ms=p.modulos,delta=L-ms.reduce((a,m)=>a+m.largura,0);
+  // Conserva os módulos técnicos e posições iniciais. Ajusta apenas o último módulo não técnico.
+  let i=ms.length-1;while(i>=0&&ms[i].tipo==='filete')i--;
+  if(Math.abs(delta)>.001){if(i<0||ms[i].tipo==='vazio'||ms[i].largura+delta<20)throw Error('Módulos fixos: ajuste a composição antes de mudar o comprimento.');ms[i].largura=r3(ms[i].largura+delta);}
+ }
+ if(p.tipo==='ilha-gravacao'&&Array.isArray(p.organizacaoModular)&&p.organizacaoModular.length===2)p.organizacaoModular[1].largura=r3(L-70);
+ const q=resolver(p,s,def,forro),f=ancora==='centro'?.5:ancora==='fim'?1:0;
+ if(!['teto','pontoPiso'].includes(def.fixacao)){
+  if(!p.parede||EIXO[p.parede]==='x')setEixo(p,'x',e.x0+(e.x1-e.x0-q.x1+q.x0)*f);
+  if(!p.parede||EIXO[p.parede]==='z')setEixo(p,'z',e.z0+(e.z1-e.z0-q.z1+q.z0)*f);
+ }
+ const z=resolver(p,s,def,forro),ep=.001;
+ if(z.erros.length||z.x0< -ep||z.z0< -ep||z.y0< -ep||z.x1>s.largura+ep||z.z1>s.profundidade+ep||z.y1>forro+ep)throw Error('Dimensão ultrapassa o cômodo ou o forro.');
+ return p;
+}

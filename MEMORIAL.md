@@ -150,3 +150,6 @@ Requisitos confirmados no diálogo:
 
 ### 04/12/2026 — acervo visual obrigatório
 - Decisão permanente do proprietário: arquivar todas as vistas da casa com nomes claros, ambiente, revisão, situação e acesso individual fácil. Plantas, cortes, diagramas técnicos e renders compõem um acervo cumulativo para o futuro documento consolidado da residência. Preservar histórico, distinguir conceito de medidas reais e separar imagens rejeitadas. A galeria não depende do histórico de uma conversa. Regras completas no [README visual](casa-sitio/documentacao/README.md), de leitura obrigatória na retomada do projeto.
+
+### V92 — ajuste dimensional e cotas interativas
+- Seleção de peça mostra folgas direcionais até obstáculos reais, calculadas por sobreposição transversal e vertical da caixa nominal. No vão social, inclui cozinha, jantar e estar; modo alternativo de paredes/limites. Cada cota é clicável para editar; referências alternativas na ficha, dimensões L/P/A editáveis quando compatíveis com o modelo, âncora inicial/centro/final, centralização X/Z e histórico local. Móveis independentes e instalações não acompanham automaticamente. Produtos/comparadores de dimensões fixas preservados. Cotas de caixa nominal, não envelopes de portas abertas; conferir interferências e elementos internos antes de obra. Nenhuma alteração nas dimensões originais da casa.

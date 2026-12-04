@@ -17,3 +17,5 @@
 - Ao concluir, informe mudanças e decisões adotadas, verificações e limitações. Atualize o memorial quando uma preferência duradoura for confirmada. Se houver atualização publicada, forneça link com revisão; não confunda commit com implantação verificada.
 
 - **Acervo visual obrigatório:** toda vista específica da casa gerada no chat ou no projeto deve ser nomeada, arquivada, catalogada e acessível por link individual, conforme a regra permanente do [README visual](casa-sitio/documentacao/README.md). Atualizar a galeria e o índice, separar propostas/históricos/rejeitadas e verificar a publicação. Não afirmar salvamento ou acesso que não foi confirmado.
+
+- Controle de ajuste preciso (V92): preservar cotas clicáveis, referência a obstáculos mais próximos, opção de paredes, edição dimensional com âncora e rascunho local. Testar folgas por interseção real da caixa nominal; não confundir limite aberto com parede física ou caixa fechada com envelope de abertura. Não deformar equipamentos de catálogo ou mover instalações sem decisão explícita.

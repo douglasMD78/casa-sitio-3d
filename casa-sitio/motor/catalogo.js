@@ -673,9 +673,9 @@ reg('conjunto-jantar-duas-opcoes', {
     // Seis cadeiras compactas 48 x 56: 2 de cada lado e uma em cada cabeceira.
     // Coordenadas do centro da cadeira relativas ao centro da mesa.
     const cadeiras = [
-      [-48, -58, 0], [48, -58, 0],
-      [-48, 58, Math.PI], [48, 58, Math.PI],
-      [-102, 0, Math.PI/2], [102, 0, -Math.PI/2]
+      [-L*48/180, -P/2-13, 0], [L*48/180, -P/2-13, 0],
+      [-L*48/180, P/2+13, Math.PI], [L*48/180, P/2+13, Math.PI],
+      [-L/2-12, 0, Math.PI/2], [L/2+12, 0, -Math.PI/2]
     ];
     const lugares = [];
     for (const [x, z, ang] of cadeiras) {

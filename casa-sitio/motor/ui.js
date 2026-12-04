@@ -1,8 +1,8 @@
 // Interface: gera o HTML dos painéis. Não guarda estado; quem manda é o app.js.
 import { cm, metros } from './base.js';
 import { pivoPortal, passagemPortal } from './portal-farmhouse.js?v=76';
-import { cotasPosicao, podeEditarCota } from './posicionamento.js?v=72';
-import { TIPOS } from './catalogo.js?v=80';
+import { cotasPosicao, podeEditarCota, dimensoesEditaveis } from './posicionamento.js?v=92';
+import { TIPOS } from './catalogo.js?v=92';
 
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -68,28 +68,32 @@ function campo(k, v, mats) {
   return `<label for="${id}">${esc(rot(k))} <small>(lista/objeto em JSON)</small></label><div class="num"><textarea id="${id}" data-k="${esc(k)}" data-json="1" rows="${Math.min(8, JSON.stringify(v, null, 1).split('\n').length)}">${esc(JSON.stringify(v, null, 1))}</textarea>${rem}</div>`;
 }
 
-function painelPosicao(p,r,sala,forro,ligados=[]){
+function painelPosicao(p,r,sala,forro,ligados=[],folgas=[],modoCotas='obstaculos',ancoraDim='inicio'){
  const c=cotasPosicao(r,sala,forro),fixo=c.fix==='teto'||c.fix==='pontoPiso';
  const nomes={esquerda:'Esquerda',direita:'Direita',fundos:'Fundos',frente:'Frente',livre:'Livre no cômodo'};
  const opts=['fundos','frente','esquerda','direita',...(r.def.fixacao==='parede'?[]:['livre'])];
  const field=(k,label,v,editable=true)=>'<label class="pos-campo"><span>'+label+'</span><span class="pos-input"><input aria-label="'+label+' (cm)" type="number" inputmode="decimal" step="0.1" min="0" data-pos="'+k+'" value="'+v+'" '+(editable?'':'readonly')+'><small>cm</small></span></label>';
  const select=(k,label,valor,opcoes)=>'<label class="pos-campo"><span>'+label+'</span><select data-pos="'+k+'">'+opcoes.map(w=>'<option value="'+w+'" '+(valor===w?'selected':'')+'>'+nomes[w]+'</option>').join('')+'</select></label>';
+ const editDim=dimensoesEditaveis(r),optsModo='<label class="pos-campo"><span>Cotas na maquete</span><select data-cotas-modo="1"><option value="obstaculos" '+(modoCotas==='obstaculos'?'selected':'')+'>Obstáculo mais próximo</option><option value="parede" '+(modoCotas==='parede'?'selected':'')+'>Paredes / limites do cômodo</option></select></label>';
  const orientacao=c.livre?select('orientacao','Frente do móvel',c.orientacao,opts.filter(x=>x!=='livre')):'';
  const parede=fixo?'<p class="sub">Fixação: '+(c.fix==='teto'?'teto':'piso')+'</p>':select('parede','Parede de referência',c.parede||'livre',opts);
- return '<section class="pos-painel"><h4>Posicionamento preciso</h4><p class="sub">'+(c.centro?'Cotas ao eixo da peça.':'Cotas da parede à borda da peça.')+' Edite uma medida e confirme com Enter ou saia do campo.</p>'+parede+orientacao+
- '<div class="pos-grid">'+field('esquerda','Esquerda',c.esquerda,podeEditarCota(c,'esquerda',p))+field('direita','Direita',c.direita,podeEditarCota(c,'direita',p))+field('fundos','Fundos',c.fundos,podeEditarCota(c,'fundos',p))+field('frente','Frente',c.frente,podeEditarCota(c,'frente',p))+field('altura',r.def.ponto?'Altura do eixo':'Altura da base',c.altura,c.podeAltura)+'</div>'+
+ return '<section class="pos-painel"><h4>Posicionamento preciso</h4><p class="sub">'+(c.centro?'Cotas ao eixo da peça.':'Cotas da parede à borda da peça.')+' Edite uma medida e confirme com Enter ou saia do campo.</p>'+optsModo+parede+orientacao+
+ '<h4>Dimensões da peça</h4><div class="pos-grid">'+field('dim-largura','Comprimento / largura',c.largura,editDim)+field('dim-profundidade','Profundidade',c.profundidade,editDim)+field('dim-altura','Altura',c.alturaPeca,editDim)+'</div>'+ (editDim?'<label class="pos-campo"><span>Ao mudar tamanho, manter</span><select data-ancora-dim="1">'+[['inicio','Borda inicial'],['centro','Centro'],['fim','Borda final']].map(([v,n])=>'<option value="'+v+'" '+(ancoraDim===v?'selected':'')+'>'+n+'</option>').join('')+'</select></label>':'<p class="sub">Dimensões de modelo fixo: escolha outro modelo, sem deformar produto.</p>')+
+ (folgas.length?'<h4>Folgas editáveis · escolha referência</h4>'+folgas.map(f=>'<div class="folga-editor"><label>'+nomes[f.lado]+'<select data-ref-folga="'+f.lado+'">'+f.refs.map(q=>'<option value="'+esc(q.ref)+'" '+(q.ref===f.ref?'selected':'')+'>'+esc(q.nome||q.quem)+'</option>').join('')+'</select></label>'+field('gap-'+f.lado,'Distância',Math.max(0,f.dist),podeEditarCota(c,f.lado,p))+'</div>').join(''):'')+
+ '<h4>Distâncias às paredes / limites</h4><div class="pos-grid">'+field('esquerda','Esquerda',c.esquerda,podeEditarCota(c,'esquerda',p))+field('direita','Direita',c.direita,podeEditarCota(c,'direita',p))+field('fundos','Fundos',c.fundos,podeEditarCota(c,'fundos',p))+field('frente','Frente',c.frente,podeEditarCota(c,'frente',p))+field('altura',r.def.ponto?'Altura do eixo':'Altura da base',c.altura,c.podeAltura)+'</div>'+
+ (c.livre?'<div class="botoes"><button data-acao="pos-centralizar" data-id="x">Centralizar X</button><button data-acao="pos-centralizar" data-id="z">Centralizar Z</button></div>':'')+
  '<p class="pos-info">L × P × A: <b>'+cm(c.largura)+' × '+cm(c.profundidade)+' × '+cm(c.alturaPeca)+' cm</b> · Topo '+cm(c.topo)+' cm · '+(sala.aberto?'Referência superior':'Folga até o forro')+' '+cm(c.forro)+' cm.</p>'+
- '<p class="sub">Campos cinza dependem da fixação. Cotas 3D usam limites nominais do cômodo, inclusive transições abertas.</p>'+
+ '<p class="sub">Campos cinza dependem da fixação. Cotas nominais da caixa fechada; não incluem portas abertas, cadeiras afastadas ou puxadores. Na área social, as folgas podem considerar móveis dos ambientes integrados. Alterações não movem pontos elétricos nem peças independentes.</p>'+
  (ligados.length?'<p class="alerta aviso">Peças vinculadas independentes ('+ligados.map(esc).join(', ')+') não são movidas automaticamente. Confira-as depois.</p>':'')+
  ((p.cuba||p.cooktop||p.lavaLoucas||p.fornoEstudo||p.microondas||p.torre)?'<p class="sub">Componentes embutidos acompanham o móvel; ainda não têm posicionamento individual.</p>':'')+
  '<div class="botoes"><button data-acao="pos-copiar">Copiar cotas</button><button data-acao="desfazer">Desfazer</button><button data-acao="refazer">Refazer</button></div><p class="sub">Alterações ficam no rascunho local. Não alteram a obra nem o GitHub.</p></section>';
 }
 
-export function fichaPeca({ p, r, sala, acoes, luz, problemas, editar, mats, folgas, inventario, oculta=false, comandosTeclas=[], forro=280, ligados=[] }) {
+export function fichaPeca({ p, r, sala, acoes, luz, problemas, editar, mats, folgas, inventario, oculta=false, comandosTeclas=[], forro=280, ligados=[], modoCotas='obstaculos', ancoraDim='inicio' }) {
   const e = r.env, def = r.def, W = sala.largura, D = sala.profundidade, ponto = def && def.ponto;
   const cx = (e.x0 + e.x1) / 2, cz = (e.z0 + e.z1) / 2, cy = (e.y0 + e.y1) / 2;
   let h = `<div class="cab"><div><small>${esc(def ? def.rotulo : p.tipo)} · ${esc(p.id || 'sem id')}</small><strong>${esc(p.nome || (def ? def.rotulo : p.tipo))}</strong></div>${chip(p.status)}</div>`;
-  if(e&&def) h += painelPosicao(p,r,sala,forro,ligados);
+  if(e&&def) h += painelPosicao(p,r,sala,forro,ligados,folgas,modoCotas,ancoraDim);
   if (acoes.length || luz != null) h += `<div class="botoes">${acoes.map((a, i) => `<button data-acao="acionar" data-i="${i}">${esc(a.alvo ? (a.rotuloAberto || ('Fechar · '+a.rotulo)) : (a.rotuloFechado || ('Abrir · '+a.rotulo)))}</button>`).join('')}${luz != null ? `<button data-acao="luz" aria-pressed="${!!luz}" class="${luz?'ativo':''}">${luz ? 'Apagar' : 'Acender'}</button>` : ''}${!comandosTeclas.length&&['interruptor','interruptor-tomada'].includes(p.tipo) ? '<button data-acao="interruptor">Acionar interruptor</button>' : ''}</div>`;
   else if (!comandosTeclas.length&&['interruptor','interruptor-tomada'].includes(p.tipo)) h += '<div class="botoes"><button data-acao="interruptor">Acionar interruptor</button></div>';
   if(comandosTeclas.length)h+='<h4>Teclas · '+(p.layoutTeclas==='2x2'?'esquerda para direita, de cima para baixo':'de cima para baixo')+'</h4><div class="botoes">'+comandosTeclas.map((t,i)=>'<button data-acao="interruptor-tecla" data-i="'+i+'" class="'+(t.on?'ativo':'')+'" aria-pressed="'+t.on+'">'+(i+1)+'. '+esc(t.nome)+' · '+(t.on?'Ligada':'Desligada')+'</button>').join('')+'</div><p class="sub">Os comandos repetidos permanecem sincronizados.</p>';
@@ -134,7 +138,7 @@ export function fichaPeca({ p, r, sala, acoes, luz, problemas, editar, mats, fol
       ['Parede da frente', D - e.z1]
     ];
     const bancada = (folgas || []).find(f => f.lado === 'Esquerda' && /BANCADA/i.test(f.quem || ''));
-    const folgaBancada = bancada ? bancada.dist : (typeof p.daEsquerda === 'number' ? Math.max(0, p.daEsquerda - 331.5) : null);
+    const folgaBancada = bancada ? bancada.dist : null;
     h += '<section id="rm905-distancias" class="rm905-distancias" style="border:1px solid #9aafbc;border-radius:10px;padding:12px;margin:12px 0">';
     h += '<h4 style="margin:0 0 8px">📐 Distâncias da geladeira</h4>';
     h += '<p class="obs">Medidas da caixa externa da geladeira fechada até as faces internas das paredes e até a bancada. Clique na geladeira para consultar.</p>';
@@ -149,7 +153,7 @@ export function fichaPeca({ p, r, sala, acoes, luz, problemas, editar, mats, fol
       : [p.parede ? ['Parede', esc(p.parede)] : null, ['Medidas (L × P × A)', `<b>${cm(e.L)} × ${cm(e.P)} × ${cm(e.A)} cm</b>`], ['Até a parede esquerda', `${cm(e.x0)} cm`], ['Até a parede direita', `${cm(W - e.x1)} cm`],
          ['Até a parede dos fundos', `${cm(e.z0)} cm`], ['Até a parede da frente', `${cm(D - e.z1)} cm`], ['Base / topo (do piso)', `${cm(e.y0)} / ${cm(e.y1)} cm`]];
     h += '<h4>Posição e medidas</h4>' + linhas(pos);
-    if (folgas && folgas.length) h += '<h4>Folga até o obstáculo mais próximo</h4>' + linhas(folgas.map(f => [f.lado, `${cm(f.dist)} cm <small>até ${esc(f.quem)}</small>`]));
+    if (folgas && folgas.length) h += '<h4>Folga até o obstáculo mais próximo</h4>' + linhas(folgas.map(f => [f.lado, `${cm(f.dist)} cm <small>até ${esc(f.nome||f.quem)}</small>`]));
     const pulo = new Set(['id', 'tipo', 'nome', 'status', 'obs', 'parede', 'daEsquerda', 'daDireita', 'dosFundos', 'daFrente', 'doPiso', 'largura', 'comprimento', 'profundidade', 'altura', 'afastamento']);
     const resto = Object.entries(p).filter(([k]) => !pulo.has(k));
     if (resto.length) h += '<h4>Especificação</h4>' + linhas(resto.map(([k, v]) => [rot(k), esc(val(k, v))]));
