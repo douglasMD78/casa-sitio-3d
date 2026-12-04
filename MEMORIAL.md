@@ -116,3 +116,6 @@ Requisitos confirmados no diálogo:
 
 ### V81 — janela frontal J1 com telhadinho e jardineira
 - Janela do Quarto 1 de 180 × 120 cm mantida. Telhadinho de uma água de 230 × 75 cm, apoio a 265 cm, queda visual de 30% (22,5 cm), mesma telha americana representada no telhado principal, caibros aparentes, viga frontal e duas mãos francesas. Jardineira baixa central de 210 × 45 × 28 cm, afastada 12 cm da parede, com bordas claras e flores. Conjunto exibido na vista com telhado e modo visita. Não constitui detalhamento executivo; verificar caimento mínimo da telha Santana, ancoragens, rufo, drenagem e manutenção.
+
+### V82 — peitoril Branco Itaúnas e rodapé externo amadeirado
+- J1 usa o mesmo granito Branco Itaúnas cadastrado nas bancadas e ilha da cozinha. Demais janelas inalteradas. Faixa externa de 12 cm, 2 cm de espessura e 1,5 cm acima do piso, no tom carvalho mel das portas; segue faces de fachada da malha, interrompida nos vãos de acesso. Estudo visual, não recomendação de madeira comum exposta à chuva: especificar acabamento externo resistente e detalhar drenagem/impermeabilização.

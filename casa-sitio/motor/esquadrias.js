@@ -99,7 +99,7 @@ export function construirAbertura(M, a, w, t) {
     const q = 4, mq = a.material || 'aluminio', modelo = a.modelo || 'correr', zc = t / 2;
     M.cx(0, w, 0, q, zc - 4, zc + 4, mq); M.cx(0, w, h - q, h, zc - 4, zc + 4, mq);
     M.cx(0, q, q, h - q, zc - 4, zc + 4, mq); M.cx(w - q, w, q, h - q, zc - 4, zc + 4, mq);
-    M.cx(-2, w + 2, -2.5, 0, -1, t + 3.5, 'granito-cinza');                       // peitoril de pedra
+    M.cx(-2, w + 2, -2.5, 0, -1, t + 3.5, a.materialPeitoril || 'granito-cinza');                       // peitoril de pedra
     if (modelo === 'correr') {
       const meio = w / 2;
       M.cx(q, meio + 2, q, h - q, zc - 2.2, zc - 1.6, 'vidro', { sombra: false });
