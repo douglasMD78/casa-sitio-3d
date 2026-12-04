@@ -393,5 +393,22 @@
     "cor": "#F3EFE6",
     "rugosidade": 0.79,
     "descricao": "Bandô e barra inferior em off-white acetinado."
+  },
+  "jardineira-fachada": {
+    "cor": "#d6ccbb",
+    "rugosidade": 0.95,
+    "descricao": "Borda baixa de pedra clara para canteiro frontal."
+  },
+  "jardineira-terra": {
+    "cor": "#493c2d",
+    "rugosidade": 1
+  },
+  "jardineira-flor-rosa": {
+    "cor": "#c86f75",
+    "rugosidade": 0.85
+  },
+  "jardineira-flor-amarela": {
+    "cor": "#e3bd61",
+    "rugosidade": 0.85
   }
 }

@@ -320,6 +320,45 @@ function construirTelhado(){
   agua([[905,A.limiteFrente+A.juntaVaranda],[1205+B,A.limiteFrente+A.juntaVaranda],[1205+B,1615+B],[905,1415]],lateral,'x',[2]);
   agua([[440-B,1415],[905,1415],[1205+B,1615+B],[440-B,1615+B]],frente,'z',[1]);
   barra([905,V.alturaApoioInterno+4,1415],[1205+B,V.alturaPlanoCantoExterno+4,1615+B],13,9,telha);
+  // Cobertura individual e canteiro da janela frontal J1; independentes do telhado principal.
+  const janela=P.malha.vaos.find(v=>v.a.id==='J1'&&v.r);
+  if(janela?.a.telhadoDecorativo){
+    const a=janela.a,cfg=a.telhadoDecorativo,r=janela.r,cx=(r.x0+r.x1)/2,z=janela.sala.z1+P.casa.espessuraParede;
+    const x0=cx-cfg.largura/2,x1=cx+cfg.largura/2,z1=z+cfg.avanco,h=(x,zz)=>cfg.alturaApoio-(zz-z)*cfg.inclinacaoPercentual/100;
+    const mad=P.mats.get(cfg.materialMadeira||'madeira-mel'),escuro=P.mats.get('metal-preto');
+    agua(rect(x0,x1,z,z1),h,'z',[0]);
+    // Rufo junto à parede; viga frontal e caibros aparentes.
+    barra([x0,cfg.alturaApoio+1,z+1],[x1,cfg.alturaApoio+1,z+1],3,6,escuro);
+    barra([x0+4,h(x0,z1-7)-11,z1-7],[x1-4,h(x1,z1-7)-11,z1-7],9,13,mad);
+    for(let x=x0+9;x<=x1-5;x+=35)barra([x,h(x,z)-8,z+2],[x,h(x,z1)-8,z1-2],5,9,mad);
+    for(const x of [x0+11,x1-11]){
+      barra([x,cfg.alturaApoio-15,z+3],[x,cfg.alturaApoio-77,z+3],8,8,mad);
+      barra([x,cfg.alturaApoio-70,z+5],[x,h(x,z1-14)-15,z1-14],8,10,mad);
+    }
+    if(a.jardineira){
+      const p=a.jardineira,g=new THREE.Group();g.position.set(cx-p.largura/2,0,z+p.afastamento);G.telhado.add(g);
+      const M=new Montagem({mats:P.mats},g),W=p.largura,D=p.profundidade,H=p.altura,b=5;
+      const borda='jardineira-fachada',terra='jardineira-terra';
+      M.cx(0,W,0,H,0,b,borda);M.cx(0,W,0,H,D-b,D,borda);M.cx(0,b,0,H,b,D-b,borda);M.cx(W-b,W,0,H,b,D-b,borda);
+      M.cx(b,W-b,H-5,H-4,b,D-b,terra);
+      for(const [x0,x1,z0,z1] of [[0,W,0,b+1],[0,W,D-b-1,D],[0,b+1,b+1,D-b-1],[W-b-1,W,b+1,D-b-1]])M.cx(x0,x1,H,H+2,z0,z1,borda);
+      let seed=43219;const rng=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+      // Folhagem baixa, flores claras com detalhes rosa e amarelo, sem cobrir o vidro.
+      for(let i=0;i<11;i++){
+        const x=12+i*(W-24)/10,zz=D*.48+(rng()-.5)*13,y=H+9+rng()*8;
+        for(let k=0;k<6;k++){
+          const f=k*2.39996,rr=4+rng()*5,leaf=M.esfera(x+Math.cos(f)*rr,y+(rng()-.3)*8,zz+Math.sin(f)*rr,7,k%2?'portal-folha-clara':'portal-folha-escura',{escala:[1,.65,.8]});if(leaf)leaf.rotation.y=f;
+        }
+        for(let k=0;k<3;k++){
+          const f=k*2.39996,xx=x+Math.cos(f)*5,zz2=zz+Math.sin(f)*6,yy=y+8+rng()*9,col=k===0?'portal-flor':i%4===0?'jardineira-flor-amarela':'jardineira-flor-rosa';
+          M.cil(xx,zz2,H-3,yy-H+3,.4,'portal-folha-escura',{seg:6});
+          for(let n=0;n<5;n++){const f=n*2*Math.PI/5;M.esfera(xx+Math.cos(f)*2.4,yy,zz2+Math.sin(f)*2.4,1.8,col,{escala:[1,.65,1],sombra:false});}
+          M.esfera(xx,yy+.8,zz2,1.15,'jardineira-flor-amarela',{sombra:false});
+        }
+      }
+      fundir(g);
+    }
+  }
   // Fechamento contínuo da fachada até a face inferior da cobertura.
   // A faixa entre a alvenaria e as telhas é acabamento de parede, não madeira.
   function fecharAteTelha(a,b,p,h){

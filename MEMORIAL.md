@@ -113,3 +113,6 @@ Requisitos confirmados no diálogo:
 
 ### V80 — Persiana Quarto 2
 - Persiana rolô em linho marfim claro, bandô e barra inferior off-white. Envelope 140 × 140 cm, base a 85 cm e topo a 225 cm; janela J3 120 × 120 cm com peitoril modelado a 90 cm. Abertura/fechamento interativos, inicialmente fechada para avaliar o acabamento. Todos os cinco layouts recebem a mesma persiana (substitui cortina antiga apenas na alternativa D). Não muda elétrica nem mobiliário restante. Tecido/transmissão luminosa real e medida de instalação a confirmar.
+
+### V81 — janela frontal J1 com telhadinho e jardineira
+- Janela do Quarto 1 de 180 × 120 cm mantida. Telhadinho de uma água de 230 × 75 cm, apoio a 265 cm, queda visual de 30% (22,5 cm), mesma telha americana representada no telhado principal, caibros aparentes, viga frontal e duas mãos francesas. Jardineira baixa central de 210 × 45 × 28 cm, afastada 12 cm da parede, com bordas claras e flores. Conjunto exibido na vista com telhado e modo visita. Não constitui detalhamento executivo; verificar caimento mínimo da telha Santana, ancoragens, rufo, drenagem e manutenção.

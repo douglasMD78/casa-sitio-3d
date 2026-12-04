@@ -446,7 +446,23 @@
       "peitoril": 90,
       "modelo": "correr",
       "nome": "Quarto 1 – fachada frontal",
-      "status": "definido"
+      "status": "definido",
+      "telhadoDecorativo": {
+        "largura": 230,
+        "avanco": 75,
+        "alturaApoio": 265,
+        "inclinacaoPercentual": 30,
+        "materialMadeira": "madeira-mel",
+        "status": "proposta"
+      },
+      "jardineira": {
+        "largura": 210,
+        "profundidade": 45,
+        "altura": 28,
+        "afastamento": 12,
+        "status": "proposta"
+      },
+      "obs": "Estudo visual de cobertura individual de uma água com mãos francesas de madeira e canteiro floral inferior. Mantém dimensões do vão; conferir fixação, inclinação mínima do fabricante e drenagem antes de executar."
     },
     {
       "id": "J2",
