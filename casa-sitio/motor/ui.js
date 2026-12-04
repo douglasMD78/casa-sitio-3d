@@ -1,5 +1,6 @@
 // Interface: gera o HTML dos painéis. Não guarda estado; quem manda é o app.js.
 import { cm, metros } from './base.js';
+import { pivoPortal, passagemPortal } from './portal-farmhouse.js?v=76';
 import { cotasPosicao, podeEditarCota } from './posicionamento.js?v=72';
 import { TIPOS } from './catalogo.js?v=70';
 
@@ -168,6 +169,7 @@ export function fichaAbertura({ a, acoes, salas }) {
     const atual=String(a.altura),portal=a.modelo==='portal-farmhouse';
     h+='<h4>Portal farmhouse · alturas</h4><div class="botoes">'+['210','240'].map(m=>`<button data-acao="estudo-portal" data-portal="${a.id}" data-id="${m}" aria-pressed="${portal&&atual===m}" class="${portal&&atual===m?'ativo':''}">${m==='210'?'2,10 m · sem bandeira':'2,40 m · com bandeira'}${portal&&atual===m?' ✓':''}</button>`).join('')+'</div><p class="sub">Mesma folha e laterais de vidro liso. A opção 2,40 m acrescenta somente a bandeira superior (estudo virtual de verga).</p>';
   }
+  const pivo=pivoPortal(a);if(pivo){const [l,r]=passagemPortal(a)[0];h+='<h4>Porta pivotante</h4>'+linhas([['Eixo a partir da borda direita',cm(pivo.recuo)+' cm'],['Projeção interna a 90°',cm(pivo.longo)+' cm'],['Passagem principal a 90° (estimada)',cm(r-l)+' cm']]);}
   if (acoes.length) h += `<div class="botoes">${acoes.map((x, i) => `<button data-acao="acionar" data-i="${i}">${x.alvo ? 'Fechar' : 'Abrir'}</button>`).join('')}</div>`;
   const pos = ['daEsquerda', 'daDireita', 'dosFundos', 'daFrente'].filter(k => typeof a[k] === 'number').map(k => [rot(k), `${cm(a[k])} cm`]);
   h += '<h4>Medidas</h4>' + linhas([['Vão (L × A)', `<b>${cm(a.largura)} × ${cm(a.altura)} cm</b>`], a.tipo === 'janela' ? ['Peitoril', `${cm(a.peitoril ?? 90)} cm`] : null, ['Cômodo / parede', `${esc((salas[a.comodo] || {}).nome || a.comodo)} · ${esc(a.parede)}`], ...pos]);

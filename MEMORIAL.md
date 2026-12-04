@@ -95,3 +95,7 @@ Requisitos confirmados no diálogo:
 - P1 maciça com quatro almofadas, laterais fixas de 30 cm; P2 duas folhas envidraçadas lisas, almofadas inferiores, laterais fixas de 25 cm; ambos com molduras profundas, madeira mel, ferragens escuras, lanternas clássicas, vasos floridos e capachos. Bege quente apenas no exterior. Manter telhado, pisos, posição dos vãos e todo o restante.
 - Opções na ficha de cada portal e no menu, independentes ou em conjunto. 2,10 m sem bandeira e 2,40 m com bandeira fixa em quatro vidros. Altura visual da folha idêntica, passagem livre desconta soleira e marcos. A alternativa alta é estudo, não autorização de obra. A comparação antiga de vidro quadriculado pertence somente ao ensaio luminotécnico.
 - A troca refaz paredes e esquadrias (preserva os estados das folhas), sem refazer telhado, terreno, móveis, foco ou câmera. Verificação visual em navegador ainda necessária.
+
+### V76 — P1 pivotante (decisão aprovada)
+- Eixo a 20 cm da borda direita da folha vista da varanda, abertura interna de 90°, maçaneta à esquerda. Folha real 115,7 cm: braço interno 95,7 cm; vão principal estimado 93,6 cm, sem descontar ferragens especiais. Alternativas de altura 210/240 mantidas. P2 inalterada e serve como segunda entrada de móveis.
+- A geometria, arcos dos dois braços, colisão de caminhada, zona de varredura para conferir móveis, máscara de luz e ficha da P1 usam o mesmo eixo. Conferir o sistema de pivô e vedação com fabricante; teste visual em navegador pendente.

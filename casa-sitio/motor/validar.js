@@ -3,8 +3,8 @@
 import * as THREE from 'three';
 import { EIXO, cm, num } from './base.js';
 import { aberturasDaSala } from './paredes.js';
-import { matrizAbertura, ladoQueAbre, comprimentoFolha } from './esquadrias.js?v=75';
-import {ehPortal,layoutPortal} from './portal-farmhouse.js?v=75';
+import { matrizAbertura, ladoQueAbre, comprimentoFolha } from './esquadrias.js?v=76';
+import {ehPortal,layoutPortal,pivoPortal,pontosPivo} from './portal-farmhouse.js?v=76';
 
 const CHAVES_MATERIAL = new Set(['material', 'corpo', 'frente', 'estrutura', 'estofado', 'roupa', 'moldura', 'vaso', 'piso', 'corRodape', 'marco']);
 const relacionadas = (a, b) => a.dentroDe === b.id || b.dentroDe === a.id || a.sobre === b.id || b.sobre === a.id;
@@ -18,7 +18,8 @@ function zonasDePorta(P, s) {
     if (!v.r || a.tipo !== 'porta' || a.modelo === 'correr') continue;
     const sz = ladoQueAbre(a), c = comprimentoFolha(a), m = matrizAbertura(a, v.r, v.sala);
     let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
-    for (const [x, z] of [[0, sz < 0 ? -c : t], [a.largura, sz < 0 ? 0 : t + c]]) { v3.set(x, 0, z).applyMatrix4(m); x0 = Math.min(x0, v3.x); x1 = Math.max(x1, v3.x); z0 = Math.min(z0, v3.z); z1 = Math.max(z1, v3.z); }
+    const pivo=pivoPortal(a),pts=pivo?Array.from({length:33},(_,i)=>pontosPivo(a,i/32)).flat():[[0,sz<0?-c:t],[a.largura,sz<0?0:t+c]];
+    for (const [x, z] of pts) { v3.set(x, 0, z).applyMatrix4(m); x0 = Math.min(x0, v3.x); x1 = Math.max(x1, v3.x); z0 = Math.min(z0, v3.z); z1 = Math.max(z1, v3.z); }
     if (sobrepoe(x0, x1, s.x0, s.x1) > 1 && sobrepoe(z0, z1, s.z0, s.z1) > 1) out.push({ a, x0: x0 - s.x0, x1: x1 - s.x0, z0: z0 - s.z0, z1: z1 - s.z0 });
   }
   return out;

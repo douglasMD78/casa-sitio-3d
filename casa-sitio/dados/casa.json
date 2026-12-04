@@ -1,6 +1,6 @@
 {
   "projeto": "Casa do Sítio — Estêvão / Alagoinhas-BA",
-  "revisao": "08",
+  "revisao": "09",
   "data": "2026-11-12",
   "fonte": "Planta baixa de marcação, folhas 1/3 a 3/3, rev. 00",
   "unidade": "cm",
@@ -217,9 +217,10 @@
         "arandelas": true,
         "materialHorizontal": "portal-carvalho-horizontal",
         "metal": "portal-bronze",
-        "decoracao": true
+        "decoracao": true,
+        "pivo": 20
       },
-      "obs": "Portal farmhouse com laterais fixas de vidro liso, madeira tom mel e folha central almofadada e par de lanternas decorativas. Estudo A: vão 180 × 210 cm, sem bandeira fixa. Estudo B: vão virtual 180 × 240 cm com bandeira fixa superior de 25 cm; depende de avaliação das vergas. Passagem efetiva desconta marco e soleira. Decoração e acabamento são propostas visuais, não especificações de fabricação. Mesma altura de folha nas duas alternativas; bandeira apenas em 2,40 m. Referência visual aprovada em 04/12/2026. Lanternas e paisagismo ilustrativos."
+      "obs": "Portal farmhouse com laterais fixas de vidro liso, madeira tom mel e folha central almofadada e par de lanternas decorativas. Estudo A: vão 180 × 210 cm, sem bandeira fixa. Estudo B: vão virtual 180 × 240 cm com bandeira fixa superior de 25 cm; depende de avaliação das vergas. Passagem efetiva desconta marco e soleira. Decoração e acabamento são propostas visuais, não especificações de fabricação. Mesma altura de folha nas duas alternativas; bandeira apenas em 2,40 m. Referência visual aprovada em 04/12/2026. Lanternas e paisagismo ilustrativos. P1 pivotante, eixo 20 cm da borda direita da folha vista da varanda; abertura interna 90°. P2 permanece com dobradiças. Confirmar ferragem, batentes, folgas, vedação e ancoragem antes de fabricar."
     },
     {
       "id": "P2",
