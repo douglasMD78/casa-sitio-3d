@@ -459,8 +459,9 @@
         "largura": 210,
         "profundidade": 45,
         "altura": 28,
-        "afastamento": 12,
-        "status": "proposta"
+        "afastamento": 5,
+        "status": "proposta",
+        "obs": "Canteiro preservado na faixa de calçada, com 5 cm até a parede e 45 cm de profundidade."
       },
       "obs": "Estudo visual de cobertura individual de uma água com mãos francesas de madeira e canteiro floral inferior. Mantém dimensões do vão; conferir fixação, inclinação mínima do fabricante e drenagem antes de executar. Peitoril externo em granito Branco Itaúnas, mesmo material da cozinha; conferir caimento e pingadeira. Guarnição externa amadeirada somente nesta janela, nas laterais e topo, com travessa inferior abaixo do peitoril de granito; sem rodapé amadeirado na casa.",
       "materialPeitoril": "granito-branco-itaunas",
@@ -608,6 +609,39 @@
           1606
         ]
       ]
+    },
+    "pendentes": {
+      "modelo": "lanterna-classica-preta",
+      "alturaInferior": 235,
+      "status": "proposta",
+      "posicoes": [
+        {
+          "x": 560,
+          "z": 1510,
+          "agua": "frente"
+        },
+        {
+          "x": 790,
+          "z": 1510,
+          "agua": "frente"
+        },
+        {
+          "x": 1055,
+          "z": 930,
+          "agua": "lateral"
+        },
+        {
+          "x": 1055,
+          "z": 1190,
+          "agua": "lateral"
+        },
+        {
+          "x": 1055,
+          "z": 1450,
+          "agua": "lateral"
+        }
+      ],
+      "obs": "Dois na frente e três na lateral, lanternas decorativas pendentes alinhadas por varanda. Não representa circuito elétrico nem cálculo luminotécnico."
     }
   },
   "pessoa": {
@@ -812,5 +846,11 @@
       }
     ],
     "obs": "RGB do catálogo digital Suvinil; simulação aproximada, testar tinta externa no local. Apenas paredes externas, inclusive fechamentos sob o telhado."
+  },
+  "calcada": {
+    "largura": 50,
+    "material": "cimento-varanda",
+    "status": "proposta",
+    "obs": "Faixa de 50 cm no perímetro externo da casa e varandas, sem sobreposição com pisos existentes; canteiro J1 preservado. Caimento e cotas finais a definir."
   }
 }

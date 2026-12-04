@@ -122,3 +122,7 @@ Requisitos confirmados no diálogo:
 
 ### V83 — correção da guarnição frontal
 - Retirado integralmente o rodapé amadeirado da V82. A madeira passa a contornar somente J1, janela frontal do Quarto 1, com guarnição de 7 cm e relevo de 2,2 cm no mesmo carvalho mel dos portais. Peitoril Branco Itaúnas preservado, travessa inferior abaixo dele. Telhadinho e jardineira mantidos; demais janelas e paredes inalteradas.
+
+### V84 — varandas com pendentes clássicos e calçada perimetral
+- Cinco lanternas pendentes pretas inspiradas nas arandelas P1, duas na frente e três na lateral; base dos corpos a 235 cm, suspensão adaptada à altura de cada água. Estudo decorativo, não circuito nem cálculo de iluminação.
+- Calçada de 50 cm em cimento claro ao redor da implantação (incluindo varandas), sem sobrepor pisos; canteiro frontal preservado dentro da faixa de 50 cm, com afastamento de 5 cm e profundidade 45 cm. O canteiro fica visível mesmo sem o telhado. Caimento/drenagem e materiais executivos a definir.

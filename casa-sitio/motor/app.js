@@ -336,7 +336,7 @@ function construirTelhado(){
       barra([x,cfg.alturaApoio-70,z+5],[x,h(x,z1-14)-15,z1-14],8,10,mad);
     }
     if(a.jardineira){
-      const p=a.jardineira,g=new THREE.Group();g.position.set(cx-p.largura/2,0,z+p.afastamento);G.telhado.add(g);
+      const p=a.jardineira,g=new THREE.Group();g.position.set(cx-p.largura/2,0,z+p.afastamento);G.chao.add(g);
       const M=new Montagem({mats:P.mats},g),W=p.largura,D=p.profundidade,H=p.altura,b=5;
       const borda='jardineira-fachada',terra='jardineira-terra';
       M.cx(0,W,0,H,0,b,borda);M.cx(0,W,0,H,D-b,D,borda);M.cx(0,b,0,H,b,D-b,borda);M.cx(W-b,W,0,H,b,D-b,borda);
@@ -358,6 +358,22 @@ function construirTelhado(){
       }
       fundir(g);
     }
+  }
+  // Lanternas pendentes clássicas, com corpo e ferragens iguais em linguagem às arandelas P1.
+  const pend=P.casa.varanda?.pendentes;
+  if(pend)for(const p of pend.posicoes){
+    const teto=(p.agua==='frente'?frente(p.x,p.z):lateral(p.x,p.z))-10,base=pend.alturaInferior;
+    if(teto<base+40)continue;
+    const g=new THREE.Group();g.position.set(p.x,base,p.z);G.telhado.add(g);const M=new Montagem({mats:P.mats},g),m='metal-preto';
+    // Canopla, corrente e aro; a corrente se ajusta à inclinação de cada água.
+    M.cil(0,0,teto-base-2,2,5,m,{seg:16});M.cil(0,0,36,teto-base-38,.55,m,{seg:12});
+    for(let y=38;y<teto-base-3;y+=4){M.cx(-.8,.8,y,y+2,-.6,.6,m,{sombra:false});}
+    M.esfera(0,35,0,2,m);M.cil(0,0,27,7,9,m,{rTopo:2.2,seg:4});M.cil(0,0,25,2,9.2,m,{seg:4});
+    M.cil(0,0,6,19,6.2,'vidro',{rTopo:8.3,seg:4,sombra:false});
+    for(const x of [-1,1])for(const z of [-1,1]){const S=M.sub(x*5,6,z*5);const b=S.cx(-.5,.5,0,19,-.5,.5,m);if(b){b.rotation.z=-x*.035;b.rotation.x=z*.035;}}
+    M.cil(0,0,4,2,6.8,m,{seg:4});M.cil(0,0,1,3,4.4,m,{rTopo:6.8,seg:4});M.esfera(0,1,0,1.3,m);
+    M.cil(0,0,7,5,1.5,m,{seg:12});M.esfera(0,14,0,2.3,'portal-lampada',{escala:[.75,1.8,.75],sombra:false});
+    fundir(g);
   }
   // Fechamento contínuo da fachada até a face inferior da cobertura.
   // A faixa entre a alvenaria e as telhas é acabamento de parede, não madeira.
@@ -387,12 +403,31 @@ function construirTelhado(){
   for(let i=0;i<18;i++){const z=810+i*(1665-810)/17;const x0=z<=1415?905:905+(z-1415)*350/250;if(x0<1255-1)barra([x0,lateral(x0,z)-7,z],[1255,lateral(1255,z)-7,z],3,5,madeiraEstrutural);}
   for(let i=0;i<13;i++){const x=390+i*(1255-390)/12;const z0=x<=905?1415:1415+(x-905)*250/350;if(z0<1665-1)barra([x,frente(x,z0)-7,z0],[x,frente(x,1665)-7,1665],3,5,madeiraEstrutural);}
 }
+// Calçada perimetral por união de retângulos reais da implantação, incluindo varandas.
+function retangulosCalcada(casa,malha){
+ const cfg=casa.calcada;if(!cfg)return [];
+ const t=casa.espessuraParede,w=cfg.largura,rs=malha.salas.map(s=>{const e=s.aberto?0:t;return [s.x0-e,s.x1+e,s.z0-e,s.z1+e];});
+ const ext=rs.map(([x0,x1,z0,z1])=>[x0-w,x1+w,z0-w,z1+w]);
+ const j=malha.vaos.find(v=>v.a.id==='J1'&&v.r),p=j?.a.jardineira;
+ const jardim=p?[(j.r.x0+j.r.x1-p.largura)/2,(j.r.x0+j.r.x1+p.largura)/2,j.sala.z1+t+p.afastamento,j.sala.z1+t+p.afastamento+p.profundidade]:null;
+ const all=[...rs,...ext,...(jardim?[jardim]:[])],xs=[...new Set(all.flatMap(r=>r.slice(0,2)))].sort((a,b)=>a-b),zs=[...new Set(all.flatMap(r=>r.slice(2,4)))].sort((a,b)=>a-b);
+ const dentro=(x,z,r)=>x>r[0]&&x<r[1]&&z>r[2]&&z<r[3],out=[];
+ for(let k=0;k<zs.length-1;k++){const z=(zs[k]+zs[k+1])/2;let ini=null;for(let i=0;i<xs.length-1;i++){const x=(xs[i]+xs[i+1])/2,on=ext.some(r=>dentro(x,z,r))&&!rs.some(r=>dentro(x,z,r))&&!(jardim&&dentro(x,z,jardim));if(on&&ini===null)ini=xs[i];if(ini!==null&&(!on||i===xs.length-2)){const fim=on?xs[i+1]:xs[i];if(fim>ini)out.push([ini,fim,zs[k],zs[k+1]]);ini=null;}}}
+ return out;
+}
+function construirCalcada(){
+ const cfg=P.casa.calcada;if(!cfg)return;
+ const l=new Lote();
+ for(const [x0,x1,z0,z1] of retangulosCalcada(P.casa,P.malha)){const [pts,n]=faceY(-.15,x0,x1,z0,z1,1);l.face(pts,n);}
+ const m=l.malha(P.mats.get(cfg.material));m.receiveShadow=true;G.chao.add(m);
+}
 function construirCasca(somenteParedes=false) {
   for (const n of somenteParedes?['baixas','altas','salas']:['chao', 'muro', 'pisos', 'baixas', 'altas', 'salas', 'varandaBaixa', 'varandaAlta']) limpar(G[n]);
   const casa = P.casa, H = casa.peDireito, corte = num(casa.corteMaquete, 110), m = P.malha;
   const X0 = m.X[0], X1 = m.X[m.X.length - 1], Z0 = m.Z[0], Z1 = m.Z[m.Z.length - 1];
   if(!somenteParedes){
   if (!construirTerreno()) { const l = new Lote(), [pts, n] = faceY(-1.2, X0 - 2500, X1 + 2500, Z0 - 2500, Z1 + 2500, 1); l.face(pts, n); const me = l.malha(P.mats.get('grama')); me.receiveShadow = true; G.chao.add(me); }
+  construirCalcada();
   for (const s of m.salas) {
     const l = new Lote(), [pts, n] = faceY(0, s.x0, s.x1, s.z0, s.z1, 1); l.face(pts, n);
     const me = l.malha(P.mats.get(pisoDe(s.id))); me.receiveShadow = true; me.userData.comodo = s.id; G.pisos.add(me);
