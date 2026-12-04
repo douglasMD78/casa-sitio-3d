@@ -231,3 +231,5 @@ body.sem-etiquetas #rotulos{visibility:visible!important}body.sem-etiquetas #rot
 .folga-editor .mover-folga{grid-column:1/-1;display:grid;grid-template-columns:76px minmax(0,1fr);align-items:center;gap:6px}.folga-editor .mover-folga select{margin:0}.corredor-ilha{border-color:#78a58b;background:#eff7ef}.corredor-ilha input{font-weight:700}
 
 .grupo-painel{border-color:#94a9c4;background:#f0f5fc}.grupo-item{display:flex;gap:4px;margin:4px 0}.grupo-item button:first-child{flex:1;min-width:0;text-align:left;white-space:normal;overflow-wrap:anywhere}.grupo-item button{min-height:32px}.grupo-item .ativo{background:#285f50;color:#fff}.grupo-painel small{font-size:11px;color:#53677f}#btMulti.ativo{background:#315d91;color:#fff}
+
+.divisao-editor{display:grid;gap:8px;padding:8px;border:1px solid var(--linha);border-radius:8px}.divisao-editor label{display:grid;grid-template-columns:1fr 86px;align-items:center;gap:8px;font-size:12px}.divisao-editor input{min-height:36px;width:100%;box-sizing:border-box}.divisao-editor small{font-size:11px;color:var(--suave)}

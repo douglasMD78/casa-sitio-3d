@@ -171,3 +171,6 @@ Requisitos confirmados no diálogo:
 
 ### V98 — seleção múltipla
 - Ctrl/Shift+clique ou Selecionar vários; peça principal e lista de companheiras na ficha, atalho Ilha + banquetas. Translação conjunta X/Z/Y no mesmo cômodo com validação atômica e histórico único. Cotas automáticas ignoram companheiras. Rotação e dimensões alteram somente a peça principal. Instalações independentes só acompanham por seleção explícita.
+
+### V99 — linhas invisíveis
+- Camadas → Linhas invisíveis: dois traçados finos no piso, perpendiculares às paredes laterais do vão social, inicialmente 330 e 630 cm desde os fundos da cozinha (z global 700/1000, x440–890). Editáveis em cm, persistência local, reset e histórico; não alteram limites oficiais, parede, piso ou instalações. Desligadas inicialmente. Base: geometria atual de casa.json, não PDF antigo.

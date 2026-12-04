@@ -15,9 +15,10 @@ import { TIPOS, tipoDe, materialPrincipal } from './catalogo.js?v=92';
 import { Q2_LAYOUTS, aplicarLayoutQ2 } from './quarto2-layouts.js?v=80';
 import { abrirRaioXTV } from './raiox-tv.js?v=65';
 import { validar } from './validar.js?v=76';
-import * as UI from './ui.js?v=97';
+import * as UI from './ui.js?v=99';
 import { cotasPosicao, alterarPosicao, referenciasFolga, alterarFolga, redimensionarPeca, dimensoesEditaveis, escolherFolga, distanciaPlanta, pontosCaixa, ajustarVaoDireito, moverReferenciaFolga, corredorPiaIlha, podeEditarCota, transladarGrupo } from './posicionamento.js?v=98';
 import { criarMenu } from './menu.js?v=38';
+import { socialVirtual, validarDivisoes, tracosVirtuais } from './divisoes-virtuais.js?v=99';
 import { criarDesempenho } from './desempenho.js?v=47';
 import { idsComando, estadoLuz, zonasAbertas, gruposLuz } from './luzes.js?v=60';
 import { criarEstudoSolar } from './estudo-solar.js?v=46';
@@ -93,7 +94,7 @@ try { const pm = new THREE.PMREMGenerator(renderer); cena.environment = pm.fromS
 
 const raiz = new THREE.Group(); raiz.scale.setScalar(U); cena.add(raiz);
 const G = {};
-for (const n of ['chao', 'muro', 'telhado', 'luzesExternas', 'pisos', 'baixas', 'altas', 'salas', 'varandaBaixa', 'varandaAlta', 'blocos', 'pontos', 'esquadrias', 'arcos', 'detalhes', 'pessoa', 'selecao', 'ref']) { G[n] = new THREE.Group(); G[n].name = n; raiz.add(G[n]); }
+for (const n of ['chao', 'muro', 'telhado', 'luzesExternas', 'pisos', 'baixas', 'altas', 'salas', 'varandaBaixa', 'varandaAlta', 'blocos', 'pontos', 'esquadrias', 'arcos', 'detalhes', 'pessoa', 'selecao', 'ref', 'divisoes']) { G[n] = new THREE.Group(); G[n].name = n; raiz.add(G[n]); }
 const matArco = new THREE.LineBasicMaterial({ color: 0x7c8a82 });
 const matSel = new THREE.LineBasicMaterial({ color: ACENTO, depthTest: false, transparent: true });
 const matGrupo=new THREE.LineBasicMaterial({color:0x508bd2,depthTest:false,transparent:true});
@@ -801,7 +802,32 @@ function fovAtual(w=tela.clientWidth){return caminhada?.ativo?Math.max(65,Math.m
 const conjuntoDe=id=>conjunto(id,E.vistaServico,P.malha.salas,P.malha.t);
 const cortaDivisoria=f=>!!chaveDivisoria(f);
 function agruparDivisorias(fs){const m=new Map();for(const f of fs){const k=chaveDivisoria(f);if(k){if(!m.has(k))m.set(k,[]);m.get(k).push(f);}}return Object.fromEntries([...m].map(([k,v])=>[k,lotear(v,true)]));}
+const chaveDivisoes='casa-sitio/divisoes-virtuais-v1';
+let baseDivisoes=null;
+E.divisoesOn=ler('casa-sitio/divisoes-on')==='1';E.divisoes=[];
+const matDivisoes=new THREE.LineDashedMaterial({color:0x53685c,transparent:true,opacity:.6,dashSize:8,gapSize:5,depthWrite:false});
+function initDivisoes(){
+ baseDivisoes=socialVirtual(P.malha.salas);if(!baseDivisoes)return;
+ let v;try{v=JSON.parse(ler(chaveDivisoes));}catch{}
+ E.divisoes=validarDivisoes(baseDivisoes,v)?v:baseDivisoes.base.slice();desenharDivisoes();
+}
+function desenharDivisoes(){
+ limpar(G.divisoes);
+ for(const d of tracosVirtuais(baseDivisoes,E.divisoes)){
+  const geo=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(d.x0,.6,d.z),new THREE.Vector3(d.x1,.6,d.z)]);geo.userData.descartavel=true;
+  const l=new THREE.Line(geo,matDivisoes);l.computeLineDistances();G.divisoes.add(l);
+ }
+ visDivisoes();pedir();
+}
+function visDivisoes(){G.divisoes.visible=!!E.divisoesOn&&!caminhada?.ativo&&(!E.foco?!E.telhado:E.ids.some(i=>baseDivisoes?.ids.includes(i)));}
+function salvarDivisoes(){guardar(chaveDivisoes,JSON.stringify(E.divisoes));guardar('casa-sitio/divisoes-on',E.divisoesOn?'1':'0');desenharDivisoes();}
+function editarDivisoes(v){
+ if(!validarDivisoes(baseDivisoes,v)){cachePainel.delete('#pCamadas');atualizarUI();aviso('As linhas devem permanecer na ordem cozinha, jantar e estar, dentro do vão social.');return;}
+ if(JSON.stringify(v)===JSON.stringify(E.divisoes))return;
+ registrarVisibilidade();E.divisoes=v;salvarDivisoes();atualizarUI();
+}
 function atualizarVisibilidade() {
+  visDivisoes();
   const forroControl=$('#walkForro');if(forroControl){forroControl.checked=!!caminhada?.ativo||!!E.cam.forro;forroControl.disabled=!!caminhada?.ativo;}
   ultimoLado='';desenharEixos(); G.ref.visible = !!E.foco && E.ref && E.mostrarEtiquetas; if (!E.foco) { elFixa.hidden = true; elSonda.hidden = true; }
   const emSala = !!E.foco, modo = E.paredes, andando=!!caminhada?.ativo, temVaranda = E.ids.some(i => P.malha.porId[i].aberto);
@@ -1618,7 +1644,7 @@ function registrar(id){
  P.instantaneo[id]=agora;
 }
 function registrarVisibilidade(){
- empilharHistorico({tipo:'visibilidade',ocultas:[...E.ocultas],pessoa:E.pessoa,sel:copiarSel()});
+ empilharHistorico({tipo:'visibilidade',ocultas:[...E.ocultas],pessoa:E.pessoa,divisoes:E.divisoes.slice(),divisoesOn:E.divisoesOn,sel:copiarSel()});
 }
 function restaurarSel(sel){
  E.sel=sel?.tipo==='peca'&&!(P.dados[sel.comodo]?.pecas||[]).some(p=>p.id===sel.id)?null:sel;
@@ -1639,8 +1665,8 @@ function desfazer(volta){
  gravando=false;
  try{
   if(it.tipo==='visibilidade'){
-   para.push({tipo:'visibilidade',ocultas:[...E.ocultas],pessoa:E.pessoa,sel:selAtual});
-   E.ocultas=new Map(it.ocultas);E.pessoa=it.pessoa;atualizarOcultasVista();restaurarSel(it.sel);
+   para.push({tipo:'visibilidade',ocultas:[...E.ocultas],pessoa:E.pessoa,divisoes:E.divisoes.slice(),divisoesOn:E.divisoesOn,sel:selAtual});
+   E.ocultas=new Map(it.ocultas);E.pessoa=it.pessoa;if(it.divisoes){E.divisoes=it.divisoes.slice();E.divisoesOn=it.divisoesOn;salvarDivisoes();}atualizarOcultasVista();restaurarSel(it.sel);
    mudarOcultas();
   }else{
    para.push({tipo:'dados',id:it.id,json:JSON.stringify(P.dados[it.id]),sel:selAtual});
@@ -1654,11 +1680,11 @@ function desfazer(volta){
 }
 // Uma digitação ainda não confirmada é cancelada antes de desfazer um ato já aplicado.
 const valorEdicao=new WeakMap();
-$('#ficha').addEventListener('focusin',ev=>{const el=ev.target;if(el.matches('input[data-pos],input[data-k],textarea[data-k]'))valorEdicao.set(el,el.value);});
+document.addEventListener('focusin',ev=>{const el=ev.target;if(el.matches('input[data-pos],input[data-k],textarea[data-k],input[data-divisao]'))valorEdicao.set(el,el.value);});
 function atalhoHistorico(e){
  const k=e.key.toLowerCase();if(!(e.ctrlKey||e.metaKey)||e.altKey||!['z','y'].includes(k)||e.isComposing)return false;
  const el=e.target,editavel=el?.matches?.('input,textarea,select,[contenteditable="true"]');
- if(editavel&&!el.matches('input[data-pos],input[data-k],textarea[data-k],select[data-pos],select[data-k]'))return false;
+ if(editavel&&!el.matches('input[data-pos],input[data-k],textarea[data-k],select[data-pos],select[data-k],input[data-divisao]'))return false;
  e.preventDefault();
  if(e.repeat)return true;
  const volta=k==='z'&&!e.shiftKey;
@@ -1843,7 +1869,7 @@ function atualizarUI() {
   if(menus.current==='comodos')menus.renderRooms(UI.listaComodos(m.salas,E.foco,contagem()));
   const ocultas=listaOcultas();const botaoOcultas=$('#btOcultas');botaoOcultas.textContent='Ocultas: '+ocultas.length;botaoOcultas.classList.toggle('ativo',ocultas.length>0);botaoOcultas.setAttribute('aria-expanded',String(!$('#pOcultas').hidden));
   if(!$('#pOcultas').hidden)atualizarPainel('#pOcultas',UI.painelOcultas(ocultas));
-  if(!$('#pCamadas').hidden)atualizarPainel('#pCamadas',UI.painelCamadas(E,ocultas));
+  if(!$('#pCamadas').hidden)atualizarPainel('#pCamadas',UI.painelCamadas(E,ocultas,baseDivisoes));
   if(!$('#pConf').hidden)atualizarPainel('#pConf',UI.painelConferencia(P.problemas,nomes));if(!$('#pPontosObra').hidden)renderPontosObra();
   const er = P.problemas.filter(p => p.nivel === 'erro').length, av = P.problemas.filter(p => p.nivel === 'aviso').length;
   $('#nConf').textContent = er + av ? String(er + av) : ''; $('#nConf').className = er ? 'erro' : av ? 'aviso' : '';
@@ -1911,7 +1937,7 @@ function trocarQ2(id,aberto=false){
 }
 function fecharPaineis(){for(const id of PAINEIS_UI)$(id).hidden=true;menus.close();}
 
-document.addEventListener('change',ev=>{if(ev.target.id==='obraComodo'){focar(ev.target.value);renderPontosObra();}else if(ev.target.id==='luzRoomControl'){salaLuzes=ev.target.value;renderCenasCoz();}else if(ev.target.id==='luzPendenteControl')trocarPendenteIlha(ev.target.value);else if(ev.target.id==='luzTetoControl')trocarTetoEstudo(ev.target.value);else if(ev.target.id==='luzAcabamentoControl')trocarAcabamentoTeto(ev.target.value);});
+document.addEventListener('change',ev=>{if(ev.target.dataset.divisao!==undefined){const v=E.divisoes.slice();v[Number(ev.target.dataset.divisao)]=ev.target.value.trim()===''?NaN:Number(ev.target.value);editarDivisoes(v);return;}if(ev.target.id==='obraComodo'){focar(ev.target.value);renderPontosObra();}else if(ev.target.id==='luzRoomControl'){salaLuzes=ev.target.value;renderCenasCoz();}else if(ev.target.id==='luzPendenteControl')trocarPendenteIlha(ev.target.value);else if(ev.target.id==='luzTetoControl')trocarTetoEstudo(ev.target.value);else if(ev.target.id==='luzAcabamentoControl')trocarAcabamentoTeto(ev.target.value);});
 document.addEventListener('click', ev => {
   const b = ev.target.closest('[data-acao]');
   if (!b) { if(!menus.contains(ev.target)&&!ev.target.closest('.flutuante,.solar-painel,#ficha,#hudWalk,#painelLuz,#walkAcoes,#painelRegua')){if(ev.target===tela&&!$('#pPontosObra').hidden)menus.close();else fecharPaineis();}return; }
@@ -1951,9 +1977,11 @@ document.addEventListener('click', ev => {
       if(!integrada())break;
       E.corteServico=!E.corteServico;atualizarVisibilidade();atualizarLados();atualizarUI();pedir();break;
     }
-    case 'abrir-camadas': {const el=$('#pCamadas'),aberto=!el.hidden;fecharPaineis();abaObra='livre';mostrarPainelLuz();el.hidden=aberto;if(!aberto)atualizarPainel('#pCamadas',UI.painelCamadas(E,listaOcultas()));break;}
+    case 'abrir-camadas': {const el=$('#pCamadas'),aberto=!el.hidden;fecharPaineis();abaObra='livre';mostrarPainelLuz();el.hidden=aberto;if(!aberto)atualizarPainel('#pCamadas',UI.painelCamadas(E,listaOcultas(),baseDivisoes));break;}
     case 'conferencia': {const el=$('#pConf'),aberto=!el.hidden;fecharPaineis();el.hidden=aberto;if(!aberto)atualizarPainel('#pConf',UI.painelConferencia(P.problemas,Object.fromEntries(P.malha.salas.map(s=>[s.id,s.nome]))));break;}
     case 'visao': E.visao = id; E.cam = { ...UI.VISOES[id].cam }; atualizarVisibilidade(); refazerRotulos(); atualizarUI(); break;
+    case 'divisoes-toggle': registrarVisibilidade();E.divisoesOn=!E.divisoesOn;salvarDivisoes();atualizarUI();break;
+    case 'divisoes-reset': if(baseDivisoes)editarDivisoes(baseDivisoes.base.slice());break;
     case 'camada': E.cam[id] = E.cam[id] ? 0 : 1; E.visao = 'personalizada'; atualizarVisibilidade(); refazerRotulos(); atualizarUI(); break;
     case 'paredes': E.paredes = id; atualizarVisibilidade(); atualizarUI(); break;
     case 'pessoa': registrarVisibilidade(); E.pessoa = !E.pessoa; atualizarVisibilidade(); refazerRotulos(); atualizarUI(); break;
@@ -2237,7 +2265,7 @@ async function iniciar() {
   corFachadaAtiva=corFachada(query.get('cor'),casa)?.id||corFachada(ler(chaveCorFachada),casa)?.id||casa.estudoFachada.padrao;
   defsMat['fachada-estudo'].cor=corFachada(corFachadaAtiva,casa).cor;
   P.casa = casa; atualizarBotoesPortal(); P.mats = new Materiais(defsMat, () => { P.problemas = conferir(); atualizarUI(); pedir(); });
-  P.malha = malhaCasa(casa);
+  P.malha = malhaCasa(casa);initDivisoes();
   try { const fontes = await Promise.all(['catalogo.js', 'base.js', 'validar.js'].map(f => fetch('motor/' + f).then(r => (r.ok ? r.text() : '')))); if (fontes[0]) P.vocab = vocabularioDe(...fontes); } catch (e) { P.vocab = null; }
   await Promise.all(casa.comodos.map(async c => {
     let d;

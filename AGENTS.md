@@ -31,3 +31,5 @@
 - V97: cotas de folga devem indicar explicitamente qual peça será deslocada. Corredor pia/ilha mantém bancada fixa e move somente a ilha, independente de qual das duas foi selecionada. Preservar escolha de referência e não deslocar instalações sem decisão explícita.
 
 - V98: preservar seleção múltipla, principal explícita e translação atômica validada de todas as peças, uma ação de histórico. Não escalar secundárias nem mover instalações não selecionadas.
+
+- V99: linhas invisíveis são referências gráficas independentes de zoneamento, perpendiculares às paredes laterais, editáveis e persistentes. Não modificar a malha ou limites oficiais quando mover os traços.
