@@ -174,3 +174,6 @@ Requisitos confirmados no diálogo:
 
 ### V99 — linhas invisíveis
 - Camadas → Linhas invisíveis: dois traçados finos no piso, perpendiculares às paredes laterais do vão social, inicialmente 330 e 630 cm desde os fundos da cozinha (z global 700/1000, x440–890). Editáveis em cm, persistência local, reset e histórico; não alteram limites oficiais, parede, piso ou instalações. Desligadas inicialmente. Base: geometria atual de casa.json, não PDF antigo.
+
+### V100 — zoneamento por tamanho com travas
+- Camadas → Linhas invisíveis → Divisão dos ambientes: três comprimentos editáveis (cozinha, jantar, estar) com travas individuais. Comprimento social total 1030 cm, base 330/300/400 cm. Uma trava mantém o respectivo tamanho fixo e permite redistribuir os outros dois; duas ou três travas impedem editar até destravar outro. Compensação automática proporcional ou ambiente escolhido quando livre e diferente do editado. Soma mantida em décimos de cm; validação positiva; persistência local, undo/redo e reset explícito que destrava. Apenas traços virtuais, sem alteração de móveis, paredes ou limites oficiais.

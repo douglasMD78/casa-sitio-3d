@@ -33,3 +33,5 @@
 - V98: preservar seleção múltipla, principal explícita e translação atômica validada de todas as peças, uma ação de histórico. Não escalar secundárias nem mover instalações não selecionadas.
 
 - V99: linhas invisíveis são referências gráficas independentes de zoneamento, perpendiculares às paredes laterais, editáveis e persistentes. Não modificar a malha ou limites oficiais quando mover os traços.
+
+- V100: zoneamento visual por três comprimentos com travas individuais; preservar soma total do vão social e jamais alterar ambiente travado por compensação. Reset explicitamente destrava. Manter histórico e persistência independentes da geometria física.

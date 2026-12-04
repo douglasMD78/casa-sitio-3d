@@ -15,10 +15,10 @@ import { TIPOS, tipoDe, materialPrincipal } from './catalogo.js?v=92';
 import { Q2_LAYOUTS, aplicarLayoutQ2 } from './quarto2-layouts.js?v=80';
 import { abrirRaioXTV } from './raiox-tv.js?v=65';
 import { validar } from './validar.js?v=76';
-import * as UI from './ui.js?v=99';
+import * as UI from './ui.js?v=100';
 import { cotasPosicao, alterarPosicao, referenciasFolga, alterarFolga, redimensionarPeca, dimensoesEditaveis, escolherFolga, distanciaPlanta, pontosCaixa, ajustarVaoDireito, moverReferenciaFolga, corredorPiaIlha, podeEditarCota, transladarGrupo } from './posicionamento.js?v=98';
 import { criarMenu } from './menu.js?v=38';
-import { socialVirtual, validarDivisoes, tracosVirtuais } from './divisoes-virtuais.js?v=99';
+import { socialVirtual, validarDivisoes, tracosVirtuais, ajustarTamanhoSocial } from './divisoes-virtuais.js?v=100';
 import { criarDesempenho } from './desempenho.js?v=47';
 import { idsComando, estadoLuz, zonasAbertas, gruposLuz } from './luzes.js?v=60';
 import { criarEstudoSolar } from './estudo-solar.js?v=46';
@@ -804,12 +804,15 @@ const cortaDivisoria=f=>!!chaveDivisoria(f);
 function agruparDivisorias(fs){const m=new Map();for(const f of fs){const k=chaveDivisoria(f);if(k){if(!m.has(k))m.set(k,[]);m.get(k).push(f);}}return Object.fromEntries([...m].map(([k,v])=>[k,lotear(v,true)]));}
 const chaveDivisoes='casa-sitio/divisoes-virtuais-v1';
 let baseDivisoes=null;
-E.divisoesOn=ler('casa-sitio/divisoes-on')==='1';E.divisoes=[];
+E.divisoesOn=ler('casa-sitio/divisoes-on')==='1';E.divisoes=[];E.travasDivisoes=[false,false,false];E.compensacaoDivisoes='auto';
 const matDivisoes=new THREE.LineDashedMaterial({color:0x53685c,transparent:true,opacity:.6,dashSize:8,gapSize:5,depthWrite:false});
 function initDivisoes(){
  baseDivisoes=socialVirtual(P.malha.salas);if(!baseDivisoes)return;
  let v;try{v=JSON.parse(ler(chaveDivisoes));}catch{}
- E.divisoes=validarDivisoes(baseDivisoes,v)?v:baseDivisoes.base.slice();desenharDivisoes();
+ E.divisoes=validarDivisoes(baseDivisoes,v)?v:baseDivisoes.base.slice();
+ try{const t=JSON.parse(ler(chaveDivisoes+'/travas'));if(Array.isArray(t)&&t.length===3&&t.every(x=>typeof x==='boolean'))E.travasDivisoes=t;}catch{}
+ const pref=ler(chaveDivisoes+'/compensacao');if(['auto','0','1','2'].includes(pref))E.compensacaoDivisoes=pref;
+ desenharDivisoes();
 }
 function desenharDivisoes(){
  limpar(G.divisoes);
@@ -820,7 +823,7 @@ function desenharDivisoes(){
  visDivisoes();pedir();
 }
 function visDivisoes(){G.divisoes.visible=!!E.divisoesOn&&!caminhada?.ativo&&(!E.foco?!E.telhado:E.ids.some(i=>baseDivisoes?.ids.includes(i)));}
-function salvarDivisoes(){guardar(chaveDivisoes,JSON.stringify(E.divisoes));guardar('casa-sitio/divisoes-on',E.divisoesOn?'1':'0');desenharDivisoes();}
+function salvarDivisoes(){guardar(chaveDivisoes,JSON.stringify(E.divisoes));guardar(chaveDivisoes+'/travas',JSON.stringify(E.travasDivisoes));guardar(chaveDivisoes+'/compensacao',E.compensacaoDivisoes);guardar('casa-sitio/divisoes-on',E.divisoesOn?'1':'0');desenharDivisoes();}
 function editarDivisoes(v){
  if(!validarDivisoes(baseDivisoes,v)){cachePainel.delete('#pCamadas');atualizarUI();aviso('As linhas devem permanecer na ordem cozinha, jantar e estar, dentro do vão social.');return;}
  if(JSON.stringify(v)===JSON.stringify(E.divisoes))return;
@@ -1644,7 +1647,7 @@ function registrar(id){
  P.instantaneo[id]=agora;
 }
 function registrarVisibilidade(){
- empilharHistorico({tipo:'visibilidade',ocultas:[...E.ocultas],pessoa:E.pessoa,divisoes:E.divisoes.slice(),divisoesOn:E.divisoesOn,sel:copiarSel()});
+ empilharHistorico({tipo:'visibilidade',ocultas:[...E.ocultas],pessoa:E.pessoa,divisoes:E.divisoes.slice(),divisoesOn:E.divisoesOn,travasDivisoes:E.travasDivisoes.slice(),compensacaoDivisoes:E.compensacaoDivisoes,sel:copiarSel()});
 }
 function restaurarSel(sel){
  E.sel=sel?.tipo==='peca'&&!(P.dados[sel.comodo]?.pecas||[]).some(p=>p.id===sel.id)?null:sel;
@@ -1665,8 +1668,8 @@ function desfazer(volta){
  gravando=false;
  try{
   if(it.tipo==='visibilidade'){
-   para.push({tipo:'visibilidade',ocultas:[...E.ocultas],pessoa:E.pessoa,divisoes:E.divisoes.slice(),divisoesOn:E.divisoesOn,sel:selAtual});
-   E.ocultas=new Map(it.ocultas);E.pessoa=it.pessoa;if(it.divisoes){E.divisoes=it.divisoes.slice();E.divisoesOn=it.divisoesOn;salvarDivisoes();}atualizarOcultasVista();restaurarSel(it.sel);
+   para.push({tipo:'visibilidade',ocultas:[...E.ocultas],pessoa:E.pessoa,divisoes:E.divisoes.slice(),divisoesOn:E.divisoesOn,travasDivisoes:E.travasDivisoes.slice(),compensacaoDivisoes:E.compensacaoDivisoes,sel:selAtual});
+   E.ocultas=new Map(it.ocultas);E.pessoa=it.pessoa;if(it.divisoes){E.divisoes=it.divisoes.slice();E.divisoesOn=it.divisoesOn;E.travasDivisoes=it.travasDivisoes?.slice()||[false,false,false];E.compensacaoDivisoes=it.compensacaoDivisoes||'auto';salvarDivisoes();}atualizarOcultasVista();restaurarSel(it.sel);
    mudarOcultas();
   }else{
    para.push({tipo:'dados',id:it.id,json:JSON.stringify(P.dados[it.id]),sel:selAtual});
@@ -1937,7 +1940,7 @@ function trocarQ2(id,aberto=false){
 }
 function fecharPaineis(){for(const id of PAINEIS_UI)$(id).hidden=true;menus.close();}
 
-document.addEventListener('change',ev=>{if(ev.target.dataset.divisao!==undefined){const v=E.divisoes.slice();v[Number(ev.target.dataset.divisao)]=ev.target.value.trim()===''?NaN:Number(ev.target.value);editarDivisoes(v);return;}if(ev.target.id==='obraComodo'){focar(ev.target.value);renderPontosObra();}else if(ev.target.id==='luzRoomControl'){salaLuzes=ev.target.value;renderCenasCoz();}else if(ev.target.id==='luzPendenteControl')trocarPendenteIlha(ev.target.value);else if(ev.target.id==='luzTetoControl')trocarTetoEstudo(ev.target.value);else if(ev.target.id==='luzAcabamentoControl')trocarAcabamentoTeto(ev.target.value);});
+document.addEventListener('change',ev=>{if(ev.target.dataset.divisao!==undefined){try{editarDivisoes(ajustarTamanhoSocial(baseDivisoes,E.divisoes,E.travasDivisoes,Number(ev.target.dataset.divisao),ev.target.value,E.compensacaoDivisoes));}catch(e){cachePainel.delete('#pCamadas');atualizarUI();aviso(e.message,4500);}return;}if(ev.target.dataset.compensacaoDivisoes!==undefined){registrarVisibilidade();E.compensacaoDivisoes=ev.target.value;salvarDivisoes();atualizarUI();return;}if(ev.target.id==='obraComodo'){focar(ev.target.value);renderPontosObra();}else if(ev.target.id==='luzRoomControl'){salaLuzes=ev.target.value;renderCenasCoz();}else if(ev.target.id==='luzPendenteControl')trocarPendenteIlha(ev.target.value);else if(ev.target.id==='luzTetoControl')trocarTetoEstudo(ev.target.value);else if(ev.target.id==='luzAcabamentoControl')trocarAcabamentoTeto(ev.target.value);});
 document.addEventListener('click', ev => {
   const b = ev.target.closest('[data-acao]');
   if (!b) { if(!menus.contains(ev.target)&&!ev.target.closest('.flutuante,.solar-painel,#ficha,#hudWalk,#painelLuz,#walkAcoes,#painelRegua')){if(ev.target===tela&&!$('#pPontosObra').hidden)menus.close();else fecharPaineis();}return; }
@@ -1981,7 +1984,8 @@ document.addEventListener('click', ev => {
     case 'conferencia': {const el=$('#pConf'),aberto=!el.hidden;fecharPaineis();el.hidden=aberto;if(!aberto)atualizarPainel('#pConf',UI.painelConferencia(P.problemas,Object.fromEntries(P.malha.salas.map(s=>[s.id,s.nome]))));break;}
     case 'visao': E.visao = id; E.cam = { ...UI.VISOES[id].cam }; atualizarVisibilidade(); refazerRotulos(); atualizarUI(); break;
     case 'divisoes-toggle': registrarVisibilidade();E.divisoesOn=!E.divisoesOn;salvarDivisoes();atualizarUI();break;
-    case 'divisoes-reset': if(baseDivisoes)editarDivisoes(baseDivisoes.base.slice());break;
+    case 'divisoes-trava': {const i=Number(id);if(i>=0&&i<3&&Number.isInteger(i)){registrarVisibilidade();E.travasDivisoes[i]=!E.travasDivisoes[i];salvarDivisoes();atualizarUI();}break;}
+    case 'divisoes-reset': if(baseDivisoes){registrarVisibilidade();E.divisoes=baseDivisoes.base.slice();E.travasDivisoes=[false,false,false];E.compensacaoDivisoes='auto';salvarDivisoes();atualizarUI();}break;
     case 'camada': E.cam[id] = E.cam[id] ? 0 : 1; E.visao = 'personalizada'; atualizarVisibilidade(); refazerRotulos(); atualizarUI(); break;
     case 'paredes': E.paredes = id; atualizarVisibilidade(); atualizarUI(); break;
     case 'pessoa': registrarVisibilidade(); E.pessoa = !E.pessoa; atualizarVisibilidade(); refazerRotulos(); atualizarUI(); break;
