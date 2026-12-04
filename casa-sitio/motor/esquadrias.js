@@ -100,6 +100,15 @@ export function construirAbertura(M, a, w, t) {
     M.cx(0, w, 0, q, zc - 4, zc + 4, mq); M.cx(0, w, h - q, h, zc - 4, zc + 4, mq);
     M.cx(0, q, q, h - q, zc - 4, zc + 4, mq); M.cx(w - q, w, q, h - q, zc - 4, zc + 4, mq);
     M.cx(-2, w + 2, -2.5, 0, -1, t + 3.5, a.materialPeitoril || 'granito-cinza');                       // peitoril de pedra
+    // Guarnição exclusiva da janela frontal; o granito permanece aparente.
+    if(a.molduraExterna){
+      const f=a.molduraExterna,b=f.largura,d=f.espessura,mv=f.materialVertical,mh=f.materialHorizontal;
+      const z0=t,z1=t+d;
+      M.cx(-b,0,-2.5,h,z0,z1,mv);
+      M.cx(w,w+b,-2.5,h,z0,z1,mv);
+      M.cx(-b,w+b,h,h+b,z0,z1,mh);
+      M.cx(-b,w+b,-2.5-b,-2.5,z0,z1,mh);
+    }
     if (modelo === 'correr') {
       const meio = w / 2;
       M.cx(q, meio + 2, q, h - q, zc - 2.2, zc - 1.6, 'vidro', { sombra: false });

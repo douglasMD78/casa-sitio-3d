@@ -11,15 +11,7 @@
     "paredeInterna": "suvinil-ouro-branco",
     "fachada": "fachada-estudo",
     "corte": "corte-parede",
-    "soleira": "granito-cinza",
-    "rodapeExterno": {
-      "material": "portal-carvalho-horizontal",
-      "altura": 12,
-      "espessura": 2,
-      "afastamentoPiso": 1.5,
-      "status": "proposta",
-      "obs": "Faixa decorativa amadeirada no perímetro das paredes externas, inclusive sob a varanda. Não atravessa vãos de portas. Para execução, preferir material de uso externo resistente à umidade ou madeira adequadamente protegida."
-    }
+    "soleira": "granito-cinza"
   },
   "terreno": {
     "lote": 5,
@@ -470,8 +462,15 @@
         "afastamento": 12,
         "status": "proposta"
       },
-      "obs": "Estudo visual de cobertura individual de uma água com mãos francesas de madeira e canteiro floral inferior. Mantém dimensões do vão; conferir fixação, inclinação mínima do fabricante e drenagem antes de executar. Peitoril externo em granito Branco Itaúnas, mesmo material da cozinha; conferir caimento e pingadeira.",
-      "materialPeitoril": "granito-branco-itaunas"
+      "obs": "Estudo visual de cobertura individual de uma água com mãos francesas de madeira e canteiro floral inferior. Mantém dimensões do vão; conferir fixação, inclinação mínima do fabricante e drenagem antes de executar. Peitoril externo em granito Branco Itaúnas, mesmo material da cozinha; conferir caimento e pingadeira. Guarnição externa amadeirada somente nesta janela, nas laterais e topo, com travessa inferior abaixo do peitoril de granito; sem rodapé amadeirado na casa.",
+      "materialPeitoril": "granito-branco-itaunas",
+      "molduraExterna": {
+        "largura": 7,
+        "espessura": 2.2,
+        "materialVertical": "portal-carvalho-vertical",
+        "materialHorizontal": "portal-carvalho-horizontal",
+        "status": "proposta"
+      }
     },
     {
       "id": "J2",

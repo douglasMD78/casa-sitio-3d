@@ -9,7 +9,7 @@ import { U, EIXO, num, cm, metros, resolver, matrizLocal } from './base.js';
 import { Materiais } from './materiais.js';
 import { Montagem, Lote, faceY, fundir } from './montagem.js?v=55';
 import { malhaCasa, facesParedes, aberturasDaSala } from './paredes.js';
-import { matrizAbertura, construirAbertura } from './esquadrias.js?v=82';
+import { matrizAbertura, construirAbertura } from './esquadrias.js?v=83';
 import { ehPortal,mascaraPortal,aplicarEstudoPortais } from './portal-farmhouse.js?v=76';
 import { TIPOS, tipoDe, materialPrincipal } from './catalogo.js?v=80';
 import { Q2_LAYOUTS, aplicarLayoutQ2 } from './quarto2-layouts.js?v=80';
@@ -93,7 +93,7 @@ try { const pm = new THREE.PMREMGenerator(renderer); cena.environment = pm.fromS
 
 const raiz = new THREE.Group(); raiz.scale.setScalar(U); cena.add(raiz);
 const G = {};
-for (const n of ['chao', 'muro', 'telhado', 'rodapeExterno', 'pisos', 'baixas', 'altas', 'salas', 'varandaBaixa', 'varandaAlta', 'blocos', 'pontos', 'esquadrias', 'arcos', 'detalhes', 'pessoa', 'selecao', 'ref']) { G[n] = new THREE.Group(); G[n].name = n; raiz.add(G[n]); }
+for (const n of ['chao', 'muro', 'telhado', 'pisos', 'baixas', 'altas', 'salas', 'varandaBaixa', 'varandaAlta', 'blocos', 'pontos', 'esquadrias', 'arcos', 'detalhes', 'pessoa', 'selecao', 'ref']) { G[n] = new THREE.Group(); G[n].name = n; raiz.add(G[n]); }
 const matArco = new THREE.LineBasicMaterial({ color: 0x7c8a82 });
 const matSel = new THREE.LineBasicMaterial({ color: ACENTO, depthTest: false, transparent: true });
 const matCota = new THREE.LineBasicMaterial({ color: 0xc8412c, depthTest: false, transparent: true });
@@ -387,25 +387,6 @@ function construirTelhado(){
   for(let i=0;i<18;i++){const z=810+i*(1665-810)/17;const x0=z<=1415?905:905+(z-1415)*350/250;if(x0<1255-1)barra([x0,lateral(x0,z)-7,z],[1255,lateral(1255,z)-7,z],3,5,madeiraEstrutural);}
   for(let i=0;i<13;i++){const x=390+i*(1255-390)/12;const z0=x<=905?1415:1415+(x-905)*250/350;if(z0<1665-1)barra([x,frente(x,z0)-7,z0],[x,frente(x,1665)-7,1665],3,5,madeiraEstrutural);}
 }
-// Rodapé amadeirado seguindo as faces externas reais da malha, sem atravessar vãos.
-function segmentosRodapeExterno(faces,cfg){
- const out=[],y0=cfg.afastamentoPiso,y1=y0+cfg.altura,t=cfg.espessura;
- for(const f of faces){
-  if(f.classe!=='fachada'||Math.abs(f.n[1])>.1)continue;
-  const xs=f.pts.map(p=>p[0]),ys=f.pts.map(p=>p[1]),zs=f.pts.map(p=>p[2]),lo=Math.max(y0,Math.min(...ys)),hi=Math.min(y1,Math.max(...ys));
-  if(hi-lo<.01)continue;
-  let x0=Math.min(...xs),x1=Math.max(...xs),z0=Math.min(...zs),z1=Math.max(...zs);
-  if(f.n[0]>0)x1+=t;else if(f.n[0]<0)x0-=t;else if(f.n[2]>0)z1+=t;else if(f.n[2]<0)z0-=t;
-  if(x1-x0>.01&&z1-z0>.01)out.push([x0,x1,lo,hi,z0,z1]);
- }
- return out;
-}
-function construirRodapeExterno(faces){
- limpar(G.rodapeExterno);const cfg=P.casa.acabamentos?.rodapeExterno;if(!cfg)return;
- const M=new Montagem({mats:P.mats},G.rodapeExterno);
- for(const [x0,x1,y0,y1,z0,z1] of segmentosRodapeExterno(faces,cfg))M.cx(x0,x1,y0,y1,z0,z1,cfg.material);
- fundir(G.rodapeExterno);
-}
 function construirCasca(somenteParedes=false) {
   for (const n of somenteParedes?['baixas','altas','salas']:['chao', 'muro', 'pisos', 'baixas', 'altas', 'salas', 'varandaBaixa', 'varandaAlta']) limpar(G[n]);
   const casa = P.casa, H = casa.peDireito, corte = num(casa.corteMaquete, 110), m = P.malha;
@@ -418,7 +399,6 @@ function construirCasca(somenteParedes=false) {
   }
   }
   const fb = facesParedes(m, corte), fa = facesParedes(m, H);
-  construirRodapeExterno(fa);
   if(!somenteParedes)G.pisos.add(lotear(fa.filter(f => f.classe === 'soleira' || f.classe === 'planta')));
   const parede = f => f.classe !== 'soleira' && f.classe !== 'planta';
   G.baixas.add(lotear(fb.filter(parede), true));
@@ -659,7 +639,6 @@ function atualizarVisibilidade() {
   const emSala = !!E.foco, modo = E.paredes, andando=!!caminhada?.ativo, temVaranda = E.ids.some(i => P.malha.porId[i].aberto);
   G.muro.visible = !emSala && modo !== 'ocultas';
   G.telhado.visible = andando||(!emSala && E.telhado);
-  G.rodapeExterno.visible = andando||(!emSala && modo!=='ocultas');
   G.baixas.visible = !emSala && !E.telhado && modo === 'auto';
   G.altas.visible = andando||(!emSala && (E.telhado || modo === 'inteiras'));
   G.varandaBaixa.visible = !emSala && !E.telhado && modo !== 'inteiras';

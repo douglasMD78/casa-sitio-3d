@@ -119,3 +119,6 @@ Requisitos confirmados no diálogo:
 
 ### V82 — peitoril Branco Itaúnas e rodapé externo amadeirado
 - J1 usa o mesmo granito Branco Itaúnas cadastrado nas bancadas e ilha da cozinha. Demais janelas inalteradas. Faixa externa de 12 cm, 2 cm de espessura e 1,5 cm acima do piso, no tom carvalho mel das portas; segue faces de fachada da malha, interrompida nos vãos de acesso. Estudo visual, não recomendação de madeira comum exposta à chuva: especificar acabamento externo resistente e detalhar drenagem/impermeabilização.
+
+### V83 — correção da guarnição frontal
+- Retirado integralmente o rodapé amadeirado da V82. A madeira passa a contornar somente J1, janela frontal do Quarto 1, com guarnição de 7 cm e relevo de 2,2 cm no mesmo carvalho mel dos portais. Peitoril Branco Itaúnas preservado, travessa inferior abaixo dele. Telhadinho e jardineira mantidos; demais janelas e paredes inalteradas.
