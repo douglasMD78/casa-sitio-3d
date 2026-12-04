@@ -177,3 +177,6 @@ Requisitos confirmados no diálogo:
 
 ### V100 — zoneamento por tamanho com travas
 - Camadas → Linhas invisíveis → Divisão dos ambientes: três comprimentos editáveis (cozinha, jantar, estar) com travas individuais. Comprimento social total 1030 cm, base 330/300/400 cm. Uma trava mantém o respectivo tamanho fixo e permite redistribuir os outros dois; duas ou três travas impedem editar até destravar outro. Compensação automática proporcional ou ambiente escolhido quando livre e diferente do editado. Soma mantida em décimos de cm; validação positiva; persistência local, undo/redo e reset explícito que destrava. Apenas traços virtuais, sem alteração de móveis, paredes ou limites oficiais.
+
+### V101 — estudo de circulação com banquetas
+- Botão Banquetas na área social e painel na ficha. Recolher, afastar +30/+50 cm ou informar 0–100 cm; deslocamento visual adicional em Z rumo ao jantar, sem alterar dados de móveis. Mede tampo/banquetas, linha virtual e folga longitudinal até envelope 3D do conjunto de jantar incluindo cadeiras; atualiza após animações da mesa. Linha roxa da passagem quando positiva. Recolher antes de editar cotas da cozinha. Histórico de visibilidade inclui prévia. Conferência oficial usa dados recolhidos. Sem simulação de corpo sentado.

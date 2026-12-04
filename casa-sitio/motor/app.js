@@ -18,6 +18,7 @@ import { validar } from './validar.js?v=76';
 import * as UI from './ui.js?v=100';
 import { cotasPosicao, alterarPosicao, referenciasFolga, alterarFolga, redimensionarPeca, dimensoesEditaveis, escolherFolga, distanciaPlanta, pontosCaixa, ajustarVaoDireito, moverReferenciaFolga, corredorPiaIlha, podeEditarCota, transladarGrupo } from './posicionamento.js?v=98';
 import { criarMenu } from './menu.js?v=38';
+import { ehBanquetaIlha, envelopeBanqueta, passagemBanquetas } from './banquetas-estudo.js?v=101';
 import { socialVirtual, validarDivisoes, tracosVirtuais, ajustarTamanhoSocial } from './divisoes-virtuais.js?v=100';
 import { criarDesempenho } from './desempenho.js?v=47';
 import { idsComando, estadoLuz, zonasAbertas, gruposLuz } from './luzes.js?v=60';
@@ -134,6 +135,7 @@ function quadro(t) {
     invalidarSombrasArt();
     for (const a of animando) { a.v += (a.alvo - a.v) * 0.2; if (Math.abs(a.alvo - a.v) < 0.004) { a.v = a.alvo; animando.delete(a); } a.aplicar(a.v); }
     sombraSuja = true; pedir();
+    if(!animando.size&&!E.fichaMin&&['cozinha','jantar','estar'].includes(E.foco)){desenharSelecao();atualizarUI();}
   }
   let walkMoving=false;if(caminhada?.ativo){walkMoving=caminhada.tick(t);if(alvoWalk&&t-ultimaVerificacaoWalk>150){ultimaVerificacaoWalk=t;if(!pertoWalk(alvoWalk))painelWalk(null);}}else controles.update();
   atualizarLados();
@@ -185,7 +187,7 @@ function resolverSala(id) {
   const s = P.malha.porId[id], d = P.dados[id] || {}, forro = P.forroDe(id);
   P.res[id] = (Array.isArray(d.pecas) ? d.pecas : []).filter(p => p && typeof p === 'object').map(p => {
     const def = tipoDe(p);
-    try { return { p, def, env: def ? resolver(p, s, def, forro) : null }; }
+    try { const env=def?resolver(p,s,def,forro):null;return id==='cozinha'&&env&&ehBanquetaIlha(p.id)&&E.banquetasAfastamento?{p,def,env:envelopeBanqueta(env,E.banquetasAfastamento),envOriginal:env}:{p,def,env}; }
     catch (e) { console.error('Peça', p.id, e); return { p, def: null, env: null, erroDado: e.message }; }   // um dado estranho não derruba o cômodo
   });
 }
@@ -804,7 +806,7 @@ const cortaDivisoria=f=>!!chaveDivisoria(f);
 function agruparDivisorias(fs){const m=new Map();for(const f of fs){const k=chaveDivisoria(f);if(k){if(!m.has(k))m.set(k,[]);m.get(k).push(f);}}return Object.fromEntries([...m].map(([k,v])=>[k,lotear(v,true)]));}
 const chaveDivisoes='casa-sitio/divisoes-virtuais-v1';
 let baseDivisoes=null;
-E.divisoesOn=ler('casa-sitio/divisoes-on')==='1';E.divisoes=[];E.travasDivisoes=[false,false,false];E.compensacaoDivisoes='auto';
+E.divisoesOn=ler('casa-sitio/divisoes-on')==='1';E.divisoes=[];E.banquetasAfastamento=0;E.travasDivisoes=[false,false,false];E.compensacaoDivisoes='auto';
 const matDivisoes=new THREE.LineDashedMaterial({color:0x53685c,transparent:true,opacity:.6,dashSize:8,gapSize:5,depthWrite:false});
 function initDivisoes(){
  baseDivisoes=socialVirtual(P.malha.salas);if(!baseDivisoes)return;
@@ -1213,6 +1215,35 @@ function vaoGeladeira(id,r){
  if(!b?.env||!f?.env||b.p.parede!=='fundos'||f.p.parede!=='fundos')return null;
  return {vao:s.largura-b.env.x1,bancada:b.env.L,esquerda:f.env.x0-b.env.x1,direita:s.largura-f.env.x1,geladeira:f.env.L};
 }
+function medidaBanquetas(){
+ const s=P.malha.porId.cozinha;if(!s)return null;
+ const regs=(P.res.cozinha||[]).filter(q=>q.env&&ehBanquetaIlha(q.p.id)&&!ocultasVista.has(q.p.id));if(!regs.length)return null;
+ const ilha=(P.res.cozinha||[]).find(q=>q.p.id==='COZ-ILHA-APOIO'),lim=E.divisoes[0]??s.profundidade;
+ const bancos=regs.map(q=>q.env),fim=Math.max(...bancos.map(e=>e.z1)),ini=Math.min(...bancos.map(e=>e.z0));
+ const pg=grupoDa({tipo:'peca',comodo:'jantar',id:'JAN-MESA-6-OPCOES'});
+ let passagem=null;
+ if(pg&&!ocultasVista.has('JAN-MESA-6-OPCOES')&&E.cam.moveis){
+  pg.updateWorldMatrix(true,true);const box=new THREE.Box3().setFromObject(pg,true);
+  if(!box.isEmpty())passagem=passagemBanquetas(bancos,{x0:box.min.x/U-s.x,x1:box.max.x/U-s.x,z0:box.min.z/U-s.z,z1:box.max.z/U-s.z});
+ }
+ return {fim,linha:lim-fim,ilha:ilha?.env?ini-ilha.env.z1:null,passagem,quantidade:regs.length};
+}
+function painelBanquetas(){
+ if(!['cozinha','jantar','estar'].includes(E.foco)&&E.sel?.comodo!=='cozinha')return '';
+ const m=medidaBanquetas();if(!m)return '';
+ const val=E.banquetasAfastamento,fmt=v=>cm(Math.abs(v))+' cm';
+ const folga=(v,neg)=>v<0?fmt(v)+' '+neg:fmt(v);
+ return '<section class="pos-painel estudo-banquetas"><h4>Banquetas da ilha · teste de circulação</h4><div class="botoes"><button data-acao="banquetas-estudo" data-id="0" class="'+(!val?'ativo':'')+'">Recolher</button><button data-acao="banquetas-estudo" data-id="30" class="'+(val===30?'ativo':'')+'">Afastar 30 cm</button><button data-acao="banquetas-estudo" data-id="50" class="'+(val===50?'ativo':'')+'">Afastar 50 cm</button></div><label class="pos-campo"><span>Afastamento adicional (cm)</span><input type="number" data-banquetas-afastar="1" min="0" max="100" step="1" value="'+val+'"></label><div class="banquetas-resultados">'+(m.ilha===null?'':'<span>Tampo → banquetas <b>'+folga(m.ilha,'sob o tampo')+'</b></span>')+'<span>Banquetas → divisão cozinha/jantar <b>'+folga(m.linha,'dentro do jantar')+'</b></span><span>Banquetas → mesa/cadeiras <b>'+(m.passagem?folga(m.passagem.dist,'de sobreposição em Z'):'Sem referência alinhada disponível')+'</b></span></div><p class="sub">Prévia das '+m.quantidade+' banquetas em direção ao jantar. Medida longitudinal entre caixas nominais das banquetas e envelope do conjunto de jantar desenhado, incluindo cadeiras; não mede o corpo de uma pessoa. As posições definitivas não mudam. '+(val?'Recolha para voltar a editar posições na cozinha.':'Ajuste o afastamento para estudar o uso.')+'</p></section>';
+}
+function aplicarEstudoBanquetas(valor,registrar=true){
+ const v=Number(valor);if(String(valor).trim()===''||!Number.isFinite(v)||v<0||v>100){cachePainel.delete('#fichaCorpo');atualizarUI();aviso('Informe afastamento de 0 a 100 cm.');return;}
+ if(v===E.banquetasAfastamento)return;
+ if(registrar)registrarVisibilidade();
+ E.banquetasAfastamento=v;
+ if(regua.medidas.length||regua.pontos.length)limparRegua();
+ resolverSala('cozinha');reconstruirEstudo(['cozinha']);construirBlocos();P.problemas=conferir();
+ desenharSelecao();refazerRotulos();atualizarUI();pedir();
+}
 function dadosCorredorPiaIlha(id,r){
  if(id!=='cozinha'||!['COZ-BANCADA-FUNDOS','COZ-ILHA-APOIO'].includes(r.p.id))return null;
  const b=P.res[id].find(q=>q.p.id==='COZ-BANCADA-FUNDOS'),i=P.res[id].find(q=>q.p.id==='COZ-ILHA-APOIO'),s=P.malha.porId[id];
@@ -1222,6 +1253,7 @@ function dadosCorredorPiaIlha(id,r){
 function editarCota(campo,valor){
  const r=achar(E.sel);if(!r?.env)return;
  const id=E.sel.comodo,s=P.malha.porId[id],forro=P.forroDe(id);let p;
+ if(id==='cozinha'&&E.banquetasAfastamento)throw Error('Recolha as banquetas antes de editar a posição ou dimensões da cozinha.');
  if(campo==='vao-geladeira'){
   const b=(P.res[id]||[]).find(q=>q.p.id==='COZ-BANCADA-FUNDOS'),f=(P.res[id]||[]).find(q=>q.p.id==='COZ-GELADEIRA-RM905');
   if(id!=='cozinha'||!b?.env||!f?.env||b.p.id!==r.p.id&&f.p.id!==r.p.id)throw Error('Vão da geladeira indisponível.');
@@ -1253,6 +1285,7 @@ function editarCota(campo,valor){
 }
 function desenharSelecao() {
   limpar(G.selecao); for (const r of rotSel) r.el.remove(); rotSel = [];
+  if(E.banquetasAfastamento&&['cozinha','jantar','estar'].includes(E.foco)&&E.cam.moveis){const m=medidaBanquetas(),p=m?.passagem,s=P.malha.porId.cozinha;if(p&&p.dist>.05){const x=s.x+p.x,z0=s.z+p.z0,z1=s.z+p.z1,geo=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x,3,z0),new THREE.Vector3(x,3,z1),new THREE.Vector3(x-3,3,z0),new THREE.Vector3(x+3,3,z0),new THREE.Vector3(x-3,3,z1),new THREE.Vector3(x+3,3,z1)]);geo.userData.descartavel=true;const l=new THREE.LineSegments(geo,matPar);l.renderOrder=24;G.selecao.add(l);novoRotulo('Banquetas / jantar · '+cm(p.dist)+' cm',x,5,(z0+z1)/2,'cota par-medida',rotSel);}}
   for(const id of grupoAtual().filter(i=>i!==E.sel?.id)){const q=(P.res[E.sel.comodo]||[]).find(q=>q.p.id===id),s=P.malha.porId[E.sel.comodo];if(!q?.env)continue;const e=q.env,c=new THREE.LineSegments(geoAresta,matGrupo);c.renderOrder=20;c.scale.set(e.x1-e.x0+1,e.y1-e.y0+1,e.z1-e.z0+1);c.position.set(s.x+(e.x0+e.x1)/2,(e.y0+e.y1)/2,s.z+(e.z0+e.z1)/2);G.selecao.add(c);}
   const r = achar(E.sel);
   if (r && r.env && !ocultasVista.has(r.p.id)) {
@@ -1626,7 +1659,7 @@ controles.addEventListener('start', () => { elFixa.hidden = true; });
 // ---------- conferência (nunca derruba a página) ----------
 function conferir() {
   let lista;
-  try { lista = validar(P); } catch (e) { console.error(e); lista = [{ nivel: 'erro', comodo: null, id: null, msg: 'A conferência automática falhou: ' + e.message }]; }
+  try { const rs=P.res.cozinha||[];lista = validar(rs.some(q=>q.envOriginal)?{...P,res:{...P.res,cozinha:rs.map(q=>q.envOriginal?{...q,env:q.envOriginal}:q)}}:P); } catch (e) { console.error(e); lista = [{ nivel: 'erro', comodo: null, id: null, msg: 'A conferência automática falhou: ' + e.message }]; }
   for (const [id, notas] of Object.entries(P.notas)) for (const n of notas)
     lista.push({ nivel: n.nivel === 'conserto' ? 'aviso' : n.nivel, comodo: id, id: n.id, msg: (n.nivel === 'conserto' ? 'Corrigido ao abrir (salve para gravar): ' : '') + (n.id ? n.id + ': ' : '') + n.msg });
   for (const id of Object.keys(P.res)) for (const r of P.res[id]) if (r.erroDado) lista.push({ nivel: 'erro', comodo: id, id: r.p.id, msg: `${r.p.id || 'Peça'}: dado inválido (${r.erroDado}).` });
@@ -1647,7 +1680,7 @@ function registrar(id){
  P.instantaneo[id]=agora;
 }
 function registrarVisibilidade(){
- empilharHistorico({tipo:'visibilidade',ocultas:[...E.ocultas],pessoa:E.pessoa,divisoes:E.divisoes.slice(),divisoesOn:E.divisoesOn,travasDivisoes:E.travasDivisoes.slice(),compensacaoDivisoes:E.compensacaoDivisoes,sel:copiarSel()});
+ empilharHistorico({tipo:'visibilidade',ocultas:[...E.ocultas],pessoa:E.pessoa,divisoes:E.divisoes.slice(),divisoesOn:E.divisoesOn,travasDivisoes:E.travasDivisoes.slice(),compensacaoDivisoes:E.compensacaoDivisoes,banquetasAfastamento:E.banquetasAfastamento,sel:copiarSel()});
 }
 function restaurarSel(sel){
  E.sel=sel?.tipo==='peca'&&!(P.dados[sel.comodo]?.pecas||[]).some(p=>p.id===sel.id)?null:sel;
@@ -1668,8 +1701,9 @@ function desfazer(volta){
  gravando=false;
  try{
   if(it.tipo==='visibilidade'){
-   para.push({tipo:'visibilidade',ocultas:[...E.ocultas],pessoa:E.pessoa,divisoes:E.divisoes.slice(),divisoesOn:E.divisoesOn,travasDivisoes:E.travasDivisoes.slice(),compensacaoDivisoes:E.compensacaoDivisoes,sel:selAtual});
+   para.push({tipo:'visibilidade',ocultas:[...E.ocultas],pessoa:E.pessoa,divisoes:E.divisoes.slice(),divisoesOn:E.divisoesOn,travasDivisoes:E.travasDivisoes.slice(),compensacaoDivisoes:E.compensacaoDivisoes,banquetasAfastamento:E.banquetasAfastamento,sel:selAtual});
    E.ocultas=new Map(it.ocultas);E.pessoa=it.pessoa;if(it.divisoes){E.divisoes=it.divisoes.slice();E.divisoesOn=it.divisoesOn;E.travasDivisoes=it.travasDivisoes?.slice()||[false,false,false];E.compensacaoDivisoes=it.compensacaoDivisoes||'auto';salvarDivisoes();}atualizarOcultasVista();restaurarSel(it.sel);
+   if(it.banquetasAfastamento!==undefined&&it.banquetasAfastamento!==E.banquetasAfastamento)aplicarEstudoBanquetas(it.banquetasAfastamento,false);
    mudarOcultas();
   }else{
    para.push({tipo:'dados',id:it.id,json:JSON.stringify(P.dados[it.id]),sel:selAtual});
@@ -1851,6 +1885,7 @@ const cachePainel=new Map();
 function atualizarPainel(id,markup){if(cachePainel.get(id)!==markup){$(id).innerHTML=markup;cachePainel.set(id,markup);}}
 function atualizarUI() {
   atualizarHistoricoUI();
+  const btB=$('#btBanquetas');btB.hidden=!['cozinha','jantar','estar'].includes(E.foco);btB.classList.toggle('ativo',E.banquetasAfastamento>0);btB.textContent=E.banquetasAfastamento?'Banquetas: +'+cm(E.banquetasAfastamento)+' cm':'Banquetas';
   const btMulti=$('#btMulti');btMulti.classList.toggle('ativo',E.multi);btMulti.setAttribute('aria-pressed',String(E.multi));btMulti.textContent=E.multi?'Seleção: '+grupoAtual().length:'Selecionar vários';
   document.body.classList.toggle('sem-etiquetas',!E.mostrarEtiquetas);
   $('#btEtiquetas').classList.toggle('ativo',E.mostrarEtiquetas);
@@ -1891,7 +1926,7 @@ function atualizarUI() {
   } else if (s) {
     h = [E.foco].map(id => UI.fichaComodo({ sala: m.porId[id], dados: P.dados[id] || {}, res: P.res[id] || [], forro: P.forroDe(id), problemas: P.problemas.filter(p => p.comodo === id), editar: E.editar && id === E.foco, sujo: sujo(id), alteracoes: sujo(id) ? alteracoes(id) : [], servidor: P.servidor })).join('<hr>');
   } else h = UI.fichaCasa({ casa: P.casa, salas: m.salas, total: Object.values(P.res).reduce((t, l) => t + l.length, 0), problemas: P.problemas, editar: E.editar, servidor: P.servidor });
-  atualizarPainel('#fichaCorpo',painelGrupo()+h);
+  atualizarPainel('#fichaCorpo',painelBanquetas()+painelGrupo()+h);
   }
   $('#ficha').hidden=E.fichaMin;$('#btFichaMenu').classList.toggle('ativo',!E.fichaMin);$('#btFichaMenu').setAttribute('aria-expanded',String(!E.fichaMin));$('#fichaTitulo').textContent=E.sel?'Objeto selecionado':s?'Detalhes · '+s.nome:'Detalhes da casa';margens();camera.updateProjectionMatrix();
   const partes = [E.foco || '', E.visao !== 'completa' ? E.visao : ''].filter(Boolean);
@@ -1945,6 +1980,7 @@ document.addEventListener('click', ev => {
   const b = ev.target.closest('[data-acao]');
   if (!b) { if(!menus.contains(ev.target)&&!ev.target.closest('.flutuante,.solar-painel,#ficha,#hudWalk,#painelLuz,#walkAcoes,#painelRegua')){if(ev.target===tela&&!$('#pPontosObra').hidden)menus.close();else fecharPaineis();}return; }
   const acao = b.dataset.acao, id = b.dataset.id, sel = E.sel, com = sel && sel.tipo === 'peca' ? sel.comodo : E.foco, p = pecaSel();
+  if(com==='cozinha'&&E.banquetasAfastamento&&['passo','rem-campo','add-campo','duplicar','remover','add-peca','descartar'].includes(acao)){aviso('Recolha as banquetas antes de editar a cozinha.');return;}
   if(menus.isAction(b)&&acao!=='menu-fechar')menus.close();
   switch (acao) {
     case 'abrir-q2': fecharPaineis();if(E.foco!=='quarto2')focar('quarto2');renderQ2();$('#pQ2').hidden=false;break;
@@ -2048,6 +2084,8 @@ document.addEventListener('click', ev => {
     case 'luz': if (p) alternarLuz([p.id]); break;
     case 'interruptor-tecla': {const t=teclasDaPeca(p)[Number(b.dataset.i)];if(t)alternarLuz(t.ids);break;}
     case 'interruptor': if (p) { if(teclasDaPeca(p).length)break; if (idsComando(p.comanda).length) alternarLuz(p.comanda); else aviso('Este interruptor ainda não comanda nenhuma luz ("comanda").'); atualizarUI(); } break;
+    case 'banquetas-painel': {E.fichaMin=false;atualizarUI();$('#fichaCorpo')?.querySelector('.estudo-banquetas')?.scrollIntoView({block:'nearest'});break;}
+    case 'banquetas-estudo': aplicarEstudoBanquetas(id);break;
     case 'grupo-modo': E.multi=!E.multi;atualizarUI();aviso(E.multi?'Clique nas peças para adicionar ou retirar.':'Modo múltiplo desligado; grupo mantido.');break;
     case 'grupo-limpar': if(E.sel?.tipo==='peca')selecionar(E.sel);break;
     case 'grupo-principal': if(E.sel?.tipo==='peca'&&grupoAtual().includes(id)){E.sel={tipo:'peca',comodo:E.sel.comodo,id};refsCotas={};refPar='';moverCotas={};desenharSelecao();atualizarUI();}break;
@@ -2105,6 +2143,7 @@ document.addEventListener('click', ev => {
 });
 $('#ficha').addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.matches('input[data-pos]')){ev.preventDefault();ev.target.blur();}});
 $('#ficha').addEventListener('change', ev => {
+  if(ev.target.dataset.banquetasAfastar){aplicarEstudoBanquetas(ev.target.value);return;}
   if(ev.target.dataset.grupoAdd&&ev.target.value&&E.sel?.tipo==='peca'){selecionar({tipo:'peca',comodo:E.sel.comodo,id:ev.target.value},true);return;}
   if(ev.target.dataset.parMedida){refPar=ev.target.value;desenharSelecao();atualizarUI();return;}
   if(ev.target.dataset.cotasModo){modoCotas=ev.target.value;desenharSelecao();atualizarUI();return;}
@@ -2118,6 +2157,7 @@ $('#ficha').addEventListener('change', ev => {
   }
   const k = ev.target.dataset.k, p = pecaSel();
   if (!k || !p) return;
+  if(E.sel?.comodo==='cozinha'&&E.banquetasAfastamento){cachePainel.delete('#fichaCorpo');atualizarUI();aviso('Recolha as banquetas antes de editar a cozinha.');return;}
   let v;
   if (ev.target.type === 'checkbox') v = ev.target.checked;
   else if (ev.target.type === 'number') { v = parseFloat(ev.target.value); if (!Number.isFinite(v)) return; }

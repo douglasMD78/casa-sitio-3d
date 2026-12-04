@@ -35,3 +35,5 @@
 - V99: linhas invisíveis são referências gráficas independentes de zoneamento, perpendiculares às paredes laterais, editáveis e persistentes. Não modificar a malha ou limites oficiais quando mover os traços.
 
 - V100: zoneamento visual por três comprimentos com travas individuais; preservar soma total do vão social e jamais alterar ambiente travado por compensação. Reset explicitamente destrava. Manter histórico e persistência independentes da geometria física.
+
+- V101: manter controle acessível de afastamento das banquetas em prévia, sem alterar posições definitivas; permitir cruzar limite virtual cozinha/jantar durante o estudo. Distinguir envelope de mesa/cadeiras de medida de pessoa sentada. Não usar a prévia como posição de instalação.
