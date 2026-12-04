@@ -9,24 +9,25 @@ import { U, EIXO, num, cm, metros, resolver, matrizLocal } from './base.js';
 import { Materiais } from './materiais.js';
 import { Montagem, Lote, faceY, fundir } from './montagem.js?v=55';
 import { malhaCasa, facesParedes, aberturasDaSala } from './paredes.js';
-import { matrizAbertura, construirAbertura } from './esquadrias.js?v=43';
+import { matrizAbertura, construirAbertura } from './esquadrias.js?v=73';
+import { ehPortal,mascaraPortal } from './portal-farmhouse.js?v=73';
 import { TIPOS, tipoDe, materialPrincipal } from './catalogo.js?v=70';
 import { abrirRaioXTV } from './raiox-tv.js?v=65';
-import { validar } from './validar.js?v=70';
+import { validar } from './validar.js?v=73';
 import * as UI from './ui.js?v=72';
 import { cotasPosicao, alterarPosicao } from './posicionamento.js?v=72';
 import { criarMenu } from './menu.js?v=38';
 import { criarDesempenho } from './desempenho.js?v=47';
 import { idsComando, estadoLuz, zonasAbertas, gruposLuz } from './luzes.js?v=60';
 import { criarEstudoSolar } from './estudo-solar.js?v=46';
-import { criarLuzNatural } from './luz-natural.js?v=58';
+import { criarLuzNatural } from './luz-natural.js?v=73';
 import { socialGeometry } from './decisao-luz.js?v=55';
 import {recordEmitters} from './luz-nucleo.js?v=61';
 import {corTemperatura} from './base.js';
 import { lerJSONTolerante, higienizar, combinar, pareceArquivoInteiro, vocabularioDe } from './protecao.js';
 
 import { conjunto, chaveDivisoria, ocultarDivisoria, limitesProximos } from './vistas.js?v=27';
-import { criarCaminhada } from './caminhada.js?v=71-visita';
+import { criarCaminhada } from './caminhada.js?v=73';
 import {criarMedidorFrame,chaveCampo,lerCampo,gravarCampo} from './performance-visita.js?v=56d';
 const $ = s => document.querySelector(s);
 let caminhada=null,voltaCaminhada=null,alvoWalk=null;
@@ -703,7 +704,7 @@ function mundoIluminacao(){
  const {X,Z,cel,salas}=P.malha,walls=[],furniture=[],glass=[],rooms=[];
  for(let i=0;i<X.length-1;i++)for(let j=0;j<Z.length-1;j++){const c=cel[i][j];if(c.tipo!=='parede')continue;const v=c.vao,H=P.casa.peDireito;for(const [y0,y1] of v?[[0,Math.min(H,v.y0)],[Math.min(H,v.y1),H]]:[[0,H]])if(y1-y0>.01)walls.push([X[i],X[i+1],y0,y1,Z[j],Z[j+1]]);}
  for(const s of salas){if(s.aberto)continue;const h=P.forroDe(s.id);rooms.push({id:s.id,x0:s.x0,x1:s.x1,z0:s.z0,z1:s.z1,h});walls.push([s.x0,s.x1,h,h+4,s.z0,s.z1]);for(const r of P.res[s.id]||[]){const e=r.env;if(!e||!r.def?.colide||r.def.camada!=='moveis')continue;const pg=P.detalhe[s.id]?.pecas.find(q=>q.userData.peca.id===r.p.id),partes=pg&&moveisComOclusaoDetalhada.has(r.p.tipo)?caixasOclusao(pg):[];if(partes.length)furniture.push(...partes);else furniture.push([s.x+e.x0,s.x+e.x1,e.y0,e.y1,s.z+e.z0,s.z+e.z1]);}}
- for(const ab of P.aberturas){const r=ab.r,p=ab.a;if(!r||p.tipo==='vao')continue;if(p.tipo==='porta'&&estados.find(s=>s.id===p.id)?.aberta)continue;const axis=['esquerda','direita'].includes(p.parede)?0:2,along=axis===0?2:0,plane=axis===0?(r.x0+r.x1)/2:(r.z0+r.z1)/2,u0=axis===0?r.z0:r.x0,u1=axis===0?r.z1:r.x1;if(p.tipo==='janela'&&p.modelo!=='veneziana'||['vidro','vidro-quadriculado'].includes(p.modelo))glass.push({axis,along,plane,u0,u1,y0:r.y0,y1:r.y1,tr:p.modelo==='vidro-quadriculado'?.55:.75});else walls.push(axis===0?[plane-1.8,plane+1.8,r.y0,r.y1,u0,u1]:[u0,u1,r.y0,r.y1,plane-1.8,plane+1.8]);}
+ for(const ab of P.aberturas){const r=ab.r,p=ab.a;if(!r||p.tipo==='vao')continue;const aberta=p.tipo==='porta'&&estados.find(s=>s.id===p.id)?.aberta;if(aberta&&!ehPortal(p))continue;const axis=['esquerda','direita'].includes(p.parede)?0:2,along=axis===0?2:0,plane=axis===0?(r.x0+r.x1)/2:(r.z0+r.z1)/2,u0=axis===0?r.z0:r.x0,u1=axis===0?r.z1:r.x1;if(ehPortal(p)){const q=mascaraPortal(p,aberta);for(const [x0,x1,y0,y1] of q.vidro)glass.push({axis,along,plane,u0:u0+x0,u1:u0+x1,y0:r.y0+y0,y1:r.y0+y1,tr:.75});for(const [x0,x1,y0,y1] of q.opaco)walls.push(axis===0?[plane-1.8,plane+1.8,r.y0+y0,r.y0+y1,u0+x0,u0+x1]:[u0+x0,u0+x1,r.y0+y0,r.y0+y1,plane-1.8,plane+1.8]);continue;}if(p.tipo==='janela'&&p.modelo!=='veneziana'||['vidro','vidro-quadriculado'].includes(p.modelo))glass.push({axis,along,plane,u0,u1,y0:r.y0,y1:r.y1,tr:p.modelo==='vidro-quadriculado'?.55:.75});else walls.push(axis===0?[plane-1.8,plane+1.8,r.y0,r.y1,u0,u1]:[u0,u1,r.y0,r.y1,plane-1.8,plane+1.8]);}
  const bounds=[Math.min(...rooms.map(s=>s.x0)),0,Math.min(...rooms.map(s=>s.z0)),Math.max(...rooms.map(s=>s.x1)),Math.max(...rooms.map(s=>s.h)),Math.max(...rooms.map(s=>s.z1))];
  mundoCache={rooms,walls,furniture,glass,bounds,patchStep:100};chaveMundo=key;return mundoCache;
 }
@@ -968,7 +969,7 @@ function comandosWalk(g){
  if(!g)return [];const u=g.userData,p=u.peca,arr=(u.acoes||[]).map((a,i)=>({nome:a.alvo?(a.rotuloAberto||'Fechar · '+a.rotulo):(a.rotuloFechado||'Abrir · '+a.rotulo),fn:()=>acionar(a)}));
  const teclas=teclasDaPeca(p);if(teclas.length)for(const t of teclas)arr.push({nome:(t.on?'Apagar ':'Acender ')+t.nome,fn:()=>alternarLuz(t.ids)});else if(idsComando(p?.comanda).length)arr.push({nome:'Acionar interruptor',fn:()=>alternarLuz(p.comanda)});
  if(p&&u.luzes?.length)arr.push({nome:luzLigada(p)?'Apagar luz':'Acender luz',fn:()=>alternarLuz(p.modeloPendente==='linear'?idsPendIlha:[p.id])});
- if(portaAlternativa(u.abertura?.id)){const vidro=u.abertura.modelo==='vidro-quadriculado';arr.push({nome:vidro?'Modelo A · madeira':'Modelo B · vidro quadriculado',fn:()=>trocarModeloPorta(u.abertura.id,vidro?'original':'vidro')});}
+ if(portaAlternativa(u.abertura?.id)){const vidro=u.abertura.modelo==='vidro-quadriculado';arr.push({nome:vidro?'Modelo A · portal farmhouse':'Modelo B · vidro quadriculado (comparação)',fn:()=>trocarModeloPorta(u.abertura.id,vidro?'original':'vidro')});}
  return arr;
 }
 function pertoWalk(g){if(!caminhada?.ativo||!g)return false;const p=caminhada.pos,box=new THREE.Box3().setFromObject(g);if(box.isEmpty())return false;

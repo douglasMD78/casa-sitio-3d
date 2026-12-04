@@ -3,7 +3,8 @@
 import * as THREE from 'three';
 import { EIXO, cm, num } from './base.js';
 import { aberturasDaSala } from './paredes.js';
-import { matrizAbertura, ladoQueAbre, comprimentoFolha } from './esquadrias.js';
+import { matrizAbertura, ladoQueAbre, comprimentoFolha } from './esquadrias.js?v=73';
+import {ehPortal,layoutPortal} from './portal-farmhouse.js?v=73';
 
 const CHAVES_MATERIAL = new Set(['material', 'corpo', 'frente', 'estrutura', 'estofado', 'roupa', 'moldura', 'vaso', 'piso', 'corRodape', 'marco']);
 const relacionadas = (a, b) => a.dentroDe === b.id || b.dentroDe === a.id || a.sobre === b.id || b.sobre === a.id;
@@ -34,7 +35,7 @@ function materiaisDe(o, achados = []) {
 
 export function validar(P) {
   const out = [], add = (nivel, comodo, id, msg) => out.push({ nivel, comodo, id, msg }), ids = new Map();
-  for (const v of P.malha.vaos) if (!v.r) add('erro', v.a.comodo, v.a.id, `Abertura ${v.a.id}: ${v.erro}.`);
+  for (const v of P.malha.vaos) {if (!v.r) add('erro', v.a.comodo, v.a.id, `Abertura ${v.a.id}: ${v.erro}.`);else if(ehPortal(v.a)){const q=layoutPortal(v.a);if(q.top-q.base<200)add('aviso',v.a.comodo,v.a.id,`Portal ${v.a.id}: bandeira no vão atual limita passagem a ${cm(q.top-q.base)} cm; estudo visual, conferir verga e altura antes de fabricar.`);}}
 
   for (const s of P.malha.salas) {
     const d = P.dados[s.id] || {}, res = P.res[s.id] || [], forro = P.forroDe(s.id), W = s.largura, D = s.profundidade;

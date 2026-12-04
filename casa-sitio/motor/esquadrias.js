@@ -5,6 +5,7 @@
 //   z: 0 na face da parede do lado do cômodo "dono"; z = espessura do outro lado.
 import * as THREE from 'three';
 import { num, pontaFinal } from './base.js';
+import { ehPortal,layoutPortal } from './portal-farmhouse.js?v=73';
 
 export function matrizAbertura(a, r, s) {
   let ox, oz, ax, az;
@@ -19,7 +20,7 @@ export function matrizAbertura(a, r, s) {
 
 // Para que lado a folha abre: -1 = para dentro do cômodo dono, +1 = para o outro lado.
 export const ladoQueAbre = a => (a.abrePara === a.comodo || a.abrePara === 'dentro' ? -1 : 1);
-export const comprimentoFolha = a => (a.largura - 6) / (num(a.folhas, 1) >= 2 ? 2 : 1);
+export const comprimentoFolha = a => ehPortal(a)?layoutPortal(a).comp:(a.largura - 6) / (num(a.folhas, 1) >= 2 ? 2 : 1);
 
 function folha(M, comp, dir, alt, a) {
   const m = a.material || 'madeira-mel', x0 = Math.min(0, dir * comp), x1 = Math.max(0, dir * comp), esp = 1.75;
@@ -50,10 +51,35 @@ function folha(M, comp, dir, alt, a) {
   for (const s of [-1, 1]) M.cx(Math.min(hx, hx - dir * 11), Math.max(hx, hx - dir * 11), 101.2, 102.8, s > 0 ? esp + 3.2 : -esp - 4.6, s > 0 ? esp + 4.6 : -esp - 3.2, 'inox', { sombra: false });
 }
 
+// Portal detalhado: madeira com veios orientados, molduras em relevo e vidro sem travessas.
+function portalFarmhouse(M,a,w,t){
+ const q=layoutPortal(a),{W,H,E,J,f,lo,hi,top,base,folhas,comp}=q,mat=a.material,mh=a.portal.materialHorizontal,metal=a.portal.metal,sz=ladoQueAbre(a),zc=sz>0?t:0;
+ const cx=(x0,x1,y0,y1,z0,z1,m=mat,o={})=>M.cx(x0,x1,y0,y1,z0,z1,m,o);
+ const mold=(S,x0,x1,y0,y1,z0,z1,b)=>{S.cx(x0,x0+b,y0,y1,z0,z1,mat);S.cx(x1-b,x1,y0,y1,z0,z1,mat);S.cx(x0+b,x1-b,y0,y0+b,z0,z1,mh);S.cx(x0+b,x1-b,y1-b,y1,z0,z1,mh);};
+ cx(0,E,0,H,-1,t+1);cx(W-E,W,0,H,-1,t+1);cx(E,W-E,H-E,H,-1,t+1,mh);
+ for(const side of [-1,1])for(const [b,d,off] of [[5,1.3,0],[3.4,.9,1.3],[1.6,.7,2.2]]){const face=side<0?0:t,z0=face+side*off,z1=face+side*(off+d),zl=Math.min(z0,z1),zh=Math.max(z0,z1);cx(-b,0,0,H+b,zl,zh);cx(W,W+b,0,H+b,zl,zh);cx(0,W,H,H+b,zl,zh,mh);}
+ cx(0,W,0,base,-1,t+2,"granito-preto");for(const x of [f,W-f])cx(x-J/2,x+J/2,base,top,-1,t+1);cx(E,W-E,top,top+3,-1,t+1,mh);
+ for(const [x0,x1,y0,y1] of q.vidros.slice(0,6)){const side=y0<top-10,xa=x0-(side?4:1),xb=x1+(side?4:1),ya=y0-(side?13.8:1),yb=y1+(side?7:1);cx(xa,x0,ya,yb,zc-2.25,zc+2.25);cx(x1,xb,ya,yb,zc-2.25,zc+2.25);cx(x0,x1,ya,y0,zc-2.25,zc+2.25,mh);cx(x0,x1,y1,yb,zc-2.25,zc+2.25,mh);cx(x0,x1,y0,y1,zc-.4,zc+.4,'vidro',{sombra:false});for(const sign of [-1,1]){const z=zc+sign*2.25;mold(M,x0-.6,x1+.6,y0-.6,y1+.6,Math.min(z,z+sign*.65),Math.max(z,z+sign*.65),.8);}}
+ const tw=(W-2*E-3*J)/4;for(let i=1;i<4;i++){const x=E+i*tw+(i-1)*J;cx(x,x+J,top+3,H-E,-1,t+1);}
+ function painel(S,x0,x1,y0,y1){for(const sign of [-1,1])for(const [inset,depth,thick] of [[0,2.25,.75],[.8,3,.65],[1.7,2.5,.55]]){const z=sign*depth;mold(S,x0+inset,x1-inset,y0+inset,y1-inset,Math.min(z,z+sign*thick),Math.max(z,z+sign*thick),.85);}}
+ function ferragem(S,x,dir,principal){for(const sign of [-1,1]){const z=sign*2.4;S.cx(x-1.4,x+1.4,91,114,Math.min(z,z+sign*.65),Math.max(z,z+sign*.65),metal);S.cilZ(x,111,Math.min(z,z+sign*1.1),1.1,1.1,metal,{seg:16});if(principal){for(const yy of [94,105])S.cilZ(x,yy,Math.min(z,z+sign*4.7),4.7,.8,metal,{seg:16});S.cx(x-.65,x+.65,94,105,Math.min(z+sign*3.7,z+sign*5),Math.max(z+sign*3.7,z+sign*5),metal);S.cilZ(x,118,Math.min(z,z+sign*1),1,1.7,metal,{seg:18});}else{S.cilZ(x,101,Math.min(z,z+sign*3.7),3.7,.8,metal,{seg:16});S.cx(Math.min(x,x-dir*8),Math.max(x,x-dir*8),100.4,101.6,Math.min(z+sign*3,z+sign*4.4),Math.max(z+sign*3,z+sign*4.4),metal);}}}
+ const pivos=folhas===2?[[lo,1],[hi,-1]]:[[a.dobradica==='direita'?hi:lo,a.dobradica==='direita'?-1:1]],mov=[],arcos=[],ang=(a.angulo||90)*Math.PI/180;
+ for(const [px,dir] of pivos){const pivot=sz>0?t+8:-7,off=zc-pivot,S=M.sub(px,0,pivot),leaf=S.sub(0,0,off),x0=Math.min(0,dir*comp),x1=Math.max(0,dir*comp),yt=top-.5;
+ if(a.portal.centro==='almofadas'){leaf.cx(x0,x1,base,yt,-2.25,2.25,mat);const mid=(x0+x1)/2;for(const [xa,xb] of [[x0+8,mid-3],[mid+3,x1-8]])for(const [ya,yb] of [[12,77],[87,yt-9]])painel(leaf,xa,xb,ya,yb);}
+ else{leaf.cx(x0,x0+7,base,yt,-2.25,2.25,mat);leaf.cx(x1-7,x1,base,yt,-2.25,2.25,mat);leaf.cx(x0+7,x1-7,base,49,-2.25,2.25,mh);leaf.cx(x0+7,x1-7,yt-8.5,yt,-2.25,2.25,mh);leaf.cx(x0+7,x1-7,49,top-9,-.4,.4,'vidro',{sombra:false});painel(leaf,x0+9,x1-9,10,42);for(const sign of [-1,1]){const z=sign*2.25;mold(leaf,x0+6.4,x1-6.4,48.4,top-8.4,Math.min(z,z+sign*.75),Math.max(z,z+sign*.75),1);}}
+ ferragem(leaf,dir*(comp-4.5),dir,folhas===1);for(const y of [20,Math.round(top/2),top-22]){M.cil(px,pivot,y,5,.7,metal,{seg:16});S.cx(-.7,.7,y+.6,y+4.2,Math.min(0,off),Math.max(0,off),metal);}
+ mov.push(v=>{S.g.rotation.y=-dir*sz*ang*v;});const pts=[[px,pivot]];for(let i=32;i>=0;i--){const b=i/32*ang;pts.push([px+dir*comp*Math.cos(b)-dir*sz*off*Math.sin(b),pivot+sz*comp*Math.sin(b)+off*Math.cos(b)]);}arcos.push(pts);}
+ const act=M.acao(folhas===2?'Folhas centrais':'Folha principal',v=>mov.forEach(fn=>fn(v)),a.estado==='aberta');act.rotuloFechado=folhas===2?'Abrir as duas folhas':'Abrir porta principal';act.rotuloAberto='Fechar porta';
+ // Par de lanternas clássicas, apenas decorativo.
+ if(a.portal.arandelas)for(const x of [-27,W+27]){const S=M.sub(x,150,t+1),black='metal-preto',z=13;S.cx(-3.5,3.5,-20,10,0,2,black);S.cilZ(0,-8,1,13,1.2,black,{seg:12});S.cil(0,z,-21,3,2.8,black,{rTopo:1.1,seg:12});S.cil(0,z,-18,5,1.2,black,{seg:12});S.cil(0,z,-13,2,5.9,black,{seg:4});S.cil(0,z,-11,25,5.8,'vidro',{rTopo:8.1,seg:4,sombra:false});for(const dx of [-1,1])for(const dz of [-1,1]){const bar=S.cx(dx*4-.45,dx*4+.45,-11,14,z+dz*4-.45,z+dz*4+.45,black);if(bar)bar.rotation.z=-dx*.07;}S.cil(0,z,14,2,8.5,black,{seg:4});S.cil(0,z,16,7,8.5,black,{rTopo:2,seg:4});S.esfera(0,24,z,2,black);S.cil(0,z,-8,8,1.4,black,{seg:12});S.esfera(0,2,z,1.8,'portal-lampada',{escala:[.7,1.7,.7],sombra:false});}
+ return arcos;
+}
+
 // Constrói a esquadria. Devolve os pontos do arco de abertura (para o desenho no piso).
 export function construirAbertura(M, a, w, t) {
   const h = num(a.altura, a.tipo === 'janela' ? 120 : 210), arcos = [];
   if (a.tipo === 'vao') return arcos;
+  if (ehPortal(a)) return portalFarmhouse(M,a,w,t);
 
   if (a.tipo === 'janela') {
     const q = 4, mq = a.material || 'aluminio', modelo = a.modelo || 'correr', zc = t / 2;

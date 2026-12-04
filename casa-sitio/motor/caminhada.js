@@ -1,4 +1,5 @@
 // Caminhada: medidas em cm, corpo de 175 cm, colisões aproximadas.
+import {ehPortal,layoutPortal} from './portal-farmhouse.js?v=73';
 export const ALTURA=175,RAIO=18;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const toca=(x,z,r,b)=>Math.hypot(x-clamp(x,b.x0,b.x1),z-clamp(z,b.z0,b.z1))<r;
@@ -9,7 +10,7 @@ export function livre(P,x,z,r=RAIO,y0=0,y1=ALTURA){
   if(Z[j+1]<z-r||Z[j]>z+r)continue;const c=m.cel[i][j];if(c.tipo!=='parede'||!toca(x,z,r,{x0:X[i],x1:X[i+1],z0:Z[j],z1:Z[j+1]}))continue;
   if(!c.vao||(c.vao.y0>0&&y0<c.vao.y0)||y1>c.vao.y1)return false;
  }}
- for(const ab of P.aberturas||[]){if(ab.a.tipo!=='porta')continue;const ac=ab.g.userData.acoes?.[0];if((!ac||ac.v<.96)&&toca(x,z,r,ab.r)&&y0<ab.r.y1)return false;}
+ for(const ab of P.aberturas||[]){if(ab.a.tipo!=='porta')continue;const ac=ab.g.userData.acoes?.[0];if((!ac||ac.v<.96)&&toca(x,z,r,ab.r)&&y0<ab.r.y1)return false;if(ehPortal(ab.a)&&ac?.v>=.96){const q=layoutPortal(ab.a),b=ab.r,vertical=['direita','esquerda'].includes(ab.a.parede);for(const [i,j] of [[0,q.lo],[q.hi,q.W]]){const k=vertical?{...b,z0:b.z0+i,z1:b.z0+j}:{...b,x0:b.x0+i,x1:b.x0+j};if(toca(x,z,r,k)&&y0<b.y1)return false;}if(y1>q.top-.5&&toca(x,z,r,b))return false;}}
  for(const s of m.salas){if(x<s.x0-r||x>s.x1+r||z<s.z0-r||z>s.z1+r)continue;
   for(const q of P.res[s.id]||[]){const e=q.env;if(!e||!q.def?.colide||q.def.camada!=='moveis'||e.y1<=y0+1||e.y0>=y1-1)continue;
    if(toca(x,z,r,{x0:s.x+e.x0,x1:s.x+e.x1,z0:s.z+e.z0,z1:s.z+e.z1}))return false;

@@ -82,3 +82,7 @@ Requisitos confirmados no diálogo:
 - Atualizar este memorial quando o proprietário definir uma nova preferência duradoura ou mudar uma decisão. Não promover inferência de uma IA a requisito sem confirmação. Registrar data, motivo e impacto em outros sistemas.
 - Manter histórico no Git e preservar os dados de cada cômodo. Para decisões específicas, usar notas de estudo e observações nos JSONs; evitar duplicar cotas mutáveis neste memorial.
 - Ao concluir, apresentar mudanças, hipóteses, conflitos, testes efetuados, limitações e o que requer aprovação/verificação. Se a versão publicada não foi testada, informar.
+
+## 10. Portais — direção estética confirmada
+- Frente e varanda: madeira tom mel, molduras profundas, laterais fixas lisas, bandeira em quatro módulos. Frente com folha almofadada e duas lanternas clássicas; lateral com duas folhas envidraçadas, almofadas inferiores e giro externo, sem trilho.
+- Preservar vãos originais até conferir a obra. Bandeira no vão de 210 cm apenas estudo visual com passagem baixa; altura, verga, ferragens, acústica e segurança dependem de detalhamento profissional. Não registrar detalhes operacionais de segurança no repositório público.

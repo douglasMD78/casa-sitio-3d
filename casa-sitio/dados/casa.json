@@ -200,12 +200,25 @@
       "daEsquerda": 135,
       "largura": 180,
       "altura": 210,
-      "folhas": 2,
+      "folhas": 1,
       "abrePara": "estar",
-      "modelo": "almofadada",
-      "material": "madeira-mel",
-      "nome": "Entrada principal",
-      "status": "definido"
+      "modelo": "portal-farmhouse",
+      "material": "portal-carvalho-vertical",
+      "nome": "Entrada principal · portal farmhouse",
+      "status": "proposta",
+      "marco": "portal-carvalho-vertical",
+      "angulo": 90,
+      "dobradica": "direita",
+      "estado": "fechada",
+      "portal": {
+        "fixo": 30,
+        "bandeira": 18,
+        "centro": "almofadas",
+        "arandelas": true,
+        "materialHorizontal": "portal-carvalho-horizontal",
+        "metal": "portal-bronze"
+      },
+      "obs": "Portal visual em madeira, laterais fixas lisas e quatro vidros superiores. Vão bruto 180 × 210 cm e posição preservados. Bandeira de 18 cm dentro do vão reduz passagem a cerca de 188 cm: NÃO fabricar; conferir verga e estudar altura normal de folha com bandeira acima. 30 + 120 + 30 nominais, folha única de quatro almofadas; duas lanternas decorativas. Sem especificação executiva de vidro, acústica ou segurança."
     },
     {
       "id": "P2",
@@ -217,11 +230,23 @@
       "altura": 210,
       "folhas": 2,
       "abrePara": "varanda-lateral",
-      "modelo": "almofadada",
-      "material": "madeira-mel",
-      "nome": "Sala de jantar – varanda",
-      "status": "definido",
-      "obs": "Conferido na planta original (folha 1/3): P2 tem largura 180 cm e começa 150 cm após o limite cozinha/jantar, chegando a z=1030 cm. Ultrapassa em 30 cm a linha imaginária jantar/estar (z=1000), o que é correto porque são ambientes integrados, sem divisória. Não centralizar nem reposicionar."
+      "modelo": "portal-farmhouse",
+      "material": "portal-carvalho-vertical",
+      "nome": "Varanda lateral · portal francês",
+      "status": "proposta",
+      "obs": "Conferido na planta original (folha 1/3): P2 tem largura 180 cm e começa 150 cm após o limite cozinha/jantar, chegando a z=1030 cm. Ultrapassa em 30 cm a linha imaginária jantar/estar (z=1000), o que é correto porque são ambientes integrados, sem divisória. Não centralizar nem reposicionar.\nPortal visual em madeira, laterais fixas lisas e quatro vidros superiores. Vão bruto 180 × 210 cm e posição preservados. Bandeira de 18 cm dentro do vão reduz passagem a cerca de 188 cm: NÃO fabricar; conferir verga e estudar altura normal de folha com bandeira acima. 25 + 65 + 65 + 25 nominais, duas folhas centrais envidraçadas e almofadas inferiores, giro externo 180° ilustrativo com eixo deslocado. Conferir despensa, ferragens, vento e fixadores. Sem especificação executiva de vidro, acústica ou segurança.",
+      "marco": "portal-carvalho-vertical",
+      "angulo": 180,
+      "dobradica": "direita",
+      "estado": "fechada",
+      "portal": {
+        "fixo": 25,
+        "bandeira": 18,
+        "centro": "vidro",
+        "arandelas": false,
+        "materialHorizontal": "portal-carvalho-horizontal",
+        "metal": "portal-bronze"
+      }
     },
     {
       "id": "P3",

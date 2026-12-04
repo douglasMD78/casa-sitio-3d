@@ -295,5 +295,33 @@
     ],
     "rugosidade": 0.56,
     "descricao": "Mesmo tom amadeirado, veio horizontal da sanefa."
+  },
+  "portal-carvalho-vertical": {
+    "cor": "#a97643",
+    "textura": "madeira",
+    "tamanho": [
+      160,
+      52
+    ],
+    "giro": 90,
+    "rugosidade": 0.48
+  },
+  "portal-carvalho-horizontal": {
+    "cor": "#a97643",
+    "textura": "madeira",
+    "tamanho": [
+      160,
+      52
+    ],
+    "rugosidade": 0.48
+  },
+  "portal-bronze": {
+    "cor": "#443326",
+    "metal": 0.65,
+    "rugosidade": 0.38
+  },
+  "portal-lampada": {
+    "cor": "#ffe1a7",
+    "rugosidade": 0.45
   }
 }

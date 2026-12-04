@@ -1,5 +1,6 @@
 // Luz natural: traçado reverso, céu empírico e reflexão média opcional (não radiosidade).
 import * as THREE from 'three';
+import { ehPortal,transmisPortal } from './portal-farmhouse.js?v=73';
 import { astronomia,direcao } from './estudo-solar.js?v=1';
 import { criarArtificial } from './luz-artificial.js?v=58';
 function hitBox(p,d,b){let lo=.05,hi=1e8;for(let i=0;i<3;i++){let k=i*2;if(Math.abs(d[i])<1e-10){if(p[i]<b[k]||p[i]>b[k+1])return false;continue;}let a=(b[k]-p[i])/d[i],z=(b[k+1]-p[i])/d[i];lo=Math.max(lo,Math.min(a,z));hi=Math.min(hi,Math.max(a,z));if(hi<lo)return false;}return true;}
@@ -8,6 +9,7 @@ function hitWall(p,d,w){const dx=w.b[0]-w.a[0],dz=w.b[1]-w.a[1],den=d[0]*dz-d[2]
 // Máscara da folha fechada: mesma geometria da esquadria 3D.
 export function portalTransmission(a,u,y,open,glass){
   if(a.type==='porta'){
+    if(a.portal)return transmisPortal(a.portal,u-a.u0,y-a.y0,open,glass);
     if(open)return 1;
     if(!a.glass)return 0;
     if(!a.grid)return glass;
@@ -41,7 +43,7 @@ function world(P,cantos,moveis,{alpendre=true,janela=true}={}){
   const {X,Z,cel,salas,vaos}=P.malha,H=P.casa.peDireito,boxes=[],planes=[],walls=[],portals=[];
   for(let i=0;i<X.length-1;i++)for(let j=0;j<Z.length-1;j++){const c=cel[i][j];if(c.tipo!=='parede')continue;const v=c.vao,sp=v?[[0,Math.min(H,v.y0)],[Math.min(H,v.y1),H]]:[[0,H]];for(const [a,b] of sp)if(b-a>.01)boxes.push(box(X[i],X[i+1],a,b,Z[j],Z[j+1]));}
   for(const s of salas)if(!s.aberto){const f=P.forroDe(s.id);boxes.push(box(s.x0,s.x1,f,f+4,s.z0,s.z1));if(moveis)for(const r of P.res[s.id]||[]){if(!r.def?.colide||r.def.camada!=='moveis'||!r.env)continue;const e=r.env;boxes.push(box(s.x+e.x0,s.x+e.x1,e.y0,e.y1,s.z+e.z0,s.z+e.z1));}}
-  for(const v of vaos){const a=v.a,r=v.r;if(!r||a.tipo==='vao')continue;const axis=['esquerda','direita'].includes(a.parede)?0:2,along=axis===0?2:0,center=axis===0?(r.x0+r.x1)/2:(r.z0+r.z1)/2,u0=axis===0?r.z0:r.x0,u1=axis===0?r.z1:r.x1,side=['esquerda','fundos'].includes(a.parede)?-1:1,outer=center+side*(P.casa.espessuraParede/2+1),mid=(u0+u1)/2,x=axis===0?outer:mid,z=axis===2?outer:mid,ext=!salas.some(s=>!s.aberto&&s.id!==a.comodo&&x>s.x0&&x<s.x1&&z>s.z0&&z<s.z1);const half=P.casa.espessuraParede/2,inside=a.abrePara===a.comodo||a.abrePara==='dentro',leafCenter=center+side*(inside?1.75-half:half-1.75);portals.push({id:a.id,axis,along,center,leafCenter,u0,u1,y0:r.y0,y1:r.y1,type:a.tipo,glass:['vidro','vidro-quadriculado'].includes(a.modelo),grid:a.modelo==='vidro-quadriculado',opaque:a.modelo==='veneziana'||a.id==='J6'&&!janela,sliding:a.modelo==='correr',ext});}
+  for(const v of vaos){const a=v.a,r=v.r;if(!r||a.tipo==='vao')continue;const axis=['esquerda','direita'].includes(a.parede)?0:2,along=axis===0?2:0,center=axis===0?(r.x0+r.x1)/2:(r.z0+r.z1)/2,u0=axis===0?r.z0:r.x0,u1=axis===0?r.z1:r.x1,side=['esquerda','fundos'].includes(a.parede)?-1:1,outer=center+side*(P.casa.espessuraParede/2+1),mid=(u0+u1)/2,x=axis===0?outer:mid,z=axis===2?outer:mid,ext=!salas.some(s=>!s.aberto&&s.id!==a.comodo&&x>s.x0&&x<s.x1&&z>s.z0&&z<s.z1);const half=P.casa.espessuraParede/2,inside=a.abrePara===a.comodo||a.abrePara==='dentro',leafCenter=center+side*(inside?1.75-half:half-1.75);portals.push({id:a.id,axis,along,center,leafCenter,u0,u1,y0:r.y0,y1:r.y1,type:a.tipo,portal:ehPortal(a)?a:null,glass:['vidro','vidro-quadriculado'].includes(a.modelo),grid:a.modelo==='vidro-quadriculado',opaque:a.modelo==='veneziana'||a.id==='J6'&&!janela,sliding:a.modelo==='correr',ext});}
   const cfg=P.casa.telhado;if(cfg?.social&&cfg?.dormitorios&&cfg?.varanda&&cfg?.servico){
     const D=cfg.dormitorios,S=cfg.social,A=cfg.servico,V=cfg.varanda,B=cfg.beiral;
     const qx=(D.planoCentral-D.planoExterno)/455,qk=D.planoExterno+15*qx,cx=(S.planoExterno-S.planoCentral)/465,ck=S.planoCentral-440*cx,sx=-A.inclinacaoPercentual/100,sk=A.alturaApoioInterno-905*sx,lx=(V.alturaPlanoCantoExterno-V.alturaApoioInterno)/(1205+B-905),lk=V.alturaApoioInterno-905*lx,fz=(V.alturaPlanoCantoExterno-V.alturaApoioInterno)/(1615+B-1415),fk=V.alturaApoioInterno-1415*fz;
