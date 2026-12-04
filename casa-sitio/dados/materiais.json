@@ -368,5 +368,10 @@
     ],
     "giro": 90,
     "rugosidade": 0.43
+  },
+  "fachada-estudo": {
+    "cor": "#dad8d0",
+    "rugosidade": 0.94,
+    "descricao": "Material exclusivo da fachada. Cor inicial Ouro Branco A162; estudo interativo independente da pintura interna."
   }
 }

@@ -1,6 +1,6 @@
 {
   "projeto": "Casa do Sítio — Estêvão / Alagoinhas-BA",
-  "revisao": "09",
+  "revisao": "10",
   "data": "2026-11-12",
   "fonte": "Planta baixa de marcação, folhas 1/3 a 3/3, rev. 00",
   "unidade": "cm",
@@ -9,7 +9,7 @@
   "corteMaquete": 110,
   "acabamentos": {
     "paredeInterna": "suvinil-ouro-branco",
-    "fachada": "fachada-bege-farmhouse",
+    "fachada": "fachada-estudo",
     "corte": "corte-parede",
     "soleira": "granito-cinza"
   },
@@ -236,7 +236,7 @@
       "material": "portal-carvalho-vertical",
       "nome": "Varanda lateral · portal francês",
       "status": "proposta",
-      "obs": "Posição original: z850..1030 cm globais, preservada. Portal farmhouse com laterais fixas de vidro liso, madeira tom mel e duas folhas centrais envidraçadas, abertura externa de 180° e almofadas inferiores. Estudo A: vão 180 × 210 cm, sem bandeira fixa. Estudo B: vão virtual 180 × 240 cm com bandeira fixa superior de 25 cm; depende de avaliação das vergas. Passagem efetiva desconta marco e soleira. Decoração e acabamento são propostas visuais, não especificações de fabricação. Mesma altura de folha nas duas alternativas; bandeira apenas em 2,40 m. Referência visual aprovada em 04/12/2026. Lanternas e paisagismo ilustrativos.",
+      "obs": "Posição original: z850..1030 cm globais, preservada. Portal farmhouse com laterais fixas de vidro liso, madeira tom mel e duas folhas centrais envidraçadas, abertura externa de 180° e almofadas inferiores. Estudo A: vão 180 × 210 cm, sem bandeira fixa. Estudo B: vão virtual 180 × 240 cm com bandeira fixa superior de 25 cm; depende de avaliação das vergas. Passagem efetiva desconta marco e soleira. Decoração e acabamento são propostas visuais, não especificações de fabricação. Mesma altura de folha nas duas alternativas; bandeira apenas em 2,40 m. Referência visual aprovada em 04/12/2026. Lanternas e paisagismo ilustrativos. Entrada lateral sem arandelas nem vasos; capacho mantido. Entrada frontal inalterada.",
       "marco": "portal-carvalho-vertical",
       "angulo": 180,
       "dobradica": "direita",
@@ -245,10 +245,11 @@
         "fixo": 25,
         "bandeira": 0,
         "centro": "vidro",
-        "arandelas": true,
+        "arandelas": false,
         "materialHorizontal": "portal-carvalho-horizontal",
         "metal": "portal-bronze",
-        "decoracao": true
+        "decoracao": true,
+        "vasos": false
       }
     },
     {
@@ -646,5 +647,146 @@
       }
     },
     "obs": "Alternativas independentes para P1 e P2 ou em conjunto. Mesmo desenho e altura nominal das folhas; 240 acrescenta bandeira de vidro. Vão oficial permanece 210. Não autoriza alterar vergas. Medidas livres descontam batente e soleira."
+  },
+  "estudoFachada": {
+    "padrao": "ouro-branco",
+    "cores": [
+      {
+        "id": "ouro-branco",
+        "nome": "Ouro Branco",
+        "codigo": "A162",
+        "cor": "#dad8d0",
+        "marca": "Suvinil",
+        "url": "https://www.suvinil.com.br/cores/ouro-branco-a162"
+      },
+      {
+        "id": "papel-picado",
+        "nome": "Papel Picado",
+        "codigo": "B148",
+        "cor": "#d8d3ca",
+        "marca": "Suvinil",
+        "url": "https://www.suvinil.com.br/cores/papel-picado-b148"
+      },
+      {
+        "id": "calopsita",
+        "nome": "Calopsita",
+        "codigo": "A014",
+        "cor": "#dbdad7",
+        "marca": "Suvinil",
+        "url": "https://www.suvinil.com.br/cores/calopsita-a014"
+      },
+      {
+        "id": "pergaminho",
+        "nome": "Pergaminho",
+        "codigo": "P208",
+        "cor": "#dee0dc",
+        "marca": "Suvinil",
+        "url": "https://www.suvinil.com.br/cores/pergaminho-p208"
+      },
+      {
+        "id": "algodao-egipcio",
+        "nome": "Algodão Egípcio",
+        "codigo": "F100",
+        "cor": "#eae3d5",
+        "marca": "Suvinil",
+        "url": "https://www.suvinil.com.br/cores/algodao-egipcio-f100"
+      },
+      {
+        "id": "pena-de-ganso",
+        "nome": "Pena de Ganso",
+        "codigo": "Z076",
+        "cor": "#e0dcd2",
+        "marca": "Suvinil",
+        "url": "https://www.suvinil.com.br/cores/pena-de-ganso-z076"
+      },
+      {
+        "id": "brilho-de-estrela",
+        "nome": "Brilho de Estrela",
+        "codigo": "A175",
+        "cor": "#e6e1db",
+        "marca": "Suvinil",
+        "url": "https://www.suvinil.com.br/cores/brilho-de-estrela-a175"
+      },
+      {
+        "id": "palha-suave",
+        "nome": "Palha Suave",
+        "codigo": "E509",
+        "cor": "#ece3d0",
+        "marca": "Suvinil",
+        "url": "https://www.suvinil.com.br/cores/palha-suave-e509"
+      },
+      {
+        "id": "pergaminho-egipcio",
+        "nome": "Pergaminho Egípcio",
+        "codigo": "R509",
+        "cor": "#e9dcc9",
+        "marca": "Suvinil",
+        "url": "https://www.suvinil.com.br/cores/pergaminho-egipcio-r509"
+      },
+      {
+        "id": "palha",
+        "nome": "Palha",
+        "codigo": "RM010",
+        "cor": "#dfd4bc",
+        "marca": "Suvinil",
+        "url": "https://www.suvinil.com.br/cores/palha-rm010"
+      },
+      {
+        "id": "lencol-de-linho",
+        "nome": "Lençol de Linho",
+        "codigo": "D502",
+        "cor": "#f0eae7",
+        "marca": "Suvinil",
+        "url": "https://www.suvinil.com.br/cores/lencol-de-linho-d502"
+      },
+      {
+        "id": "branco-neve",
+        "nome": "Branco Neve",
+        "codigo": "RM181",
+        "cor": "#fdfff8",
+        "marca": "Suvinil",
+        "url": "https://www.suvinil.com.br/cores/branco-neve-rm181"
+      },
+      {
+        "id": "palha-antiga",
+        "nome": "Palha Antiga",
+        "codigo": "P508",
+        "cor": "#e6dac5",
+        "marca": "Suvinil",
+        "url": "https://www.suvinil.com.br/cores/palha-antiga-p508"
+      },
+      {
+        "id": "calca-de-linho",
+        "nome": "Calça de Linho",
+        "codigo": "B142",
+        "cor": "#dad0b6",
+        "marca": "Suvinil",
+        "url": "https://www.suvinil.com.br/cores/calca-de-linho-b142"
+      },
+      {
+        "id": "marfim",
+        "nome": "Marfim",
+        "codigo": "RM017",
+        "cor": "#e9d9b4",
+        "marca": "Suvinil",
+        "url": "https://www.suvinil.com.br/cores/marfim-rm017"
+      },
+      {
+        "id": "ovelha",
+        "nome": "Ovelha",
+        "codigo": "C164",
+        "cor": "#c5bfb3",
+        "marca": "Suvinil",
+        "url": "https://www.suvinil.com.br/cores/ovelha-c164"
+      },
+      {
+        "id": "bege-anterior",
+        "nome": "Bege anterior",
+        "codigo": "Referência V76",
+        "cor": "#d9c1a3",
+        "marca": "Projeto"
+      }
+    ],
+    "obs": "RGB do catálogo digital Suvinil; simulação aproximada, testar tinta externa no local. Apenas paredes externas, inclusive fechamentos sob o telhado."
   }
 }

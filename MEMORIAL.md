@@ -99,3 +99,7 @@ Requisitos confirmados no diálogo:
 ### V76 — P1 pivotante (decisão aprovada)
 - Eixo a 20 cm da borda direita da folha vista da varanda, abertura interna de 90°, maçaneta à esquerda. Folha real 115,7 cm: braço interno 95,7 cm; vão principal estimado 93,6 cm, sem descontar ferragens especiais. Alternativas de altura 210/240 mantidas. P2 inalterada e serve como segunda entrada de móveis.
 - A geometria, arcos dos dois braços, colisão de caminhada, zona de varredura para conferir móveis, máscara de luz e ficha da P1 usam o mesmo eixo. Conferir o sistema de pivô e vedação com fabricante; teste visual em navegador pendente.
+
+### V77 — fachada clara e entrada lateral limpa
+- P2 sem lanternas e sem vasos (capacho mantido); P1 preservada, inclusive pivô de 20 cm e composição frontal.
+- Fachada inicial Ouro Branco A162, com seletor no menu principal para 16 cores Suvinil de RGB oficial e o bege anterior. A cor externa utiliza material exclusivo, com atualização instantânea das paredes e fechamentos sob o telhado; interior, telhado, móveis e portas não são alterados. Preferência local e parâmetro `cor` na URL. Valores digitais aproximados; testar amostra real em fachada.

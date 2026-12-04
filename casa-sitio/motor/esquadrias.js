@@ -75,7 +75,7 @@ function portalFarmhouse(M,a,w,t){
  // Composição externa inspirada na referência: vasos de pedra, folhas e flores claras, capacho com borda.
  if(a.portal.decoracao){
    const lateral=a.id==='P2',dist=lateral?112:48,potX=lateral?34:35;
-   for(const [i,x] of [-potX,W+potX].entries()){
+   for(const [i,x] of (a.portal.vasos===false?[]:[-potX,W+potX]).entries()){
      const S=M.sub(x,0,t+dist),pot='portal-vaso';let seed=(i+1)*1729+(lateral?17:0);
      const r=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
      // Silhueta de vaso bojudo em camadas, aro e terra.

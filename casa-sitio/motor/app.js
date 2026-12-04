@@ -9,7 +9,7 @@ import { U, EIXO, num, cm, metros, resolver, matrizLocal } from './base.js';
 import { Materiais } from './materiais.js';
 import { Montagem, Lote, faceY, fundir } from './montagem.js?v=55';
 import { malhaCasa, facesParedes, aberturasDaSala } from './paredes.js';
-import { matrizAbertura, construirAbertura } from './esquadrias.js?v=76';
+import { matrizAbertura, construirAbertura } from './esquadrias.js?v=77';
 import { ehPortal,mascaraPortal,aplicarEstudoPortais } from './portal-farmhouse.js?v=76';
 import { TIPOS, tipoDe, materialPrincipal } from './catalogo.js?v=70';
 import { abrirRaioXTV } from './raiox-tv.js?v=65';
@@ -248,6 +248,7 @@ function construirTerreno() {
 }
 // Cobertura ilustrativa: telha americana Santana em todas as águas; unidades em cm.
 // Alturas de referência do proprietário: 310 (quartos), 440 (central), 370 (apoio varanda).
+let materialFechamentoExterno=null;
 function construirTelhado(){
   limpar(G.telhado);
   const telha=new THREE.MeshStandardMaterial({color:0xb99a77,roughness:.9,side:THREE.DoubleSide});
@@ -299,7 +300,7 @@ function construirTelhado(){
   }
   const fachada=P.mats.get(P.casa.acabamentos.fachada||'fachada-verde');
   const fechamentoExterno=new THREE.MeshStandardMaterial({color:fachada.color,roughness:.9,side:THREE.DoubleSide});
-  fechamentoExterno.userData.descartavel=true;
+  fechamentoExterno.userData.descartavel=true; materialFechamentoExterno=fechamentoExterno;
   // Cotas configuráveis em dados/casa.json. Valores em centímetros.
   const cfg=P.casa.telhado;
   const D=cfg.dormitorios,S=cfg.social,A=cfg.servico,V=cfg.varanda,B=cfg.beiral;
@@ -1357,6 +1358,21 @@ async function salvarNoServidor(id, forcar) {
 }
 // Nova textura a partir de uma foto: reduz a imagem no aparelho, envia ao servidor e cria o material.
 const slug = t => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
+// Estudo de cor exclusivo da fachada, sem reconstruir geometria nem alterar a pintura interna.
+const chaveCorFachada='casa-sitio/fachada-v77';
+let corFachadaAtiva='ouro-branco';
+function corFachada(id,casa=P.casa){return casa?.estudoFachada?.cores?.find(c=>c.id===id);}
+function renderCoresFachada(){
+ const el=$('#pFachada'),cores=P.casa.estudoFachada.cores,atual=corFachada(corFachadaAtiva);if(!el)return;
+ el.innerHTML='<div class="menu-heading"><strong>Cor da fachada</strong><button data-acao="fechar-paineis" aria-label="Fechar">×</button></div><p class="sub">Atual: <b>'+UI.esc(atual.nome)+'</b> · '+UI.esc(atual.codigo)+' · '+UI.esc(atual.cor.toUpperCase())+'</p><div class="grade-fachada">'+cores.map(c=>'<button data-acao="cor-fachada" data-id="'+UI.esc(c.id)+'" aria-pressed="'+(c.id===corFachadaAtiva)+'" class="'+(c.id===corFachadaAtiva?'ativo':'')+'"><span class="amostra-fachada" style="background:'+c.cor+'"></span><strong>'+UI.esc(c.nome)+'</strong><small>'+UI.esc(c.codigo)+'</small></button>').join('')+'</div><div class="botoes"><button data-acao="vista-fachada">Ver casa inteira</button><button data-acao="cor-fachada" data-id="'+P.casa.estudoFachada.padrao+'">Restaurar Ouro Branco</button></div><p class="sub">RGB de catálogo; a luz e a tela alteram a aparência. Teste a tinta real em área externa.</p>'+(atual.url?'<a href="'+atual.url+'" target="_blank" rel="noopener noreferrer">Ver cor no catálogo Suvinil ↗</a>':'');
+}
+function trocarCorFachada(id){
+ const cor=corFachada(id);if(!cor)return;
+ corFachadaAtiva=id;const def=P.mats.defs['fachada-estudo'];def.cor=cor.cor;P.mats.get('fachada-estudo').color.set(cor.cor);materialFechamentoExterno?.color.set(cor.cor);
+ guardar(chaveCorFachada,id);const url=new URL(location.href);url.searchParams.set('cor',id);history.replaceState(null,'',url);
+ // A mudança de cor não reinicia a visita nem a seleção; renova os estudos luminosos.
+ revisaoGeometria++;chaveMundo='';mundoCache=null;luzNatural?.invalidate();invalidarSombrasArt();renderCoresFachada();pedir();
+}
 // Alteração somente em altura: mantém malha horizontal, telhado, móveis, foco e câmera.
 function alturaPortal(id){return String(P.casa?.aberturas.find(a=>a.id===id)?.altura||210);}
 function atualizarBotoesPortal(){
@@ -1512,7 +1528,7 @@ function abrirPontosObra(tipo){
  E.cam[tipo==='hidraulica'?'hidraulica':'eletrica']=1;E.visao='personalizada';E.fichaMin=true;
  $('#pPontosObra').hidden=false;mostrarPainelLuz();atualizarVisibilidade();refazerRotulos();atualizarUI();renderPontosObra();
 }
-const PAINEIS_UI=['#pCamadas','#pConf','#pTex','#pIA','#pCenasCoz','#pPontosObra'];
+const PAINEIS_UI=['#pCamadas','#pConf','#pTex','#pIA','#pCenasCoz','#pPontosObra','#pFachada'];
 function fecharPaineis(){for(const id of PAINEIS_UI)$(id).hidden=true;menus.close();}
 
 document.addEventListener('change',ev=>{if(ev.target.id==='obraComodo'){focar(ev.target.value);renderPontosObra();}else if(ev.target.id==='luzRoomControl'){salaLuzes=ev.target.value;renderCenasCoz();}else if(ev.target.id==='luzPendenteControl')trocarPendenteIlha(ev.target.value);else if(ev.target.id==='luzTetoControl')trocarTetoEstudo(ev.target.value);else if(ev.target.id==='luzAcabamentoControl')trocarAcabamentoTeto(ev.target.value);});
@@ -1522,6 +1538,9 @@ document.addEventListener('click', ev => {
   const acao = b.dataset.acao, id = b.dataset.id, sel = E.sel, com = sel && sel.tipo === 'peca' ? sel.comodo : E.foco, p = pecaSel();
   if(menus.isAction(b)&&acao!=='menu-fechar')menus.close();
   switch (acao) {
+    case 'abrir-fachada': fecharPaineis();renderCoresFachada();$('#pFachada').hidden=false;break;
+    case 'cor-fachada': trocarCorFachada(id);break;
+    case 'vista-fachada': E.telhado=true;E.paredes='inteiras';focar(null);$('#pFachada').hidden=false;break;
     case 'estudo-portal': trocarEstudoPortal(id,b.dataset.portal||null);break;
     case 'telhado': if(caminhada?.ativo)break; E.telhado=!G.telhado.visible; if(E.foco && E.telhado) focar(null); else {atualizarVisibilidade();refazerRotulos();atualizarUI();} break;
     case 'etiquetas-geral': E.mostrarEtiquetas=!E.mostrarEtiquetas; guardar('casa-sitio/mostrar-etiquetas',String(E.mostrarEtiquetas)); if(!E.mostrarEtiquetas){sondaPend=null;mostrarSonda(null);elFixa.hidden=true;} G.ref.visible=!!E.foco&&E.ref&&E.mostrarEtiquetas; desenharEixos();refazerRotulos();atualizarUI();pedir();break;
@@ -1820,6 +1839,8 @@ async function iniciar() {
   const query=new URLSearchParams(location.search);
   for(const id of ['P1','P2']){const modo=query.get(id.toLowerCase())||query.get('portal');aplicarEstudoPortais(casa,casa.estudoPortais?.opcoes?.[modo]?modo:(casa.estudoPortais?.padrao||'210'),id);}
   if(query.get('fachada')==='1'){E.telhado=true;E.paredes='inteiras';}
+  corFachadaAtiva=corFachada(query.get('cor'),casa)?.id||corFachada(ler(chaveCorFachada),casa)?.id||casa.estudoFachada.padrao;
+  defsMat['fachada-estudo'].cor=corFachada(corFachadaAtiva,casa).cor;
   P.casa = casa; atualizarBotoesPortal(); P.mats = new Materiais(defsMat, () => { P.problemas = conferir(); atualizarUI(); pedir(); });
   P.malha = malhaCasa(casa);
   try { const fontes = await Promise.all(['catalogo.js', 'base.js', 'validar.js'].map(f => fetch('motor/' + f).then(r => (r.ok ? r.text() : '')))); if (fontes[0]) P.vocab = vocabularioDe(...fontes); } catch (e) { P.vocab = null; }
