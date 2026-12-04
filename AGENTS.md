@@ -39,3 +39,5 @@
 - V101: manter controle acessível de afastamento das banquetas em prévia, sem alterar posições definitivas; permitir cruzar limite virtual cozinha/jantar durante o estudo. Distinguir envelope de mesa/cadeiras de medida de pessoa sentada. Não usar a prévia como posição de instalação.
 
 - V102: preservar guia longitudinal central opcional, independente das divisões transversais e travas de comprimento. Calcular pelo centro geométrico do vão social, sem mover objetos ou criar obstáculo.
+
+- V103: preservar guias personalizadas independentes, criação por dois pontos com eixo X/Z, edição numérica, visibilidade individual e geral, histórico e armazenamento local. Não confundir guias com divisões do ambiente, geometria, instalações ou régua. Manter guias anteriores intactas ao acrescentar novas.
