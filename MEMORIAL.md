@@ -156,3 +156,6 @@ Requisitos confirmados no diálogo:
 
 ### V93 — referências de medida e régua múltipla
 - Folgas automáticas priorizam distâncias positivas no próprio cômodo, mantendo contatos 0 cm e paredes na lista. Medição independente entre duas caixas nominais em planta, com X/Z, diagonal mínima, linha roxa e indicação de sobreposição. Régua mantém até 30 medidas por sessão, marcadores A/B e ponto bruto quando projetado, encaixe nominal de cantos/meios/centros, coordenadas globais em cm, exclusão individual e cópia. Cliques livres são aproximações; medidas manuais são limpas após edição geométrica. Geladeira RM905: corrigido campo de afastamento traseiro de 7,5 cm (intenção já registrada, motor antes ignorava dosFundos em peça fixada à parede). Nenhuma outra posição alterada.
+
+### V94 — gestão de peças ocultas
+- Botão permanente Ocultas: N no menu superior; painel abre ao ocultar uma peça, lista todas as ocultas por ambiente, permite restaurar cada item separadamente e mantém Mostrar todas como ação opcional. Peças ocultadas por vínculo indicam o apoio e permitem restaurar com ele. Visibilidade apenas de inspeção, sem alteração de dados ou geometria; camada deve estar ativa.

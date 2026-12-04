@@ -15,7 +15,7 @@ import { TIPOS, tipoDe, materialPrincipal } from './catalogo.js?v=92';
 import { Q2_LAYOUTS, aplicarLayoutQ2 } from './quarto2-layouts.js?v=80';
 import { abrirRaioXTV } from './raiox-tv.js?v=65';
 import { validar } from './validar.js?v=76';
-import * as UI from './ui.js?v=93';
+import * as UI from './ui.js?v=94';
 import { cotasPosicao, alterarPosicao, referenciasFolga, alterarFolga, redimensionarPeca, dimensoesEditaveis, escolherFolga, distanciaPlanta, pontosCaixa } from './posicionamento.js?v=93';
 import { criarMenu } from './menu.js?v=38';
 import { criarDesempenho } from './desempenho.js?v=47';
@@ -633,6 +633,18 @@ function ocultasEfetivas(pecas,raizes){
 let ocultasVista=new Set();
 function atualizarOcultasVista(){
  ocultasVista=ocultasEfetivas(Object.values(P.dados).flatMap(d=>d.pecas||[]),E.ocultas.keys());
+}
+function listaOcultas(){
+ const todas=Object.entries(P.dados).flatMap(([com,d])=>(d.pecas||[]).filter(p=>p?.id).map(p=>({p,com}))),mapa=new Map(todas.map(o=>[o.p.id,o]));
+ const raizes=[...E.ocultas.keys()];
+ const grupos=raizes.map(id=>({id,ids:ocultasEfetivas(todas.map(o=>o.p),[id])}));
+ return [...ocultasVista].map(id=>{
+  const o=mapa.get(id),direta=E.ocultas.has(id),roots=grupos.filter(g=>g.ids.has(id)).map(g=>g.id);
+  return {id,nome:o?.p.nome||E.ocultas.get(id)?.nome||id,comodo:P.malha.porId[o?.com]?.nome||E.ocultas.get(id)?.comodo||'Outro ambiente',direta,roots,dependencias:roots.filter(k=>k!==id).map(k=>mapa.get(k)?.p.nome||k)};
+ });
+}
+function abrirOcultas(){
+ fecharPaineis();$('#pOcultas').hidden=false;atualizarUI();
 }
 function mudarOcultas(){
  atualizarOcultasVista();
@@ -1713,7 +1725,9 @@ function atualizarUI() {
   $('#btCorteServico').setAttribute('aria-pressed',String(E.corteServico&&integrada()));
   $('#btRaioXTV').hidden=!['suite','suite-entrada'].includes(E.foco)||!!caminhada?.ativo;
   if(menus.current==='comodos')menus.renderRooms(UI.listaComodos(m.salas,E.foco,contagem()));
-  if(!$('#pCamadas').hidden)atualizarPainel('#pCamadas',UI.painelCamadas(E));
+  const ocultas=listaOcultas();const botaoOcultas=$('#btOcultas');botaoOcultas.textContent='Ocultas: '+ocultas.length;botaoOcultas.classList.toggle('ativo',ocultas.length>0);botaoOcultas.setAttribute('aria-expanded',String(!$('#pOcultas').hidden));
+  if(!$('#pOcultas').hidden)atualizarPainel('#pOcultas',UI.painelOcultas(ocultas));
+  if(!$('#pCamadas').hidden)atualizarPainel('#pCamadas',UI.painelCamadas(E,ocultas));
   if(!$('#pConf').hidden)atualizarPainel('#pConf',UI.painelConferencia(P.problemas,nomes));if(!$('#pPontosObra').hidden)renderPontosObra();
   const er = P.problemas.filter(p => p.nivel === 'erro').length, av = P.problemas.filter(p => p.nivel === 'aviso').length;
   $('#nConf').textContent = er + av ? String(er + av) : ''; $('#nConf').className = er ? 'erro' : av ? 'aviso' : '';
@@ -1762,7 +1776,7 @@ function abrirPontosObra(tipo){
  E.cam[tipo==='hidraulica'?'hidraulica':'eletrica']=1;E.visao='personalizada';E.fichaMin=true;
  $('#pPontosObra').hidden=false;mostrarPainelLuz();atualizarVisibilidade();refazerRotulos();atualizarUI();renderPontosObra();
 }
-const PAINEIS_UI=['#pCamadas','#pConf','#pTex','#pIA','#pCenasCoz','#pPontosObra','#pFachada','#pQ2'];
+const PAINEIS_UI=['#pOcultas','#pCamadas','#pConf','#pTex','#pIA','#pCenasCoz','#pPontosObra','#pFachada','#pQ2'];
 let q2Layout='studio',q2Aberto=false,q2Original=[];
 const q2Key='casa-sitio/quarto2-layout-v78';
 function renderQ2(){
@@ -1821,7 +1835,7 @@ document.addEventListener('click', ev => {
       if(!integrada())break;
       E.corteServico=!E.corteServico;atualizarVisibilidade();atualizarLados();atualizarUI();pedir();break;
     }
-    case 'abrir-camadas': {const el=$('#pCamadas'),aberto=!el.hidden;fecharPaineis();abaObra='livre';mostrarPainelLuz();el.hidden=aberto;if(!aberto)atualizarPainel('#pCamadas',UI.painelCamadas(E));break;}
+    case 'abrir-camadas': {const el=$('#pCamadas'),aberto=!el.hidden;fecharPaineis();abaObra='livre';mostrarPainelLuz();el.hidden=aberto;if(!aberto)atualizarPainel('#pCamadas',UI.painelCamadas(E,listaOcultas()));break;}
     case 'conferencia': {const el=$('#pConf'),aberto=!el.hidden;fecharPaineis();el.hidden=aberto;if(!aberto)atualizarPainel('#pConf',UI.painelConferencia(P.problemas,Object.fromEntries(P.malha.salas.map(s=>[s.id,s.nome]))));break;}
     case 'visao': E.visao = id; E.cam = { ...UI.VISOES[id].cam }; atualizarVisibilidade(); refazerRotulos(); atualizarUI(); break;
     case 'camada': E.cam[id] = E.cam[id] ? 0 : 1; E.visao = 'personalizada'; atualizarVisibilidade(); refazerRotulos(); atualizarUI(); break;
@@ -1893,11 +1907,13 @@ document.addEventListener('click', ev => {
     case 'rem-campo': if (p) { delete p[b.dataset.k]; aposEdicao(com); } break;
     case 'add-campo': { const k = $('#novoK').value.trim(), v = $('#novoV').value.trim(); if (!p || !k) break; let val = v; try { val = JSON.parse(v); } catch (e) { /* texto */ } p[k] = val; aposEdicao(com); break; }
     case 'duplicar': if (p) { const c = JSON.parse(JSON.stringify(p)); c.id = idLivre(p.id); for (const k of ['daEsquerda', 'daDireita', 'dosFundos', 'daFrente']) if (typeof c[k] === 'number') { c[k] += 10; break; } c.status = 'proposta'; P.dados[com].pecas.push(c); aposEdicao(com); selecionar({ tipo: 'peca', comodo: com, id: c.id }); } break;
+    case 'abrir-ocultas': {if(!$('#pOcultas').hidden){$('#pOcultas').hidden=true;atualizarUI();}else abrirOcultas();break;}
     case 'ocultar-peca': if(p&&com&&!ocultasVista.has(p.id)){
       E.ocultas.set(p.id,{nome:p.nome||p.id,comodo:P.malha.porId[com]?.nome||com});
-      mudarOcultas();aviso('Peça ocultada. Para restaurar, abra Camadas → Peças ocultas.');
+      mudarOcultas();abrirOcultas();aviso('Peça ocultada. Restaure individualmente na lista Ocultas.');
     } break;
     case 'mostrar-peca': if(E.ocultas.delete(id)){mudarOcultas();} break;
+    case 'mostrar-vinculada': {const o=listaOcultas().find(q=>q.id===id);if(o){for(const raiz of o.roots)E.ocultas.delete(raiz);mudarOcultas();aviso('Peça e seus móveis de apoio restaurados. Confira a camada ativa.');}break;}
     case 'mostrar-todas-pecas': if(E.ocultas.size){E.ocultas.clear();mudarOcultas();} break;
     case 'remover': if (E.editar && p) { P.dados[com].pecas = P.dados[com].pecas.filter(q => q !== p); E.sel = null; aposEdicao(com); } break;
     case 'add-peca': {

@@ -39,10 +39,19 @@ export function listaComodos(salas,foco,contagem){
  const outros=salas.filter(s=>!used.has(s.id));if(outros.length)h+='<section class="room-group"><h3>Outros ambientes</h3>'+outros.map(item).join('')+'</section>';
  return h+'<p id="semComodos" hidden class="sub">Nenhum cômodo encontrado.</p>';
 }
-export function painelCamadas(E) {
+export function painelOcultas(ocultas=[],compacto=false){
+ const grupos=new Map();for(const p of ocultas){if(!grupos.has(p.comodo))grupos.set(p.comodo,[]);grupos.get(p.comodo).push(p);}
+ const lista=[...grupos].sort(([a],[b])=>a.localeCompare(b,'pt-BR')).map(([nome,ps])=>'<section class="ocultas-grupo"><h4>'+esc(nome)+' · '+ps.length+'</h4>'+ps.map(p=>{
+  const vinc=p.dependencias.length>0,acao=vinc?'mostrar-vinculada':'mostrar-peca';
+  return '<button class="oculta-item" data-acao="'+acao+'" data-id="'+esc(p.id)+'" title="'+esc(vinc?'Restaurar esta peça e seus móveis de apoio':'Restaurar apenas esta peça')+'"><span class="oculta-icone" aria-hidden="true">↗</span><span class="oculta-nome"><strong>'+esc(p.nome)+'</strong><small>'+esc(p.id)+'</small>'+(vinc?'<small>Oculta junto com '+esc(p.dependencias.join(', '))+'</small>':'')+'</span><span class="oculta-restaurar">'+(vinc?'Mostrar com apoio':'Mostrar')+'</span></button>';
+ }).join('')+'</section>').join('');
+ return (compacto?'':'<div class="menu-heading"><strong>Peças ocultas · '+ocultas.length+'</strong><button data-acao="fechar-paineis" aria-label="Fechar lista de ocultas">×</button></div>')+
+ (ocultas.length?'<p class="sub">Toque em qualquer item para voltar a exibi-lo. Os demais continuam ocultos.</p><div class="ocultas-lista">'+lista+'</div><div class="botoes"><button data-acao="mostrar-todas-pecas">Mostrar todas ('+ocultas.length+')</button></div><p class="sub">Peças vinculadas acompanham seu apoio; a camada correspondente precisa estar ligada.</p>':'<p class="sub">Nenhuma peça ocultada. Selecione um objeto e escolha Ocultar peça.</p>');
+}
+export function painelCamadas(E,ocultas=[]) {
   return `<h3>Visão por profissional</h3><div class="grade">${Object.entries(VISOES).map(([k, v]) => `<button class="${E.visao === k ? 'ativo' : ''}" data-acao="visao" data-id="${k}">${v.nome}</button>`).join('')}</div>
   <h3>Camadas</h3><div class="grade"><button class="${!E.foco && E.telhado ? 'ativo' : ''}" data-acao="telhado" aria-pressed="${Boolean(!E.foco && E.telhado)}" title="Exibir ou ocultar a cobertura da casa">Telhado</button>${CAMADAS.map(([k, n]) => `<button class="${E.cam[k] ? 'ativo' : ''}" data-acao="camada" data-id="${k}">${n}</button>`).join('')}</div>
-  <h3>Peças ocultas (${E.ocultas?.size||0})</h3>${E.ocultas?.size?`<div class="botoes"><button data-acao="mostrar-todas-pecas">Mostrar todas</button></div>${[...E.ocultas].map(([id,p])=>`<button class="prob" data-acao="mostrar-peca" data-id="${esc(id)}"><span>${esc(p.nome)} <small>· ${esc(p.comodo)}</small></span><b>Mostrar</b></button>`).join('')}<p class="sub">Peças apoiadas ou contidas acompanham o móvel. A camada correspondente precisa estar ativa.</p>`:'<p class="sub">Clique numa peça e escolha Ocultar peça. Nada será excluído.</p>'}
+  <h3>Peças ocultas (${ocultas.length})</h3>${painelOcultas(ocultas,true)}
   <h3>Paredes</h3><div class="grade">${[['auto', 'Maquete'], ['inteiras', 'Inteiras'], ['ocultas', 'Ocultas']].map(([k, n]) => `<button class="${E.paredes === k ? 'ativo' : ''}" data-acao="paredes" data-id="${k}">${n}</button>`).join('')}</div>
   <h3>Apoio</h3><p class="sub">As etiquetas têm um comando geral independente no menu principal.</p><div class="grade"><button class="${E.pessoa ? 'ativo' : ''}" data-acao="pessoa">Pessoa em escala</button></div><div class="botoes"><button data-acao="fechar-paineis">Fechar</button></div>`;
 }
@@ -102,7 +111,7 @@ export function fichaPeca({ p, r, sala, acoes, luz, problemas, editar, mats, fol
   if (acoes.length || luz != null) h += `<div class="botoes">${acoes.map((a, i) => `<button data-acao="acionar" data-i="${i}">${esc(a.alvo ? (a.rotuloAberto || ('Fechar · '+a.rotulo)) : (a.rotuloFechado || ('Abrir · '+a.rotulo)))}</button>`).join('')}${luz != null ? `<button data-acao="luz" aria-pressed="${!!luz}" class="${luz?'ativo':''}">${luz ? 'Apagar' : 'Acender'}</button>` : ''}${!comandosTeclas.length&&['interruptor','interruptor-tomada'].includes(p.tipo) ? '<button data-acao="interruptor">Acionar interruptor</button>' : ''}</div>`;
   else if (!comandosTeclas.length&&['interruptor','interruptor-tomada'].includes(p.tipo)) h += '<div class="botoes"><button data-acao="interruptor">Acionar interruptor</button></div>';
   if(comandosTeclas.length)h+='<h4>Teclas · '+(p.layoutTeclas==='2x2'?'esquerda para direita, de cima para baixo':'de cima para baixo')+'</h4><div class="botoes">'+comandosTeclas.map((t,i)=>'<button data-acao="interruptor-tecla" data-i="'+i+'" class="'+(t.on?'ativo':'')+'" aria-pressed="'+t.on+'">'+(i+1)+'. '+esc(t.nome)+' · '+(t.on?'Ligada':'Desligada')+'</button>').join('')+'</div><p class="sub">Os comandos repetidos permanecem sincronizados.</p>';
-  h += oculta ? '<p class="sub">Peça ocultada. Restaure em Camadas → Peças ocultas.</p>' : '<div class="botoes"><button data-acao="ocultar-peca">Ocultar peça</button></div>';
+  h += oculta ? '<p class="sub">Peça ocultada. Restaure no botão Ocultas do menu superior.</p>' : '<div class="botoes"><button data-acao="ocultar-peca">Ocultar peça</button></div>';
   if(p.tipo==='rack-suite-comparador'&&Array.isArray(p.modelos))h+='<p class="obs">Escolha um modelo por vez. Medidas L × P × A:</p>'+linhas(p.modelos.map(t=>[t.nome,esc(t.largura+' × '+t.profundidade+' × '+t.altura+' cm')+' · <a href="'+esc(t.url)+'" target="_blank" rel="noopener noreferrer">Referência</a>']));
   if(p.id==='SUI-TV-COMPARADOR'&&p.raioxTV)h+='<div class="botoes"><button data-acao="raiox-tv">Raio-X TV · tubulação</button></div>';
   if(p.tipo==='abajur'&&luz!=null)h+='<p class="sub">'+(luz?'Ligado':'Desligado')+' · A cena respeita as fontes selecionadas. No campo pré-calculado, a iluminação do ambiente é atualizada após o cálculo.</p>';

@@ -21,3 +21,5 @@
 - Controle de ajuste preciso (V92): preservar cotas clicáveis, referência a obstáculos mais próximos, opção de paredes, edição dimensional com âncora e rascunho local. Testar folgas por interseção real da caixa nominal; não confundir limite aberto com parede física ou caixa fechada com envelope de abertura. Não deformar equipamentos de catálogo ou mover instalações sem decisão explícita.
 
 - V93: conservar seleção independente de pares, cotas positivas e contatos 0 cm distinguíveis, régua múltipla com A/B, referência de captura, coordenadas em cm e ponto bruto versus projeção. Não tratar caixa nominal como malha real, nem diagonal como largura de circulação. Invalidar medidas manuais após mudança geométrica.
+
+- V94: manter o acesso direto à lista de ocultas, restauração individual e distinção entre peças ocultadas diretamente e por vínculo. Não exigir restaurar todas para voltar a ver uma peça; não alterar inventário para controlar visibilidade.
