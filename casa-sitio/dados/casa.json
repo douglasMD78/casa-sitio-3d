@@ -860,10 +860,23 @@
     "largura": 50,
     "material": "cimento-varanda",
     "status": "proposta",
-    "obs": "Faixa de proteção da ala íntima 50 cm, +10 cm do solo junto à parede e +9 cm na borda, caimento de 2% para fora. Piso e faixa da varanda +7 cm do solo. Canteiro preservado. Cotas visuais; drenagem e impermeabilização a conferir.",
+    "obs": "Faixa de proteção da ala íntima 50 cm, +6 cm do solo junto à parede e +5 cm na borda, caimento de 2% para fora. Piso e faixa da varanda +7 cm do solo. Canteiro preservado. Estudo de níveis, não detalhamento de impermeabilização ou drenagem.",
     "alaDormitoriosContinua": true,
     "nivelRelativoPiso": -2,
-    "nivelAlaDormitorios": 1,
+    "nivelAlaDormitorios": -3,
     "caimentoAlaDormitorios": 2
+  },
+  "jardimLateral": {
+    "status": "proposta",
+    "lado": "esquerda",
+    "largura": 105,
+    "recuoCalcada": 8,
+    "recuoExtremos": 25,
+    "pisadaLargura": 65,
+    "pisadaComprimento": 40,
+    "passo": 60,
+    "materialPedriscos": "jardim-pedrisco-creme",
+    "materialPisadas": "jardim-pisada-bege",
+    "obs": "Jardim drenante ao lado da calçada, sem encobri-la. Faixa de pedriscos creme de 105 cm, pisadas centrais e pequenos grupos de plantas no lado do muro, com faixa verde restante. Nível do jardim inferior ao da calçada. Sem barreira elevada ao escoamento. Cotas provisórias."
   }
 }

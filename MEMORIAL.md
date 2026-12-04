@@ -144,3 +144,6 @@ Requisitos confirmados no diálogo:
 
 ### V90 — níveis externos corrigidos e caimento
 - Solo 0, piso interno +9 cm, varanda e respectiva faixa +7 cm. Calçada de proteção íntima 50 cm, +10 cm junto à alvenaria e +9 cm na borda, caimento de 2% para fora. Pilares e revestimentos terminam no piso da varanda; alturas superiores e seção estrutural 20 × 20 cm preservadas. Jardineira frontal e demais acabamentos preservados. Cotas de estudo; verificar drenagem e impermeabilização na obra.
+
+### V91 — jardim lateral de pedriscos e pisadas
+- Ao lado externo da calçada de 50 cm, faixa mineral creme de 105 cm, afastada 8 cm da calçada, com placas de 65 × 40 cm a cada 60 cm e vegetação baixa pontual. Leito inferior à calçada, bordas rasas, sem obstruir o escoamento; gramado restante preservado. Textura e pedras instanciadas para desempenho. Cotas de calçada atualizadas para a última sugestão: +6 cm junto à parede, +5 cm na borda, varanda +7 cm, piso interno +9 cm, solo 0. Canteiro frontal mantido. Não é projeto executivo de drenagem ou paisagismo.

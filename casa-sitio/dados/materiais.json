@@ -420,5 +420,28 @@
     ],
     "rugosidade": 0.95,
     "descricao": "Tijolinho marrom quente com variação suave de tons e juntas bege de aproximadamente 7 mm, visual farmhouse."
+  },
+  "jardim-pedrisco-creme": {
+    "cor": "#d5c8ae",
+    "textura": "granito",
+    "tamanho": [
+      18,
+      18
+    ],
+    "rugosidade": 1,
+    "descricao": "Base granulada de pedriscos naturais creme e bege."
+  },
+  "jardim-pisada-bege": {
+    "cor": "#a8a095",
+    "textura": "concreto",
+    "tamanho": [
+      60,
+      60
+    ],
+    "rugosidade": 0.95
+  },
+  "jardim-borda": {
+    "cor": "#a69b83",
+    "rugosidade": 1
   }
 }

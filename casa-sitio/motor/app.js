@@ -502,13 +502,52 @@ function construirCalcada(){
  const m=l.malha(mat);m.name='Calçada 50 cm · caimento';m.receiveShadow=true;G.chao.add(m);
  const bm=emb.malha(P.mats.get(cfg.material));bm.name='Embasamento e degraus';bm.castShadow=bm.receiveShadow=true;G.chao.add(bm);
 }
+// Jardim lateral leve: leito mineral, pisadas e vegetação baixa fora da calçada.
+function plantaJardimLateral(casa,malha){
+ const cfg=casa.jardimLateral;if(!cfg)return null;
+ const b=limitesAlaIntima(casa,malha),w=casa.calcada.largura;if(!b)return null;
+ const x1=b[0]-w-cfg.recuoCalcada,x0=x1-cfg.largura,z0=b[2]+cfg.recuoExtremos,z1=b[3]-cfg.recuoExtremos;
+ const pisadas=[];for(let z=z0+cfg.pisadaComprimento/2+5;z+cfg.pisadaComprimento/2<z1-5;z+=cfg.passo)pisadas.push([(x0+x1)/2,z]);
+ return {x0,x1,z0,z1,pisadas};
+}
+function construirJardimLateral(){
+ const cfg=P.casa.jardimLateral,j=plantaJardimLateral(P.casa,P.malha);if(!cfg||!j)return;
+ const {x0,x1,z0,z1,pisadas}=j,y=nivelSolo()+.3,g=new THREE.Group();g.name='Jardim lateral drenante';G.chao.add(g);
+ const M=new Montagem({mats:P.mats},g);
+ // Pedriscos e bordas rasas sem formar barragem entre a calçada e o jardim.
+ M.cx(x0,x1,y-.5,y+.15,z0,z1,cfg.materialPedriscos);
+ M.cx(x0-1.5,x0,y-.5,y+.15,z0,z1,'jardim-borda');
+ M.cx(x1,x1+1.5,y-.5,y+.15,z0,z1,'jardim-borda');
+ for(const [x,z] of pisadas){
+  const a=cfg.pisadaLargura/2,b=cfg.pisadaComprimento/2;
+  M.cx(x-a,x+a,y-.5,y+1.3,z-b,z+b,cfg.materialPisadas);
+ }
+ // Pedras discretas de geometria instanciada, em tons variados, apenas fora das pisadas.
+ let seed=5319;const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+ const geo=new THREE.IcosahedronGeometry(1,0);geo.userData.descartavel=true;
+ const material=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1});material.userData.descartavel=true;
+ const n=Math.ceil((z1-z0)*cfg.largura/47),stones=new THREE.InstancedMesh(geo,material,n),obj=new THREE.Object3D(),color=new THREE.Color(),cores=['#eee5d2','#d5c5a9','#c2af91','#e3d3b7','#b7aa95'];let count=0;
+ for(let i=0;i<n*2&&count<n;i++){
+  const x=x0+2+rand()*(x1-x0-4),z=z0+2+rand()*(z1-z0-4);
+  if(pisadas.some(([px,pz])=>Math.abs(x-px)<cfg.pisadaLargura/2+2&&Math.abs(z-pz)<cfg.pisadaComprimento/2+2))continue;
+  const r=.65+rand()*1.15;obj.position.set(x,y+.05,z);obj.rotation.set(0,rand()*6.283,rand()*.3);obj.scale.set(r*(1+rand()*.5),r*.55,r);obj.updateMatrix();stones.setMatrixAt(count,obj.matrix);stones.setColorAt(count,color.set(cores[Math.floor(rand()*cores.length)]));count++;
+ }
+ stones.count=count;stones.receiveShadow=true;g.add(stones);
+ // Pequenos grupos ornamentais no lado externo, afastados da parede e da passagem.
+ for(let z=z0+95;z<z1-60;z+=210){
+  const x=x0+10;
+  for(let k=0;k<9;k++){const ang=k*2.39996,rr=3+rand()*6,leaf=M.esfera(x+Math.cos(ang)*rr,y+5+rand()*7,z+Math.sin(ang)*rr,4.8,k%2?'portal-folha-clara':'portal-folha-escura',{escala:[.65,1.6,.65],sombra:false});if(leaf)leaf.rotation.z=(rand()-.5)*.7;}
+  for(let k=0;k<3;k++){const zz=z+(k-1)*5;M.esfera(x,y+15+rand()*3,zz,1.8,'portal-flor',{sombra:false});}
+ }
+ fundir(g);
+}
 function construirCasca(somenteParedes=false) {
   for (const n of somenteParedes?['baixas','altas','salas']:['chao', 'muro', 'pisos', 'baixas', 'altas', 'salas', 'varandaBaixa', 'varandaAlta']) limpar(G[n]);
   const casa = P.casa, H = casa.peDireito, corte = num(casa.corteMaquete, 110), m = P.malha;
   const X0 = m.X[0], X1 = m.X[m.X.length - 1], Z0 = m.Z[0], Z1 = m.Z[m.Z.length - 1];
   if(!somenteParedes){
   if (!construirTerreno()) { const l = new Lote(), [pts, n] = faceY(nivelSolo(), X0 - 2500, X1 + 2500, Z0 - 2500, Z1 + 2500, 1); l.face(pts, n); const me = l.malha(P.mats.get('grama')); me.receiveShadow = true; G.chao.add(me); }
-  construirCalcada();
+  construirCalcada();construirJardimLateral();
   for (const s of m.salas) {
     const l = new Lote(), [pts, n] = faceY(s.aberto?(casa.varanda?.nivelPiso??0):0, s.x0, s.x1, s.z0, s.z1, 1); l.face(pts, n);
     const me = l.malha(P.mats.get(pisoDe(s.id))); me.receiveShadow = true; me.userData.comodo = s.id; G.pisos.add(me);
