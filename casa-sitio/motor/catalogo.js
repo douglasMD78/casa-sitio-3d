@@ -1221,3 +1221,26 @@ reg('chuveiro', { rotulo: 'Chuveiro', camada: 'hidraulica', colide: false, ponto
 reg('ralo', { rotulo: 'Ralo', camada: 'hidraulica', colide: false, fixacao: 'pontoPiso', etiqueta: 'RL',
   dimensoes: () => ({ largura: 10, profundidade: 10, altura: 0.6 }),
   construir(M, p, { L, P, A }) { M.cx(0, L, 0, A, 0, P, 'inox', { sombra: false }); for (let i = 1; i < 4; i++) M.cx(1, L - 1, A, A + 0.05, (P * i) / 4 - 0.4, (P * i) / 4 + 0.4, '#222222', { sombra: false }); } });
+
+// Quarto 2: modelos paramétricos de estudo, sem reproduzir marca comercial.
+reg('cadeira-office',{rotulo:'Cadeira ergonômica',dimensoes:()=>({largura:68,profundidade:68,altura:120}),construir(M,p,{L,P,A}){
+ const m=p.material||'metal-preto',t=p.estofado||'tecido-cinza',cx=L/2,cz=P/2;
+ M.cil(cx,cz,9,39,3.2,m,{seg:16});
+ for(let i=0;i<5;i++){const a=i*Math.PI*2/5,S=M.sub(cx,0,cz);S.g.rotation.y=a;S.cx(-2.3,2.3,5,9,0,P/2-5,m);S.cil(0,P/2-5,0,5,4,m,{seg:12});}
+ M.cx(8,L-8,45,51,9,P-8,t);M.cx(9,L-9,51,A-16,5,11,m);M.cx(13,L-13,58,A-20,10,13,t);
+ M.cx(L/2-13,L/2+13,A-16,A,7,15,t);
+ for(const x of [4,L-10]){M.cx(x,x+6,49,68,22,28,m);M.cx(x-1,x+7,66,71,15,P-15,m);}
+}});
+reg('sofa-cama-estudo',{rotulo:'Sofá-cama · estudo de envelope',dimensoes:()=>({largura:195,profundidade:90,altura:85}),construir(M,p,{L,P,A}){
+ const m=p.material||'tecido-cru';M.cx(0,L,6,32,0,P,m);for(const x of [5,L-10])for(const z of [5,P-10])M.cx(x,x+5,0,6,z,z+5,'metal-preto');
+ if(p.aberto){M.cx(1,L-1,32,45,0,P/2,m);M.cx(1,L-1,32,45,P/2,P,m);for(const z of [5,P/2+5])M.cx(5,42,45,54,z,z+40,'placa-branca');}
+ else{M.cx(0,L,32,A,0,19,m);for(const x of [2,L/2+1])M.cx(x,x+L/2-3,32,45,19,P-1,m);for(const x of [5,L/2+3])M.cx(x,x+L/2-8,45,A-5,19,30,m);}
+}});
+reg('painel-q2',{rotulo:'Painel cenário tecnológico',fixacao:'parede',camada:'decoracao',colide:false,dimensoes:()=>({largura:150,profundidade:3,altura:160}),construir(M,p,{L,P,A}){
+ M.cx(0,L,0,A,0,1.2,p.material||'mdf-cinza');
+ for(let x=0;x<L*.30-2;x+=5)M.cx(x,x+2.6,0,A,1.2,P,'carvalho-mel-vertical');
+ for(let x=L*.84;x<L-2;x+=5)M.cx(x,x+2.6,0,A,1.2,P,'carvalho-mel-vertical');
+}});
+reg('persiana-q2',{rotulo:'Persiana rolô',fixacao:'parede',camada:'decoracao',colide:false,dimensoes:()=>({largura:130,profundidade:5,altura:125}),construir(M,p,{L,P,A}){
+ M.cx(0,L,A-4,A,0,P,'mdf-branco');const S=M.sub(0,A-4,0);S.cx(1,L-1,-A+4,0,2,3,p.material||'tecido-cru',{sombra:false});const ac=M.acao('Persiana',v=>{S.g.scale.y=Math.max(.025,1-v);},true);ac.rotuloFechado='Abrir persiana';ac.rotuloAberto='Fechar persiana';
+}});

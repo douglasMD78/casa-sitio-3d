@@ -103,3 +103,7 @@ Requisitos confirmados no diálogo:
 ### V77 — fachada clara e entrada lateral limpa
 - P2 sem lanternas e sem vasos (capacho mantido); P1 preservada, inclusive pivô de 20 cm e composição frontal.
 - Fachada inicial Ouro Branco A162, com seletor no menu principal para 16 cores Suvinil de RGB oficial e o bege anterior. A cor externa utiliza material exclusivo, com atualização instantânea das paredes e fechamentos sob o telhado; interior, telhado, móveis e portas não são alterados. Preferência local e parâmetro `cor` na URL. Valores digitais aproximados; testar amostra real em fachada.
+
+### V78 — alternativas de mobiliário do Quarto 2
+- Escritório prioritário e hospedagem secundária. A: bancada clara sob a janela, sofá-cama na parede da frente. B: tech com painel grafite/ripado, cama de solteiro fixa fora da janela, mesa lateral. C: escritório/estúdio, sofá nos fundos, mesa e roupeiro na frente, parede direita de cenário. D: original V77 para comparação.
+- Seletor no menu principal; A/C alternam sofá fechado/aberto com envelope geométrico. Preferência local e URL `q2`; elétrica original preservada. Modelos ilustrativos, sem aprovação de compra ou fabricação. Testar navegador, ergonomia, reflexos e enquadramentos reais. B acomoda apenas um hóspede; A exige atenção ao acesso à janela. Não considerar pontos elétricos definitivos.

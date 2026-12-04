@@ -11,10 +11,11 @@ import { Montagem, Lote, faceY, fundir } from './montagem.js?v=55';
 import { malhaCasa, facesParedes, aberturasDaSala } from './paredes.js';
 import { matrizAbertura, construirAbertura } from './esquadrias.js?v=77';
 import { ehPortal,mascaraPortal,aplicarEstudoPortais } from './portal-farmhouse.js?v=76';
-import { TIPOS, tipoDe, materialPrincipal } from './catalogo.js?v=70';
+import { TIPOS, tipoDe, materialPrincipal } from './catalogo.js?v=78';
+import { Q2_LAYOUTS, aplicarLayoutQ2 } from './quarto2-layouts.js?v=78';
 import { abrirRaioXTV } from './raiox-tv.js?v=65';
 import { validar } from './validar.js?v=76';
-import * as UI from './ui.js?v=76';
+import * as UI from './ui.js?v=78';
 import { cotasPosicao, alterarPosicao } from './posicionamento.js?v=72';
 import { criarMenu } from './menu.js?v=38';
 import { criarDesempenho } from './desempenho.js?v=47';
@@ -1528,7 +1529,23 @@ function abrirPontosObra(tipo){
  E.cam[tipo==='hidraulica'?'hidraulica':'eletrica']=1;E.visao='personalizada';E.fichaMin=true;
  $('#pPontosObra').hidden=false;mostrarPainelLuz();atualizarVisibilidade();refazerRotulos();atualizarUI();renderPontosObra();
 }
-const PAINEIS_UI=['#pCamadas','#pConf','#pTex','#pIA','#pCenasCoz','#pPontosObra','#pFachada'];
+const PAINEIS_UI=['#pCamadas','#pConf','#pTex','#pIA','#pCenasCoz','#pPontosObra','#pFachada','#pQ2'];
+let q2Layout='studio',q2Aberto=false,q2Original=[];
+const q2Key='casa-sitio/quarto2-layout-v78';
+function renderQ2(){
+ const el=$('#pQ2'),l=Q2_LAYOUTS[q2Layout];if(!el||!l)return;
+ el.innerHTML='<div class="menu-heading"><strong>Quarto 2 · comparar layouts</strong><button data-acao="fechar-paineis" aria-label="Fechar">×</button></div><div class="q2-grid">'+Object.entries(Q2_LAYOUTS).map(([id,v])=>'<button data-acao="q2-layout" data-id="'+id+'" class="'+(id===q2Layout?'ativo':'')+'" aria-pressed="'+(id===q2Layout)+'"><strong>'+UI.esc(v.nome)+'</strong><small>'+UI.esc(v.desc)+'</small></button>').join('')+'</div><p><b>'+UI.esc(l.medidas)+'</b></p><p class="sub">Gravação: '+UI.esc(l.fundo)+'</p>'+(l.sofa?'<div class="botoes"><button data-acao="q2-sofa" data-id="fechado" aria-pressed="'+!q2Aberto+'">Sofá fechado</button><button data-acao="q2-sofa" data-id="aberto" aria-pressed="'+q2Aberto+'">Sofá aberto</button></div>':'')+'<p class="sub">Estudo de mobiliário, não altera tomadas, luminárias ou interruptores. A troca restaura os móveis do layout; não é projeto de fabricação. As dimensões abertas dependem do modelo comprado.</p>';
+}
+function trocarQ2(id,aberto=false){
+ if(!Q2_LAYOUTS[id]||!P.dados.quarto2)return;
+ q2Layout=id;q2Aberto=!!aberto&&Q2_LAYOUTS[id].sofa;
+ P.dados.quarto2=aplicarLayoutQ2(P.dados.quarto2,q2Original,id,q2Aberto);
+ if(E.sel?.comodo==='quarto2')E.sel=null;
+ resolverSala('quarto2');construirDetalhe('quarto2');construirBlocos();P.problemas=conferir();luzNatural?.invalidate();
+ P.instantaneo.quarto2=JSON.stringify(P.dados.quarto2);
+ guardar(q2Key,id);const url=new URL(location.href);url.searchParams.set('q2',id);url.searchParams.set('q2sofa',q2Aberto?'aberto':'fechado');history.replaceState(null,'',url);
+ atualizarVisibilidade();desenharSelecao();refazerRotulos();atualizarUI();renderQ2();pedir();
+}
 function fecharPaineis(){for(const id of PAINEIS_UI)$(id).hidden=true;menus.close();}
 
 document.addEventListener('change',ev=>{if(ev.target.id==='obraComodo'){focar(ev.target.value);renderPontosObra();}else if(ev.target.id==='luzRoomControl'){salaLuzes=ev.target.value;renderCenasCoz();}else if(ev.target.id==='luzPendenteControl')trocarPendenteIlha(ev.target.value);else if(ev.target.id==='luzTetoControl')trocarTetoEstudo(ev.target.value);else if(ev.target.id==='luzAcabamentoControl')trocarAcabamentoTeto(ev.target.value);});
@@ -1538,6 +1555,9 @@ document.addEventListener('click', ev => {
   const acao = b.dataset.acao, id = b.dataset.id, sel = E.sel, com = sel && sel.tipo === 'peca' ? sel.comodo : E.foco, p = pecaSel();
   if(menus.isAction(b)&&acao!=='menu-fechar')menus.close();
   switch (acao) {
+    case 'abrir-q2': fecharPaineis();if(E.foco!=='quarto2')focar('quarto2');renderQ2();$('#pQ2').hidden=false;break;
+    case 'q2-layout': trocarQ2(id,false);break;
+    case 'q2-sofa': trocarQ2(q2Layout,id==='aberto');break;
     case 'abrir-fachada': fecharPaineis();renderCoresFachada();$('#pFachada').hidden=false;break;
     case 'cor-fachada': trocarCorFachada(id);break;
     case 'vista-fachada': E.telhado=true;E.paredes='inteiras';focar(null);$('#pFachada').hidden=false;break;
@@ -1858,6 +1878,9 @@ async function iniciar() {
     if(!rasc)guardar('casa-sitio/reset-luz-v58/'+c.id,'1');
     P.instantaneo[c.id] = JSON.stringify(P.dados[c.id]);
   }));
+  q2Original=JSON.parse(P.originais.quarto2||'{"pecas":[]}').pecas;
+  q2Layout=Object.hasOwn(Q2_LAYOUTS,query.get('q2'))?query.get('q2'):Object.hasOwn(Q2_LAYOUTS,ler(q2Key))?ler(q2Key):'studio';q2Aberto=query.get('q2sofa')==='aberto'&&Q2_LAYOUTS[q2Layout].sofa;
+  P.dados.quarto2=aplicarLayoutQ2(P.dados.quarto2,q2Original,q2Layout,q2Aberto);P.instantaneo.quarto2=JSON.stringify(P.dados.quarto2);
   await extras;
   try { const r = await fetch('api/estado', { cache: 'no-store' }); if (r.ok) { const j = await r.json(); P.servidor = !!j.edicao; } } catch (e) { P.servidor = false; }
   for (const c of casa.comodos) resolverSala(c.id);
