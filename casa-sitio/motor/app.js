@@ -1557,19 +1557,67 @@ function conferir() {
 
 // ---------- desfazer / refazer ----------
 const pilha = [], refeitos = []; let gravando = true;
-function registrar(id) {
-  const agora = JSON.stringify(P.dados[id]);
-  if (gravando && P.instantaneo[id] !== undefined && agora !== P.instantaneo[id]) { pilha.push({ id, json: P.instantaneo[id] }); if (pilha.length > 100) pilha.shift(); refeitos.length = 0; }
-  P.instantaneo[id] = agora;
+const copiarSel=()=>E.sel?{...E.sel}:null;
+function empilharHistorico(item){
+ if(!gravando)return;
+ pilha.push(item);if(pilha.length>100)pilha.shift();refeitos.length=0;
 }
-function desfazer(volta) {
-  const de = volta ? pilha : refeitos, para = volta ? refeitos : pilha, it = de.pop();
-  if (!it) { aviso(volta ? 'Nada para desfazer.' : 'Nada para refazer.'); return; }
-  para.push({ id: it.id, json: JSON.stringify(P.dados[it.id]) });
-  P.dados[it.id] = JSON.parse(it.json); E.sel = null;
-  gravando = false; try { aposEdicao(it.id, true); } finally { gravando = true; }
-  if (E.foco !== it.id && !E.ids.includes(it.id)) focar(it.id);
-  aviso(`${volta ? 'Desfeito' : 'Refeito'} em ${P.malha.porId[it.id].nome}.`);
+function registrar(id){
+ const agora=JSON.stringify(P.dados[id]),antes=P.instantaneo[id];
+ if(antes!==undefined&&agora!==antes)empilharHistorico({tipo:'dados',id,json:antes,sel:copiarSel()});
+ P.instantaneo[id]=agora;
+}
+function registrarVisibilidade(){
+ empilharHistorico({tipo:'visibilidade',ocultas:[...E.ocultas],pessoa:E.pessoa,sel:copiarSel()});
+}
+function restaurarSel(sel){
+ E.sel=sel?.tipo==='peca'&&!(P.dados[sel.comodo]?.pecas||[]).some(p=>p.id===sel.id)?null:sel;
+ if(E.sel?.tipo==='peca'&&ocultasVista.has(E.sel.id))E.sel=null;
+ if(E.sel)E.fichaMin=false;
+ refsCotas={};refPar='';
+}
+function atualizarHistoricoUI(){
+ for(const [id,n] of [['#btUndo',pilha.length],['#btRedo',refeitos.length]]){
+  const b=$(id);b.disabled=!n;b.title=(id==='#btUndo'?'Desfazer (Ctrl+Z)':'Refazer (Ctrl+Y / Ctrl+Shift+Z)')+' · '+n+' ação(ões)';
+ }
+}
+function desfazer(volta){
+ const de=volta?pilha:refeitos,para=volta?refeitos:pilha,it=de.pop();
+ if(!it){aviso(volta?'Nada para desfazer.':'Nada para refazer.');return;}
+ const selAtual=copiarSel();
+ gravando=false;
+ try{
+  if(it.tipo==='visibilidade'){
+   para.push({tipo:'visibilidade',ocultas:[...E.ocultas],pessoa:E.pessoa,sel:selAtual});
+   E.ocultas=new Map(it.ocultas);E.pessoa=it.pessoa;atualizarOcultasVista();restaurarSel(it.sel);
+   mudarOcultas();
+  }else{
+   para.push({tipo:'dados',id:it.id,json:JSON.stringify(P.dados[it.id]),sel:selAtual});
+   P.dados[it.id]=JSON.parse(it.json);
+   if(E.foco!==it.id&&!E.ids.includes(it.id))focar(it.id);
+   restaurarSel(it.sel?.comodo===it.id?it.sel:selAtual?.comodo===it.id?selAtual:null);
+   aposEdicao(it.id,true);
+  }
+ }finally{gravando=true;}
+ atualizarHistoricoUI();aviso((volta?'Desfeito':'Refeito')+(it.tipo==='visibilidade'?' · visibilidade.':' · '+P.malha.porId[it.id].nome+'.'));
+}
+// Uma digitação ainda não confirmada é cancelada antes de desfazer um ato já aplicado.
+const valorEdicao=new WeakMap();
+$('#ficha').addEventListener('focusin',ev=>{const el=ev.target;if(el.matches('input[data-pos],input[data-k],textarea[data-k]'))valorEdicao.set(el,el.value);});
+function atalhoHistorico(e){
+ const k=e.key.toLowerCase();if(!(e.ctrlKey||e.metaKey)||e.altKey||!['z','y'].includes(k)||e.isComposing)return false;
+ const el=e.target,editavel=el?.matches?.('input,textarea,select,[contenteditable="true"]');
+ if(editavel&&!el.matches('input[data-pos],input[data-k],textarea[data-k],select[data-pos],select[data-k]'))return false;
+ e.preventDefault();
+ if(e.repeat)return true;
+ const volta=k==='z'&&!e.shiftKey;
+ if(editavel&&valorEdicao.has(el)&&el.value!==valorEdicao.get(el)){
+  if(volta){el.value=valorEdicao.get(el);el.blur();aviso('Digitação não confirmada cancelada.');}
+  else aviso('Confirme ou cancele a digitação antes de refazer.');
+  return true;
+ }
+ if(editavel)el.blur();
+ desfazer(volta);return true;
 }
 
 // ---------- edição ----------
@@ -1722,6 +1770,7 @@ function contagem() {
 const cachePainel=new Map();
 function atualizarPainel(id,markup){if(cachePainel.get(id)!==markup){$(id).innerHTML=markup;cachePainel.set(id,markup);}}
 function atualizarUI() {
+  atualizarHistoricoUI();
   document.body.classList.toggle('sem-etiquetas',!E.mostrarEtiquetas);
   $('#btEtiquetas').classList.toggle('ativo',E.mostrarEtiquetas);
   $('#btEtiquetas').setAttribute('aria-pressed',String(E.mostrarEtiquetas));$('#btEtiquetas').textContent=E.mostrarEtiquetas?'Etiquetas: sim':'Etiquetas: não';
@@ -1855,7 +1904,7 @@ document.addEventListener('click', ev => {
     case 'visao': E.visao = id; E.cam = { ...UI.VISOES[id].cam }; atualizarVisibilidade(); refazerRotulos(); atualizarUI(); break;
     case 'camada': E.cam[id] = E.cam[id] ? 0 : 1; E.visao = 'personalizada'; atualizarVisibilidade(); refazerRotulos(); atualizarUI(); break;
     case 'paredes': E.paredes = id; atualizarVisibilidade(); atualizarUI(); break;
-    case 'pessoa': E.pessoa = !E.pessoa; atualizarVisibilidade(); refazerRotulos(); atualizarUI(); break;
+    case 'pessoa': registrarVisibilidade(); E.pessoa = !E.pessoa; atualizarVisibilidade(); refazerRotulos(); atualizarUI(); break;
     case 'cenas-coz': {const el=$('#pCenasCoz'),abrir=el.hidden;fecharPaineis();if(!caminhada?.ativo){abaObra='livre';mostrarPainelLuz();}if(abrir){if(!caminhada?.ativo&&!estudoComodos){if(luzNatural?.ativo)luzNatural.toggle();if(estudoSolar?.ativo)estudoSolar.toggle();}salaLuzes=salaWalk||E.foco||'cozinha';renderCenasCoz();el.hidden=false;}break;}
     case 'grupo-coz': {const g=luminarias(ambienteLuz()).find(g=>g.id===id);if(g)alternarLuz(g.pecas.map(p=>p.id));break;}
     case 'luzes-ambiente': alternarLuz(luminarias(ambienteLuz()).flatMap(g=>g.pecas.map(p=>p.id)),id==='on');break;
@@ -1924,13 +1973,13 @@ document.addEventListener('click', ev => {
     case 'duplicar': if (p) { const c = JSON.parse(JSON.stringify(p)); c.id = idLivre(p.id); for (const k of ['daEsquerda', 'daDireita', 'dosFundos', 'daFrente']) if (typeof c[k] === 'number') { c[k] += 10; break; } c.status = 'proposta'; P.dados[com].pecas.push(c); aposEdicao(com); selecionar({ tipo: 'peca', comodo: com, id: c.id }); } break;
     case 'abrir-ocultas': {if(!$('#pOcultas').hidden){$('#pOcultas').hidden=true;atualizarUI();}else abrirOcultas();break;}
     case 'ocultar-peca': if(p&&com&&!ocultasVista.has(p.id)){
-      E.ocultas.set(p.id,{nome:p.nome||p.id,comodo:P.malha.porId[com]?.nome||com});
+      registrarVisibilidade();E.ocultas.set(p.id,{nome:p.nome||p.id,comodo:P.malha.porId[com]?.nome||com});
       mudarOcultas();abrirOcultas();aviso('Peça ocultada. Restaure individualmente na lista Ocultas.');
     } break;
-    case 'mostrar-peca': if(E.ocultas.delete(id)){mudarOcultas();} break;
-    case 'mostrar-vinculada': {const o=listaOcultas().find(q=>q.id===id);if(o){for(const raiz of o.roots)E.ocultas.delete(raiz);mudarOcultas();aviso('Peça e seus móveis de apoio restaurados. Confira a camada ativa.');}break;}
-    case 'mostrar-todas-pecas': if(E.ocultas.size){E.ocultas.clear();mudarOcultas();} break;
-    case 'remover': if (E.editar && p) { P.dados[com].pecas = P.dados[com].pecas.filter(q => q !== p); E.sel = null; aposEdicao(com); } break;
+    case 'mostrar-peca': if(E.ocultas.has(id)){registrarVisibilidade();E.ocultas.delete(id);mudarOcultas();} break;
+    case 'mostrar-vinculada': {const o=listaOcultas().find(q=>q.id===id);if(o){registrarVisibilidade();for(const raiz of o.roots)E.ocultas.delete(raiz);mudarOcultas();aviso('Peça e seus móveis de apoio restaurados. Confira a camada ativa.');}break;}
+    case 'mostrar-todas-pecas': if(E.ocultas.size){registrarVisibilidade();E.ocultas.clear();mudarOcultas();} break;
+    case 'remover': if (E.editar && p) { P.dados[com].pecas = P.dados[com].pecas.filter(q => q !== p); registrar(com); E.sel = null; aposEdicao(com); } break;
     case 'add-peca': {
       const tipo = $('#novoTipo').value, def = TIPOS[tipo], s = P.malha.porId[E.foco]; let nid = $('#novoId').value.trim();
       if (!def || !s) break;
@@ -1986,11 +2035,10 @@ $('#ficha').addEventListener('change', ev => {
   p[k] = v; aposEdicao(E.sel.comodo, false);
 });
 window.addEventListener('keydown', e => {
+  if(atalhoHistorico(e))return;
   if (/^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || '')) return;
-  const k = e.key.toLowerCase();
-  if (k === 'c' && !e.ctrlKey && !e.metaKey && sondaAtual && !elSonda.hidden) { copiar(textoRef(sondaAtual), 'Referência copiada.'); return; }
-  if ((e.ctrlKey || e.metaKey) && k === 'z') { e.preventDefault(); desfazer(!e.shiftKey); }
-  else if ((e.ctrlKey || e.metaKey) && k === 'y') { e.preventDefault(); desfazer(false); }
+  const k=e.key.toLowerCase();
+  if(k==='c'&&!e.ctrlKey&&!e.metaKey&&sondaAtual&&!elSonda.hidden)copiar(textoRef(sondaAtual),'Referência copiada.');
 });
 window.addEventListener('keydown', e => { if (e.key === 'Escape') { if(menus.close())return;if(PAINEIS_UI.some(p=>!$(p).hidden)){fecharPaineis();return;}if(caminhada?.ativo){sairCaminhada(true);return;}if(!E.fichaMin){E.fichaMin=true;atualizarUI();pedir();return;} if (regua.ativa) ativarRegua(false); else if (E.sel) selecionar(null); else if (E.foco) focar(null); } });
 window.addEventListener('hashchange', () => { const [c] = location.hash.slice(1).split('/'); if ((c || null) !== E.foco) focar(c || null); });

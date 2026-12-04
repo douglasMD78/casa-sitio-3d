@@ -162,3 +162,6 @@ Requisitos confirmados no diálogo:
 
 ### V95 — ajuste do vão reservado da geladeira
 - Campo específico nas fichas da geladeira e bancada dos fundos: distância da extremidade da bancada à parede direita, editável em cm. Redimensiona a bancada pela ponta direita, mantém borda esquerda, geladeira, cuba e lava-louças nas posições existentes. Usa primeiro o filete terminal para pequenos ajustes (1–10 cm no estudo), preservando módulos técnicos. Rejeita invasão da geladeira. Não modifica dimensões originais; ajuste é rascunho local. Cotas de deslocamento continuam distintas de redimensionamento.
+
+### V96 — histórico imediato
+- Ctrl+Z desfaz, Ctrl+Y ou Ctrl+Shift+Z refaz; inclui edição de medidas/posições e ocultar/restaurar peças ou pessoa em escala, em ordem cronológica. Campo de medida não confirmado: Ctrl+Z cancela a digitação primeiro; edição confirmada usa histórico da maquete. Botões rápidos no topo, preservação da seleção quando possível, sem reenquadrar no mesmo ambiente, limite de 100 ações na sessão. Não inclui câmera, estudos de cena, abertura animada ou régua. Nova ação invalida refazer. Rascunhos existentes preservados.
