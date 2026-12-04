@@ -28,7 +28,8 @@
       "material": "parede-branca",
       "status": "proposta"
     },
-    "obs": "Implantação preliminar: lateral esquerda perpendicular à frente; cotas do loteamento, ângulos e alinhamento a confirmar em campo. Recuos medidos da face interna do muro à implantação (incluindo varanda)."
+    "obs": "Implantação preliminar: lateral esquerda perpendicular à frente; cotas do loteamento, ângulos e alinhamento a confirmar em campo. Recuos medidos da face interna do muro à implantação (incluindo varanda). Piso acabado da casa e das varandas a 9 cm acima do solo, referência informada de 8–10 cm; terreno visual plano.",
+    "desnivelCasa": 9
   },
   "comodos": [
     {
@@ -858,7 +859,9 @@
     "largura": 50,
     "material": "cimento-varanda",
     "status": "proposta",
-    "obs": "Calçada contínua de 50 cm acompanhando toda a ala íntima, da fachada frontal até os fundos, nas laterais expostas e nos recuos da casa. Inclui o perímetro restante das varandas e da área de serviço. Canteiro frontal preservado como abertura na faixa; acabamento em cimento claro. Caimento e cotas executivas a definir.",
-    "alaDormitoriosContinua": true
+    "obs": "Calçada contínua de 50 cm acompanhando toda a ala íntima, da fachada frontal até os fundos, nas laterais expostas e nos recuos da casa. Inclui o perímetro restante das varandas e da área de serviço. Canteiro frontal preservado como abertura na faixa; acabamento em cimento claro. Caimento e cotas executivas a definir. Calçada da ala íntima 2 cm acima do piso da varanda, ou 11 cm acima do gramado; restante da calçada 1,5 cm abaixo do piso. Hipótese visual para representar diferença pequena; caimento e transições a confirmar.",
+    "alaDormitoriosContinua": true,
+    "nivelRelativoPiso": -1.5,
+    "nivelAlaDormitorios": 2
   }
 }

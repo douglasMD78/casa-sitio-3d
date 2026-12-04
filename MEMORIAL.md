@@ -138,3 +138,6 @@ Requisitos confirmados no diálogo:
 
 ### V88 — dimensão estrutural dos pilares
 - Confirmado pelo proprietário: todos os seis pilares têm núcleo de concreto 20 × 20 cm, sem cerâmica. Revestimento tijolinho separado do núcleo, estimado em 1,5 cm por face (cerâmica + argamassa), total acabado de 23 × 23 cm para o estudo visual. Espessura real a confirmar pelo produto. Eixos e altura preservados.
+
+### V89 — desnível do terreno e calçada da ala íntima
+- Piso interno e varanda na referência 0. Gramado a -9 cm (faixa informada 8–10 cm). Calçada de 50 cm da ala dos dormitórios a +2 cm em relação à varanda, 11 cm acima do solo; calçada restante a -1,5 cm. Níveis provisórios de visualização, caimento e transições a conferir na obra. Jardineira acompanha nível da calçada frontal. Faces verticais de embasamento fecham as diferenças de nível. Núcleo dos pilares 20 × 20 e acabamento cerâmico separado preservados.

@@ -7,7 +7,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { U, EIXO, num, cm, metros, resolver, matrizLocal } from './base.js';
 import { Materiais } from './materiais.js?v=85';
-import { Montagem, Lote, faceY, fundir } from './montagem.js?v=55';
+import { Montagem, Lote, faceX, faceY, faceZ, fundir } from './montagem.js?v=55';
 import { malhaCasa, facesParedes, aberturasDaSala } from './paredes.js';
 import { matrizAbertura, construirAbertura } from './esquadrias.js?v=83';
 import { ehPortal,mascaraPortal,aplicarEstudoPortais } from './portal-farmhouse.js?v=76';
@@ -232,17 +232,18 @@ function cantosTerreno() {
   const x=m.X[0]-t.corredorEsquerdo-e/Math.cos(a)+(z-frenteQuarto)*Math.tan(a);
   return p.map(([px,pz])=>[px+x,pz+z]);
 }
+function nivelSolo(casa=P.casa){return -(casa.terreno?.desnivelCasa??1.2);}
 function construirTerreno() {
   const c = cantosTerreno(), t = P.casa.terreno;
   if (!c) return false;
-  const l = new Lote(); l.face(c.map(([x,z])=>[x,-1.2,z]),[0,1,0]);
+  const l = new Lote(); l.face(c.map(([x,z])=>[x,nivelSolo(),z]),[0,1,0]);
   const piso = l.malha(P.mats.get('grama')); piso.receiveShadow = true; G.chao.add(piso);
   const e = t.muro.espessura, h = t.muro.altura, mat = P.mats.get(t.muro.material);
   for(let i=0;i<4;i++){
     const [x,z]=c[i], [xx,zz]=c[(i+1)%4], dx=xx-x,dz=zz-z,L=Math.hypot(dx,dz);
     const me=new THREE.Mesh(new THREE.BoxGeometry(L+e,h,e),mat);
     me.geometry.userData.descartavel=true;
-    me.position.set((x+xx)/2+dz/L*e/2,h/2-1.2,(z+zz)/2-dx/L*e/2);
+    me.position.set((x+xx)/2+dz/L*e/2,h/2+nivelSolo(),(z+zz)/2-dx/L*e/2);
     me.rotation.y=-Math.atan2(dz,dx); me.castShadow=me.receiveShadow=true; G.muro.add(me);
   }
   return true;
@@ -353,7 +354,7 @@ function construirTelhado(){
       barra([x,cfg.alturaApoio-70,z+5],[x,h(x,z1-14)-15,z1-14],8,10,mad);
     }
     if(a.jardineira){
-      const p=a.jardineira,g=new THREE.Group();g.position.set(cx-p.largura/2,0,z+p.afastamento);G.chao.add(g);
+      const p=a.jardineira,g=new THREE.Group();g.position.set(cx-p.largura/2,P.casa.calcada?.nivelAlaDormitorios??0,z+p.afastamento);G.chao.add(g);
       const M=new Montagem({mats:P.mats},g),W=p.largura,D=p.profundidade,H=p.altura,b=5;
       const borda='jardineira-fachada',terra='jardineira-terra';
       M.cx(0,W,0,H,0,b,borda);M.cx(0,W,0,H,D-b,D,borda);M.cx(0,b,0,H,b,D-b,borda);M.cx(W-b,W,0,H,b,D-b,borda);
@@ -439,20 +440,60 @@ function retangulosCalcada(casa,malha){
  for(const r of out){const last=merged.find(q=>q[0]===r[0]&&q[1]===r[1]&&q[3]===r[2]);if(last)last[3]=r[3];else merged.push([...r]);}
  return merged;
 }
+// Níveis independentes de piso, calçada da ala íntima e solo.
+function zonaCalcadaIntima(casa,malha){
+ const ids=new Set(['closet','suite','banho-suite','suite-entrada','banho-social','corredor','quarto2','quarto1']),s=malha.salas.filter(s=>ids.has(s.id)),e=casa.espessuraParede+casa.calcada.largura;
+ return s.length?[Math.min(...s.map(s=>s.x0))-e,Math.max(...s.map(s=>s.x1))+e,Math.min(...s.map(s=>s.z0))-e,Math.max(...s.map(s=>s.z1))+e]:null;
+}
+function retangulosCalcadaComNivel(casa,malha){
+ const cfg=casa.calcada,z=zonaCalcadaIntima(casa,malha),out=[];
+ for(const r of retangulosCalcada(casa,malha)){
+  const X=[r[0],...(z?z.slice(0,2).filter(x=>x>r[0]&&x<r[1]):[]),r[1]].sort((a,b)=>a-b),Z=[r[2],...(z?z.slice(2,4).filter(x=>x>r[2]&&x<r[3]):[]),r[3]].sort((a,b)=>a-b);
+  for(let i=0;i<X.length-1;i++)for(let k=0;k<Z.length-1;k++){
+   const x=(X[i]+X[i+1])/2,zz=(Z[k]+Z[k+1])/2,intima=z&&x>z[0]&&x<z[1]&&zz>z[2]&&zz<z[3];
+   out.push([X[i],X[i+1],Z[k],Z[k+1],intima?(cfg.nivelAlaDormitorios??0):(cfg.nivelRelativoPiso??0)]);
+  }
+ }
+ return out;
+}
+function jardimComNivel(casa,malha){
+ const j=malha.vaos.find(v=>v.a.id==='J1'&&v.r),p=j?.a.jardineira;
+ return p?[(j.r.x0+j.r.x1-p.largura)/2,(j.r.x0+j.r.x1+p.largura)/2,j.sala.z1+casa.espessuraParede+p.afastamento,j.sala.z1+casa.espessuraParede+p.afastamento+p.profundidade,casa.calcada?.nivelAlaDormitorios??0]:null;
+}
+// Fecha as faces verticais dos pequenos degraus para que a casa e a calçada não flutuem.
+function segmentosEmbasamento(casa,malha,calcadas){
+ const solo=nivelSolo(casa),t=casa.espessuraParede;
+ const casaRects=malha.salas.map(s=>{const e=s.aberto?0:t;return [s.x0-e,s.x1+e,s.z0-e,s.z1+e,0];});
+ const jardim=jardimComNivel(casa,malha),all=[...casaRects,...calcadas,...(jardim?[jardim]:[])];
+ const X=[...new Set(all.flatMap(r=>r.slice(0,2)))].sort((a,b)=>a-b),Z=[...new Set(all.flatMap(r=>r.slice(2,4)))].sort((a,b)=>a-b);
+ const dentro=(x,z,r)=>x>r[0]&&x<r[1]&&z>r[2]&&z<r[3];
+ const alturas=X.slice(0,-1).map((x,i)=>Z.slice(0,-1).map((z,k)=>{const cx=(x+X[i+1])/2,cz=(z+Z[k+1])/2;return all.find(r=>dentro(cx,cz,r))?.[4]??solo;}));
+ const out=[];
+ for(let i=0;i<X.length-1;i++)for(let k=0;k<Z.length-1;k++){
+  const h=alturas[i][k];if(h<=solo)continue;
+  for(const [di,dk] of [[-1,0],[1,0],[0,-1],[0,1]]){
+   const baixo=alturas[i+di]?.[k+dk]??solo;if(h<=baixo)continue;
+   if(di)out.push(['x',di>0?X[i+1]:X[i],Z[k],Z[k+1],baixo,h,di]);
+   else out.push(['z',dk>0?Z[k+1]:Z[k],X[i],X[i+1],baixo,h,dk]);
+  }
+ }
+ return out;
+}
 function construirCalcada(){
  const cfg=P.casa.calcada;if(!cfg)return;
- const l=new Lote();
- for(const [x0,x1,z0,z1] of retangulosCalcada(P.casa,P.malha)){const [pts,n]=faceY(.15,x0,x1,z0,z1,1);l.face(pts,n);}
- // Evita que o gramado encubra a faixa em câmera distante, sem mudar o acabamento.
- const mat=P.mats.get(cfg.material).clone();mat.polygonOffset=true;mat.polygonOffsetFactor=-3;mat.polygonOffsetUnits=-4;mat.userData.descartavel=true;
- const m=l.malha(mat);m.name='Calçada contínua 50 cm';m.receiveShadow=true;G.chao.add(m);
+ const l=new Lote(),emb=new Lote(),calcadas=retangulosCalcadaComNivel(P.casa,P.malha),jardim=jardimComNivel(P.casa,P.malha);
+ for(const [x0,x1,z0,z1,y] of [...calcadas,...(jardim?[jardim]:[])]){const [pts,n]=faceY(y,x0,x1,z0,z1,1);l.face(pts,n);}
+ for(const [e,f,a,b,y0,y1,d] of segmentosEmbasamento(P.casa,P.malha,calcadas)){const [pts,n]=(e==='x'?faceX:faceZ)(f,a,b,y0,y1,d);emb.face(pts,n);}
+ const mat=P.mats.get(cfg.material).clone();mat.polygonOffset=true;mat.polygonOffsetFactor=-2;mat.polygonOffsetUnits=-2;mat.userData.descartavel=true;
+ const m=l.malha(mat);m.name='Calçada contínua 50 cm · níveis';m.receiveShadow=true;G.chao.add(m);
+ const b=emb.malha(P.mats.get(cfg.material));b.name='Embasamento e degraus';b.castShadow=b.receiveShadow=true;G.chao.add(b);
 }
 function construirCasca(somenteParedes=false) {
   for (const n of somenteParedes?['baixas','altas','salas']:['chao', 'muro', 'pisos', 'baixas', 'altas', 'salas', 'varandaBaixa', 'varandaAlta']) limpar(G[n]);
   const casa = P.casa, H = casa.peDireito, corte = num(casa.corteMaquete, 110), m = P.malha;
   const X0 = m.X[0], X1 = m.X[m.X.length - 1], Z0 = m.Z[0], Z1 = m.Z[m.Z.length - 1];
   if(!somenteParedes){
-  if (!construirTerreno()) { const l = new Lote(), [pts, n] = faceY(-1.2, X0 - 2500, X1 + 2500, Z0 - 2500, Z1 + 2500, 1); l.face(pts, n); const me = l.malha(P.mats.get('grama')); me.receiveShadow = true; G.chao.add(me); }
+  if (!construirTerreno()) { const l = new Lote(), [pts, n] = faceY(nivelSolo(), X0 - 2500, X1 + 2500, Z0 - 2500, Z1 + 2500, 1); l.face(pts, n); const me = l.malha(P.mats.get('grama')); me.receiveShadow = true; G.chao.add(me); }
   construirCalcada();
   for (const s of m.salas) {
     const l = new Lote(), [pts, n] = faceY(0, s.x0, s.x1, s.z0, s.z1, 1); l.face(pts, n);
