@@ -165,3 +165,6 @@ Requisitos confirmados no diálogo:
 
 ### V96 — histórico imediato
 - Ctrl+Z desfaz, Ctrl+Y ou Ctrl+Shift+Z refaz; inclui edição de medidas/posições e ocultar/restaurar peças ou pessoa em escala, em ordem cronológica. Campo de medida não confirmado: Ctrl+Z cancela a digitação primeiro; edição confirmada usa histórico da maquete. Botões rápidos no topo, preservação da seleção quando possível, sem reenquadrar no mesmo ambiente, limite de 100 ações na sessão. Não inclui câmera, estudos de cena, abertura animada ou régua. Nova ação invalida refazer. Rascunhos existentes preservados.
+
+### V97 — cotas reversíveis e corredor pia/ilha
+- Cotas entre peças permitem escolher qual se move, preservando a outra. Default: referência livre quando a selecionada é apoiada na parede. Campo destacado Corredor pia ↔ ilha nas duas fichas move apenas a ilha no eixo Z, mantém a bancada e seus equipamentos, e respeita o limite nominal do cômodo. Na ilha, a bancada da pia é a referência padrão dos fundos quando disponível; geladeira continua selecionável. Banquetas e instalações independentes não acompanham automaticamente. Nenhuma dimensão original alterada.

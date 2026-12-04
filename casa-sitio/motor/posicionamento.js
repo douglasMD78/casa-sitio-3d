@@ -138,3 +138,19 @@ export function ajustarVaoDireito(r,s,forro,valor){
  const largura=s.largura-r.env.x0-v;
  return redimensionarPeca(r,s,forro,'largura',largura,'inicio');
 }
+
+export function moverReferenciaFolga(r,s,forro,f,valor){
+ const v=Number(valor);if(String(valor).trim()===''||!Number.isFinite(v)||v<0)throw Error('Informe uma folga não negativa.');
+ const lado=OPPOSTA_MEDIDA[f.lado];
+ if(!lado||f.tipo!=='peca')throw Error('Esta referência não pode ser movida.');
+ const c=cotasPosicao(r,s,forro);
+ return alterarPosicao(r,s,forro,lado,r3(c[lado]+v-f.dist));
+}
+const OPPOSTA_MEDIDA={esquerda:'direita',direita:'esquerda',fundos:'frente',frente:'fundos'};
+// Eixo Z: bancada fixa e ilha móvel, sem depender do obstáculo automático.
+export function corredorPiaIlha(b,i,s,forro,valor){
+ const v=Number(valor);if(String(valor).trim()===''||!Number.isFinite(v)||v<0)throw Error('Informe um corredor não negativo.');
+ if(!b?.env||!i?.env||b.p.parede!=='fundos'||i.p.parede)throw Error('Selecione uma bancada dos fundos e uma ilha livre.');
+ if(Math.min(b.env.x1,i.env.x1)-Math.max(b.env.x0,i.env.x0)<=.001)throw Error('Bancada e ilha não têm sobreposição no eixo X.');
+ return alterarPosicao(i,s,forro,'fundos',r3(b.env.z1+v));
+}

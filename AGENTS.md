@@ -27,3 +27,5 @@
 - V95: o vão reservado da geladeira é parede direita menos a ponta da bancada dos fundos, não uma folga lateral do eletrodoméstico. Preservar edição explícita por redimensionamento da bancada, sem deslocar equipamento ou instalações; priorizar filete terminal em pequenos ajustes.
 
 - V96: manter Ctrl+Z, Ctrl+Y e Ctrl+Shift+Z acessíveis durante ajustes, sem obrigar fechar ficha. Histórico cronológico de alterações de dados e visibilidade individual, com preservação de seleção e botões rápidos. Digitação não confirmada deve ser cancelada antes de desfazer alterações aplicadas.
+
+- V97: cotas de folga devem indicar explicitamente qual peça será deslocada. Corredor pia/ilha mantém bancada fixa e move somente a ilha, independente de qual das duas foi selecionada. Preservar escolha de referência e não deslocar instalações sem decisão explícita.

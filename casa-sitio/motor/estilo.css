@@ -227,3 +227,5 @@ body.sem-etiquetas #rotulos{visibility:visible!important}body.sem-etiquetas #rot
 
 /* V96 histórico rápido, sempre acessível */
 #topo .titulo{position:relative;padding-right:86px;min-width:170px}.historico-rapido{display:flex;gap:4px;position:absolute;right:5px;top:50%;transform:translateY(-50%)}.historico-rapido button{font-size:23px;font-weight:700;line-height:1;min-width:34px;min-height:36px;padding:3px;border:1px solid var(--linha);border-radius:7px;background:#edf1ed;color:var(--verde);cursor:pointer}.historico-rapido button:disabled{opacity:.35;cursor:default}@media(pointer:coarse){.historico-rapido button{min-width:40px;min-height:40px}#topo .titulo{padding-right:95px}}
+
+.folga-editor .mover-folga{grid-column:1/-1;display:grid;grid-template-columns:76px minmax(0,1fr);align-items:center;gap:6px}.folga-editor .mover-folga select{margin:0}.corredor-ilha{border-color:#78a58b;background:#eff7ef}.corredor-ilha input{font-weight:700}
