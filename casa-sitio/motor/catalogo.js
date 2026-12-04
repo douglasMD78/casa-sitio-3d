@@ -1244,3 +1244,15 @@ reg('painel-q2',{rotulo:'Painel cenário tecnológico',fixacao:'parede',camada:'
 reg('persiana-q2',{rotulo:'Persiana rolô',fixacao:'parede',camada:'decoracao',colide:false,dimensoes:()=>({largura:130,profundidade:5,altura:125}),construir(M,p,{L,P,A}){
  M.cx(0,L,A-4,A,0,P,'mdf-branco');const S=M.sub(0,A-4,0);S.cx(1,L-1,-A+4,0,2,3,p.material||'tecido-cru',{sombra:false});const ac=M.acao('Persiana',v=>{S.g.scale.y=Math.max(.025,1-v);},true);ac.rotuloFechado='Abrir persiana';ac.rotuloAberto='Fechar persiana';
 }});
+
+ // Estante vertical clássica: marcenaria modular de referência, sem iluminação elétrica nova.
+reg('estante-classica-q2',{rotulo:'Torre de livros clássica',dimensoes:()=>({largura:35,profundidade:38,altura:250}),material:p=>p.material||'q2-greige',construir(M,p,{L,P,A}){
+ const m=p.material||'q2-greige',w='madeira-clara',e=1.8,rod=6,base=75;
+ M.cx(0,L,0,rod,0,P-3,m);M.cx(0,e,rod,A,0,P,m);M.cx(L-e,L,rod,A,0,P,m);M.cx(e,L-e,rod,A,0,1.2,w);M.cx(e,L-e,A-e,A,0,P,m);
+ M.cx(e,L-e,base-e,base,0,P,w);M.cx(e,L-e,rod+1,base-1,P-1.8,P,m);
+ molduraShaker(M,e,L-e,rod+1,base-1,P,1,m);M.esfera(L-6,base-9,P+1.1,1.1,'metal-dourado');
+ const rng=semente(p.id||'estante-q2'),cores=['#e9dfcb','#b0a597','#454743','#d7cbb6','#7a776c','#8c694e'];
+ for(let i=0;i<5;i++){const y=base+i*(A-base-2)/5;if(i)M.cx(e,L-e,y-e,y,1.2,P-1.5,w);
+ let x=e+2;while(x<L-e-4){const bw=Math.min(2.5+rng()*2.5,L-e-x-1),bh=17+rng()*9;if(bw<1)break;M.cx(x,x+bw,y+.1,y+bh,4,Math.min(P-4,18+rng()*6),cores[(i+Math.floor(rng()*cores.length))%cores.length]);M.cx(x+.4,x+bw-.4,y+bh*.65,y+bh*.65+.6,Math.min(P-4,18),Math.min(P-3.7,18.3),'#c5b697',{sombra:false});x+=bw+.5;}
+ }
+}});

@@ -373,5 +373,10 @@
     "cor": "#dad8d0",
     "rugosidade": 0.94,
     "descricao": "Material exclusivo da fachada. Cor inicial Ouro Branco A162; estudo interativo independente da pintura interna."
+  },
+  "q2-greige": {
+    "cor": "#a6a095",
+    "rugosidade": 0.78,
+    "descricao": "Greige quente acetinado, inspirado na referência de biblioteca contemporânea; amostra visual."
   }
 }

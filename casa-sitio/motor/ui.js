@@ -2,7 +2,7 @@
 import { cm, metros } from './base.js';
 import { pivoPortal, passagemPortal } from './portal-farmhouse.js?v=76';
 import { cotasPosicao, podeEditarCota } from './posicionamento.js?v=72';
-import { TIPOS } from './catalogo.js?v=78';
+import { TIPOS } from './catalogo.js?v=79';
 
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
