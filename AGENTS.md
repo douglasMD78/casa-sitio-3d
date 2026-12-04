@@ -23,3 +23,5 @@
 - V93: conservar seleção independente de pares, cotas positivas e contatos 0 cm distinguíveis, régua múltipla com A/B, referência de captura, coordenadas em cm e ponto bruto versus projeção. Não tratar caixa nominal como malha real, nem diagonal como largura de circulação. Invalidar medidas manuais após mudança geométrica.
 
 - V94: manter o acesso direto à lista de ocultas, restauração individual e distinção entre peças ocultadas diretamente e por vínculo. Não exigir restaurar todas para voltar a ver uma peça; não alterar inventário para controlar visibilidade.
+
+- V95: o vão reservado da geladeira é parede direita menos a ponta da bancada dos fundos, não uma folga lateral do eletrodoméstico. Preservar edição explícita por redimensionamento da bancada, sem deslocar equipamento ou instalações; priorizar filete terminal em pequenos ajustes.

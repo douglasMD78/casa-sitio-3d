@@ -15,8 +15,8 @@ import { TIPOS, tipoDe, materialPrincipal } from './catalogo.js?v=92';
 import { Q2_LAYOUTS, aplicarLayoutQ2 } from './quarto2-layouts.js?v=80';
 import { abrirRaioXTV } from './raiox-tv.js?v=65';
 import { validar } from './validar.js?v=76';
-import * as UI from './ui.js?v=94';
-import { cotasPosicao, alterarPosicao, referenciasFolga, alterarFolga, redimensionarPeca, dimensoesEditaveis, escolherFolga, distanciaPlanta, pontosCaixa } from './posicionamento.js?v=93';
+import * as UI from './ui.js?v=95';
+import { cotasPosicao, alterarPosicao, referenciasFolga, alterarFolga, redimensionarPeca, dimensoesEditaveis, escolherFolga, distanciaPlanta, pontosCaixa, ajustarVaoDireito } from './posicionamento.js?v=95';
 import { criarMenu } from './menu.js?v=38';
 import { criarDesempenho } from './desempenho.js?v=47';
 import { idsComando, estadoLuz, zonasAbertas, gruposLuz } from './luzes.js?v=60';
@@ -1168,9 +1168,24 @@ function paresDe(id,r){
  if(!r?.env||r.def.ponto)return [];
  return registrosMedida(id,true).filter(q=>q.p.id!==r.p.id&&q.def?.colide&&!q.def.ponto&&q.p.dentroDe!==r.p.id&&r.p.dentroDe!==q.p.id&&q.p.sobre!==r.p.id&&r.p.sobre!==q.p.id).map(q=>({...distanciaPlanta(r.env,q.env),id:q.p.id,nome:q.p.nome||q.p.id,comodo:q.comodo,vertical:Math.max(0,q.env.y0-r.env.y1,r.env.y0-q.env.y1)})).sort((a,b)=>(a.comodo!==id)-(b.comodo!==id)||a.dist-b.dist);
 }
+function vaoGeladeira(id,r){
+ if(id!=='cozinha'||!['COZ-BANCADA-FUNDOS','COZ-GELADEIRA-RM905'].includes(r.p.id))return null;
+ const b=(P.res[id]||[]).find(q=>q.p.id==='COZ-BANCADA-FUNDOS'),f=(P.res[id]||[]).find(q=>q.p.id==='COZ-GELADEIRA-RM905'),s=P.malha.porId[id];
+ if(!b?.env||!f?.env||b.p.parede!=='fundos'||f.p.parede!=='fundos')return null;
+ return {vao:s.largura-b.env.x1,bancada:b.env.L,esquerda:f.env.x0-b.env.x1,direita:s.largura-f.env.x1,geladeira:f.env.L};
+}
 function editarCota(campo,valor){
  const r=achar(E.sel);if(!r?.env)return;
  const id=E.sel.comodo,s=P.malha.porId[id],forro=P.forroDe(id);let p;
+ if(campo==='vao-geladeira'){
+  const b=(P.res[id]||[]).find(q=>q.p.id==='COZ-BANCADA-FUNDOS'),f=(P.res[id]||[]).find(q=>q.p.id==='COZ-GELADEIRA-RM905');
+  if(id!=='cozinha'||!b?.env||!f?.env||b.p.id!==r.p.id&&f.p.id!==r.p.id)throw Error('Vão da geladeira indisponível.');
+  p=ajustarVaoDireito(b,s,forro,valor);const e=resolver(p,s,b.def,forro);
+  if(e.x1>f.env.x0+.001)throw Error('A bancada invadiria a geladeira. Mova a geladeira separadamente antes de reduzir o vão.');
+  if(JSON.stringify(p)===JSON.stringify(b.p))return;
+  p.status='proposta';P.dados[id].pecas=P.dados[id].pecas.map(q=>q.id===p.id?p:q);aposEdicao(id,false);
+  aviso('Vão ajustado pelo comprimento da bancada; geladeira mantida. Confira as folgas de instalação.');return;
+ }
  if(campo.startsWith('gap-')){const f=folgasDe(id,r).find(f=>f.lado===campo.slice(4));if(!f)throw Error('Referência não encontrada.');p=alterarFolga(r,s,forro,f,valor);}
  else if(campo.startsWith('dim-'))p=redimensionarPeca(r,s,forro,campo.slice(4),valor,ancoraDim);
  else p=alterarPosicao(r,s,forro,campo,valor);
@@ -1739,7 +1754,7 @@ function atualizarUI() {
   const r = achar(E.sel);
   if (r && r.env) {
     const pg = grupoDa(E.sel), ud = pg ? pg.userData : { acoes: [], luzes: [] };
-    h = UI.fichaPeca({ p: r.p, r, sala: m.porId[E.sel.comodo], acoes: ud.acoes, luz: ud.luzes.length ? luzLigada(r.p) : null, problemas: P.problemas.filter(p => p.id === r.p.id), editar: E.editar, comandosTeclas:teclasDaPeca(r.p), oculta: ocultasVista.has(r.p.id), folgas: folgasDe(E.sel.comodo, r), inventario: P.catalogoEquipamentos.categorias[r.p.categoriaInventario], forro:P.forroDe(E.sel.comodo), modoCotas, ancoraDim, pares:paresDe(E.sel.comodo,r),refPar, ligados:(P.dados[E.sel.comodo]?.pecas||[]).filter(q=>q.id!==r.p.id&&[q.sobre,q.dentroDe,q.atrasDe].includes(r.p.id)).map(q=>q.id) });
+    h = UI.fichaPeca({ p: r.p, r, sala: m.porId[E.sel.comodo], acoes: ud.acoes, luz: ud.luzes.length ? luzLigada(r.p) : null, problemas: P.problemas.filter(p => p.id === r.p.id), editar: E.editar, comandosTeclas:teclasDaPeca(r.p), oculta: ocultasVista.has(r.p.id), folgas: folgasDe(E.sel.comodo, r), inventario: P.catalogoEquipamentos.categorias[r.p.categoriaInventario], forro:P.forroDe(E.sel.comodo), vaoGeladeira:vaoGeladeira(E.sel.comodo,r), modoCotas, ancoraDim, pares:paresDe(E.sel.comodo,r),refPar, ligados:(P.dados[E.sel.comodo]?.pecas||[]).filter(q=>q.id!==r.p.id&&[q.sobre,q.dentroDe,q.atrasDe].includes(r.p.id)).map(q=>q.id) });
   } else if (E.sel && E.sel.tipo === 'abertura') {
     const ab = P.aberturas.find(a => a.a.id === E.sel.id);
     h = ab ? UI.fichaAbertura({ a: ab.a, acoes: ab.g.userData.acoes, salas: m.porId }) : '';

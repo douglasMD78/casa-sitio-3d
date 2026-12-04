@@ -99,8 +99,11 @@ export function redimensionarPeca(r,s,forro,campo,valor,ancora='inicio'){
  if(campo==='largura'&&Array.isArray(p.modulos)&&p.modulos.length&&p.modulos.every(m=>Number.isFinite(m.largura))){
   const ms=p.modulos,delta=L-ms.reduce((a,m)=>a+m.largura,0);
   // Conserva os módulos técnicos e posições iniciais. Ajusta apenas o último módulo não técnico.
-  let i=ms.length-1;while(i>=0&&ms[i].tipo==='filete')i--;
-  if(Math.abs(delta)>.001){if(i<0||ms[i].tipo==='vazio'||ms[i].largura+delta<20)throw Error('Módulos fixos: ajuste a composição antes de mudar o comprimento.');ms[i].largura=r3(ms[i].largura+delta);}
+  let i=ms.length-1,resto=delta;
+  // Aproveita o filete terminal antes de modificar gavetas ou outros módulos.
+  if(ms[i]?.tipo==='filete'&&Math.abs(resto)>.001){const novo=ms[i].largura+resto;if(novo>=1&&novo<=10){ms[i].largura=r3(novo);resto=0;}else if(novo<1){resto+=ms[i].largura-1;ms[i].largura=1;}}
+  while(i>=0&&ms[i].tipo==='filete')i--;
+  if(Math.abs(resto)>.001){if(i<0||ms[i].tipo==='vazio'||ms[i].largura+resto<20)throw Error('Módulos fixos: ajuste a composição antes de mudar o comprimento.');ms[i].largura=r3(ms[i].largura+resto);}
  }
  if(p.tipo==='ilha-gravacao'&&Array.isArray(p.organizacaoModular)&&p.organizacaoModular.length===2)p.organizacaoModular[1].largura=r3(L-70);
  const q=resolver(p,s,def,forro),f=ancora==='centro'?.5:ancora==='fim'?1:0;
@@ -126,4 +129,12 @@ export function distanciaPlanta(a,b){
 export function pontosCaixa(e){
  const xs=[e.x0,(e.x0+e.x1)/2,e.x1],ys=[e.y0,(e.y0+e.y1)/2,e.y1],zs=[e.z0,(e.z0+e.z1)/2,e.z1],out=[];
  for(let i=0;i<3;i++)for(let j=0;j<3;j++)for(let k=0;k<3;k++){const n=[i,j,k].filter(v=>v===1).length;if(n===3)continue;out.push({x:xs[i],y:ys[j],z:zs[k],tipo:['canto','meio da aresta','centro da face'][n]});}return out;
+}
+
+// Ajuste do vão pela extremidade direita da bancada, sem mover eletrodomésticos.
+export function ajustarVaoDireito(r,s,forro,valor){
+ if(r.p.tipo!=='bancada'||r.p.parede!=='fundos')throw Error('Selecione uma bancada apoiada na parede dos fundos.');
+ const v=Number(valor);if(String(valor).trim()===''||!Number.isFinite(v)||v<0)throw Error('Informe o vão desejado em centímetros.');
+ const largura=s.largura-r.env.x0-v;
+ return redimensionarPeca(r,s,forro,'largura',largura,'inicio');
 }

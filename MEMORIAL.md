@@ -159,3 +159,6 @@ Requisitos confirmados no diálogo:
 
 ### V94 — gestão de peças ocultas
 - Botão permanente Ocultas: N no menu superior; painel abre ao ocultar uma peça, lista todas as ocultas por ambiente, permite restaurar cada item separadamente e mantém Mostrar todas como ação opcional. Peças ocultadas por vínculo indicam o apoio e permitem restaurar com ele. Visibilidade apenas de inspeção, sem alteração de dados ou geometria; camada deve estar ativa.
+
+### V95 — ajuste do vão reservado da geladeira
+- Campo específico nas fichas da geladeira e bancada dos fundos: distância da extremidade da bancada à parede direita, editável em cm. Redimensiona a bancada pela ponta direita, mantém borda esquerda, geladeira, cuba e lava-louças nas posições existentes. Usa primeiro o filete terminal para pequenos ajustes (1–10 cm no estudo), preservando módulos técnicos. Rejeita invasão da geladeira. Não modifica dimensões originais; ajuste é rascunho local. Cotas de deslocamento continuam distintas de redimensionamento.

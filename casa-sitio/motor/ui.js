@@ -1,7 +1,7 @@
 // Interface: gera o HTML dos painéis. Não guarda estado; quem manda é o app.js.
 import { cm, metros } from './base.js';
 import { pivoPortal, passagemPortal } from './portal-farmhouse.js?v=76';
-import { cotasPosicao, podeEditarCota, dimensoesEditaveis } from './posicionamento.js?v=93';
+import { cotasPosicao, podeEditarCota, dimensoesEditaveis } from './posicionamento.js?v=95';
 import { TIPOS } from './catalogo.js?v=92';
 
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -98,10 +98,13 @@ function painelPosicao(p,r,sala,forro,ligados=[],folgas=[],modoCotas='obstaculos
  '<div class="botoes"><button data-acao="pos-copiar">Copiar cotas</button><button data-acao="desfazer">Desfazer</button><button data-acao="refazer">Refazer</button></div><p class="sub">Alterações ficam no rascunho local. Não alteram a obra nem o GitHub.</p></section>';
 }
 
-export function fichaPeca({ p, r, sala, acoes, luz, problemas, editar, mats, folgas, inventario, oculta=false, comandosTeclas=[], forro=280, ligados=[], modoCotas='obstaculos', ancoraDim='inicio',pares=[],refPar='' }) {
+export function fichaPeca({ p, r, sala, acoes, luz, problemas, editar, mats, folgas, inventario, oculta=false, comandosTeclas=[], forro=280, ligados=[], modoCotas='obstaculos', ancoraDim='inicio',pares=[],refPar='',vaoGeladeira=null }) {
   const e = r.env, def = r.def, W = sala.largura, D = sala.profundidade, ponto = def && def.ponto;
   const cx = (e.x0 + e.x1) / 2, cz = (e.z0 + e.z1) / 2, cy = (e.y0 + e.y1) / 2;
   let h = `<div class="cab"><div><small>${esc(def ? def.rotulo : p.tipo)} · ${esc(p.id || 'sem id')}</small><strong>${esc(p.nome || (def ? def.rotulo : p.tipo))}</strong></div>${chip(p.status)}</div>`;
+  if(vaoGeladeira){const v=vaoGeladeira;
+   h+='<section class="pos-painel"><h4>Vão reservado da geladeira</h4><label class="pos-campo"><span>Da ponta da bancada à parede direita</span><span class="pos-input"><input aria-label="Vão da geladeira em centímetros" type="number" inputmode="decimal" step="0.1" min="0" data-pos="vao-geladeira" value="'+v.vao+'"><small>cm</small></span></label><p class="pos-info">Bancada <b>'+cm(v.bancada)+' cm</b> · Geladeira '+cm(v.geladeira)+' cm<br>Folga esquerda '+cm(v.esquerda)+' cm · direita '+cm(v.direita)+' cm</p><p class="sub">Editar este vão redimensiona a bancada dos fundos, mantendo a borda esquerda e a geladeira fixas. Enter para aplicar. Não altera a posição da cuba nem da lava-louças. Confira folgas do fabricante.</p></section>';
+  }
   if(pares.length){const par=pares.find(q=>q.id===refPar),nomeCurto=q=>q.id.replace(/^(COZ|JAN|EST)-/,'')+' · '+q.nome;
     h+='<section class="pos-painel par-painel"><h4>Medir até outra peça</h4><label class="pos-campo"><span>Referência independente da direção</span><select data-par-medida="1"><option value="">Escolher peça…</option>'+pares.map(q=>'<option value="'+esc(q.id)+'" '+(q.id===refPar?'selected':'')+'>'+esc(nomeCurto(q))+'</option>').join('')+'</select></label>'+
     (par?'<div class="par-resumo"><b>'+cm(par.dist)+' cm</b> · menor distância em planta<br>X '+cm(par.dx)+' cm · Z '+cm(par.dz)+' cm'+(par.vertical>0?' · separação vertical '+cm(par.vertical)+' cm':'')+(par.sobrepoe?' · projeções sobrepostas':'')+'</div><p class="sub">Linha roxa entre pontos mais próximos das caixas nominais; não é passagem livre quando diagonal. Medida projetada no piso.</p>':'')+
