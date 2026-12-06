@@ -13,7 +13,7 @@ import { matrizAbertura, construirAbertura } from './esquadrias.js?v=106';
 import { ehPortal,mascaraPortal,aplicarEstudoPortais,sentidoP2,aplicarSentidoP2,MODOS_P2,rotuloSentidoP2 } from './portal-farmhouse.js?v=106';
 import { TIPOS, tipoDe, materialPrincipal } from './catalogo.js?v=111';
 import { Q2_LAYOUTS, aplicarLayoutQ2 } from './quarto2-layouts.js?v=80';
-import { COOKTOP_LAYOUTS, aplicarLayoutCoccao, layoutCoccaoAtual, medirLayoutCoccao, normalizarCoccao109, definirPadraoCoccao110, retirarMarcenariaPia111 } from './layouts-cozinha.js?v=111';
+import { COOKTOP_LAYOUTS, aplicarLayoutCoccao, layoutCoccaoAtual, medirLayoutCoccao, normalizarCoccao109, definirPadraoCoccao110, retirarMarcenariaPia111, recuarBancada112 } from './layouts-cozinha.js?v=112';
 import { abrirRaioXTV } from './raiox-tv.js?v=65';
 import { validar } from './validar.js?v=76';
 import * as UI from './ui.js?v=107';
@@ -2450,6 +2450,7 @@ async function iniciar() {
     if(c.id==='cozinha'&&normalizarIlhaFixa(P.dados[c.id],{migrarBanquetas:true})){guardar(chaveRascunho(c.id),JSON.stringify(P.dados[c.id]));}
     if(c.id==='cozinha'){try{const anterior=JSON.stringify(P.dados[c.id]),key='casa-sitio/padrao-coccao-v110';const primeira=ler(key)!=='1';const mudou=primeira?definirPadraoCoccao110(P.dados[c.id]):normalizarCoccao109(P.dados[c.id]);if(mudou&&rasc){guardar('casa-sitio/rascunho-antes-v110/cozinha',anterior);guardar(chaveRascunho(c.id),JSON.stringify(P.dados[c.id]));}if(primeira)guardar(key,'1');}catch(e){console.warn('Migração V110: '+e.message);}}
     if(c.id==='cozinha'&&ler('casa-sitio/sem-marcenaria-pia-v111')!=='1'){const antes=JSON.stringify(P.dados[c.id]);if(retirarMarcenariaPia111(P.dados[c.id])&&rasc){guardar('casa-sitio/rascunho-antes-v111/cozinha',antes);guardar(chaveRascunho(c.id),JSON.stringify(P.dados[c.id]));}guardar('casa-sitio/sem-marcenaria-pia-v111','1');}
+    if(c.id==='cozinha'&&ler('casa-sitio/recuo-bancada-v112')!=='1'){try{const antes=JSON.stringify(P.dados[c.id]);if(recuarBancada112(P.dados[c.id])&&rasc){guardar('casa-sitio/rascunho-antes-v112/cozinha',antes);guardar(chaveRascunho(c.id),JSON.stringify(P.dados[c.id]));}guardar('casa-sitio/recuo-bancada-v112','1');}catch(e){console.warn('Migração V112: '+e.message);}}
     P.instantaneo[c.id] = JSON.stringify(P.dados[c.id]);
   }));
   q2Original=JSON.parse(P.originais.quarto2||'{"pecas":[]}').pecas;

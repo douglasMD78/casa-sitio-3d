@@ -210,3 +210,6 @@ Requisitos confirmados no diálogo:
 
 ### V111 — bancada da pia sem armários
 - Retirada a marcenaria inferior da bancada dos fundos (módulos, filetes, rodapé e corpo), preservando tampo, cuba, torneira, lava-louças, pontos e medidas. Retirados os aéreos do canto sobre a bancada da pia (COZ-AEREO-ESQUERDA-1 e -4), sem armários existentes na parede dos fundos. Mantidos aéreo técnico do depurador e aéreo após a cocção, ilha e demais peças. As cinco alternativas continuam funcionais sem os módulos removidos. Migração única de rascunhos com backup, sem mudar posições. Apoio do granito a projetar; estudo, não execução.
+
+### V112 — bancada lateral recuada 15 cm
+- Comprimento 235 → 220 cm; início z65 e fim z285. Alinha com ilha de profundidade 100 cm quando corredor pia–ilha é 120 cm (ilha z185..285). Arquivo base mantém ilha z175..275 (corredor 110), portanto 10 cm de diferença no padrão sem ajuste local; não deslocar a ilha nesta revisão. Cooktop, forno, aéreos, pontos, profundidade e altura da bancada preservados. Aéreo após a cocção termina em z285. Migração única com backup dos rascunhos; estudo de marcenaria e apoio do granito pendente.

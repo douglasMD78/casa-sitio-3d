@@ -54,3 +54,12 @@ export function retirarMarcenariaPia111(d){
  b.semMarcenaria=true;b.modulos=[];b.base='aberta';
  d.pecas=nova;return true;
 }
+
+// V112: encurtar pela ponta voltada ao jantar, sem mover canto, cooktop ou forno.
+export function recuarBancada112(d){
+ const b=d?.pecas?.find(p=>p.id==='COZ-BANCADA-ESQUERDA');if(!b||b.largura===220)return false;
+ if(!b.cooktop||!b.fornoEstudo||!b.fornoEstudo.semMarcenaria)throw Error('Bancada fora da composição de estudo sem marcenaria.');
+ const inicio=b.cooktop.daEsquerda??b.cooktop.dosFundos;
+ if(!Number.isFinite(inicio)||inicio+b.cooktop.largura+12>220||b.fornoEstudo.modulo.inicio+b.fornoEstudo.modulo.largura>220)throw Error('Equipamentos não cabem na bancada de 220 cm.');
+ b.largura=220;return true;
+}

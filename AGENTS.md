@@ -57,3 +57,5 @@
 - V110: opção E de 21,65 cm é padrão de cocção (eixo 125 cm desde fundos), centralização de referência para corredor de 120 cm; manter A/B/C/D e não deslocar a ilha nem modificar instalações. Migração única, preservar alterações locais posteriores.
 
 - V111: bancada da pia sem marcenaria inferior e sem aéreos do canto; preservar granito, cuba, torneira, lava-louças, medidas e instalações. Manter as cinco alternativas da cocção, aéreo técnico e aéreo após cooktop. Não repor armários removidos antes de novo pedido; apoio do tampo a estudar.
+
+- V112: bancada lateral com 220 cm, recuo pela ponta do jantar; preservar início, cooktop, forno e ilha. Alinhamento de referência para corredor pia–ilha de 120 cm; não confundir arquivo base de 110 cm com rascunho local. Não mover instalações.
