@@ -63,3 +63,5 @@
 - V113: manter Marcenaria como menu independente e Armários como primeira subseção. A/B/C são propostas reversíveis de módulos nominais, não compras ou fabricação; conservar opção livre, posição de eletros e instalações, histórico e rascunho. Base preferencial de alvenaria 12 cm com recuo 8 cm, sem invadir lava-louças ou forno; cotas dependem dos módulos reais.
 
 - V114: interação direta por grupo móvel identificado; preservar prioridade de régua, guias, edição e multisseleção, modo Selecionar e todos os identificadores de comandos. Ações antes de dados técnicos. Não alterar dados de obra em auditoria de UX.
+
+- V115: usabilidade mobile para apresentação a profissionais, sem ampliar escopo do produto. Preservar desktop V114, dados e comandos; navegação compacta, ficha sob demanda e proteção de gestos. Teste em aparelhos reais pendente.

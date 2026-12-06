@@ -219,3 +219,6 @@ Requisitos confirmados no diálogo:
 
 ### V114 — auditoria de navegação e interação
 - Menu principal organizado por Cômodos, Layout, Marcenaria, Instalações, Vista, Medir e mover, Interagir/Selecionar e Mais. Botões originais mantidos com IDs/ações preservados. Controles de interação antes das cotas. Clique direto em grupos móveis explicitamente marcados, sem acionar testes técnicos por acaso. Edição, régua, guias, seleção múltipla/modificadores preservam prioridade. Painel rápido quando ficha fechada. Dados de obra preservados. Funções sem mapeamento direto mantêm controles. Teste de navegador pendente.
+
+### V115 — revisão exclusivamente mobile
+- Tela pequena até 900 px e tablets touch até 1200 px, CSS após regras antigas. Cabeçalho compacto, histórico, navegação inferior Cômodos/Vista/Interagir/Menu expandível com categorias V114. Painéis limitados e campos de toque, ficha sob demanda, proteção de pinça, margens da câmera ajustadas, painel lateral na horizontal. Dados de obra e desktop largo preservados. Validar Safari/iPad e Android reais.

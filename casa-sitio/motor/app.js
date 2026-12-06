@@ -41,7 +41,7 @@ let caminhada=null,voltaCaminhada=null,alvoWalk=null;
 let estudoSolar=null,luzNatural=null;
 let visitaTimer=null,visitaSolarAnterior=null,estudoComodos=true,abaObra='livre';
 function simulacaoCompartilhada(){return !!((caminhada?.ativo&&visitaSolarAnterior)||(estudoComodos&&E.foco))&&!luzNatural?.ativo;}
-function mostrarPainelLuz(){const el=$('#painelLuz'),ativo=simulacaoCompartilhada()&&(!!caminhada?.ativo||abaObra==='luz');el.hidden=!ativo;if(!ativo){$('#walkMedidor').open=false;$('#walkMedidor').hidden=true;}$('#btEstudoComodo').classList.toggle('ativo',ativo);$('#btEstudoComodo').setAttribute('aria-pressed',String(ativo));for(const id of ['tomadas','interruptores','hidraulica']){const b=$('#btObra-'+id),on=abaObra===id&&!$('#pPontosObra').hidden;if(b){b.classList.toggle('ativo',on);b.setAttribute('aria-pressed',String(on));}}}
+function mostrarPainelLuz(){const el=$('#painelLuz'),ativo=simulacaoCompartilhada()&&(!!caminhada?.ativo||abaObra==='luz');if(mobile115()&&ativo&&el.hidden)$('#walkSol').open=false;el.hidden=!ativo;if(!ativo){$('#walkMedidor').open=false;$('#walkMedidor').hidden=true;}$('#btEstudoComodo').classList.toggle('ativo',ativo);$('#btEstudoComodo').setAttribute('aria-pressed',String(ativo));for(const id of ['tomadas','interruptores','hidraulica']){const b=$('#btObra-'+id),on=abaObra===id&&!$('#pPontosObra').hidden;if(b){b.classList.toggle('ativo',on);b.setAttribute('aria-pressed',String(on));}}}
 function estudoDoComodo(on){if(!P.malha||!estudoSolar)return;if(on&&!E.foco){focar('cozinha');}if(on&&luzNatural?.ativo)luzNatural.toggle();estudoComodos=on;if(on){$('#solarAstros').checked=false;$('#solarNatural').checked=$('#walkFonte').value==='natural';if(!estudoSolar.ativo)estudoSolar.toggle();$('#pSolar').hidden=true;sincronizarVisita();}else{pararVisitaDia();if(estudoSolar.ativo)estudoSolar.toggle();}mostrarPainelLuz();aplicarLuzes();}
 function sincronizarVisita(){
   const h=+$('#solarHora').value;
@@ -156,12 +156,19 @@ controles.addEventListener('end',()=>{orbitando=false;pedir();});
 
 // Área da tela coberta pelos painéis: a maquete é centralizada no espaço livre.
 let livre = { fw: 1, fh: 1 };
+const mobile115=()=>matchMedia('(max-width:900px), (max-width:1200px) and (pointer:coarse)').matches;
+function menuMobile115(on){const b=$('#btMobileMenu115');document.body.classList.toggle('mobile-menu115',!!on);b.textContent=on?'Fechar menu':'Menu';b.setAttribute('aria-expanded',String(!!on));b.setAttribute('aria-label',on?'Fechar menu completo':'Mostrar todos os menus');}
 function margens() {
   const W = tela.clientWidth || 1, H = tela.clientHeight || 1, caixa = id => { const el = $(id); return el && !el.hidden ? el.getBoundingClientRect() : null; };
   const topo = caixa('#topo'), ficha = caixa('#ficha');
   if(caminhada?.ativo){camera.clearViewOffset();livre={fw:1,fh:1};return;}
   let l = 0, r = 0, t = topo ? topo.bottom : 0, b = 0;
-  if (W > 900) { if (ficha) r = W - ficha.left; }
+  if(mobile115()){
+    const vis=id=>{const el=$(id);return el&&!el.hidden&&el.getClientRects().length?el.getBoundingClientRect():null;};
+    const dock=vis('#topo .barra-menu');b=dock?Math.max(0,H-dock.top):0;
+    for(const id of ['#lista','#menuFerramentas','#ficha','#acoesRapidas114','#painelRegua','#pQ2','#pMarcenaria','#pCamadas','#pOcultas','#pConf','#pIA','#pTex','#pCenasCoz','#pPontosObra','#pFachada','#pSolar','#pLuzNatural','#walkSol','#walkMedidor']){const p=vis(id);if(!p||p.height<1||p.width<1)continue;if(W>H&&H<=550&&p.left>W*.35&&p.width<W*.65)r=Math.max(r,W-p.left);else if(p.top>t)b=Math.max(b,H-p.top);}
+    b=Math.min(b,H*.62);r=Math.min(r,W*.55);
+  }else if (W > 900) { if (ficha) r = W - ficha.left; }
   else if (ficha) b = H - ficha.top;
   if(caminhada?.ativo)camera.clearViewOffset();else camera.setViewOffset(W, H, -(l - r) / 2, -(t - b) / 2, W, H);
   livre = { fw: Math.max(0.3, (W - l - r) / W), fh: Math.max(0.3, (H - t - b) / H) };
@@ -172,6 +179,11 @@ function redimensionar() {
   renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = fovAtual(w); margens(); camera.updateProjectionMatrix(); pedir();
 }
 new ResizeObserver(redimensionar).observe(tela);
+let pendenteMargens115=false;
+const ajustarMargens115=()=>{if(!mobile115()||pendenteMargens115)return;pendenteMargens115=true;requestAnimationFrame(()=>{pendenteMargens115=false;if(!mobile115())return;margens();camera.updateProjectionMatrix();pedir();});};
+const obsMobile115=new ResizeObserver(ajustarMargens115);
+for(const id of ['#topo','#topo .barra-menu','#lista','#menuFerramentas','#ficha','#acoesRapidas114','#painelRegua','#pQ2','#pMarcenaria','#pCamadas','#pOcultas','#pConf','#pIA','#pTex','#pCenasCoz','#pPontosObra','#pFachada','#pSolar','#pLuzNatural','#walkSol','#walkMedidor']){const el=$(id);if(el)obsMobile115.observe(el);}
+matchMedia('(max-width:900px), (max-width:1200px) and (pointer:coarse)').addEventListener?.('change',()=>{menuMobile115(false);redimensionar();});
 
 // ---------- dados ----------
 async function lerJSON(url) {
@@ -1418,7 +1430,7 @@ function grupoAtual(){
  const validos=(P.res[E.sel.comodo]||[]).filter(q=>q.env&&!ocultasVista.has(q.p.id)).map(q=>q.p.id);
  E.grupo=[...new Set([E.sel.id,...E.grupo])].filter(i=>validos.includes(i));return E.grupo;
 }
-function selecionar(sel,somar=false){
+function selecionar(sel,somar=false,compacto=false){
  const anterior=E.sel;
  if(somar&&sel?.tipo==='peca'&&E.sel?.tipo==='peca'){
   if(sel.comodo!==E.sel.comodo){aviso('Selecione peças do mesmo cômodo.');return;}
@@ -1427,7 +1439,7 @@ function selecionar(sel,somar=false){
   else{E.grupo=[...ids,sel.id];sel=E.sel;}
  }else E.grupo=sel?.tipo==='peca'?[sel.id]:[];
  if(E.sel?.id!==sel?.id||E.sel?.comodo!==sel?.comodo){refsCotas={};refPar='';moverCotas={};}
- E.sel=sel;if(sel&&!caminhada?.ativo)E.fichaMin=false;desenharSelecao();atualizarUI();
+ E.sel=sel;if(sel&&!caminhada?.ativo)E.fichaMin=!!(compacto&&mobile115()&&!E.editar&&!E.multi&&!somar);desenharSelecao();atualizarUI();
  if(anterior?.id!==sel?.id||anterior?.comodo!==sel?.comodo||anterior?.tipo!==sel?.tipo){const corpo=$('#fichaCorpo');corpo.scrollTop=0;$('#ficha').scrollTop=0;}
 }
 function painelGrupo(){
@@ -1459,6 +1471,7 @@ function alternarLuz(ids, forcar) {
 // toque / clique
 const raio = new THREE.Raycaster(), ndc = new THREE.Vector2();
 let toque = null;
+const dedos115=new Set();let gesto115=false;
 // Régua V93: medidas independentes por sessão, pontos reais e projeção explícita.
 const regua={ativa:false,pontos:[],grupo:new THREE.Group(),previa:null,modo:'auto',snap:true,bruto:null,medidas:[],seq:0,labels:[],hover:null};
 cena.add(regua.grupo);
@@ -1480,7 +1493,7 @@ function ativarRegua(on){
  regua.ativa=on;cancelarRegua();regua.grupo.visible=on;painelRegua.hidden=!on;$('#miraRegua').hidden=!on||!$('#centroRegua').checked;
  $('#btRegua').classList.toggle('ativo',on);$('#btRegua').setAttribute('aria-pressed',String(on));tela.style.cursor=on?'crosshair':'';
  if(on){elFixa.hidden=true;mostrarSonda(null);atualizarListaRegua();}else for(const l of regua.labels)l.el.hidden=true;
- pedir();
+ if(mobile115())atualizarUI();pedir();
 }
 function raioRegua(px,py){
  const b=tela.getBoundingClientRect();ndc.set((px-b.left)/b.width*2-1,-(py-b.top)/b.height*2+1);
@@ -1543,9 +1556,10 @@ $('#marcarRegua').addEventListener('click',()=>{const b=tela.getBoundingClientRe
 $('#reguaCoordenada').addEventListener('click',()=>{const vals=['X','Y','Z'].map(k=>$('#regua'+k).value);if(vals.some(v=>v.trim()===''||!Number.isFinite(Number(v)))){textoRegua('Preencha X, Y e Z em cm.');return;}aceitarRegua({p:new THREE.Vector3(...vals.map(v=>Number(v)*U)),nome:'coordenada digitada',captura:'exata'});});
 let ultimaPreviaRegua=0;
 tela.addEventListener('pointermove',e=>{if(regua.ativa&&e.pointerType==='mouse'&&!e.buttons&&performance.now()-ultimaPreviaRegua>45){ultimaPreviaRegua=performance.now();pontoRegua(e.clientX,e.clientY,true);}});
-tela.addEventListener('pointerdown', e => { if(caminhada?.ativo&&toque)return;toque = { x: e.clientX, y: e.clientY, t: performance.now(), id:e.pointerId }; });
-tela.addEventListener('pointercancel',e=>{if(toque?.id===e.pointerId)toque=null;});
+tela.addEventListener('pointerdown', e => { if(mobile115()&&e.pointerType==='touch'&&!caminhada?.ativo){dedos115.add(e.pointerId);if(dedos115.size>1)gesto115=true;if(gesto115){toque=null;return;}}if(caminhada?.ativo&&toque)return;toque = { x: e.clientX, y: e.clientY, t: performance.now(), id:e.pointerId }; });
+tela.addEventListener('pointercancel',e=>{dedos115.delete(e.pointerId);if(!dedos115.size)gesto115=false;if(toque?.id===e.pointerId)toque=null;});
 tela.addEventListener('pointerup', e => {
+  if(e.pointerType==='touch'&&dedos115.has(e.pointerId)){dedos115.delete(e.pointerId);const ignorar=gesto115;if(!dedos115.size)gesto115=false;if(ignorar){toque=null;return;}}
   if (!toque||toque.id!==e.pointerId) return;
   const d = Math.hypot(e.clientX - toque.x, e.clientY - toque.y), dt = performance.now() - toque.t; toque = null;
   if (d > 7 || dt > 700) return;
@@ -1571,11 +1585,11 @@ tela.addEventListener('pointerup', e => {
     let o = hit.object; while (o && !(o.userData.peca || o.userData.abertura)) o = o.parent;
     if (!o) continue;
     if(caminhada?.ativo){if(pertoWalk(o)&&comandosWalk(o).length)painelWalk(o);else aviso('Aproxime-se de um objeto interativo.');return;}
-    if (o.userData.abertura) { if(permiteCliqueDireto({modo:modoClique114,editar:E.editar,multi:E.multi,modificador:e.ctrlKey||e.shiftKey||e.metaKey,regua:regua.ativa,guia:E.guiaModo})&&!portaAlternativa(o.userData.abertura.id))for (const a of o.userData.acoes) acionar(a); selecionar({ tipo: 'abertura', id: o.userData.abertura.id }); return; }
+    if (o.userData.abertura) { if(permiteCliqueDireto({modo:modoClique114,editar:E.editar,multi:E.multi,modificador:e.ctrlKey||e.shiftKey||e.metaKey,regua:regua.ativa,guia:E.guiaModo})&&!portaAlternativa(o.userData.abertura.id))for (const a of o.userData.acoes) acionar(a); selecionar({ tipo: 'abertura', id: o.userData.abertura.id },false,true); return; }
     const p = o.userData.peca;
     if(E.multi||e.ctrlKey||e.shiftKey||e.metaKey){selecionar({tipo:'peca',comodo:o.userData.comodo,id:p.id},true);return;}
     if(permiteCliqueDireto({modo:modoClique114,editar:E.editar,multi:E.multi,modificador:e.ctrlKey||e.shiftKey||e.metaKey,regua:regua.ativa,guia:E.guiaModo})){
-      const ac=acaoDireta(hit.object,o);if(ac){const nome=rotuloAcao(ac);acionar(ac);if(E.sel?.id!==p.id||E.sel?.comodo!==o.userData.comodo){E.sel={tipo:'peca',comodo:o.userData.comodo,id:p.id};E.grupo=[p.id];refsCotas={};refPar='';moverCotas={};desenharSelecao();}atualizarUI();aviso(nome,1600);return;}
+      const ac=acaoDireta(hit.object,o);if(ac){const nome=rotuloAcao(ac);acionar(ac);if(mobile115())E.fichaMin=true;if(E.sel?.id!==p.id||E.sel?.comodo!==o.userData.comodo){E.sel={tipo:'peca',comodo:o.userData.comodo,id:p.id};E.grupo=[p.id];refsCotas={};refPar='';moverCotas={};desenharSelecao();}atualizarUI();aviso(nome,1600);return;}
       const ts=teclasDaPeca(p);
       if(ts.length){
         // O catálogo desenha teclas com passo vertical de 3,1 cm, de baixo para cima.
@@ -1591,7 +1605,7 @@ tela.addEventListener('pointerup', e => {
         }
       }else if (idsComando(p.comanda).length) alternarLuz(p.comanda); else if (o.userData.luzes.length) alternarLuz(p.modeloPendente==='linear'?idsPendIlha:[p.id]);
     }
-    selecionar({ tipo: 'peca', comodo: o.userData.comodo, id: p.id }); return;
+    selecionar({ tipo: 'peca', comodo: o.userData.comodo, id: p.id },false,true); return;
   }
   selecionar(null);
 });
@@ -1966,7 +1980,7 @@ function atualizarPainel(id,markup){if(cachePainel.get(id)!==markup){$(id).inner
 function atualizarUI() {
   atualizarHistoricoUI();E.guiasContexto=contextoGuia();atualizarModoGuia();
   const bc=$('#btClique114');bc.textContent=modoClique114==='interagir'?'Interagir':'Selecionar';bc.setAttribute('aria-pressed',String(modoClique114==='interagir'));bc.classList.toggle('ativo',modoClique114==='interagir');
-  const g114=grupoDa(E.sel),qs=$('#acoesRapidas114');const acs=g114?.userData.acoes||[];qs.hidden=!!caminhada?.ativo||!E.fichaMin||!acs.length||regua.ativa||!!E.guiaModo||E.multi||E.editar;if(!qs.hidden){const nome=g114.userData.peca?.nome||g114.userData.abertura?.nome||E.sel.id;atualizarPainel('#acoesRapidas114','<div class="menu-heading"><strong>'+UI.esc(nome)+'</strong><button data-acao="acao-rapida-fechar" aria-label="Limpar seleção">×</button></div><div class="acoes114-grid">'+acs.map((a,i)=>'<button data-acao="acionar" data-i="'+i+'" aria-pressed="'+!!a.alvo+'">'+UI.esc(rotuloAcao(a))+'</button>').join('')+'</div><button data-acao="ficha-min" class="acao-detalhes114">Medidas e detalhes</button>');}
+  const g114=grupoDa(E.sel),qs=$('#acoesRapidas114');const acs=g114?.userData.acoes||[];qs.hidden=!!caminhada?.ativo||!E.fichaMin||!(acs.length||(mobile115()&&g114))||regua.ativa||!!E.guiaModo||E.multi||E.editar;if(!qs.hidden){const nome=g114.userData.peca?.nome||g114.userData.abertura?.nome||E.sel.id;atualizarPainel('#acoesRapidas114','<div class="menu-heading"><strong>'+UI.esc(nome)+'</strong><button data-acao="acao-rapida-fechar" aria-label="Limpar seleção">×</button></div><div class="acoes114-grid">'+acs.map((a,i)=>'<button data-acao="acionar" data-i="'+i+'" aria-pressed="'+!!a.alvo+'">'+UI.esc(rotuloAcao(a))+'</button>').join('')+(mobile115()&&g114.userData.peca?teclasDaPeca(g114.userData.peca).map((t,i)=>'<button data-acao="interruptor-tecla" data-i="'+i+'" aria-pressed="'+!!t.on+'">'+UI.esc((t.on?'Apagar ':'Acender ')+t.nome)+'</button>').join('')+(g114.userData.luzes?.length?'<button data-acao="luz">'+(luzLigada(g114.userData.peca)?'Apagar luz':'Acender luz')+'</button>':'')+(!teclasDaPeca(g114.userData.peca).length&&idsComando(g114.userData.peca.comanda).length?'<button data-acao="interruptor">Acionar interruptor</button>':''):'')+'</div><button data-acao="ficha-min" class="acao-detalhes114">Medidas e detalhes</button>');}
   const btB=$('#btBanquetas');btB.hidden=!['cozinha','jantar','estar'].includes(E.foco);btB.classList.toggle('ativo',E.banquetasAfastamento>0);btB.textContent=E.banquetasAfastamento?'Banquetas: +'+cm(E.banquetasAfastamento)+' cm':'Banquetas';
   const btMulti=$('#btMulti');btMulti.classList.toggle('ativo',E.multi);btMulti.setAttribute('aria-pressed',String(E.multi));btMulti.textContent=E.multi?'Seleção: '+grupoAtual().length:'Selecionar vários';
   document.body.classList.toggle('sem-etiquetas',!E.mostrarEtiquetas);
@@ -2110,19 +2124,21 @@ function trocarQ2(id,aberto=false){
  guardar(q2Key,id);const url=new URL(location.href);url.searchParams.set('q2',id);url.searchParams.set('q2sofa',q2Aberto?'aberto':'fechado');history.replaceState(null,'',url);
  atualizarVisibilidade();desenharSelecao();refazerRotulos();atualizarUI();renderQ2();pedir();
 }
-function fecharPaineis(){for(const id of PAINEIS_UI)$(id).hidden=true;menus.close();}
+function fecharPaineis(){for(const id of PAINEIS_UI)$(id).hidden=true;menus.close();if(mobile115())menuMobile115(false);ajustarMargens115();}
 
 document.addEventListener('change',ev=>{if(ev.target.dataset.guiaCampo){editarGuia(ev.target.dataset.guiaId,ev.target.dataset.guiaCampo,ev.target.type==='checkbox'?ev.target.checked:ev.target.value);return;}if(ev.target.dataset.guiasOn!==undefined){registrarVisibilidade();E.guiasOn=ev.target.checked;salvarGuias();return;}if(ev.target.dataset.eixoCentral!==undefined){registrarVisibilidade();E.eixoCentralOn=ev.target.checked;salvarDivisoes();atualizarUI();return;}if(ev.target.dataset.divisao!==undefined){try{editarDivisoes(ajustarTamanhoSocial(baseDivisoes,E.divisoes,E.travasDivisoes,Number(ev.target.dataset.divisao),ev.target.value,E.compensacaoDivisoes));}catch(e){cachePainel.delete('#pCamadas');atualizarUI();aviso(e.message,4500);}return;}if(ev.target.dataset.compensacaoDivisoes!==undefined){registrarVisibilidade();E.compensacaoDivisoes=ev.target.value;salvarDivisoes();atualizarUI();return;}if(ev.target.id==='obraComodo'){focar(ev.target.value);renderPontosObra();}else if(ev.target.id==='luzRoomControl'){salaLuzes=ev.target.value;renderCenasCoz();}else if(ev.target.id==='luzPendenteControl')trocarPendenteIlha(ev.target.value);else if(ev.target.id==='luzTetoControl')trocarTetoEstudo(ev.target.value);else if(ev.target.id==='luzAcabamentoControl')trocarAcabamentoTeto(ev.target.value);});
 document.addEventListener('click', ev => {
   const b = ev.target.closest('[data-acao]');
   if (!b) { if(!menus.contains(ev.target)&&!ev.target.closest('.flutuante,.solar-painel,#ficha,#hudWalk,#painelLuz,#walkAcoes,#painelRegua,#acoesRapidas114')){if(ev.target===tela&&!$('#pPontosObra').hidden)menus.close();else fecharPaineis();}return; }
   const acao = b.dataset.acao, id = b.dataset.id, sel = E.sel, com = sel && sel.tipo === 'peca' ? sel.comodo : E.foco, p = pecaSel();
+  if(mobile115()&&b.closest('#topo .barra-menu')&&acao!=='mobile-menu115')menuMobile115(false);
   if(ilhaProfundidadeFixa(p)&&((['passo','rem-campo'].includes(acao)&&b.dataset.k==='profundidade')||(acao==='add-campo'&&$('#novoK')?.value.trim()==='profundidade'))){aviso('Profundidade da ilha fixa em 100 cm.');return;}
   if(com==='cozinha'&&E.banquetasAfastamento&&['passo','rem-campo','add-campo','duplicar','remover','add-peca','descartar'].includes(acao)){aviso('Recolha as banquetas antes de editar a cozinha.');return;}
   if(menus.isAction(b)&&acao!=='menu-fechar')menus.close();
   switch (acao) {
+    case 'mobile-menu115': if(mobile115()){const on=!document.body.classList.contains('mobile-menu115');if(on)fecharPaineis();menuMobile115(on);ajustarMargens115();}break;
     case 'modo-clique114': modoClique114=modoClique114==='interagir'?'selecionar':'interagir';atualizarUI();aviso(modoClique114==='interagir'?'Interagir: toque na porta ou gaveta para abrir/fechar.':'Selecionar: clique para consultar ou editar sem abrir.');break;
-    case 'acao-rapida-fechar': selecionar(null);break;
+    case 'acao-rapida-fechar': if(mobile115())E.fichaMin=true;selecionar(null);break;
     case 'abrir-marcenaria': fecharPaineis();abrirMarcenaria113();break;
     case 'marcenaria-aba': abrirMarcenaria113(id);break;
     case 'marcenaria-armarios': trocarArmarios113(id);break;

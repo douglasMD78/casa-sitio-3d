@@ -1,0 +1,51 @@
+/* V115: carregado depois de todos os estilos antigos, apenas em telas móveis. */
+:root{--dock115:calc(64px + env(safe-area-inset-bottom))}
+body.mobile-menu115{--dock115:calc(160px + env(safe-area-inset-bottom))}
+#topo{position:absolute;top:max(6px,env(safe-area-inset-top));left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));display:block;padding:3px 6px;border-radius:12px;pointer-events:none}
+#topo .titulo{min-width:0;max-width:none;width:100%;min-height:44px;padding:4px 100px 4px 8px;pointer-events:auto}
+#topo .titulo small{display:none}#topo .titulo strong{font-size:15px;line-height:1.2}
+#topo .historico-rapido{right:2px;gap:4px}#topo .historico-rapido button{min-width:44px;min-height:44px}
+#topo .barra-menu{position:fixed;top:auto;bottom:0;left:0;right:0;width:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:6px max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));background:#fbfcfa;border-top:1px solid #d5ddd5;box-shadow:0 -3px 16px #24352b12;pointer-events:auto}
+#topo .barra-menu button{min-height:44px;min-width:0;width:100%;padding:4px 3px;font-size:12px;font-weight:650;white-space:normal;overflow-wrap:anywhere;line-height:1.15;touch-action:manipulation}
+#topo .barra-menu #btMobileMenu115{display:block!important}
+body:not(.mobile-menu115) #topo .barra-menu button:not([data-id="comodos"]):not([data-id="vista"]):not(#btClique114):not(#btMobileMenu115){display:none}
+body.mobile-menu115 #topo .barra-menu{grid-template-columns:repeat(3,minmax(0,1fr))}
+body.mobile-menu115 #btMobileMenu115{background:#285f50;color:#fff;border-color:#285f50}
+#app :is(#lista,#menuFerramentas,#ficha,.flutuante,.solar-painel,#acoesRapidas114){position:absolute;top:auto;bottom:var(--dock115);left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));width:auto!important;min-width:0;max-width:none;max-height:min(46dvh,calc(100dvh - var(--dock115) - 78px));margin:0;padding:10px 12px;transform:none!important;border-radius:15px;overflow:auto;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y;background:rgba(255,255,255,.98);z-index:23}
+#app #lista,#app #menuFerramentas{max-height:min(52dvh,calc(100dvh - var(--dock115) - 78px))}
+#app #ficha{font-size:13px;max-height:min(48dvh,calc(100dvh - var(--dock115) - 78px));z-index:24}
+#app #acoesRapidas114{max-height:min(30dvh,calc(100dvh - var(--dock115) - 78px));z-index:24;padding:7px 10px}
+#app #pMarcenaria,#app #pFachada,#app #pQ2,#app #pOcultas,#app #pPontosObra,#app #pPontosObra:has(.obra-ponto.ativo){bottom:var(--dock115);max-height:min(46dvh,calc(100dvh - var(--dock115) - 78px))}
+#app #painelRegua{bottom:var(--dock115)!important;width:auto!important;left:max(8px,env(safe-area-inset-left))!important;right:max(8px,env(safe-area-inset-right));transform:none!important;max-height:35dvh!important;overflow:auto;overscroll-behavior:contain;touch-action:pan-y}
+#app:has(:is(#lista,#menuFerramentas,.flutuante,.solar-painel):not([hidden])) :is(#acoesRapidas114,#ficha){display:none}
+#app:has(#pPontosObra:not([hidden])) #ficha:not([hidden]){display:block}
+#app:has(#pPontosObra:not([hidden])):has(#ficha:not([hidden])) #pPontosObra{display:none}
+#app:has(#painelRegua:not([hidden])) #acoesRapidas114{display:none}
+body.mobile-menu115 #app :is(#acoesRapidas114,#ficha){display:none}
+#app :is(#lista,#menuFerramentas,#ficha,.flutuante,.solar-painel,#acoesRapidas114) .menu-heading{position:sticky;top:-10px;background:#fff;z-index:4;padding:3px 0 6px;min-height:44px}
+#app #ficha .inspector-head{top:-10px;background:#fff;min-height:44px}
+#app :is(#lista,#menuFerramentas,#ficha,.flutuante,.solar-painel,#acoesRapidas114,#painelRegua) :is(button,summary){min-height:44px;white-space:normal;overflow-wrap:anywhere;touch-action:manipulation}
+#app :is(#lista,#menuFerramentas,#ficha,.flutuante,.solar-painel,#acoesRapidas114,#painelRegua) :is(input:not([type=checkbox]):not([type=range]),select,textarea){font-size:16px;min-height:44px;max-width:100%}
+#app .menu-grade,#app .q2-grid,#app .acoes114-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#app .menu-grade button,#app .q2-grid button,#app .acoes114-grid button{min-width:0;font-size:13px;text-align:left;line-height:1.2}
+#app .acao-detalhes114{width:100%;min-height:44px;text-align:center;background:#e3efe8;border:1px solid #b6cbbd;border-radius:9px;font-weight:650}
+#app #acoesRapidas114 .menu-heading strong{font-size:13px;min-width:0;overflow-wrap:anywhere}
+#app #acoesRapidas114 .acoes114-grid:empty{display:none}
+#app #aviso{top:calc(max(6px,env(safe-area-inset-top)) + 56px);max-width:calc(100vw - 24px);z-index:48}
+#app #avisoGuia{bottom:calc(var(--dock115) + 6px)}
+body:not(.primeira-pessoa) #painelLuz :is(.walk-sol,.walk-medidor){top:auto;bottom:var(--dock115);left:8px;right:8px;width:auto;max-height:38dvh;z-index:26}
+body:not(.primeira-pessoa) #painelLuz .walk-medidor[open]{z-index:28}
+body.primeira-pessoa #app #topo{display:none!important}
+body.primeira-pessoa #app #pCenasCoz{top:max(62px,env(safe-area-inset-top));bottom:auto;max-height:calc(100dvh - 230px);z-index:48}
+body.primeira-pessoa #app #painelRegua{bottom:max(8px,env(safe-area-inset-bottom))!important}
+body.primeira-pessoa #app #aviso{top:calc(64px + env(safe-area-inset-top))}
+body.primeira-pessoa #painelLuz .walk-sol:not([open]){width:auto;max-width:75vw;top:calc(58px + env(safe-area-inset-top));left:8px}
+body.primeira-pessoa #painelLuz .walk-sol[open]{max-height:35dvh}
+@media (orientation:landscape) and (max-height:550px){
+ :root{--dock115:calc(64px + env(safe-area-inset-bottom))}
+ body.mobile-menu115{--dock115:calc(110px + env(safe-area-inset-bottom))}
+ body.mobile-menu115 #topo .barra-menu{grid-template-columns:repeat(5,minmax(0,1fr))}
+ #app :is(#lista,#menuFerramentas,#ficha,.flutuante,.solar-painel,#acoesRapidas114){left:auto;right:max(8px,env(safe-area-inset-right));width:min(330px,48vw)!important;bottom:var(--dock115);max-height:calc(100dvh - var(--dock115) - 66px)!important}
+ #app #painelRegua{left:auto!important;width:min(350px,48vw)!important;max-height:calc(100dvh - var(--dock115) - 66px)!important}
+ body.primeira-pessoa #app #pCenasCoz{top:8px;bottom:8px;left:27%;right:27%;width:auto!important;max-height:none!important}
+}
