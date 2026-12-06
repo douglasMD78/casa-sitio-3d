@@ -207,15 +207,15 @@ function jatoSimulado(M,rotulo,x,z,y0,y1,r=.35,n=1){
 function fornoComparativo(M,p,{L,P,A,y0},esp,rec){
   const f=p.fornoEstudo,center=f.eixoLocal,m0=f.modulo.inicio,m1=m0+f.modulo.largura,e=1.8,mc=p.corpo||'mdf-branco',mf=p.frente||mc;
   // Módulos laterais preservam o acabamento da bancada. Vão central sem portas sobre o forno.
-  corpo(M,{...p,modulos:p.estilo==='farmhouse-shaker'?p.modulos:[{tipo:'portas',largura:m0,portas:1},{tipo:'vazio',largura:m1-m0},{tipo:'portas',largura:L-m1,portas:2}]},{x0:0,x1:L,y0:0,y1:A-esp,z0:0,z1:P-rec},{semTopo:true,y0mundo:y0});
+  if(!f.semMarcenaria) corpo(M,{...p,modulos:p.estilo==='farmhouse-shaker'?p.modulos:[{tipo:'portas',largura:m0,portas:1},{tipo:'vazio',largura:m1-m0},{tipo:'portas',largura:L-m1,portas:2}]},{x0:0,x1:L,y0:0,y1:A-esp,z0:0,z1:P-rec},{semTopo:true,y0mundo:y0});
   const entries=[];
   for(const model of f.modelos){
     const g=M.sub(),w=model.largura,h=model.altura,b=model.base,d=model.profundidade,x0=center-w/2,x1=center+w/2,top=b+h,door=model.projecaoPorta,hinge=b+2,doorTop=hinge+door,front=P,back=Math.max(0,P-d+3),inside0=x0+4,inside1=x1-4;
     // Painéis de preenchimento da reserva central. Não são desenho executivo.
-    g.cx(m0,x0-1,0,A-esp,0,P-1,mc);g.cx(x1+1,m1,0,A-esp,0,P-1,mc);
-    g.cx(x0-1,x1+1,0,b-2,0,P-1,mf);g.cx(x0-1,x1+1,top+1,A-esp,0,P-1,mf);
+    if(!f.semMarcenaria){g.cx(m0,x0-1,0,A-esp,0,P-1,mc);g.cx(x1+1,m1,0,A-esp,0,P-1,mc);
+    g.cx(x0-1,x1+1,0,b-2,0,P-1,mf);g.cx(x0-1,x1+1,top+1,A-esp,0,P-1,mf);}
     // Apoio ilustrativo com canal traseiro aberto; cavidade esmaltada, sem bloco sólido.
-    g.cx(x0-1,x1+1,b-2,b,Math.max(4.5,back),P-2,mc);
+    if(!f.semMarcenaria)g.cx(x0-1,x1+1,b-2,b,Math.max(4.5,back),P-2,mc);
     g.cx(x0,x1,b,b+3,back,front-1,'#27282a');g.cx(x0,x1,doorTop-1,top,back,front-1,'#242526');
     g.cx(x0,inside0,b+3,doorTop,back,front-1,'#343638');g.cx(inside1,x1,b+3,doorTop,back,front-1,'#343638');
     g.cx(inside0,inside1,b+3,doorTop,back,back+2,'#353739');
@@ -317,7 +317,7 @@ reg('bancada', { rotulo: 'Bancada / ilha', dimensoes: () => ({ largura: 120, pro
     if (p.cooktop) { const w = num(p.cooktop.largura, 60), d = num(p.cooktop.profundidade, 45), x = naPeca(p.cooktop, L, w), z = (P - d) / 2 + 1; M.cx(x, x + w, A, A + 0.8, z, z + d, 'vidro-escuro', { sombra: false });
       const n = num(p.cooktop.bocas, 4); for (let i = 0; i < n; i++) { const bx = x + w * (n > 4 && i === 4 ? 0.5 : i % 2 ? 0.74 : 0.26), bz = z + d * (n > 4 && i === 4 ? 0.5 : i < 2 ? 0.28 : 0.72); M.cil(bx, bz, A + 0.8, 1.2, i === 4 ? 6.5 : 4.8, 'metal-preto', { seg: 16, sombra: false }); const flame=M.sub();const rr=i===4?5.7:4;for(let k=0;k<12;k++){const a=k*Math.PI/6;flame.cil(bx+rr*Math.cos(a),bz+rr*Math.sin(a),A+2,1.8,.65,'#54a8ff',{seg:8,rTopo:.12,sombra:false});}const ac=M.acao('Cooktop — boca '+(i+1),v=>{flame.g.visible=v>.5;},false);ac.rotuloFechado='Acender boca '+(i+1)+' (simulação)';ac.rotuloAberto='Apagar boca '+(i+1); } }
     if (num(p.frontao, 0) > 0) M.cx(0, L, A, A + p.frontao, 0, 2, mt);
-    if (r > 0) M.cx(0, L, 0, r, 0, P - rec - 5, p.corRodape || 'mdf-preto');
+    if (r > 0 && !p.fornoEstudo?.semMarcenaria) M.cx(0, L, 0, r, 0, P - rec - 5, p.corRodape || 'mdf-preto');
     if (p.fornoEstudo?.modelos?.length===2) fornoComparativo(M,p,{L,P,A,y0},esp,rec);
     else if(p.lavaLoucas){corpo(M,p,{x0:0,x1:L,y0:r,y1:A-esp,z0:0,z1:P-rec},{semTopo:true,y0mundo:y0});lavaLoucasDetalhada(M,p,L,P,A);}
     else if (p.base !== 'aberta') corpo(M, p, { x0: 0, x1: L, y0: r, y1: A - esp, z0: 0, z1: P - rec }, { semTopo: true, y0mundo: y0 });

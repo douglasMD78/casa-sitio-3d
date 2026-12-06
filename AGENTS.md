@@ -51,3 +51,5 @@
 - V107: profundidade da ilha COZ-ILHA-APOIO obrigatoriamente 100 cm; não reduzir ou aumentar sem nova decisão explícita. Preservar posição, instalações e demais ajustes; não confundir profundidade com comprimento de 180 cm.
 
 - V108: centralizar estudos alternativos no menu Layout por ambiente, sem inventar opções ainda não definidas. Posições de cocção mudam em conjunto cooktop, forno e aéreo técnico; preservar instalações e demais móveis. Cotas a partir da origem real da bancada, não confundir sentido do eixo Z. Alternativas de estudo, não liberar fabricação.
+
+- V109: limitar estudos de cocção a 35 cm ou menos (35/30/25/22 na composição atual); manter bancada lateral sem marcenaria inferior até pedido de estudo de módulos, sem liberar apoio, recortes ou instalação. Preservar demais peças e rascunhos; comparar folgas e regras térmicas, não confundir ausência de sobreposição com conforto de uso.

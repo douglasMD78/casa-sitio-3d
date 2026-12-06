@@ -11,9 +11,9 @@ import { Montagem, Lote, faceX, faceY, faceZ, fundir } from './montagem.js?v=55'
 import { malhaCasa, facesParedes, aberturasDaSala } from './paredes.js';
 import { matrizAbertura, construirAbertura } from './esquadrias.js?v=106';
 import { ehPortal,mascaraPortal,aplicarEstudoPortais,sentidoP2,aplicarSentidoP2,MODOS_P2,rotuloSentidoP2 } from './portal-farmhouse.js?v=106';
-import { TIPOS, tipoDe, materialPrincipal } from './catalogo.js?v=107';
+import { TIPOS, tipoDe, materialPrincipal } from './catalogo.js?v=109';
 import { Q2_LAYOUTS, aplicarLayoutQ2 } from './quarto2-layouts.js?v=80';
-import { COOKTOP_LAYOUTS, aplicarLayoutCoccao, layoutCoccaoAtual, medirLayoutCoccao } from './layouts-cozinha.js?v=108';
+import { COOKTOP_LAYOUTS, aplicarLayoutCoccao, layoutCoccaoAtual, medirLayoutCoccao, normalizarCoccao109 } from './layouts-cozinha.js?v=109';
 import { abrirRaioXTV } from './raiox-tv.js?v=65';
 import { validar } from './validar.js?v=76';
 import * as UI from './ui.js?v=107';
@@ -2046,11 +2046,11 @@ function renderLayouts(){
  const voltar='<div class="botoes"><button data-acao="layout-aba" data-id="indice">‹ Todos os ambientes</button></div>';
  if(abaLayout==='indice'){
  const rooms=P.malha.salas.filter(s=>!s.aberto&&!['suite-entrada','corredor'].includes(s.id));
- el.innerHTML=header+'<p class="sub">Compare alternativas por ambiente. A lista cresce conforme o projeto.</p><div class="q2-grid">'+rooms.map(s=>'<button data-acao="layout-aba" data-id="'+UI.esc(s.id)+'"><strong>'+UI.esc(s.nome)+'</strong><small>'+ (s.id==='cozinha'?'Posição cooktop / forno · 3 alternativas':s.id==='quarto2'?'Layouts de escritório e visitas':s.id==='jantar'?'Mesa e porta lateral':s.id==='estar'?'Sofá e porta principal':'Nenhuma alternativa cadastrada')+'</small></button>').join('')+'</div>';return;
+ el.innerHTML=header+'<p class="sub">Compare alternativas por ambiente. A lista cresce conforme o projeto.</p><div class="q2-grid">'+rooms.map(s=>'<button data-acao="layout-aba" data-id="'+UI.esc(s.id)+'"><strong>'+UI.esc(s.nome)+'</strong><small>'+ (s.id==='cozinha'?'Posição cooktop / forno · 4 alternativas':s.id==='quarto2'?'Layouts de escritório e visitas':s.id==='jantar'?'Mesa e porta lateral':s.id==='estar'?'Sofá e porta principal':'Nenhuma alternativa cadastrada')+'</small></button>').join('')+'</div>';return;
  }
  if(abaLayout==='cozinha'){
  const d=P.dados.cozinha,b=(P.res.cozinha||[]).find(q=>q.p.id==='COZ-BANCADA-ESQUERDA'),i=(P.res.cozinha||[]).find(q=>q.p.id==='COZ-ILHA-APOIO'),atual=layoutCoccaoAtual(d);
- el.innerHTML=header+voltar+'<h3>Cooktop e forno · posição</h3><p class="sub">Início do cooktop medido desde o encontro das bancadas. Mais perto dos fundos = menor interferência com a ilha.</p><div class="q2-grid">'+Object.entries(COOKTOP_LAYOUTS).map(([id,o])=>{const t=b?.env&&b.p.cooktop&&b.p.fornoEstudo?medirLayoutCoccao(b,i?.env?i:null,o):null;return '<button data-acao="layout-coccao" data-id="'+id+'" class="'+(atual===id?'ativo':'')+'" aria-pressed="'+(atual===id)+'"><strong>'+o.nome+(atual===id?' ✓':'')+'</strong>'+(t?'<small>Eixo '+cm(t.centro)+' cm dos fundos · forno '+cm(t.forno[0])+'–'+cm(t.forno[1])+' cm</small><small>'+ (t.sobre===null?'Sem ilha para comparar':t.sobre===0?'Sem sobreposição com ilha':cm(t.sobre)+' cm de sobreposição com ilha')+'</small>'+(t.aberta.length?'<small>Folga com porta aberta: '+t.aberta.map(a=>a.id+' '+cm(a.livre)+' cm').join(' / ')+'</small>':''):'')+'</button>';}).join('')+'</div><p class="sub">Altera cooktop, forno, reserva inferior e aéreo técnico alinhado. Ilha, banquetas, bancada da pia, geladeira, tomadas e demais pontos fixos não mudam. As alternativas são estudos de marcenaria, não autorização de execução.</p>';return;
+ el.innerHTML=header+voltar+'<h3>Cooktop e forno · posição</h3><p class="sub">Início do cooktop medido desde o encontro das bancadas. Todas as alternativas aproximam a cocção do canto (35 cm ou menos). Bancada inferior sem marcenaria: estudo de posição, não execução.</p><div class="q2-grid">'+Object.entries(COOKTOP_LAYOUTS).map(([id,o])=>{const t=b?.env&&b.p.cooktop&&b.p.fornoEstudo?medirLayoutCoccao(b,i?.env?i:null,o):null;return '<button data-acao="layout-coccao" data-id="'+id+'" class="'+(atual===id?'ativo':'')+'" aria-pressed="'+(atual===id)+'"><strong>'+o.nome+(atual===id?' ✓':'')+'</strong>'+(t?'<small>Eixo '+cm(t.centro)+' cm dos fundos · forno '+cm(t.forno[0])+'–'+cm(t.forno[1])+' cm</small><small>'+ (t.sobre===null?'Sem ilha para comparar':t.sobre===0?'Sem sobreposição · '+(t.distIlha>=0?cm(t.distIlha)+' cm até início da ilha':'forno fora da faixa da ilha'):cm(t.sobre)+' cm de sobreposição com ilha')+'</small>'+(t.aberta.length?'<small>Folga com porta aberta: '+t.aberta.map(a=>a.id+' '+cm(a.livre)+' cm').join(' / ')+'</small>':''):'')+'</button>';}).join('')+'</div><p class="sub">Cooktop, forno e aéreo técnico alinhados. Armários inferiores, rodapés e preenchimentos retirados apenas na bancada lateral. Apoio do forno e do tampo será projetado depois. Ilha, pia, lava-louças, geladeira, banquetas e pontos fixos preservados. Manual: 12 cm livres em cada lateral, recorte 62 × 36 cm, 5 cm atrás e 60 cm acima; forno Fischer 50 L exige 20 cm abaixo do corpo do cooktop. Forno grande: comparação visual, não homologado. Conferir portas simultâneas, ventilação e instalações.</p>';return;
  }
  const alvo=abaLayout==='jantar'?'JAN-MESA-6-OPCOES':abaLayout==='estar'?'EST-SOFA-BIBLIOTECA':'';
  const portal=abaLayout==='jantar'?'P2':abaLayout==='estar'?'P1':'';
@@ -2066,7 +2066,7 @@ function trocarLayoutCoccao(id){
  if(E.banquetasAfastamento)throw Error('Recolha as banquetas antes de alterar a cozinha.');
  const b=(P.res.cozinha||[]).find(q=>q.p.id==='COZ-BANCADA-ESQUERDA'),i=(P.res.cozinha||[]).find(q=>q.p.id==='COZ-ILHA-APOIO');
  if(!b?.env)throw Error('Bancada indisponível.');
- if(layoutCoccaoAtual(P.dados.cozinha)===id)return;
+ if(layoutCoccaoAtual(P.dados.cozinha)===id&&b.p.fornoEstudo.semMarcenaria)return;
  const d=aplicarLayoutCoccao(P.dados.cozinha,id,i?.env,b.env);
  P.dados.cozinha=d;aposEdicao('cozinha',false);renderLayouts();aviso('Layout de cocção '+COOKTOP_LAYOUTS[id].nome+' · instalações preservadas.');
  }catch(e){aviso(e.message,5000);}
@@ -2448,6 +2448,7 @@ async function iniciar() {
     if(!rasc)guardar('casa-sitio/reset-luz-v58/'+c.id,'1');
     if(c.id==='cozinha'){const f=P.dados[c.id].pecas.find(q=>q.id==='COZ-GELADEIRA-RM905');if(f&&f.parede==='fundos'&&f.afastamento===undefined&&f.dosFundos===7.5){f.afastamento=7.5;delete f.dosFundos;}}
     if(c.id==='cozinha'&&normalizarIlhaFixa(P.dados[c.id],{migrarBanquetas:true})){guardar(chaveRascunho(c.id),JSON.stringify(P.dados[c.id]));}
+    if(c.id==='cozinha'){try{const anterior=JSON.stringify(P.dados[c.id]);if(normalizarCoccao109(P.dados[c.id])){if(rasc){guardar('casa-sitio/rascunho-antes-v109/cozinha',anterior);guardar(chaveRascunho(c.id),JSON.stringify(P.dados[c.id]));}}}catch(e){console.warn('Migração V109: '+e.message);}}
     P.instantaneo[c.id] = JSON.stringify(P.dados[c.id]);
   }));
   q2Original=JSON.parse(P.originais.quarto2||'{"pecas":[]}').pecas;
