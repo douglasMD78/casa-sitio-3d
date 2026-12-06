@@ -49,3 +49,7 @@ body.primeira-pessoa #painelLuz .walk-sol[open]{max-height:35dvh}
  #app #painelRegua{left:auto!important;width:min(350px,48vw)!important;max-height:calc(100dvh - var(--dock115) - 66px)!important}
  body.primeira-pessoa #app #pCenasCoz{top:8px;bottom:8px;left:27%;right:27%;width:auto!important;max-height:none!important}
 }
+
+/* V115.1: neutraliza dimensões inline de painéis legados, inclusive Marcenaria. */
+#app #pMarcenaria{max-height:min(46dvh,calc(100dvh - var(--dock115) - 78px))!important}
+@media (orientation:landscape) and (max-height:550px){#app #pMarcenaria{max-height:calc(100dvh - var(--dock115) - 66px)!important}}

@@ -156,7 +156,7 @@ controles.addEventListener('end',()=>{orbitando=false;pedir();});
 
 // Área da tela coberta pelos painéis: a maquete é centralizada no espaço livre.
 let livre = { fw: 1, fh: 1 };
-const mobile115=()=>matchMedia('(max-width:900px), (max-width:1200px) and (pointer:coarse)').matches;
+const mobile115=()=>matchMedia('(max-width:900px), (max-width:1400px) and (pointer:coarse)').matches;
 function menuMobile115(on){const b=$('#btMobileMenu115');document.body.classList.toggle('mobile-menu115',!!on);b.textContent=on?'Fechar menu':'Menu';b.setAttribute('aria-expanded',String(!!on));b.setAttribute('aria-label',on?'Fechar menu completo':'Mostrar todos os menus');}
 function margens() {
   const W = tela.clientWidth || 1, H = tela.clientHeight || 1, caixa = id => { const el = $(id); return el && !el.hidden ? el.getBoundingClientRect() : null; };
@@ -183,7 +183,7 @@ let pendenteMargens115=false;
 const ajustarMargens115=()=>{if(!mobile115()||pendenteMargens115)return;pendenteMargens115=true;requestAnimationFrame(()=>{pendenteMargens115=false;if(!mobile115())return;margens();camera.updateProjectionMatrix();pedir();});};
 const obsMobile115=new ResizeObserver(ajustarMargens115);
 for(const id of ['#topo','#topo .barra-menu','#lista','#menuFerramentas','#ficha','#acoesRapidas114','#painelRegua','#pQ2','#pMarcenaria','#pCamadas','#pOcultas','#pConf','#pIA','#pTex','#pCenasCoz','#pPontosObra','#pFachada','#pSolar','#pLuzNatural','#walkSol','#walkMedidor']){const el=$(id);if(el)obsMobile115.observe(el);}
-matchMedia('(max-width:900px), (max-width:1200px) and (pointer:coarse)').addEventListener?.('change',()=>{menuMobile115(false);redimensionar();});
+matchMedia('(max-width:900px), (max-width:1400px) and (pointer:coarse)').addEventListener?.('change',()=>{menuMobile115(false);redimensionar();});
 
 // ---------- dados ----------
 async function lerJSON(url) {

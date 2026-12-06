@@ -222,3 +222,5 @@ Requisitos confirmados no diálogo:
 
 ### V115 — revisão exclusivamente mobile
 - Tela pequena até 900 px e tablets touch até 1200 px, CSS após regras antigas. Cabeçalho compacto, histórico, navegação inferior Cômodos/Vista/Interagir/Menu expandível com categorias V114. Painéis limitados e campos de toque, ficha sob demanda, proteção de pinça, margens da câmera ajustadas, painel lateral na horizontal. Dados de obra e desktop largo preservados. Validar Safari/iPad e Android reais.
+
+- V115.1: ampliar corte touch para 1400 px para abranger iPad grande na horizontal; neutralizar altura inline de Marcenaria. Desktop com ponteiro fino acima de 900 px não recebe o CSS mobile.
