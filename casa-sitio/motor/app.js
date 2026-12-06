@@ -13,6 +13,7 @@ import { matrizAbertura, construirAbertura } from './esquadrias.js?v=106';
 import { ehPortal,mascaraPortal,aplicarEstudoPortais,sentidoP2,aplicarSentidoP2,MODOS_P2,rotuloSentidoP2 } from './portal-farmhouse.js?v=106';
 import { TIPOS, tipoDe, materialPrincipal } from './catalogo.js?v=107';
 import { Q2_LAYOUTS, aplicarLayoutQ2 } from './quarto2-layouts.js?v=80';
+import { COOKTOP_LAYOUTS, aplicarLayoutCoccao, layoutCoccaoAtual, medirLayoutCoccao } from './layouts-cozinha.js?v=108';
 import { abrirRaioXTV } from './raiox-tv.js?v=65';
 import { validar } from './validar.js?v=76';
 import * as UI from './ui.js?v=107';
@@ -1985,6 +1986,7 @@ function atualizarUI() {
   const ocultas=listaOcultas();const botaoOcultas=$('#btOcultas');botaoOcultas.textContent='Ocultas: '+ocultas.length;botaoOcultas.classList.toggle('ativo',ocultas.length>0);botaoOcultas.setAttribute('aria-expanded',String(!$('#pOcultas').hidden));
   if(!$('#pOcultas').hidden)atualizarPainel('#pOcultas',UI.painelOcultas(ocultas));
   if(!$('#pCamadas').hidden)atualizarPainel('#pCamadas',UI.painelCamadas(E,ocultas,baseDivisoes));
+  if(!$('#pQ2').hidden&&abaLayout==='cozinha')renderLayouts();
   if(!$('#pConf').hidden)atualizarPainel('#pConf',UI.painelConferencia(P.problemas,nomes));if(!$('#pPontosObra').hidden)renderPontosObra();
   const er = P.problemas.filter(p => p.nivel === 'erro').length, av = P.problemas.filter(p => p.nivel === 'aviso').length;
   $('#nConf').textContent = er + av ? String(er + av) : ''; $('#nConf').className = er ? 'erro' : av ? 'aviso' : '';
@@ -2036,9 +2038,42 @@ function abrirPontosObra(tipo){
 const PAINEIS_UI=['#pOcultas','#pCamadas','#pConf','#pTex','#pIA','#pCenasCoz','#pPontosObra','#pFachada','#pQ2'];
 let q2Layout='studio',q2Aberto=false,q2Original=[];
 const q2Key='casa-sitio/quarto2-layout-v78';
+let abaLayout='indice';
+function renderLayouts(){
+ const el=$('#pQ2');
+ if(abaLayout==='quarto2'){renderQ2();return;}
+ const header='<div class="menu-heading"><strong>'+(abaLayout==='indice'?'Layout · alternativas':UI.esc(P.malha.porId[abaLayout]?.nome||'Layout'))+'</strong><button data-acao="fechar-paineis" aria-label="Fechar">×</button></div>';
+ const voltar='<div class="botoes"><button data-acao="layout-aba" data-id="indice">‹ Todos os ambientes</button></div>';
+ if(abaLayout==='indice'){
+ const rooms=P.malha.salas.filter(s=>!s.aberto&&!['suite-entrada','corredor'].includes(s.id));
+ el.innerHTML=header+'<p class="sub">Compare alternativas por ambiente. A lista cresce conforme o projeto.</p><div class="q2-grid">'+rooms.map(s=>'<button data-acao="layout-aba" data-id="'+UI.esc(s.id)+'"><strong>'+UI.esc(s.nome)+'</strong><small>'+ (s.id==='cozinha'?'Posição cooktop / forno · 3 alternativas':s.id==='quarto2'?'Layouts de escritório e visitas':s.id==='jantar'?'Mesa e porta lateral':s.id==='estar'?'Sofá e porta principal':'Nenhuma alternativa cadastrada')+'</small></button>').join('')+'</div>';return;
+ }
+ if(abaLayout==='cozinha'){
+ const d=P.dados.cozinha,b=(P.res.cozinha||[]).find(q=>q.p.id==='COZ-BANCADA-ESQUERDA'),i=(P.res.cozinha||[]).find(q=>q.p.id==='COZ-ILHA-APOIO'),atual=layoutCoccaoAtual(d);
+ el.innerHTML=header+voltar+'<h3>Cooktop e forno · posição</h3><p class="sub">Início do cooktop medido desde o encontro das bancadas. Mais perto dos fundos = menor interferência com a ilha.</p><div class="q2-grid">'+Object.entries(COOKTOP_LAYOUTS).map(([id,o])=>{const t=b?.env&&b.p.cooktop&&b.p.fornoEstudo?medirLayoutCoccao(b,i?.env?i:null,o):null;return '<button data-acao="layout-coccao" data-id="'+id+'" class="'+(atual===id?'ativo':'')+'" aria-pressed="'+(atual===id)+'"><strong>'+o.nome+(atual===id?' ✓':'')+'</strong>'+(t?'<small>Eixo '+cm(t.centro)+' cm dos fundos · forno '+cm(t.forno[0])+'–'+cm(t.forno[1])+' cm</small><small>'+ (t.sobre===null?'Sem ilha para comparar':t.sobre===0?'Sem sobreposição com ilha':cm(t.sobre)+' cm de sobreposição com ilha')+'</small>'+(t.aberta.length?'<small>Folga com porta aberta: '+t.aberta.map(a=>a.id+' '+cm(a.livre)+' cm').join(' / ')+'</small>':''):'')+'</button>';}).join('')+'</div><p class="sub">Altera cooktop, forno, reserva inferior e aéreo técnico alinhado. Ilha, banquetas, bancada da pia, geladeira, tomadas e demais pontos fixos não mudam. As alternativas são estudos de marcenaria, não autorização de execução.</p>';return;
+ }
+ const alvo=abaLayout==='jantar'?'JAN-MESA-6-OPCOES':abaLayout==='estar'?'EST-SOFA-BIBLIOTECA':'';
+ const portal=abaLayout==='jantar'?'P2':abaLayout==='estar'?'P1':'';
+ el.innerHTML=header+voltar+(alvo?'<div class="q2-grid"><button data-acao="layout-selecionar" data-id="'+alvo+'"><strong>'+(abaLayout==='jantar'?'Mesa · formato, giro e cadeiras':'Sofá · modelos e posições')+'</strong><small>Abrir controles existentes</small></button><button data-acao="layout-porta" data-id="'+portal+'"><strong>'+(portal==='P2'?'Porta lateral':'Porta principal')+'</strong><small>Alturas e alternativas de abertura</small></button></div>':'<p class="sub">Nenhuma alternativa cadastrada ainda. As futuras opções deste ambiente serão reunidas aqui.</p>');
+}
+function abrirAbaLayout(id='indice'){
+ if(id!=='indice'&&!P.malha.porId[id])return;
+ abaLayout=id;if(id!=='indice'&&E.foco!==id)focar(id);
+ $('#pQ2').hidden=false;renderLayouts();
+}
+function trocarLayoutCoccao(id){
+ try{
+ if(E.banquetasAfastamento)throw Error('Recolha as banquetas antes de alterar a cozinha.');
+ const b=(P.res.cozinha||[]).find(q=>q.p.id==='COZ-BANCADA-ESQUERDA'),i=(P.res.cozinha||[]).find(q=>q.p.id==='COZ-ILHA-APOIO');
+ if(!b?.env)throw Error('Bancada indisponível.');
+ if(layoutCoccaoAtual(P.dados.cozinha)===id)return;
+ const d=aplicarLayoutCoccao(P.dados.cozinha,id,i?.env,b.env);
+ P.dados.cozinha=d;aposEdicao('cozinha',false);renderLayouts();aviso('Layout de cocção '+COOKTOP_LAYOUTS[id].nome+' · instalações preservadas.');
+ }catch(e){aviso(e.message,5000);}
+}
 function renderQ2(){
  const el=$('#pQ2'),l=Q2_LAYOUTS[q2Layout];if(!el||!l)return;
- el.innerHTML='<div class="menu-heading"><strong>Quarto 2 · comparar layouts</strong><button data-acao="fechar-paineis" aria-label="Fechar">×</button></div><div class="q2-grid">'+Object.entries(Q2_LAYOUTS).map(([id,v])=>'<button data-acao="q2-layout" data-id="'+id+'" class="'+(id===q2Layout?'ativo':'')+'" aria-pressed="'+(id===q2Layout)+'"><strong>'+UI.esc(v.nome)+'</strong><small>'+UI.esc(v.desc)+'</small></button>').join('')+'</div><p><b>'+UI.esc(l.medidas)+'</b></p><p class="sub">Gravação: '+UI.esc(l.fundo)+'</p>'+(l.sofa?'<div class="botoes"><button data-acao="q2-sofa" data-id="fechado" aria-pressed="'+!q2Aberto+'">Sofá fechado</button><button data-acao="q2-sofa" data-id="aberto" aria-pressed="'+q2Aberto+'">Sofá aberto</button></div>':'')+'<p class="sub">Estudo de mobiliário, não altera tomadas, luminárias ou interruptores. A troca restaura os móveis do layout; não é projeto de fabricação. As dimensões abertas dependem do modelo comprado.</p>';
+ el.innerHTML='<div class="menu-heading"><strong>Quarto 2 · comparar layouts</strong><button data-acao="fechar-paineis" aria-label="Fechar">×</button></div><div class="botoes"><button data-acao="layout-aba" data-id="indice">‹ Todos os ambientes</button></div><div class="q2-grid">'+Object.entries(Q2_LAYOUTS).map(([id,v])=>'<button data-acao="q2-layout" data-id="'+id+'" class="'+(id===q2Layout?'ativo':'')+'" aria-pressed="'+(id===q2Layout)+'"><strong>'+UI.esc(v.nome)+'</strong><small>'+UI.esc(v.desc)+'</small></button>').join('')+'</div><p><b>'+UI.esc(l.medidas)+'</b></p><p class="sub">Gravação: '+UI.esc(l.fundo)+'</p>'+(l.sofa?'<div class="botoes"><button data-acao="q2-sofa" data-id="fechado" aria-pressed="'+!q2Aberto+'">Sofá fechado</button><button data-acao="q2-sofa" data-id="aberto" aria-pressed="'+q2Aberto+'">Sofá aberto</button></div>':'')+'<p class="sub">Estudo de mobiliário, não altera tomadas, luminárias ou interruptores. A troca restaura os móveis do layout; não é projeto de fabricação. As dimensões abertas dependem do modelo comprado.</p>';
 }
 function trocarQ2(id,aberto=false){
  if(!Q2_LAYOUTS[id]||!P.dados.quarto2)return;
@@ -2061,7 +2096,11 @@ document.addEventListener('click', ev => {
   if(com==='cozinha'&&E.banquetasAfastamento&&['passo','rem-campo','add-campo','duplicar','remover','add-peca','descartar'].includes(acao)){aviso('Recolha as banquetas antes de editar a cozinha.');return;}
   if(menus.isAction(b)&&acao!=='menu-fechar')menus.close();
   switch (acao) {
-    case 'abrir-q2': fecharPaineis();if(E.foco!=='quarto2')focar('quarto2');renderQ2();$('#pQ2').hidden=false;break;
+    case 'abrir-q2': fecharPaineis();abrirAbaLayout('indice');break;
+    case 'layout-aba': abrirAbaLayout(id);break;
+    case 'layout-coccao': trocarLayoutCoccao(id);break;
+    case 'layout-selecionar': {const room=abaLayout;if((P.res[room]||[]).some(q=>q.p.id===id)){fecharPaineis();selecionar({tipo:'peca',comodo:room,id});}break;}
+    case 'layout-porta': if(P.aberturas.some(q=>q.a.id===id)){fecharPaineis();selecionar({tipo:'abertura',id});}break;
     case 'q2-layout': trocarQ2(id,false);break;
     case 'q2-sofa': trocarQ2(q2Layout,id==='aberto');break;
     case 'abrir-fachada': fecharPaineis();renderCoresFachada();$('#pFachada').hidden=false;break;

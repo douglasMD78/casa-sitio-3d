@@ -49,3 +49,5 @@
 - V106: P2 aceita fora 180°, dentro 90° e dentro 180°, com estado distinto e persistência compatível. Não aprovar execução apenas com simulação de giro.
 
 - V107: profundidade da ilha COZ-ILHA-APOIO obrigatoriamente 100 cm; não reduzir ou aumentar sem nova decisão explícita. Preservar posição, instalações e demais ajustes; não confundir profundidade com comprimento de 180 cm.
+
+- V108: centralizar estudos alternativos no menu Layout por ambiente, sem inventar opções ainda não definidas. Posições de cocção mudam em conjunto cooktop, forno e aéreo técnico; preservar instalações e demais móveis. Cotas a partir da origem real da bancada, não confundir sentido do eixo Z. Alternativas de estudo, não liberar fabricação.
