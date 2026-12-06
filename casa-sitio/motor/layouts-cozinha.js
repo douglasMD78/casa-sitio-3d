@@ -1,5 +1,6 @@
 // Estudos reversíveis de cocção na bancada esquerda, em cm.
-export const COOKTOP_LAYOUTS={a:{nome:'A · 35 cm',inicio:35},b:{nome:'B · 30 cm',inicio:30},c:{nome:'C · 25 cm',inicio:25},d:{nome:'D · 22 cm',inicio:22}};
+export const COOKTOP_PADRAO='e';
+export const COOKTOP_LAYOUTS={e:{nome:'E · 21,65 cm · padrão',inicio:21.65},a:{nome:'A · 35 cm',inicio:35},b:{nome:'B · 30 cm',inicio:30},c:{nome:'C · 25 cm',inicio:25},d:{nome:'D · 22 cm',inicio:22}};
 const r=n=>Math.round(n*100)/100;
 export function layoutCoccaoAtual(d){const b=d?.pecas?.find(p=>p.id==='COZ-BANCADA-ESQUERDA');return Object.keys(COOKTOP_LAYOUTS).find(k=>Math.abs((b?.cooktop?.daEsquerda??b?.cooktop?.dosFundos)-COOKTOP_LAYOUTS[k].inicio)<.01)||'';}
 export function aplicarLayoutCoccao(d,id,ilhaEnv=null,bancadaEnv=null){
@@ -27,11 +28,18 @@ export function medirLayoutCoccao(b,ilha,opt){
  return {centro,livreCanto:inicio,livrePonta:r(b.p.largura-inicio-largura),distIlha:ilha?r(ilha.env.z0-z1):null,cooktop:[r(b.env.z0+inicio),r(b.env.z0+inicio+largura)],forno:[z0,z1],sobre:sobre===null?null:r(sobre),gap,aberta:gap!==null&&sobre>0?b.p.fornoEstudo.modelos.map(m=>({id:m.id,livre:r(gap-m.projecaoPorta)})):[]};
 }
 
-// Rascunhos V108: preservar A e demais ajustes; substituir posições antigas incompatíveis pelo estudo A.
+// Normalização: manter alternativas válidas após a migração única do padrão V110.
 export function normalizarCoccao109(d){
  const b=d?.pecas?.find(p=>p.id==='COZ-BANCADA-ESQUERDA');if(!b?.cooktop||!b.fornoEstudo||b.fornoEstudo.semMarcenaria===true&&layoutCoccaoAtual(d))return false;
  // IDs de layouts antigos eram diferentes; comparar pela medida efetiva, não pelo ID.
- const id=layoutCoccaoAtual(d)||'a';
+ const id=layoutCoccaoAtual(d)||COOKTOP_PADRAO;
  const n=aplicarLayoutCoccao(d,id);
  d.pecas=n.pecas;return true;
+}
+
+// Aplicar uma única vez na atualização V110, sem alterar ilha, pontos ou outros móveis.
+export function definirPadraoCoccao110(d){
+ const b=d?.pecas?.find(p=>p.id==='COZ-BANCADA-ESQUERDA');if(!b?.cooktop||!b.fornoEstudo)return false;
+ if(layoutCoccaoAtual(d)===COOKTOP_PADRAO&&b.fornoEstudo.semMarcenaria===true)return false;
+ const n=aplicarLayoutCoccao(d,COOKTOP_PADRAO);d.pecas=n.pecas;return true;
 }
