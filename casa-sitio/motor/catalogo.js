@@ -61,7 +61,7 @@ function molduraShaker(M,x0,x1,y0,y1,z,dir,mat){
 
 function corpo(M, p, B, o = {}) {
   const e = num(p.chapa, 1.8), mc = p.corpo || p.material || 'mdf-branco', mf = p.frente || mc, pux = p.puxador || 'barra';
-  const alto = (o.y0mundo || 0) > 100, mov = [];
+  const alto = (o.y0mundo || 0) > 100, mov = [], gruposMov=[];
   for (const m of modulosDe(p, B.x1 - B.x0)) {
     const tipo = m.tipo || 'nicho';
     if (tipo === 'vazio') continue;
@@ -98,7 +98,7 @@ function corpo(M, p, B, o = {}) {
         s.cx(Math.min(dir * 0.2, dir * comp), Math.max(dir * 0.2, dir * comp), ya, yb, 0.1, 1.9, mf);
         if(farmhouse)molduraShaker(s,Math.min(dir*.2,dir*comp),Math.max(dir*.2,dir*comp),ya,yb,1.9,1,mf);
         if (pux !== 'nenhum') { const hx = dir * (comp - 4), hy = alto ? ya + 4 : yb - 16; s.cx(hx - 0.6, hx + 0.6, hy, hy + 12, 1.9, 4.2, farmhouse?'metal-preto':'inox', { sombra: false }); }
-        const mover=v=>{s.g.rotation.y=-dir*v*1.75;};if(farmhouse){const act=M.acao('Porta '+(m.uso||'armário'),mover,!!p.aberto);act.rotuloFechado='Abrir porta · '+(m.uso||'armário');act.rotuloAberto='Fechar porta · '+(m.uso||'armário');}else mov.push(mover);
+        const mover=v=>{s.g.rotation.y=-dir*v*1.75;};if(farmhouse){const act=M.acao('Porta '+(m.uso||'armário'),mover,!!p.aberto);s.g.userData.acaoDireta=act;act.rotuloFechado='Abrir porta · '+(m.uso||'armário');act.rotuloAberto='Fechar porta · '+(m.uso||'armário');}else {mov.push(mover);gruposMov.push(s.g);}
       }
     }
     if (tipo === 'gavetas') {
@@ -111,12 +111,12 @@ function corpo(M, p, B, o = {}) {
         s.cx(ib - 2.2, ib - 1, y + 3, y + hf - 4, -(zf - B.z0) + 4, 0.1, mc, { sombra: false });
         if(farmhouse)molduraShaker(s,a+.3,b-.3,y+.3,y+hf-.3,1.9,1,mf);
         if (pux !== 'nenhum') s.cx((a + b) / 2 - 7, (a + b) / 2 + 7, y + hf - 6, y + hf - 4.8, 1.9, 4.2, farmhouse?'metal-preto':'inox', { sombra: false });
-        const zbase=B.z0,mover=v=>{s.g.position.z=zf+v*Math.min(32,zf-zbase-8)*(.55+.45*(k+1)/n);};if(farmhouse){const act=M.acao('Gaveta '+(k+1)+' '+(m.uso||''),mover,false);act.rotuloFechado='Abrir gaveta '+(k+1)+' · '+(m.uso||'');act.rotuloAberto='Fechar gaveta '+(k+1)+' · '+(m.uso||'');}else mov.push(mover);
+        const zbase=B.z0,mover=v=>{s.g.position.z=zf+v*Math.min(32,zf-zbase-8)*(.55+.45*(k+1)/n);};if(farmhouse){const act=M.acao('Gaveta '+(k+1)+' '+(m.uso||''),mover,false);s.g.userData.acaoDireta=act;act.rotuloFechado='Abrir gaveta '+(k+1)+' · '+(m.uso||'');act.rotuloAberto='Fechar gaveta '+(k+1)+' · '+(m.uso||'');}else {mov.push(mover);gruposMov.push(s.g);}
       }
     }
     B=original;
   }
-  if (mov.length) M.acao('Abrir portas e gavetas', v => mov.forEach(f => f(v)), !!p.aberto);
+  if (mov.length){const a=M.acao('Abrir portas e gavetas', v => mov.forEach(f => f(v)), !!p.aberto);for(const g of gruposMov)g.userData.acaoDireta=a;}
 }
 
 // Cuba detalhada de bancada, coordenadas em cm. Ativada exclusivamente por cuba.detalhada.
@@ -174,9 +174,9 @@ function cubaDetalhada(M,L,y0,y1,z0,z1,mat,c){
   M.cilX(tx+1.3,2.5,y1+5.2,tz,1.55,chrome,{seg:32});
   const lever=M.sub(tx+3.8,y1+5.2,tz);lever.cilX(-.1,1.05,0,0,1.4,chrome,{seg:28});lever.cil(.6,0,0,7,.55,chrome,{seg:20});lever.esfera(.6,7,0,.55,chrome);
   const jet=sp.sub(0,0,reach);jet.cil(0,0,by-y1+.6,neck-3.5-(by-y1+.6),.32,'agua-ilustrativa',{seg:12,sombra:false});
-  const action=(rot,off,on,fn)=>{const a=M.acao(rot,fn,false);a.rotuloFechado=off;a.rotuloAberto=on;};
-  action('Torneira — vazão','Abrir torneira','Fechar torneira',v=>{lever.g.rotation.z=-v*.65;jet.g.visible=v>.08;jet.g.scale.x=jet.g.scale.z=Math.max(.12,v);});
-  action('Torneira — giro','Girar bica 30°','Centralizar bica',v=>{sp.g.rotation.y=v*(t.giroGraus||30)*Math.PI/180;});
+  const action=(rot,off,on,fn)=>{const a=M.acao(rot,fn,false);a.rotuloFechado=off;a.rotuloAberto=on;return a;};
+  lever.g.userData.acaoDireta=action('Torneira — vazão','Abrir torneira','Fechar torneira',v=>{lever.g.rotation.z=-v*.65;jet.g.visible=v>.08;jet.g.scale.x=jet.g.scale.z=Math.max(.12,v);});
+  sp.g.userData.acaoDireta=action('Torneira — giro','Girar bica 30°','Centralizar bica',v=>{sp.g.rotation.y=v*(t.giroGraus||30)*Math.PI/180;});
 }
 
 // Tampo com recorte de cuba.
@@ -250,8 +250,8 @@ function fornoComparativo(M,p,{L,P,A,y0},esp,rec){
   function render(){for(let i=0;i<entries.length;i++){const e=entries[i];e.g.g.visible=i===which;e.leaf.g.rotation.x=open*(e.model.anguloPorta||90)*Math.PI/180;e.rack.g.position.z=slide*e.model.cursoGrade*Math.max(0,Math.min(1,(open-.75)*4));e.guide.g.visible=mark>.5;e.led.g.visible=power>.5;}}
   function control(rotulo,off,on,fn){const a=M.acao(rotulo,v=>{fn(v);render();},false);a.rotuloFechado=off;a.rotuloAberto=on;return a;}
   control('Modelo A/B','Trocar para grande (B)','Voltar ao compacto (A)',v=>{which=v>=.5?1:0;});
-  control('Porta do forno','Abrir porta do forno','Fechar porta do forno',v=>{open=v;});
-  control('Grade do forno','Puxar grade (porta aberta)','Recolher grade',v=>{slide=v;});
+  const portaAc=control('Porta do forno','Abrir porta do forno','Fechar porta do forno',v=>{open=v;});for(const e of entries)e.leaf.g.userData.acaoDireta=portaAc;
+  const gradeAc=control('Grade do forno','Puxar grade (porta aberta)','Recolher grade',v=>{slide=v;});for(const e of entries)e.rack.g.userData.acaoDireta=gradeAc;
   control('Projeção da porta','Mostrar alcance no piso','Ocultar alcance no piso',v=>{mark=v;});
   control('Forno — funcionamento simulado','Ligar forno (simulação)','Desligar forno',v=>{power=v;});
 }
@@ -295,10 +295,10 @@ function lavaLoucasDetalhada(M,p,L,P,A){
   niche.cx(nx,nx+.8,ny,ny+nh,.15,.8,mc,{sombra:false});niche.cx(nx+nw-.8,nx+nw,ny,ny+nh,.15,.8,mc,{sombra:false});
   let open=0,slides=[0,0],mark=0,inspect=0;
   const render=()=>{g.g.visible=inspect<.5;niche.g.visible=inspect>=.5;guide.g.visible=mark>.5&&inspect<.5;leaf.g.rotation.x=open*Math.PI/2;baskets.forEach((b,i)=>b.g.position.z=slides[i]*Math.max(0,Math.min(1,(open-.8)*5))*43);};
-  const control=(name,off,on,fn)=>{const a=M.acao(name,v=>{fn(v);render();},false);a.rotuloFechado=off;a.rotuloAberto=on;};
-  control('Lava-louças — porta','Abrir lava-louças','Fechar lava-louças',v=>open=v);
-  control('Lava-louças — cesto inferior','Puxar cesto inferior (porta aberta)','Recolher cesto inferior',v=>slides[0]=v);
-  control('Lava-louças — cesto superior','Puxar cesto superior (porta aberta)','Recolher cesto superior',v=>slides[1]=v);
+  const control=(name,off,on,fn)=>{const a=M.acao(name,v=>{fn(v);render();},false);a.rotuloFechado=off;a.rotuloAberto=on;return a;};
+  leaf.g.userData.acaoDireta=control('Lava-louças — porta','Abrir lava-louças','Fechar lava-louças',v=>open=v);
+  baskets[0].g.userData.acaoDireta=control('Lava-louças — cesto inferior','Puxar cesto inferior (porta aberta)','Recolher cesto inferior',v=>slides[0]=v);
+  baskets[1].g.userData.acaoDireta=control('Lava-louças — cesto superior','Puxar cesto superior (porta aberta)','Recolher cesto superior',v=>slides[1]=v);
   control('Lava-louças — projeção','Mostrar alcance da porta','Ocultar alcance da porta',v=>mark=v);
   control('Lava-louças — reserva técnica','Inspecionar nicho na alvenaria','Voltar à lava-louças',v=>inspect=v);
   estadoVisual(g,'Lava-louças — ciclo simulado','Iniciar ciclo (simulação)','Parar ciclo',mid-11,mid+11,h-6.4,h-3.6,front+.8,front+1,'#79d4b0');
@@ -366,7 +366,7 @@ reg('ilha-gravacao', { rotulo: 'Ilha de gravação · MDF e Fischer 25L', dimens
     inferior.cx(0, divisor-6.5, 4.5, suporteY-4, -1.5, 0.6, 'mdf-branco');
     inferior.cx(divisor-13, divisor-11, 14, 27, -2.3, -1.5, p.estilo==='farmhouse-shaker'?'metal-preto':'madeira-mel', {sombra:false});
     if(p.estilo==='farmhouse-shaker')molduraShaker(inferior,0,divisor-6.5,4.5,suporteY-4,-1.5,-1,'mdf-branco');
-    M.acao('Abrir armário sob o Fischer', v => { inferior.g.rotation.y = v*1.6; }, !!p.aberto);
+    inferior.g.userData.acaoDireta=M.acao('Abrir armário sob o Fischer', v => { inferior.g.rotation.y = v*1.6; }, !!p.aberto);
     // Duas portas amplas no módulo direito: 2 dobradiças independentes.
     const dx0=divisor+3, dx1=L-e-1.5, meia=(dx0+dx1)/2;
     const d1=M.sub(dx0,0,-0.8), d2=M.sub(dx1,0,-0.8);
@@ -375,8 +375,8 @@ reg('ilha-gravacao', { rotulo: 'Ilha de gravação · MDF e Fischer 25L', dimens
     d1.cx(meia-dx0-6,meia-dx0-4,38,52,-2.3,-1.5,'madeira-mel',{sombra:false});
     d2.cx(meia-dx1+4,meia-dx1+6,38,52,-2.3,-1.5,'madeira-mel',{sombra:false});
     if(p.estilo==='farmhouse-shaker'){molduraShaker(d1,0,meia-dx0-.6,4.5,A-esp-2,-1.5,-1,'mdf-branco');molduraShaker(d2,meia-dx1+.6,0,4.5,A-esp-2,-1.5,-1,'mdf-branco');}
-    M.acao('Abrir porta direita 1',v=>{d1.g.rotation.y=v*1.6;},false);
-    M.acao('Abrir porta direita 2',v=>{d2.g.rotation.y=-v*1.6;},false);
+    d1.g.userData.acaoDireta=M.acao('Abrir porta direita 1',v=>{d1.g.rotation.y=v*1.6;},false);
+    d2.g.userData.acaoDireta=M.acao('Abrir porta direita 2',v=>{d2.g.rotation.y=-v*1.6;},false);
     // Prateleira interna do armário direito.
     M.cx(divisor+e+1,L-e-1,41,42.8,5,caixa-5,'mdf-branco');
     // Fischer 25L — painel e cavidade volumétrica acima do armário inferior.
@@ -391,7 +391,7 @@ reg('ilha-gravacao', { rotulo: 'Ilha de gravação · MDF e Fischer 25L', dimens
     const portaMicro=M.sub(xFace+1.8,frontY+3.5,-2.8);
     portaMicro.cx(0,wFace-3.6,0,28,-1.2,0.9,'vidro-escuro',{sombra:false});
     portaMicro.cx(5,wFace-8,25.8,27.5,-1.8,-1.1,'inox',{sombra:false});
-    M.acao('Abrir porta do micro-ondas para baixo (ilustrativo)',v=>{portaMicro.g.rotation.x=-v*1.48;},false);
+    portaMicro.g.userData.acaoDireta=M.acao('Abrir porta do micro-ondas para baixo (ilustrativo)',v=>{portaMicro.g.rotation.x=-v*1.48;},false);
     estadoVisual(M,'Micro-ondas — funcionamento simulado','Ligar micro-ondas (simulação)','Desligar micro-ondas',xFace+26,xFace+37,frontY+35.4,frontY+37.2,-2.6,-2.4,'#b1f0ff');
     // Volume interno do micro: exato apenas em caixa externa, não instalação definitiva.
     M.cx(xFace+3,xFace+55,frontY+1,frontY+35,4,42,'#3b4149',{sombra:false});
@@ -457,7 +457,7 @@ reg('modulo-alto-fischer', { rotulo: 'Armário alto com Fischer Infinity 25L', f
     const porta = M.sub(x2, 0, P);
     porta.cx(x1 - x2, 0, 3, A - 3, -2.2, 0, 'mdf-branco');
     porta.cx(x1 - x2 + 3, x1 - x2 + 5, A / 2 - 7, A / 2 + 7, -3, -2.3, 'madeira-mel', { sombra: false });
-    M.acao('Abrir porta do armário superior', v => { porta.g.rotation.y = v * 1.65; }, !!p.aberto);
+    porta.g.userData.acaoDireta=M.acao('Abrir porta do armário superior', v => { porta.g.rotation.y = v * 1.65; }, !!p.aberto);
   }
 });
 
@@ -540,7 +540,7 @@ reg('geladeira-midea-rm905', { rotulo: 'Midea RM905 Multidoor 672 L', dimensoes:
       const g = M.sub(0, 0, 0);
       g.cx(x0, x1, y, y + h, z0, z1, 'vidro', { sombra: false });
       g.cx(x0, x1, y, y + 2, z1 - 1, z1 + 0.6, 'mdf-branco', { sombra: false });
-      M.acao(nome, v => { g.g.position.z = curso * v; }, false);
+      g.g.userData.acaoDireta=M.acao(nome, v => { g.g.position.z = curso * v; }, false);
     };
     gav('RM905 · gaveta de legumes esquerda', 5, meio - 1, pisoFreezer + 5, 16, 8, frente - 4, 23);
     gav('RM905 · gaveta de legumes direita', meio + 1, L - 5, pisoFreezer + 5, 16, 8, frente - 4, 23);
@@ -560,7 +560,7 @@ reg('geladeira-midea-rm905', { rotulo: 'Midea RM905 Multidoor 672 L', dimensoes:
           g.cx(Math.min(x0 - eixo + 5, x1 - eixo - 5), Math.max(x0 - eixo + 5, x1 - eixo - 5), y, y + 2, -10, 0, 'mdf-branco', { sombra: false });
         }
       }
-      M.acao(nome, v => { g.g.rotation.y = (lado === 'esquerda' ? -1 : 1) * angulo * Math.PI / 180 * v; }, false);
+      g.g.userData.acaoDireta=M.acao(nome, v => { g.g.rotation.y = (lado === 'esquerda' ? -1 : 1) * angulo * Math.PI / 180 * v; }, false);
     };
     porta('RM905 · porta superior esquerda', 'esquerda', 1.4, meio - 0.5, pisoFreezer + 1.5, topo, 130, true);
     porta('RM905 · porta superior direita', 'direita', meio + 0.5, L - 1.4, pisoFreezer + 1.5, topo, 130, true);
@@ -610,7 +610,7 @@ reg('eletro', { rotulo: 'Eletrodoméstico',
         const porta = M.sub(2, 0, P - .2);
         porta.cilZ(L / 2 - 2, cy, 0, 1.5, r, 'inox', { seg: 40, sombra: false });
         porta.cilZ(L / 2 - 2, cy, 1.5, 1, r - 4, 'vidro-escuro', { seg: 40, sombra: false });
-        M.acao('Abrir porta frontal', v => { porta.g.rotation.y = -v * 1.75; }, !!p.aberto);
+        porta.g.userData.acaoDireta=M.acao('Abrir porta frontal', v => { porta.g.rotation.y = -v * 1.75; }, !!p.aberto);
         break; }
       case 'lavadora-superior': case 'tanquinho': case 'tanquinho-suggar-eco20': {
         const tq = p.modelo === 'tanquinho' || p.modelo === 'tanquinho-suggar-eco20';
@@ -621,7 +621,7 @@ reg('eletro', { rotulo: 'Eletrodoméstico',
         const tampa = M.sub(0, A - 3, 4);
         tampa.cx(2, L - 2, 0, 2.5, 0, P - 7, tq ? 'eletro-branco' : '#dfe5e6', { sombra: false });
         tampa.cx(5, L - 5, 2.5, 2.9, 5, P - 14, tq ? 'placa-branca' : 'vidro-escuro', { sombra: false });
-        M.acao('Abrir tampa superior', v => { tampa.g.rotation.x = -v * (tq ? 1.25 : 0.61); }, !!p.aberto);
+        tampa.g.userData.acaoDireta=M.acao('Abrir tampa superior', v => { tampa.g.rotation.x = -v * (tq ? 1.25 : 0.61); }, !!p.aberto);
         break; }
       case 'lava-roupas': {
         M.cx(0, L, 2, A, 0, P - 1.5, m); M.cx(2, L - 2, A - 14, A - 3, P - 1.5, P - 0.6, 'vidro-escuro', { sombra: false });
@@ -982,7 +982,7 @@ reg('espelho', { rotulo: 'Espelho', fixacao: 'parede', camada: 'decoracao', coli
   else if(p.ocupacao==='misto'){
     shelf(65);hang(165,85,8);
     // Três gavetas independentes com puxador discreto.
-    for(let i=0;i<3;i++){const y=11+i*17,g=M.sub(0,0,0);g.cx(3,L-3,y,y+15,3,P-2,f);g.cx(L/2-6,L/2+6,y+9,y+10,P-2,P,'metal-preto');const a=M.acao('Gaveta '+(i+1),v=>{g.g.position.z=30*v;},false);a.rotuloFechado='Abrir gaveta '+(i+1);a.rotuloAberto='Fechar gaveta '+(i+1);}
+    for(let i=0;i<3;i++){const y=11+i*17,g=M.sub(0,0,0);g.cx(3,L-3,y,y+15,3,P-2,f);g.cx(L/2-6,L/2+6,y+9,y+10,P-2,P,'metal-preto');const a=M.acao('Gaveta '+(i+1),v=>{g.g.position.z=30*v;},false);g.g.userData.acaoDireta=a;a.rotuloFechado='Abrir gaveta '+(i+1);a.rotuloAberto='Fechar gaveta '+(i+1);}
   }else if(p.ocupacao==='duplo'){
     shelf(90);hang(165,69,8);hang(87,68,8);
   }else{
@@ -1062,7 +1062,7 @@ reg('box', { rotulo: 'Box de vidro', dimensoes: () => ({ largura: 120, profundid
   construir(M, p, { L, P, A }) {
     const lados = Array.isArray(p.vidros) ? p.vidros : ['frente'];
     for (const v of lados) {
-      if (v === 'frente') { M.cx(0, L * 0.5, 1, A, P - 1, P - 0.2, 'vidro', { sombra: false }); const s = M.sub(0, 0, 0); s.cx(L * 0.46, L, 1, A, P - 2.2, P - 1.4, 'vidro', { sombra: false }); s.cx(L - 6, L - 4.5, 90, 120, P - 1.4, P + 1.5, 'inox', { sombra: false }); M.acao('Abrir box', x => { s.g.position.x = -L * 0.44 * x; }, !!p.aberto); M.cx(0, L, A, A + 2.5, P - 2.6, P, 'inox'); }
+      if (v === 'frente') { M.cx(0, L * 0.5, 1, A, P - 1, P - 0.2, 'vidro', { sombra: false }); const s = M.sub(0, 0, 0); s.cx(L * 0.46, L, 1, A, P - 2.2, P - 1.4, 'vidro', { sombra: false }); s.cx(L - 6, L - 4.5, 90, 120, P - 1.4, P + 1.5, 'inox', { sombra: false }); s.g.userData.acaoDireta=M.acao('Abrir box', x => { s.g.position.x = -L * 0.44 * x; }, !!p.aberto); M.cx(0, L, A, A + 2.5, P - 2.6, P, 'inox'); }
       else { const x = pontaFinal(v) ? L - 1 : 0.2; M.cx(x, x + 0.8, 1, A, 0, P, 'vidro', { sombra: false }); }
     }
     M.cx(0, L, 0, 1, 0, P, p.piso || 'ceramica-banho', { sombra: false });

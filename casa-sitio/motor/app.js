@@ -1,3 +1,4 @@
+import { acaoDireta, permiteCliqueDireto, rotuloAcao } from './interacao-direta.js?v=114';
 // Casa do Sítio — motor da maquete.
 // Este arquivo junta tudo: carrega os dados, monta a cena, cuida da câmera, do toque,
 // das camadas, das luzes, da ficha e do modo de edição.
@@ -11,12 +12,12 @@ import { Montagem, Lote, faceX, faceY, faceZ, fundir } from './montagem.js?v=55'
 import { malhaCasa, facesParedes, aberturasDaSala } from './paredes.js';
 import { matrizAbertura, construirAbertura } from './esquadrias.js?v=106';
 import { ehPortal,mascaraPortal,aplicarEstudoPortais,sentidoP2,aplicarSentidoP2,MODOS_P2,rotuloSentidoP2 } from './portal-farmhouse.js?v=106';
-import { TIPOS, tipoDe, materialPrincipal } from './catalogo.js?v=113';
+import { TIPOS, tipoDe, materialPrincipal } from './catalogo.js?v=114';
 import { Q2_LAYOUTS, aplicarLayoutQ2 } from './quarto2-layouts.js?v=80';
 import { COOKTOP_LAYOUTS, aplicarLayoutCoccao, layoutCoccaoAtual, medirLayoutCoccao, normalizarCoccao109, definirPadraoCoccao110, retirarMarcenariaPia111, recuarBancada112, ARMARIOS113, aplicarArmarios113 } from './layouts-cozinha.js?v=113';
 import { abrirRaioXTV } from './raiox-tv.js?v=65';
 import { validar } from './validar.js?v=76';
-import * as UI from './ui.js?v=107';
+import * as UI from './ui.js?v=114';
 import { cotasPosicao, alterarPosicao, referenciasFolga, alterarFolga, redimensionarPeca, dimensoesEditaveis, escolherFolga, distanciaPlanta, pontosCaixa, ajustarVaoDireito, moverReferenciaFolga, corredorPiaIlha, podeEditarCota, transladarGrupo } from './posicionamento.js?v=107';
 import { criarMenu } from './menu.js?v=38';
 import { ilhaProfundidadeFixa, normalizarIlhaFixa } from './ilha-fixa.js?v=107';
@@ -1570,10 +1571,11 @@ tela.addEventListener('pointerup', e => {
     let o = hit.object; while (o && !(o.userData.peca || o.userData.abertura)) o = o.parent;
     if (!o) continue;
     if(caminhada?.ativo){if(pertoWalk(o)&&comandosWalk(o).length)painelWalk(o);else aviso('Aproxime-se de um objeto interativo.');return;}
-    if (o.userData.abertura) { if(!portaAlternativa(o.userData.abertura.id))for (const a of o.userData.acoes) acionar(a); selecionar({ tipo: 'abertura', id: o.userData.abertura.id }); return; }
+    if (o.userData.abertura) { if(permiteCliqueDireto({modo:modoClique114,editar:E.editar,multi:E.multi,modificador:e.ctrlKey||e.shiftKey||e.metaKey,regua:regua.ativa,guia:E.guiaModo})&&!portaAlternativa(o.userData.abertura.id))for (const a of o.userData.acoes) acionar(a); selecionar({ tipo: 'abertura', id: o.userData.abertura.id }); return; }
     const p = o.userData.peca;
     if(E.multi||e.ctrlKey||e.shiftKey||e.metaKey){selecionar({tipo:'peca',comodo:o.userData.comodo,id:p.id},true);return;}
-    if (!E.editar) {
+    if(permiteCliqueDireto({modo:modoClique114,editar:E.editar,multi:E.multi,modificador:e.ctrlKey||e.shiftKey||e.metaKey,regua:regua.ativa,guia:E.guiaModo})){
+      const ac=acaoDireta(hit.object,o);if(ac){const nome=rotuloAcao(ac);acionar(ac);if(E.sel?.id!==p.id||E.sel?.comodo!==o.userData.comodo){E.sel={tipo:'peca',comodo:o.userData.comodo,id:p.id};E.grupo=[p.id];refsCotas={};refPar='';moverCotas={};desenharSelecao();}atualizarUI();aviso(nome,1600);return;}
       const ts=teclasDaPeca(p);
       if(ts.length){
         // O catálogo desenha teclas com passo vertical de 3,1 cm, de baixo para cima.
@@ -1963,6 +1965,8 @@ const cachePainel=new Map();
 function atualizarPainel(id,markup){if(cachePainel.get(id)!==markup){$(id).innerHTML=markup;cachePainel.set(id,markup);}}
 function atualizarUI() {
   atualizarHistoricoUI();E.guiasContexto=contextoGuia();atualizarModoGuia();
+  const bc=$('#btClique114');bc.textContent=modoClique114==='interagir'?'Interagir':'Selecionar';bc.setAttribute('aria-pressed',String(modoClique114==='interagir'));bc.classList.toggle('ativo',modoClique114==='interagir');
+  const g114=grupoDa(E.sel),qs=$('#acoesRapidas114');const acs=g114?.userData.acoes||[];qs.hidden=!!caminhada?.ativo||!E.fichaMin||!acs.length||regua.ativa||!!E.guiaModo||E.multi||E.editar;if(!qs.hidden){const nome=g114.userData.peca?.nome||g114.userData.abertura?.nome||E.sel.id;atualizarPainel('#acoesRapidas114','<div class="menu-heading"><strong>'+UI.esc(nome)+'</strong><button data-acao="acao-rapida-fechar" aria-label="Limpar seleção">×</button></div><div class="acoes114-grid">'+acs.map((a,i)=>'<button data-acao="acionar" data-i="'+i+'" aria-pressed="'+!!a.alvo+'">'+UI.esc(rotuloAcao(a))+'</button>').join('')+'</div><button data-acao="ficha-min" class="acao-detalhes114">Medidas e detalhes</button>');}
   const btB=$('#btBanquetas');btB.hidden=!['cozinha','jantar','estar'].includes(E.foco);btB.classList.toggle('ativo',E.banquetasAfastamento>0);btB.textContent=E.banquetasAfastamento?'Banquetas: +'+cm(E.banquetasAfastamento)+' cm':'Banquetas';
   const btMulti=$('#btMulti');btMulti.classList.toggle('ativo',E.multi);btMulti.setAttribute('aria-pressed',String(E.multi));btMulti.textContent=E.multi?'Seleção: '+grupoAtual().length:'Selecionar vários';
   document.body.classList.toggle('sem-etiquetas',!E.mostrarEtiquetas);
@@ -2037,6 +2041,7 @@ function abrirPontosObra(tipo){
  $('#pPontosObra').hidden=false;mostrarPainelLuz();atualizarVisibilidade();refazerRotulos();atualizarUI();renderPontosObra();
 }
 const PAINEIS_UI=['#pOcultas','#pCamadas','#pConf','#pTex','#pIA','#pCenasCoz','#pPontosObra','#pFachada','#pQ2','#pMarcenaria'];
+let modoClique114='interagir';
 let q2Layout='studio',q2Aberto=false,q2Original=[];
 const q2Key='casa-sitio/quarto2-layout-v78';
 let abaLayout='indice';
@@ -2110,12 +2115,14 @@ function fecharPaineis(){for(const id of PAINEIS_UI)$(id).hidden=true;menus.clos
 document.addEventListener('change',ev=>{if(ev.target.dataset.guiaCampo){editarGuia(ev.target.dataset.guiaId,ev.target.dataset.guiaCampo,ev.target.type==='checkbox'?ev.target.checked:ev.target.value);return;}if(ev.target.dataset.guiasOn!==undefined){registrarVisibilidade();E.guiasOn=ev.target.checked;salvarGuias();return;}if(ev.target.dataset.eixoCentral!==undefined){registrarVisibilidade();E.eixoCentralOn=ev.target.checked;salvarDivisoes();atualizarUI();return;}if(ev.target.dataset.divisao!==undefined){try{editarDivisoes(ajustarTamanhoSocial(baseDivisoes,E.divisoes,E.travasDivisoes,Number(ev.target.dataset.divisao),ev.target.value,E.compensacaoDivisoes));}catch(e){cachePainel.delete('#pCamadas');atualizarUI();aviso(e.message,4500);}return;}if(ev.target.dataset.compensacaoDivisoes!==undefined){registrarVisibilidade();E.compensacaoDivisoes=ev.target.value;salvarDivisoes();atualizarUI();return;}if(ev.target.id==='obraComodo'){focar(ev.target.value);renderPontosObra();}else if(ev.target.id==='luzRoomControl'){salaLuzes=ev.target.value;renderCenasCoz();}else if(ev.target.id==='luzPendenteControl')trocarPendenteIlha(ev.target.value);else if(ev.target.id==='luzTetoControl')trocarTetoEstudo(ev.target.value);else if(ev.target.id==='luzAcabamentoControl')trocarAcabamentoTeto(ev.target.value);});
 document.addEventListener('click', ev => {
   const b = ev.target.closest('[data-acao]');
-  if (!b) { if(!menus.contains(ev.target)&&!ev.target.closest('.flutuante,.solar-painel,#ficha,#hudWalk,#painelLuz,#walkAcoes,#painelRegua')){if(ev.target===tela&&!$('#pPontosObra').hidden)menus.close();else fecharPaineis();}return; }
+  if (!b) { if(!menus.contains(ev.target)&&!ev.target.closest('.flutuante,.solar-painel,#ficha,#hudWalk,#painelLuz,#walkAcoes,#painelRegua,#acoesRapidas114')){if(ev.target===tela&&!$('#pPontosObra').hidden)menus.close();else fecharPaineis();}return; }
   const acao = b.dataset.acao, id = b.dataset.id, sel = E.sel, com = sel && sel.tipo === 'peca' ? sel.comodo : E.foco, p = pecaSel();
   if(ilhaProfundidadeFixa(p)&&((['passo','rem-campo'].includes(acao)&&b.dataset.k==='profundidade')||(acao==='add-campo'&&$('#novoK')?.value.trim()==='profundidade'))){aviso('Profundidade da ilha fixa em 100 cm.');return;}
   if(com==='cozinha'&&E.banquetasAfastamento&&['passo','rem-campo','add-campo','duplicar','remover','add-peca','descartar'].includes(acao)){aviso('Recolha as banquetas antes de editar a cozinha.');return;}
   if(menus.isAction(b)&&acao!=='menu-fechar')menus.close();
   switch (acao) {
+    case 'modo-clique114': modoClique114=modoClique114==='interagir'?'selecionar':'interagir';atualizarUI();aviso(modoClique114==='interagir'?'Interagir: toque na porta ou gaveta para abrir/fechar.':'Selecionar: clique para consultar ou editar sem abrir.');break;
+    case 'acao-rapida-fechar': selecionar(null);break;
     case 'abrir-marcenaria': fecharPaineis();abrirMarcenaria113();break;
     case 'marcenaria-aba': abrirMarcenaria113(id);break;
     case 'marcenaria-armarios': trocarArmarios113(id);break;
