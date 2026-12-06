@@ -317,9 +317,10 @@ reg('bancada', { rotulo: 'Bancada / ilha', dimensoes: () => ({ largura: 120, pro
     if (p.cooktop) { const w = num(p.cooktop.largura, 60), d = num(p.cooktop.profundidade, 45), x = naPeca(p.cooktop, L, w), z = (P - d) / 2 + 1; M.cx(x, x + w, A, A + 0.8, z, z + d, 'vidro-escuro', { sombra: false });
       const n = num(p.cooktop.bocas, 4); for (let i = 0; i < n; i++) { const bx = x + w * (n > 4 && i === 4 ? 0.5 : i % 2 ? 0.74 : 0.26), bz = z + d * (n > 4 && i === 4 ? 0.5 : i < 2 ? 0.28 : 0.72); M.cil(bx, bz, A + 0.8, 1.2, i === 4 ? 6.5 : 4.8, 'metal-preto', { seg: 16, sombra: false }); const flame=M.sub();const rr=i===4?5.7:4;for(let k=0;k<12;k++){const a=k*Math.PI/6;flame.cil(bx+rr*Math.cos(a),bz+rr*Math.sin(a),A+2,1.8,.65,'#54a8ff',{seg:8,rTopo:.12,sombra:false});}const ac=M.acao('Cooktop — boca '+(i+1),v=>{flame.g.visible=v>.5;},false);ac.rotuloFechado='Acender boca '+(i+1)+' (simulação)';ac.rotuloAberto='Apagar boca '+(i+1); } }
     if (num(p.frontao, 0) > 0) M.cx(0, L, A, A + p.frontao, 0, 2, mt);
-    if (r > 0 && !p.fornoEstudo?.semMarcenaria) M.cx(0, L, 0, r, 0, P - rec - 5, p.corRodape || 'mdf-preto');
+    if (r > 0 && !p.semMarcenaria && !p.fornoEstudo?.semMarcenaria) M.cx(0, L, 0, r, 0, P - rec - 5, p.corRodape || 'mdf-preto');
     if (p.fornoEstudo?.modelos?.length===2) fornoComparativo(M,p,{L,P,A,y0},esp,rec);
-    else if(p.lavaLoucas){corpo(M,p,{x0:0,x1:L,y0:r,y1:A-esp,z0:0,z1:P-rec},{semTopo:true,y0mundo:y0});lavaLoucasDetalhada(M,p,L,P,A);}
+    else if(p.lavaLoucas){if(!p.semMarcenaria)corpo(M,p,{x0:0,x1:L,y0:r,y1:A-esp,z0:0,z1:P-rec},{semTopo:true,y0mundo:y0});lavaLoucasDetalhada(M,p,L,P,A);}
+    else if(p.semMarcenaria){} 
     else if (p.base !== 'aberta') corpo(M, p, { x0: 0, x1: L, y0: r, y1: A - esp, z0: 0, z1: P - rec }, { semTopo: true, y0mundo: y0 });
     else for (const [x, z] of [[3, 3], [L - 9, 3], [3, P - 9], [L - 9, P - 9]]) M.cx(x, x + 6, 0, A - esp, z, z + 6, p.corpo || 'madeira-clara');
   } });

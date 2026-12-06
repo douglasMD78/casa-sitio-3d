@@ -6,11 +6,11 @@ export function layoutCoccaoAtual(d){const b=d?.pecas?.find(p=>p.id==='COZ-BANCA
 export function aplicarLayoutCoccao(d,id,ilhaEnv=null,bancadaEnv=null){
  const opt=COOKTOP_LAYOUTS[id];if(!opt)throw Error('Alternativa desconhecida.');
  const n=JSON.parse(JSON.stringify(d)),b=n.pecas.find(p=>p.id==='COZ-BANCADA-ESQUERDA'),a=n.pecas.find(p=>p.id==='COZ-AEREO-DEPURADOR'),esq=n.pecas.find(p=>p.id==='COZ-AEREO-ESQUERDA-4'),dir=n.pecas.find(p=>p.id==='COZ-AEREO-ESQUERDA-2');
- if(!b?.cooktop||!b.fornoEstudo||!a||!esq||!dir||b.parede!=='esquerda')throw Error('Composição de cocção incompleta.');
+ if(!b?.cooktop||!b.fornoEstudo||!a||!dir||b.parede!=='esquerda')throw Error('Composição de cocção incompleta.');
  const w=b.cooktop.largura,L=b.largura,base=bancadaEnv?.z0??b.dosFundos,centro=r(opt.inicio+w/2),global=r(base+centro),m0=r(centro-55),m1=r(centro+55);
  if(![w,L,base,m0,m1].every(Number.isFinite)||opt.inicio<12||L-opt.inicio-w<12||m0<0||m1>L)throw Error('A reserva técnica não cabe nesta bancada.');
- const ae0=r(global-a.largura/2),ae1=r(ae0+a.largura),left=esq.dosFundos,right=dir.dosFundos+dir.largura;
- if(ae0-left<20||right-ae1<20)throw Error('O aéreo não cabe entre os módulos adjacentes.');
+ const ae0=r(global-a.largura/2),ae1=r(ae0+a.largura),left=esq?.dosFundos??0,right=dir.dosFundos+dir.largura;
+ if((esq?ae0-left<20:ae0<0)||right-ae1<20)throw Error('O aéreo não cabe entre os módulos adjacentes.');
  b.modulos=[];b.fornoEstudo.semMarcenaria=true;
  Object.assign(b.cooktop,{daEsquerda:opt.inicio,dosFundos:opt.inicio});b.cooktop.nicho={...b.cooktop.nicho,centroDosFundosComodo:global};
  b.cooktop.obs='Estudo '+opt.nome+': eixo '+global+' cm desde os fundos da cozinha; contorno '+r(base+opt.inicio)+'–'+r(base+opt.inicio+w)+' cm. Gabarito, ventilação, GLP e instalação conforme fabricante; não fabricar.';
@@ -19,8 +19,8 @@ export function aplicarLayoutCoccao(d,id,ilhaEnv=null,bancadaEnv=null){
  if(gap!==null)b.fornoEstudo.corredorNominal=gap;
  b.fornoEstudo.obs='Forno alinhado ao cooktop; faixa '+z0+'–'+z1+' cm desde os fundos. '+(over===null?'':('Sobreposição longitudinal com a ilha: '+r(over)+' cm. '))+'Porta, ventilação, acesso e compatibilidade do forno são estudo; não executar pontos antes de aprovar.';
  a.dosFundos=ae0;if(a.depuradorFuturo)a.depuradorFuturo.eixoDosFundos=global;a.obs='Aéreo técnico alinhado ao cooktop; eixo '+global+' cm. Ponto elétrico existente permanece fixo; revisar acesso, folgas e modelo.';
- esq.largura=r(ae0-left);dir.dosFundos=ae1;dir.largura=r(right-ae1);
- for(const p of [esq,dir]){if(p.modulos?.length!==1)throw Error('Aéreos laterais personalizados: ajuste a composição antes de comparar.');p.modulos[0].largura=p.largura;p.nome=p.nome.replace(/Aéreo\s+[\d,.]+/,'Aéreo '+p.largura);}
+ if(esq)esq.largura=r(ae0-left);dir.dosFundos=ae1;dir.largura=r(right-ae1);
+ for(const p of [esq,dir].filter(Boolean)){if(p.modulos?.length!==1)throw Error('Aéreos laterais personalizados: ajuste a composição antes de comparar.');p.modulos[0].largura=p.largura;p.nome=p.nome.replace(/Aéreo\s+[\d,.]+/,'Aéreo '+p.largura);}
  return n;
 }
 export function medirLayoutCoccao(b,ilha,opt){
@@ -42,4 +42,15 @@ export function definirPadraoCoccao110(d){
  const b=d?.pecas?.find(p=>p.id==='COZ-BANCADA-ESQUERDA');if(!b?.cooktop||!b.fornoEstudo)return false;
  if(layoutCoccaoAtual(d)===COOKTOP_PADRAO&&b.fornoEstudo.semMarcenaria===true)return false;
  const n=aplicarLayoutCoccao(d,COOKTOP_PADRAO);d.pecas=n.pecas;return true;
+}
+
+// V111: retirar a marcenaria da pia e do canto acima dela; manter equipamentos e posições.
+export function retirarMarcenariaPia111(d){
+ const b=d?.pecas?.find(p=>p.id==='COZ-BANCADA-FUNDOS');if(!b)return false;
+ const removidos=new Set(['COZ-AEREO-ESQUERDA-1','COZ-AEREO-ESQUERDA-4']);
+ const nova=d.pecas.filter(p=>!removidos.has(p.id)&&!(p.parede==='fundos'&&p.tipo==='armario'));
+ const mudou=b.semMarcenaria!==true||b.modulos?.length>0||nova.length!==d.pecas.length;
+ if(!mudou)return false;
+ b.semMarcenaria=true;b.modulos=[];b.base='aberta';
+ d.pecas=nova;return true;
 }

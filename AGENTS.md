@@ -55,3 +55,5 @@
 - V109: limitar estudos de cocção a 35 cm ou menos (35/30/25/22 na composição atual); manter bancada lateral sem marcenaria inferior até pedido de estudo de módulos, sem liberar apoio, recortes ou instalação. Preservar demais peças e rascunhos; comparar folgas e regras térmicas, não confundir ausência de sobreposição com conforto de uso.
 
 - V110: opção E de 21,65 cm é padrão de cocção (eixo 125 cm desde fundos), centralização de referência para corredor de 120 cm; manter A/B/C/D e não deslocar a ilha nem modificar instalações. Migração única, preservar alterações locais posteriores.
+
+- V111: bancada da pia sem marcenaria inferior e sem aéreos do canto; preservar granito, cuba, torneira, lava-louças, medidas e instalações. Manter as cinco alternativas da cocção, aéreo técnico e aéreo após cooktop. Não repor armários removidos antes de novo pedido; apoio do tampo a estudar.

@@ -207,3 +207,6 @@ Requisitos confirmados no diálogo:
 
 ### V110 — padrão de cocção a 21,65 cm
 - Proprietário escolheu adicionar e tornar padrão a opção E: início 21,65 cm desde o canto; eixo local 60 cm, eixo desde os fundos 125 cm. Centralização exata quando o corredor pia–ilha mede 120 cm; no arquivo base, corredor 110 cm (ilha z175), diferença de 5 cm, sem mover a ilha nesta revisão. A/B/C/D (35/30/25/22 cm) preservadas. Forno e aéreo técnico alinhados; marcenaria inferior ausente. Migração única dos rascunhos para E preserva demais ajustes, com backup; seleções posteriores continuam persistentes. Posição padrão de estudo, não aprovação de fabricação ou instalação.
+
+### V111 — bancada da pia sem armários
+- Retirada a marcenaria inferior da bancada dos fundos (módulos, filetes, rodapé e corpo), preservando tampo, cuba, torneira, lava-louças, pontos e medidas. Retirados os aéreos do canto sobre a bancada da pia (COZ-AEREO-ESQUERDA-1 e -4), sem armários existentes na parede dos fundos. Mantidos aéreo técnico do depurador e aéreo após a cocção, ilha e demais peças. As cinco alternativas continuam funcionais sem os módulos removidos. Migração única de rascunhos com backup, sem mudar posições. Apoio do granito a projetar; estudo, não execução.
