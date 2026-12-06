@@ -304,6 +304,12 @@ function lavaLoucasDetalhada(M,p,L,P,A){
   estadoVisual(g,'Lava-louças — ciclo simulado','Iniciar ciclo (simulação)','Parar ciclo',mid-11,mid+11,h-6.4,h-3.6,front+.8,front+1,'#79d4b0');
 }
 
+// V113: módulos independentes sobre base de alvenaria, sem invadir reservas técnicas.
+function marcenariaBancada113(M,p,L,P,A,esp,y0){
+ const f=p.marcenariaEstudo;if(!f)return;const z1=P-f.avançoFrontal,z0=z1-f.profundidade,h=f.baseAltura;
+ let x=0;for(const m of f.modulos){const end=Math.min(L,x+m.largura);if(m.tipo!=='vazio'&&end>x){M.cx(x,end,0,h,z0,Math.max(z0+.1,z1-f.recuoPes),'porcelanato-bege');corpo(M,{...p,rodapeModular:0,modulos:[{...m,largura:end-x}]},{x0:x,x1:end,y0:h,y1:A-esp,z0,z1},{semTopo:false,y0mundo:y0});}x+=m.largura;}
+}
+
 // ---------- MÓVEIS ----------
 reg('caixa', { rotulo: 'Caixa (peça genérica)', construir(M, p, { L, P, A }) { M.cx(0, L, 0, A, 0, P, p.material || 'mdf-branco'); } });
 reg('objeto', { rotulo: 'Objeto decorativo', camada: 'decoracao', colide: false, dimensoes: () => ({ largura: 20, profundidade: 20, altura: 20 }),
@@ -318,6 +324,7 @@ reg('bancada', { rotulo: 'Bancada / ilha', dimensoes: () => ({ largura: 120, pro
       const n = num(p.cooktop.bocas, 4); for (let i = 0; i < n; i++) { const bx = x + w * (n > 4 && i === 4 ? 0.5 : i % 2 ? 0.74 : 0.26), bz = z + d * (n > 4 && i === 4 ? 0.5 : i < 2 ? 0.28 : 0.72); M.cil(bx, bz, A + 0.8, 1.2, i === 4 ? 6.5 : 4.8, 'metal-preto', { seg: 16, sombra: false }); const flame=M.sub();const rr=i===4?5.7:4;for(let k=0;k<12;k++){const a=k*Math.PI/6;flame.cil(bx+rr*Math.cos(a),bz+rr*Math.sin(a),A+2,1.8,.65,'#54a8ff',{seg:8,rTopo:.12,sombra:false});}const ac=M.acao('Cooktop — boca '+(i+1),v=>{flame.g.visible=v>.5;},false);ac.rotuloFechado='Acender boca '+(i+1)+' (simulação)';ac.rotuloAberto='Apagar boca '+(i+1); } }
     if (num(p.frontao, 0) > 0) M.cx(0, L, A, A + p.frontao, 0, 2, mt);
     if (r > 0 && !p.semMarcenaria && !p.fornoEstudo?.semMarcenaria) M.cx(0, L, 0, r, 0, P - rec - 5, p.corRodape || 'mdf-preto');
+    if(p.marcenariaEstudo)marcenariaBancada113(M,p,L,P,A,esp,y0);
     if (p.fornoEstudo?.modelos?.length===2) fornoComparativo(M,p,{L,P,A,y0},esp,rec);
     else if(p.lavaLoucas){if(!p.semMarcenaria)corpo(M,p,{x0:0,x1:L,y0:r,y1:A-esp,z0:0,z1:P-rec},{semTopo:true,y0mundo:y0});lavaLoucasDetalhada(M,p,L,P,A);}
     else if(p.semMarcenaria){} 

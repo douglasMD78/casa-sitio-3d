@@ -11,9 +11,9 @@ import { Montagem, Lote, faceX, faceY, faceZ, fundir } from './montagem.js?v=55'
 import { malhaCasa, facesParedes, aberturasDaSala } from './paredes.js';
 import { matrizAbertura, construirAbertura } from './esquadrias.js?v=106';
 import { ehPortal,mascaraPortal,aplicarEstudoPortais,sentidoP2,aplicarSentidoP2,MODOS_P2,rotuloSentidoP2 } from './portal-farmhouse.js?v=106';
-import { TIPOS, tipoDe, materialPrincipal } from './catalogo.js?v=111';
+import { TIPOS, tipoDe, materialPrincipal } from './catalogo.js?v=113';
 import { Q2_LAYOUTS, aplicarLayoutQ2 } from './quarto2-layouts.js?v=80';
-import { COOKTOP_LAYOUTS, aplicarLayoutCoccao, layoutCoccaoAtual, medirLayoutCoccao, normalizarCoccao109, definirPadraoCoccao110, retirarMarcenariaPia111, recuarBancada112 } from './layouts-cozinha.js?v=112';
+import { COOKTOP_LAYOUTS, aplicarLayoutCoccao, layoutCoccaoAtual, medirLayoutCoccao, normalizarCoccao109, definirPadraoCoccao110, retirarMarcenariaPia111, recuarBancada112, ARMARIOS113, aplicarArmarios113 } from './layouts-cozinha.js?v=113';
 import { abrirRaioXTV } from './raiox-tv.js?v=65';
 import { validar } from './validar.js?v=76';
 import * as UI from './ui.js?v=107';
@@ -1987,6 +1987,7 @@ function atualizarUI() {
   if(!$('#pOcultas').hidden)atualizarPainel('#pOcultas',UI.painelOcultas(ocultas));
   if(!$('#pCamadas').hidden)atualizarPainel('#pCamadas',UI.painelCamadas(E,ocultas,baseDivisoes));
   if(!$('#pQ2').hidden&&abaLayout==='cozinha')renderLayouts();
+  if(!$('#pMarcenaria').hidden)renderMarcenaria113();
   if(!$('#pConf').hidden)atualizarPainel('#pConf',UI.painelConferencia(P.problemas,nomes));if(!$('#pPontosObra').hidden)renderPontosObra();
   const er = P.problemas.filter(p => p.nivel === 'erro').length, av = P.problemas.filter(p => p.nivel === 'aviso').length;
   $('#nConf').textContent = er + av ? String(er + av) : ''; $('#nConf').className = er ? 'erro' : av ? 'aviso' : '';
@@ -2035,7 +2036,7 @@ function abrirPontosObra(tipo){
  E.cam[tipo==='hidraulica'?'hidraulica':'eletrica']=1;E.visao='personalizada';E.fichaMin=true;
  $('#pPontosObra').hidden=false;mostrarPainelLuz();atualizarVisibilidade();refazerRotulos();atualizarUI();renderPontosObra();
 }
-const PAINEIS_UI=['#pOcultas','#pCamadas','#pConf','#pTex','#pIA','#pCenasCoz','#pPontosObra','#pFachada','#pQ2'];
+const PAINEIS_UI=['#pOcultas','#pCamadas','#pConf','#pTex','#pIA','#pCenasCoz','#pPontosObra','#pFachada','#pQ2','#pMarcenaria'];
 let q2Layout='studio',q2Aberto=false,q2Original=[];
 const q2Key='casa-sitio/quarto2-layout-v78';
 let abaLayout='indice';
@@ -2050,7 +2051,7 @@ function renderLayouts(){
  }
  if(abaLayout==='cozinha'){
  const d=P.dados.cozinha,b=(P.res.cozinha||[]).find(q=>q.p.id==='COZ-BANCADA-ESQUERDA'),i=(P.res.cozinha||[]).find(q=>q.p.id==='COZ-ILHA-APOIO'),atual=layoutCoccaoAtual(d);
- el.innerHTML=header+voltar+'<h3>Cooktop e forno · posição</h3><p class="sub">Início do cooktop medido desde o encontro das bancadas. Padrão: 21,65 cm após o canto, centralizado para corredor pia–ilha de 120 cm. As outras quatro alternativas continuam disponíveis. Bancada inferior sem marcenaria: estudo de posição, não execução.</p><div class="q2-grid">'+Object.entries(COOKTOP_LAYOUTS).map(([id,o])=>{const t=b?.env&&b.p.cooktop&&b.p.fornoEstudo?medirLayoutCoccao(b,i?.env?i:null,o):null;return '<button data-acao="layout-coccao" data-id="'+id+'" class="'+(atual===id?'ativo':'')+'" aria-pressed="'+(atual===id)+'"><strong>'+o.nome+(atual===id?' ✓':'')+'</strong>'+(t?'<small>Eixo '+cm(t.centro)+' cm dos fundos · forno '+cm(t.forno[0])+'–'+cm(t.forno[1])+' cm</small><small>'+ (t.sobre===null?'Sem ilha para comparar':t.sobre===0?'Sem sobreposição · '+(t.distIlha>=0?cm(t.distIlha)+' cm até início da ilha':'forno fora da faixa da ilha'):cm(t.sobre)+' cm de sobreposição com ilha')+'</small>'+(t.aberta.length?'<small>Folga com porta aberta: '+t.aberta.map(a=>a.id+' '+cm(a.livre)+' cm').join(' / ')+'</small>':''):'')+'</button>';}).join('')+'</div><p class="sub">Cooktop, forno e aéreo técnico alinhados. Armários inferiores, rodapés e preenchimentos retirados apenas na bancada lateral. Apoio do forno e do tampo será projetado depois. Ilha, pia, lava-louças, geladeira, banquetas e pontos fixos preservados. Manual: 12 cm livres em cada lateral, recorte 62 × 36 cm, 5 cm atrás e 60 cm acima; forno Fischer 50 L exige 20 cm abaixo do corpo do cooktop. Forno grande: comparação visual, não homologado. Conferir portas simultâneas, ventilação e instalações.</p>';return;
+ el.innerHTML=header+voltar+'<h3>Cooktop e forno · posição</h3><p class="sub">Início do cooktop medido desde o encontro das bancadas. Padrão: 21,65 cm após o canto, centralizado para corredor pia–ilha de 120 cm. As outras quatro alternativas continuam disponíveis. A marcenaria é comparada no menu exclusivo Marcenaria → Armários. Estudo de posição, não execução.</p><div class="q2-grid">'+Object.entries(COOKTOP_LAYOUTS).map(([id,o])=>{const t=b?.env&&b.p.cooktop&&b.p.fornoEstudo?medirLayoutCoccao(b,i?.env?i:null,o):null;return '<button data-acao="layout-coccao" data-id="'+id+'" class="'+(atual===id?'ativo':'')+'" aria-pressed="'+(atual===id)+'"><strong>'+o.nome+(atual===id?' ✓':'')+'</strong>'+(t?'<small>Eixo '+cm(t.centro)+' cm dos fundos · forno '+cm(t.forno[0])+'–'+cm(t.forno[1])+' cm</small><small>'+ (t.sobre===null?'Sem ilha para comparar':t.sobre===0?'Sem sobreposição · '+(t.distIlha>=0?cm(t.distIlha)+' cm até início da ilha':'forno fora da faixa da ilha'):cm(t.sobre)+' cm de sobreposição com ilha')+'</small>'+(t.aberta.length?'<small>Folga com porta aberta: '+t.aberta.map(a=>a.id+' '+cm(a.livre)+' cm').join(' / ')+'</small>':''):'')+'</button>';}).join('')+'</div><p class="sub">Cooktop, forno e aéreo técnico alinhados. A composição de armários escolhida acompanha a posição de cocção; apoios do forno e do tampo a validar. Ilha, pia, lava-louças, geladeira, banquetas e pontos fixos preservados. Manual: 12 cm livres em cada lateral, recorte 62 × 36 cm, 5 cm atrás e 60 cm acima; forno Fischer 50 L exige 20 cm abaixo do corpo do cooktop. Forno grande: comparação visual, não homologado. Conferir portas simultâneas, ventilação e instalações.</p>';return;
  }
  const alvo=abaLayout==='jantar'?'JAN-MESA-6-OPCOES':abaLayout==='estar'?'EST-SOFA-BIBLIOTECA':'';
  const portal=abaLayout==='jantar'?'P2':abaLayout==='estar'?'P1':'';
@@ -2069,6 +2070,25 @@ function trocarLayoutCoccao(id){
  if(layoutCoccaoAtual(P.dados.cozinha)===id&&b.p.fornoEstudo.semMarcenaria)return;
  const d=aplicarLayoutCoccao(P.dados.cozinha,id,i?.env,b.env);
  P.dados.cozinha=d;aposEdicao('cozinha',false);renderLayouts();aviso('Layout de cocção '+COOKTOP_LAYOUTS[id].nome+' · instalações preservadas.');
+ }catch(e){aviso(e.message,5000);}
+}
+let abaMarcenaria113='indice';
+function renderMarcenaria113(){
+ const el=$('#pMarcenaria'),d=P.dados.cozinha,atual=d?.marcenaria113?.modo||'livre';
+ const header='<div class="menu-heading"><strong>Marcenaria'+(abaMarcenaria113==='armarios'?' · Armários':'')+'</strong><button data-acao="fechar-paineis" aria-label="Fechar">×</button></div>';
+ if(abaMarcenaria113==='indice'){el.innerHTML=header+'<div class="q2-grid"><button data-acao="marcenaria-aba" data-id="armarios"><strong>Armários</strong><small>Cozinha · 3 alternativas A/B/C</small></button></div><p class="sub">Seção exclusiva de estudos de marcenaria. Novas subseções serão adicionadas conforme as decisões.</p>';return;}
+ const opts={...ARMARIOS113,livre:{nome:'Sem armários · referência V112',desc:'Voltar às bancadas livres, mantendo eletrodomésticos e posições.'}};
+ const cards=Object.entries(opts).map(([id,o])=>'<button data-acao="marcenaria-armarios" data-id="'+id+'" class="'+(atual===id?'ativo':'')+'" aria-pressed="'+(atual===id)+'"><strong>'+UI.esc(o.nome)+(atual===id?' ✓':'')+'</strong><small>'+UI.esc(o.desc)+'</small></button>').join('');
+ const modulos=['COZ-BANCADA-ESQUERDA','COZ-BANCADA-FUNDOS'].map((id,i)=>{const p=d?.pecas.find(q=>q.id===id),f=p?.marcenariaEstudo;return f?'<h3>'+(i?'Bancada da pia':'Bancada do cooktop')+'</h3>'+f.modulos.map(m=>'<p class="sub">'+cm(m.largura)+' cm · '+UI.esc(m.uso)+'</p>').join(''):'';}).join('');
+ el.innerHTML=header+'<div class="botoes"><button data-acao="marcenaria-aba" data-id="indice">‹ Marcenaria</button></div><p class="sub">Armários modulados · branco shaker · base de alvenaria 12 cm, recuo dos pés 8 cm, profundidade 56 cm. Propostas sem fabricante definido.</p><div class="q2-grid">'+cards+'</div>'+modulos+'<p class="sub">Depurador slim de 80 cm ilustrativo, face inferior a 166 cm do piso. Reserva técnica do forno e lava-louças sem base de alvenaria. Apoios, folgas térmicas, ventilação e modelos comerciais a validar; não fabricar. Ilha e instalações preservadas.</p>';
+}
+function abrirMarcenaria113(aba='indice'){
+ abaMarcenaria113=aba;if(aba==='armarios'&&E.foco!=='cozinha')focar('cozinha');$('#pMarcenaria').hidden=false;renderMarcenaria113();
+}
+function trocarArmarios113(id){
+ try{if(E.banquetasAfastamento)throw Error('Recolha as banquetas antes de alterar a cozinha.');
+ if((P.dados.cozinha.marcenaria113?.modo||'livre')===id)return;
+ P.dados.cozinha=aplicarArmarios113(P.dados.cozinha,id);aposEdicao('cozinha',false);renderMarcenaria113();aviso('Marcenaria · '+(ARMARIOS113[id]?.nome||'Bancadas livres')+' · estudo reversível.');
  }catch(e){aviso(e.message,5000);}
 }
 function renderQ2(){
@@ -2096,6 +2116,9 @@ document.addEventListener('click', ev => {
   if(com==='cozinha'&&E.banquetasAfastamento&&['passo','rem-campo','add-campo','duplicar','remover','add-peca','descartar'].includes(acao)){aviso('Recolha as banquetas antes de editar a cozinha.');return;}
   if(menus.isAction(b)&&acao!=='menu-fechar')menus.close();
   switch (acao) {
+    case 'abrir-marcenaria': fecharPaineis();abrirMarcenaria113();break;
+    case 'marcenaria-aba': abrirMarcenaria113(id);break;
+    case 'marcenaria-armarios': trocarArmarios113(id);break;
     case 'abrir-q2': fecharPaineis();abrirAbaLayout('indice');break;
     case 'layout-aba': abrirAbaLayout(id);break;
     case 'layout-coccao': trocarLayoutCoccao(id);break;

@@ -59,3 +59,5 @@
 - V111: bancada da pia sem marcenaria inferior e sem aéreos do canto; preservar granito, cuba, torneira, lava-louças, medidas e instalações. Manter as cinco alternativas da cocção, aéreo técnico e aéreo após cooktop. Não repor armários removidos antes de novo pedido; apoio do tampo a estudar.
 
 - V112: bancada lateral com 220 cm, recuo pela ponta do jantar; preservar início, cooktop, forno e ilha. Alinhamento de referência para corredor pia–ilha de 120 cm; não confundir arquivo base de 110 cm com rascunho local. Não mover instalações.
+
+- V113: manter Marcenaria como menu independente e Armários como primeira subseção. A/B/C são propostas reversíveis de módulos nominais, não compras ou fabricação; conservar opção livre, posição de eletros e instalações, histórico e rascunho. Base preferencial de alvenaria 12 cm com recuo 8 cm, sem invadir lava-louças ou forno; cotas dependem dos módulos reais.
