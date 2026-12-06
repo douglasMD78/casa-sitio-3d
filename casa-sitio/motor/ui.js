@@ -1,8 +1,9 @@
 // Interface: gera o HTML dos painéis. Não guarda estado; quem manda é o app.js.
 import { cm, metros } from './base.js';
+import { ilhaProfundidadeFixa } from './ilha-fixa.js?v=107';
 import { pivoPortal, passagemPortal, sentidoP2, MODOS_P2, rotuloSentidoP2 } from './portal-farmhouse.js?v=106';
-import { cotasPosicao, podeEditarCota, dimensoesEditaveis } from './posicionamento.js?v=97';
-import { TIPOS } from './catalogo.js?v=92';
+import { cotasPosicao, podeEditarCota, dimensoesEditaveis } from './posicionamento.js?v=107';
+import { TIPOS } from './catalogo.js?v=107';
 
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -104,7 +105,7 @@ function painelPosicao(p,r,sala,forro,ligados=[],folgas=[],modoCotas='obstaculos
  const orientacao=c.livre?select('orientacao','Frente do móvel',c.orientacao,opts.filter(x=>x!=='livre')):'';
  const parede=fixo?'<p class="sub">Fixação: '+(c.fix==='teto'?'teto':'piso')+'</p>':select('parede','Parede de referência',c.parede||'livre',opts);
  return '<section class="pos-painel"><h4>Posicionamento preciso</h4><p class="sub">'+(c.centro?'Cotas ao eixo da peça.':'Cotas da parede à borda da peça.')+' Edite uma medida e confirme com Enter ou saia do campo.</p>'+optsModo+parede+orientacao+
- '<h4>Dimensões da peça</h4><div class="pos-grid">'+field('dim-largura','Comprimento / largura',c.largura,editDim)+field('dim-profundidade','Profundidade',c.profundidade,editDim)+field('dim-altura','Altura',c.alturaPeca,editDim)+'</div>'+ (editDim?'<label class="pos-campo"><span>Ao mudar tamanho, manter</span><select data-ancora-dim="1">'+[['inicio','Borda inicial'],['centro','Centro'],['fim','Borda final']].map(([v,n])=>'<option value="'+v+'" '+(ancoraDim===v?'selected':'')+'>'+n+'</option>').join('')+'</select></label>':'<p class="sub">Dimensões de modelo fixo: escolha outro modelo, sem deformar produto.</p>')+
+ '<h4>Dimensões da peça</h4><div class="pos-grid">'+field('dim-largura','Comprimento / largura',c.largura,editDim)+field('dim-profundidade',ilhaProfundidadeFixa(r.p)?'Profundidade fixa 🔒':'Profundidade',c.profundidade,editDim&&!ilhaProfundidadeFixa(r.p))+field('dim-altura','Altura',c.alturaPeca,editDim)+'</div>'+ (editDim?'<label class="pos-campo"><span>Ao mudar tamanho, manter</span><select data-ancora-dim="1">'+[['inicio','Borda inicial'],['centro','Centro'],['fim','Borda final']].map(([v,n])=>'<option value="'+v+'" '+(ancoraDim===v?'selected':'')+'>'+n+'</option>').join('')+'</select></label>':'<p class="sub">Dimensões de modelo fixo: escolha outro modelo, sem deformar produto.</p>')+
  (folgas.length?'<h4>Folgas editáveis · escolha referência</h4>'+folgas.map(f=>'<div class="folga-editor"><label>'+nomes[f.lado]+'<select data-ref-folga="'+f.lado+'">'+f.refs.map(q=>'<option value="'+esc(q.ref)+'" '+(q.ref===f.ref?'selected':'')+'>'+esc(q.nome||q.quem)+' · '+cm(q.dist)+' cm</option>').join('')+'</select></label>'+field('gap-'+f.lado,'Distância',Math.max(0,f.dist),f.mover==='referencia'?f.podeMoverRef:f.podeMoverSel)+ (f.tipo==='peca'?'<label class="mover-folga"><span>Ao editar, mover</span><select data-mover-folga="'+esc(f.lado+'|'+f.ref)+'"><option value="selecionada" '+(f.mover==='selecionada'?'selected':'')+(!f.podeMoverSel?' disabled':'')+'>Peça selecionada</option><option value="referencia" '+(f.mover==='referencia'?'selected':'')+(!f.podeMoverRef?' disabled':'')+'>'+esc(f.nome||f.quem)+'</option></select></label>':'')+'</div>').join(''):'')+
  '<h4>Distâncias às paredes / limites</h4><div class="pos-grid">'+field('esquerda','Esquerda',c.esquerda,podeEditarCota(c,'esquerda',p))+field('direita','Direita',c.direita,podeEditarCota(c,'direita',p))+field('fundos','Fundos',c.fundos,podeEditarCota(c,'fundos',p))+field('frente','Frente',c.frente,podeEditarCota(c,'frente',p))+field('altura',r.def.ponto?'Altura do eixo':'Altura da base',c.altura,c.podeAltura)+'</div>'+
  (c.livre?'<div class="botoes"><button data-acao="pos-centralizar" data-id="x">Centralizar X</button><button data-acao="pos-centralizar" data-id="z">Centralizar Z</button></div>':'')+
@@ -195,7 +196,7 @@ export function fichaPeca({ p, r, sala, acoes, luz, problemas, editar, mats, fol
     if (p.obs) h += `<p class="obs">${esc(p.obs)}</p>`;
     return h;
   }
-  h += '<h4>Editar</h4><div class="form">' + Object.entries(p).filter(([k]) => k !== 'id' && k !== 'tipo').map(([k, v]) => campo(k, v, mats)).join('') + '</div>';
+  h += '<h4>Editar</h4><div class="form">' + Object.entries(p).filter(([k]) => k !== 'id' && k !== 'tipo' && !(k==='profundidade'&&ilhaProfundidadeFixa(p))).map(([k, v]) => campo(k, v, mats)).join('') + '</div>';
   h += `<div class="novo"><input id="novoK" placeholder="novo campo (ex.: daDireita)" list="lista-campos"><input id="novoV" placeholder="valor"><button data-acao="add-campo">Adicionar</button></div>`;
   h += '<div class="botoes"><button data-acao="duplicar">Duplicar peça</button><button class="perigo" data-acao="remover">Remover peça</button></div>';
   return h;

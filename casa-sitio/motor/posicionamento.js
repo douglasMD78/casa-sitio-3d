@@ -1,5 +1,6 @@
 // Cotas em cm, a partir da mesma caixa nominal utilizada pelo motor.
 import { resolver, EIXO, OPOSTA } from './base.js';
+import { ilhaProfundidadeFixa, PROFUNDIDADE_ILHA } from './ilha-fixa.js?v=107';
 const lados=['esquerda','direita','fundos','frente'];
 const eixoX=w=>w==='esquerda'||w==='direita';
 const r3=v=>Math.round(v*1000)/1000;
@@ -86,6 +87,7 @@ export function dimensoesEditaveis(r){
 export function redimensionarPeca(r,s,forro,campo,valor,ancora='inicio'){
  if(!dimensoesEditaveis(r))throw Error('Dimensões vinculadas ao modelo; use o seletor de equipamento ou modelo.');
  const v=Number(valor);if(!['largura','profundidade','altura'].includes(campo)||valor===''||!Number.isFinite(v)||v<=0)throw Error('Informe uma dimensão positiva em cm.');
+ if(campo==='profundidade'&&ilhaProfundidadeFixa(r.p)&&v!==PROFUNDIDADE_ILHA)throw Error('Profundidade da ilha fixada em 100 cm por decisão de projeto.');
  const p=JSON.parse(JSON.stringify(r.p)),e=r.env,def=r.def,antes={largura:e.L,profundidade:e.P,altura:e.A};
  if(Math.abs(antes[campo]-v)<.001)return p;
  p[campo]=r3(v);if(campo==='largura')delete p.comprimento;

@@ -47,3 +47,5 @@
 - V105: nunca inserir painel de um móvel não selecionado antes da ficha corrente. Estudo de banquetas exclusivo da ilha/banquetas da cozinha; botão dedicado é ação explícita. Cadeiras do jantar são outro sistema.
 
 - V106: P2 aceita fora 180°, dentro 90° e dentro 180°, com estado distinto e persistência compatível. Não aprovar execução apenas com simulação de giro.
+
+- V107: profundidade da ilha COZ-ILHA-APOIO obrigatoriamente 100 cm; não reduzir ou aumentar sem nova decisão explícita. Preservar posição, instalações e demais ajustes; não confundir profundidade com comprimento de 180 cm.

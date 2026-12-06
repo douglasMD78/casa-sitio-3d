@@ -195,3 +195,6 @@ Requisitos confirmados no diálogo:
 
 ### V106 — abertura interna P2 a 180°
 - Acrescenta terceiro modo `dentro180` (interno 180°), preservando `dentro` (90°) e `fora` (180°). Compatível com histórico, URL, preferências existentes, visita, alturas e desenho. O giro de 180° é alternativa virtual; confirmar dobradiças, marco, guarnições, puxadores, paredes e móveis antes de fabricar.
+
+### V107 — ilha com profundidade fixa de 100 cm
+- Decisão confirmada pelo proprietário: ilha principal 180 × 100 × 90 cm (L × P × A), profundidade travada em 100 cm, comprimento e altura ainda editáveis. Mantida borda original voltada aos fundos (z175), bancada e pontos elétricos não deslocados. Banquetas originais deslocadas +10 cm em direção ao jantar, preservando 3 cm até a ilha, z278–316. Rascunhos antigos são migrados sem resetar demais ajustes; apenas banquetas junto à borda antiga acompanham a ampliação. Corredor pia/ilha original permanece 110 cm, passagem à direita permanece 120 cm. Vão de geladeira ainda 118,5 cm (não alterado nesta revisão).

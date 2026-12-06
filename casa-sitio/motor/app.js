@@ -11,13 +11,14 @@ import { Montagem, Lote, faceX, faceY, faceZ, fundir } from './montagem.js?v=55'
 import { malhaCasa, facesParedes, aberturasDaSala } from './paredes.js';
 import { matrizAbertura, construirAbertura } from './esquadrias.js?v=106';
 import { ehPortal,mascaraPortal,aplicarEstudoPortais,sentidoP2,aplicarSentidoP2,MODOS_P2,rotuloSentidoP2 } from './portal-farmhouse.js?v=106';
-import { TIPOS, tipoDe, materialPrincipal } from './catalogo.js?v=92';
+import { TIPOS, tipoDe, materialPrincipal } from './catalogo.js?v=107';
 import { Q2_LAYOUTS, aplicarLayoutQ2 } from './quarto2-layouts.js?v=80';
 import { abrirRaioXTV } from './raiox-tv.js?v=65';
 import { validar } from './validar.js?v=76';
-import * as UI from './ui.js?v=106';
-import { cotasPosicao, alterarPosicao, referenciasFolga, alterarFolga, redimensionarPeca, dimensoesEditaveis, escolherFolga, distanciaPlanta, pontosCaixa, ajustarVaoDireito, moverReferenciaFolga, corredorPiaIlha, podeEditarCota, transladarGrupo } from './posicionamento.js?v=98';
+import * as UI from './ui.js?v=107';
+import { cotasPosicao, alterarPosicao, referenciasFolga, alterarFolga, redimensionarPeca, dimensoesEditaveis, escolherFolga, distanciaPlanta, pontosCaixa, ajustarVaoDireito, moverReferenciaFolga, corredorPiaIlha, podeEditarCota, transladarGrupo } from './posicionamento.js?v=107';
 import { criarMenu } from './menu.js?v=38';
+import { ilhaProfundidadeFixa, normalizarIlhaFixa } from './ilha-fixa.js?v=107';
 import { criarGuia, guiaValida, pontosGuia } from './guias-livres.js?v=103';
 import { ehBanquetaIlha, envelopeBanqueta, passagemBanquetas } from './banquetas-estudo.js?v=101';
 import { socialVirtual, validarDivisoes, tracosVirtuais, ajustarTamanhoSocial, eixoCentralSocial } from './divisoes-virtuais.js?v=102';
@@ -1796,6 +1797,7 @@ function atalhoHistorico(e){
 
 // ---------- edição ----------
 function aposEdicao(id, casca) {
+  if(id==='cozinha'&&normalizarIlhaFixa(P.dados[id]))aviso('Profundidade da ilha mantida em 100 cm.');
   if(regua.medidas.length||regua.pontos.length){limparRegua();aviso('Geometria alterada: medidas manuais anteriores limpas para evitar cotas desatualizadas.');}
   atualizarOcultasVista();
   registrar(id);
@@ -2055,6 +2057,7 @@ document.addEventListener('click', ev => {
   const b = ev.target.closest('[data-acao]');
   if (!b) { if(!menus.contains(ev.target)&&!ev.target.closest('.flutuante,.solar-painel,#ficha,#hudWalk,#painelLuz,#walkAcoes,#painelRegua')){if(ev.target===tela&&!$('#pPontosObra').hidden)menus.close();else fecharPaineis();}return; }
   const acao = b.dataset.acao, id = b.dataset.id, sel = E.sel, com = sel && sel.tipo === 'peca' ? sel.comodo : E.foco, p = pecaSel();
+  if(ilhaProfundidadeFixa(p)&&((['passo','rem-campo'].includes(acao)&&b.dataset.k==='profundidade')||(acao==='add-campo'&&$('#novoK')?.value.trim()==='profundidade'))){aviso('Profundidade da ilha fixa em 100 cm.');return;}
   if(com==='cozinha'&&E.banquetasAfastamento&&['passo','rem-campo','add-campo','duplicar','remover','add-peca','descartar'].includes(acao)){aviso('Recolha as banquetas antes de editar a cozinha.');return;}
   if(menus.isAction(b)&&acao!=='menu-fechar')menus.close();
   switch (acao) {
@@ -2236,6 +2239,7 @@ $('#ficha').addEventListener('change', ev => {
   }
   const k = ev.target.dataset.k, p = pecaSel();
   if (!k || !p) return;
+  if(k==='profundidade'&&ilhaProfundidadeFixa(p)){cachePainel.delete('#fichaCorpo');atualizarUI();aviso('Profundidade da ilha fixa em 100 cm.');return;}
   if(E.sel?.comodo==='cozinha'&&E.banquetasAfastamento){cachePainel.delete('#fichaCorpo');atualizarUI();aviso('Recolha as banquetas antes de editar a cozinha.');return;}
   let v;
   if (ev.target.type === 'checkbox') v = ev.target.checked;
@@ -2404,6 +2408,7 @@ async function iniciar() {
     if (rasc) { try { const rj = JSON.parse(rasc); if (rj && Array.isArray(rj.pecas)) P.dados[c.id] = migrarRascunhoLuz58(rj,c.id); else throw 0; } catch (e) { guardar(chaveRascunho(c.id), null); } }
     if(!rasc)guardar('casa-sitio/reset-luz-v58/'+c.id,'1');
     if(c.id==='cozinha'){const f=P.dados[c.id].pecas.find(q=>q.id==='COZ-GELADEIRA-RM905');if(f&&f.parede==='fundos'&&f.afastamento===undefined&&f.dosFundos===7.5){f.afastamento=7.5;delete f.dosFundos;}}
+    if(c.id==='cozinha'&&normalizarIlhaFixa(P.dados[c.id],{migrarBanquetas:true})){guardar(chaveRascunho(c.id),JSON.stringify(P.dados[c.id]));}
     P.instantaneo[c.id] = JSON.stringify(P.dados[c.id]);
   }));
   q2Original=JSON.parse(P.originais.quarto2||'{"pecas":[]}').pecas;

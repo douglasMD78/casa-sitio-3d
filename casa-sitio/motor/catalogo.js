@@ -330,7 +330,7 @@ reg('bancada', { rotulo: 'Bancada / ilha', dimensoes: () => ({ largura: 120, pro
 // nicho de instalação e chaminé segundo manual 40737 rev00.
 // ATENÇÃO: duto/grelha no tampo da ILHA são hipótese NÃO HOMOLOGADA.
 // Não executar corte na pedra ou fechar nicho sem aprovação da Fischer e da marmoraria.
-reg('ilha-gravacao', { rotulo: 'Ilha de gravação · MDF e Fischer 25L', dimensoes: () => ({ largura: 180, profundidade: 90, altura: 90 }),
+reg('ilha-gravacao', { rotulo: 'Ilha de gravação · MDF e Fischer 25L', dimensoes: () => ({ largura: 180, profundidade: 100, altura: 90 }),
   material: p => (p.tampo && p.tampo.material) || 'granito-branco-itaunas',
   construir(M, p, { L, P, A }) {
     const e = 1.8, esp = num(p.tampo && p.tampo.espessura, 2);
