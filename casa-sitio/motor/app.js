@@ -12,9 +12,9 @@ import { Montagem, Lote, faceX, faceY, faceZ, fundir } from './montagem.js?v=55'
 import { malhaCasa, facesParedes, aberturasDaSala } from './paredes.js';
 import { matrizAbertura, construirAbertura } from './esquadrias.js?v=106';
 import { ehPortal,mascaraPortal,aplicarEstudoPortais,sentidoP2,aplicarSentidoP2,MODOS_P2,rotuloSentidoP2 } from './portal-farmhouse.js?v=106';
-import { TIPOS, tipoDe, materialPrincipal } from './catalogo.js?v=118';
+import { TIPOS, tipoDe, materialPrincipal } from './catalogo.js?v=119';
 import { Q2_LAYOUTS, aplicarLayoutQ2 } from './quarto2-layouts.js?v=80';
-import { COOKTOP_LAYOUTS, aplicarLayoutCoccao, layoutCoccaoAtual, medirLayoutCoccao, normalizarCoccao109, definirPadraoCoccao110, retirarMarcenariaPia111, recuarBancada112, ARMARIOS113, aplicarArmarios113, restaurarBancada116, corrigirFrentes118 } from './layouts-cozinha.js?v=118';
+import { COOKTOP_LAYOUTS, aplicarLayoutCoccao, layoutCoccaoAtual, medirLayoutCoccao, normalizarCoccao109, definirPadraoCoccao110, retirarMarcenariaPia111, recuarBancada112, ARMARIOS113, aplicarArmarios113, restaurarBancada116, corrigirFrentes118, restaurarEncontro119 } from './layouts-cozinha.js?v=119';
 import { abrirRaioXTV } from './raiox-tv.js?v=65';
 import { validar } from './validar.js?v=76';
 import * as UI from './ui.js?v=114';
@@ -2102,8 +2102,8 @@ function renderMarcenaria113(){
  const dep=d?.pecas.find(p=>p.id==='COZ-T-DEPURADOR'),ae=d?.pecas.find(p=>p.id==='COZ-AEREO-DEPURADOR'),dist=dep&&ae?Math.abs(dep.dosFundos-ae.dosFundos-ae.largura):null;
  const lateral=(P.res.cozinha||[]).find(q=>q.p.id==='COZ-BANCADA-ESQUERDA')?.env,pia=(P.res.cozinha||[]).find(q=>q.p.id==='COZ-BANCADA-FUNDOS')?.env;
  const encontro=lateral&&pia?lateral.z0-pia.z1:null;
- const canto=encontro===null?'':('<p class="sub">Encontro das bancadas: '+(Math.abs(encontro)<.01?'alinhado no eixo longitudinal (0 cm).':encontro>0?('vão de '+cm(encontro)+' cm no eixo longitudinal; posição local a conferir.'):('sobreposição longitudinal de '+cm(-encontro)+' cm; posição local a conferir.'))+'</p>');
- const tecnica=atual==='d'?'<h3>Instalações · conferência</h3><p class="sub">Forno e cooktop: duas frentes técnicas de 25 cm ao lado do forno; portas clicáveis alinhadas à marcenaria; acabamento vazado removível acima do forno, exclusivamente visual, sem casco, base ou apoio executivo. Não representa grelha com ventilação dimensionada. Tomadas continuam na parede. Depurador: '+(dist===null?'verificar ponto existente':('eixo da tomada a '+cm(dist)+' cm da divisória direita'))+'. Verificar interferência com placa e passagem do cabo. Lava-louças: tomada atrás do aparelho; acesso lateral é hipótese, não executado. Cuba: fundo aberto no estudo; confirmar filtro, hidráulica e elétrica separadamente.</p><div class="botoes"><button data-acao="obra-pontos" data-id="tomadas">Ver tomadas existentes</button></div><p class="sub">Não cortar armários, fechar nichos ou mover pontos antes de validar os manuais e a obra.</p>':'';
+ const canto=encontro===null?'':('<p class="sub">Encontro das bancadas: '+(Math.abs(encontro)<.01?'alinhado no eixo longitudinal (0 cm).':encontro>0?('vão de '+cm(encontro)+' cm no eixo longitudinal; posição local a conferir.'):('sobreposição longitudinal de '+cm(-encontro)+' cm; posição local a conferir.'))+'</p><div class="botoes"><button data-acao="restaurar-encontro119">Restaurar encontro original em L</button></div>');
+ const tecnica=atual==='d'?'<h3>Instalações · conferência</h3><p class="sub">Forno e cooktop: duas frentes técnicas de 25 cm ao lado do forno; portas clicáveis alinhadas à marcenaria; canto cego fechado visualmente; acabamento frontal removível do forno com folgas ilustrativas, sem casco, apoio executivo ou ventilação homologada. Use Retirar acabamento visual na ficha do forno para inspecionar a reserva. Tomadas continuam na parede. Depurador: '+(dist===null?'verificar ponto existente':('eixo da tomada a '+cm(dist)+' cm da divisória direita'))+'. Verificar interferência com placa e passagem do cabo. Lava-louças: tomada atrás do aparelho; acesso lateral é hipótese, não executado. Cuba: fundo aberto no estudo; confirmar filtro, hidráulica e elétrica separadamente.</p><div class="botoes"><button data-acao="obra-pontos" data-id="tomadas">Ver tomadas existentes</button></div><p class="sub">Não cortar armários, fechar nichos ou mover pontos antes de validar os manuais e a obra.</p>':'';
  el.innerHTML=header+'<div class="botoes"><button data-acao="marcenaria-aba" data-id="indice">‹ Marcenaria</button></div><p class="sub">Armários modulados · branco shaker · base de alvenaria 12 cm, recuo dos pés 8 cm, profundidade 56 cm. Propostas sem fabricante definido.</p><div class="q2-grid">'+cards+'</div>'+modulos+canto+tecnica+'<p class="sub">Depurador slim de 80 cm ilustrativo, face inferior a 166 cm do piso. Reserva técnica do forno e lava-louças sem base de alvenaria. Apoios, folgas térmicas, ventilação e modelos comerciais a validar; não fabricar. Ilha e instalações preservadas.</p>';
 }
 function abrirMarcenaria113(aba='indice'){
@@ -2147,6 +2147,7 @@ document.addEventListener('click', ev => {
     case 'abrir-marcenaria': fecharPaineis();abrirMarcenaria113();break;
     case 'marcenaria-aba': abrirMarcenaria113(id);break;
     case 'marcenaria-armarios': trocarArmarios113(id);break;
+    case 'restaurar-encontro119': try{if(restaurarEncontro119(P.dados.cozinha)){aposEdicao('cozinha',false);aviso('Encontro original em L restaurado.');}else aviso('Encontro original já restaurado.');renderMarcenaria113();}catch(e){aviso(e.message,5000);}break;
     case 'abrir-q2': fecharPaineis();abrirAbaLayout('indice');break;
     case 'layout-aba': abrirAbaLayout(id);break;
     case 'layout-coccao': trocarLayoutCoccao(id);break;
@@ -2504,6 +2505,7 @@ async function iniciar() {
     if(c.id==='cozinha'&&ler('casa-sitio/recuo-bancada-v112')!=='1'){try{const antes=JSON.stringify(P.dados[c.id]);if(recuarBancada112(P.dados[c.id])&&rasc){guardar('casa-sitio/rascunho-antes-v112/cozinha',antes);guardar(chaveRascunho(c.id),JSON.stringify(P.dados[c.id]));}guardar('casa-sitio/recuo-bancada-v112','1');}catch(e){console.warn('Migração V112: '+e.message);}}
     if(c.id==='cozinha'&&ler('casa-sitio/restaurar-bancada-v116')!=='1'){try{const antes=JSON.stringify(P.dados[c.id]);if(restaurarBancada116(P.dados[c.id])&&rasc){guardar('casa-sitio/rascunho-antes-v116/cozinha',antes);guardar(chaveRascunho(c.id),JSON.stringify(P.dados[c.id]));}guardar('casa-sitio/restaurar-bancada-v116','1');}catch(e){console.warn('Migração V116: '+e.message);}}
     if(c.id==='cozinha'&&corrigirFrentes118(P.dados[c.id])&&rasc){guardar(chaveRascunho(c.id),JSON.stringify(P.dados[c.id]));}
+    if(c.id==='cozinha'&&ler('casa-sitio/encontro-l-v119')!=='1'){try{const antes=JSON.stringify(P.dados[c.id]);if(restaurarEncontro119(P.dados[c.id])&&rasc){guardar('casa-sitio/rascunho-antes-v119/cozinha',antes);guardar(chaveRascunho(c.id),JSON.stringify(P.dados[c.id]));}guardar('casa-sitio/encontro-l-v119','1');}catch(e){console.warn('Migração V119: '+e.message);}}
     P.instantaneo[c.id] = JSON.stringify(P.dados[c.id]);
   }));
   q2Original=JSON.parse(P.originais.quarto2||'{"pecas":[]}').pecas;

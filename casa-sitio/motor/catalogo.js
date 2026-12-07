@@ -244,7 +244,10 @@ function fornoComparativo(M,p,{L,P,A,y0},esp,rec){
     guide.cx(x0,x1,.5,1,front,front+.65,color,{sombra:false});guide.cx(x0,x1,.5,1,zEnd-.65,zEnd,color,{sombra:false});
     guide.cx(x0,x0+.65,.5,1,front,zEnd,color,{sombra:false});guide.cx(x1-.65,x1,.5,1,front,zEnd,color,{sombra:false});
     const led=g.sub();led.cx(center-6,center+6,(doorTop+top)/2-1.3,(doorTop+top)/2+1.3,front+1.2,front+1.4,'#f9a84e',{sombra:false});
-    const acabamento=g.sub();if(p.marcenariaEstudo?.modo==='d'){const frente=P-(p.marcenariaEstudo.avançoFrontal||2),lim=A-esp-.3;for(let yy=top+2;yy<lim-.6;yy+=3.4)acabamento.cx(x0+.5,x1-.5,yy,Math.min(yy+.8,lim),frente-1.9,frente,mf);}
+    const acabamento=g.sub();if(p.marcenariaEstudo?.modo==='d'){const frente=P-(p.marcenariaEstudo.avançoFrontal||2),lim=A-esp-.3,lo=top+4,hi=lim-4;
+    // Painel decorativo destacável, sem fundo, com folgas abertas superior/inferior. Não é ventilação homologada nem peça para fabricação.
+    if(hi>lo+1){acabamento.cx(x0+.5,x1-.5,lo,hi,frente-1.9,frente,mf);if(p.estilo==='farmhouse-shaker')molduraShaker(acabamento,x0+.5,x1-.5,lo,hi,frente,1,mf);}
+    if(b>4)acabamento.cx(x0+.5,x1-.5,2,b-2,frente-1.9,frente,mf);}
     entries.push({g,leaf,rack,guide,model,led,acabamento});
   }
   let which=0,open=0,slide=0,mark=0,power=0,semAcabamento=0;
@@ -255,7 +258,7 @@ function fornoComparativo(M,p,{L,P,A,y0},esp,rec){
   const gradeAc=control('Grade do forno','Puxar grade (porta aberta)','Recolher grade',v=>{slide=v;});for(const e of entries)e.rack.g.userData.acaoDireta=gradeAc;
   control('Projeção da porta','Mostrar alcance no piso','Ocultar alcance no piso',v=>{mark=v;});
   control('Forno — funcionamento simulado','Ligar forno (simulação)','Desligar forno',v=>{power=v;});
-  if(p.marcenariaEstudo?.modo==='d')control('Acabamento frontal vazado · estudo','Retirar acabamento visual','Mostrar acabamento visual',v=>{semAcabamento=v;});
+  if(p.marcenariaEstudo?.modo==='d')control('Acabamento frontal · estudo','Retirar acabamento visual (ver reserva)','Mostrar acabamento visual',v=>{semAcabamento=v;});
 }
 
 // Lava-louças genérica em vão livre da bancada. Nenhum corte real da alvenaria.
@@ -309,13 +312,14 @@ function lavaLoucasDetalhada(M,p,L,P,A){
 // V113: módulos independentes sobre base de alvenaria, sem invadir reservas técnicas.
 function marcenariaBancada113(M,p,L,P,A,esp,y0){
  const f=p.marcenariaEstudo;if(!f)return;const z1=P-f.avançoFrontal,z0=z1-f.profundidade,h=f.baseAltura;
+ // V119: canto cego, somente fechamento frontal de estudo, sem casco fixo ou apoio estrutural.
+ if(f.modo==='d'&&f.canto119){const c=f.canto119,ini=Math.max(0,c.inicio),fim=Math.min(L,c.fim),mf=p.frente||'mdf-branco';if(fim>ini){M.cx(ini,fim,h,A-esp,z1-1.9,z1,mf);M.cx(ini,fim,0,h,z0,Math.max(z0+.1,z1-f.recuoPes),'porcelanato-bege');}if(c.retorno>0&&fim>ini){M.cx(ini,Math.min(fim,ini+1.9),h,A-esp,z1,Math.min(P,z1+c.retorno),mf);}}
  let x=0;for(const m of f.modulos){const end=Math.min(L,x+m.largura);
  if(m.tipo==='tecnico-porta'&&end>x){
   // V117: frente móvel de inspeção, não um casco ou apoio do forno. Sem base, fundo, prateleira ou divisória térmica simulada.
   const esquerda=m.uso.includes('esquerdo'),dir=esquerda?1:-1,eixo=esquerda?x:end,w=end-x,ya=h+.3,yb=A-esp-.3,g=M.sub(eixo,0,z1-1.9),a=Math.min(dir*.5,dir*(w-.5)),b=Math.max(dir*.5,dir*(w-.5)),mf=p.frente||'mdf-branco';
-  // Frentes laterais alinhadas; faixa superior vazada (visual, não dimensionamento de ventilação).
-  const corte=Math.min(72,yb-5);g.cx(a,b,ya,corte,0,1.9,mf);if(p.estilo==='farmhouse-shaker')molduraShaker(g,a,b,ya,corte,1.9,1,mf);
-  for(let yy=corte+2;yy<yb-.6;yy+=3.4)g.cx(a,b,yy,Math.min(yy+.8,yb),0,1.9,mf);
+  // Frentes de inspeção inteiriças no estudo visual; não definem fechamento técnico real.
+  const corte=yb;g.cx(a,b,ya,corte,0,1.9,mf);if(p.estilo==='farmhouse-shaker')molduraShaker(g,a,b,ya,corte,1.9,1,mf);
   const hx=dir*(w-4);g.cx(hx-.6,hx+.6,corte-16,corte-4,1.9,4.2,'metal-preto',{sombra:false});
   const ac=M.acao(m.uso,v=>{g.g.rotation.y=-dir*v*1.75;},false);ac.rotuloFechado='Abrir acesso técnico '+(esquerda?'esquerdo':'direito');ac.rotuloAberto='Fechar acesso técnico '+(esquerda?'esquerdo':'direito');g.g.userData.acaoDireta=ac;
  }else if(m.tipo!=='vazio'&&end>x){M.cx(x,end,0,h,z0,Math.max(z0+.1,z1-f.recuoPes),'porcelanato-bege');corpo(M,{...p,rodapeModular:0,modulos:[{...m,largura:end-x}]},{x0:x,x1:end,y0:h,y1:A-esp,z0,z1},{semTopo:false,y0mundo:y0});}x+=m.largura;}

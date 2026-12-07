@@ -112,6 +112,7 @@ export function aplicarArmarios113(d,modo){
  if(modo==='d'){msB.splice(msB.length-(principal?1:0));const livre=r(b.largura-m1);const par=[[80,40],[80,30],[60,40],[60,30],[50,40],[40,30]].find(([w,v])=>w+v<=livre+.001);if(!par)throw Error('Espaço insuficiente para os gaveteiros da opção D.');msB.push(...encaixar113(livre,[gav(par[0],'Panelas, frigideiras e tampas',2),gav(par[1],'Espátulas, pegadores e medidores',3)],'Apoio da cocção'));}else msB.push(...encaixar113(resto,secund,'Panelas e utensílios'));
  const cfg=ms=>({modo,modulos:ms,profundidade:56,avançoFrontal:2,baseAltura:12,recuoPes:8});
  p.marcenariaEstudo=cfg(msP);b.marcenariaEstudo=cfg(msB);
+ if(modo==='d')configurarCanto119(p,b);
  n.marcenaria113={modo,aereos:[a,dir].map(q=>JSON.parse(JSON.stringify(q)))};
  const eixo=b.dosFundos+b.fornoEstudo.eixoLocal,ae0=r(eixo-40),ae1=r(eixo+40),fim=r(b.dosFundos+b.largura),espaco=r(fim-ae1);
  if(ae0<b.dosFundos||espaco<40)throw Error('Aéreo de 80 cm não cabe na posição atual.');
@@ -150,4 +151,35 @@ export function corrigirFrentes118(d){
  const mudou=a.profundidade!==35||dir.profundidade!==35;
  a.profundidade=35;dir.profundidade=35;
  return mudou;
+}
+
+function configurarCanto119(p,b){
+ const f=p.marcenariaEstudo,g=b.marcenariaEstudo;if(f?.modo!=='d'||g?.modo!=='d')return;
+ const faceB=r(b.profundidade-g.avançoFrontal),faceP=r(p.profundidade-f.avançoFrontal);
+ // Face da pia termina no encontro da frente lateral, sem ocupar o corredor.
+ f.canto119={tipo:'cego-tecnico',inicio:r(faceB),fim:r(p.profundidade),retorno:r(p.profundidade-faceP),alturaBase:f.baseAltura};
+ g.canto119={tipo:'cego-tecnico',inicio:0,fim:r(b.fornoEstudo.modulo.inicio),alturaBase:g.baseAltura};
+}
+// Restaurar o encontro original. Coordenadas nominais, não acrescentar pedra ao corredor.
+export function restaurarEncontro119(d){
+ const p=d?.pecas?.find(q=>q.id==='COZ-BANCADA-FUNDOS'),b=d?.pecas?.find(q=>q.id==='COZ-BANCADA-ESQUERDA');
+ if(!p||!b)return false;
+ if(![p.profundidade,b.profundidade,p.largura,b.largura].every(Number.isFinite)||p.profundidade<58||b.profundidade<58||p.largura<176||p.profundidade+b.largura>330||!b.cooktop||!b.fornoEstudo)throw Error('Encontro em L: dimensões locais precisam de revisão.');
+ const posOk=p.parede==='fundos'&&p.daEsquerda===0&&!p.daDireita&&!p.afastamento&&b.parede==='esquerda'&&b.dosFundos===p.profundidade&&!b.daFrente&&!b.afastamento;
+ const modo=d.marcenaria113?.modo;
+ const n=JSON.parse(JSON.stringify(d));
+ const pp=n.pecas.find(q=>q.id===p.id),bb=n.pecas.find(q=>q.id===b.id);
+ if(!posOk){
+  Object.assign(pp,{parede:'fundos',daEsquerda:0,afastamento:0});delete pp.daDireita;delete pp.dosFundos;delete pp.daFrente;
+  Object.assign(bb,{parede:'esquerda',dosFundos:pp.profundidade,afastamento:0});delete bb.daFrente;delete bb.daEsquerda;delete bb.daDireita;
+  // Reposicionar somente a cocção vinculada à bancada restaurada; posição local selecionada não muda.
+  const opt=layoutCoccaoAtual(n);if(!opt)throw Error('Posição de cooktop personalizada: conferir antes de restaurar o canto.');
+  const recomp=aplicarLayoutCoccao(n,opt);n.pecas=recomp.pecas;if(recomp.marcenaria113)n.marcenaria113=recomp.marcenaria113;
+ }
+ if(modo==='d'){
+  const p2=n.pecas.find(q=>q.id===p.id),b2=n.pecas.find(q=>q.id===b.id);
+  configurarCanto119(p2,b2);corrigirFrentes118(n);
+ }
+ if(JSON.stringify(n)===JSON.stringify(d))return false;
+ d.pecas=n.pecas;if(n.marcenaria113)d.marcenaria113=n.marcenaria113;return true;
 }

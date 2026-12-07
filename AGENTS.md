@@ -71,3 +71,5 @@
 - V117: manter opção D de marcenaria como estudo reversível, sem alterar A/B/C. Frentes técnicas não significam apoio/ventilação aprovados; preservar todos os pontos e avisar interferência na divisória do depurador e acesso da lava-louças. Não deslocar instalações sem decisão explícita.
 
 - V118: corrigir acabamento visual D sem liberar execução; grelha simulada removível, preservar folgas técnicas e modelos, aéreos 35 cm, sem mover instalações ou bancadas locais. Diagnóstico de encontro longitudinal pela geometria resolvida.
+
+- V119: restaurar encontro L original, sem mudar comprimento das bancadas, ilha ou pontos. Se rascunho deslocou bancada, cocção vinculada acompanha a restauração da sua posição nominal; backup. Canto cego e acabamentos D são visualização, não liberação executiva. Manter acesso a reservas e alternativas.
