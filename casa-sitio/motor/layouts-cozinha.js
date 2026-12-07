@@ -122,7 +122,7 @@ export function aplicarArmarios113(d,modo){
  let upp=modo==='a'?[sup.find(q=>q.largura<=espaco)].filter(Boolean):sup;
  if(modo==='d'){const par=[[80,50],[80,40],[60,50],[60,40],[50,40]].find(([w,v])=>w+v<=espaco+.001);if(!par)throw Error('Espaço insuficiente nos aéreos da opção D.');upp=[{...porta(par[0],'Pratos, bowls e travessas',2,2),fundo:false},porta(par[1],'Copos e xícaras',2)];}
  Object.assign(dir,{dosFundos:ae1,largura:espaco,doPiso:174,altura:70,nome:'Aéreos · '+ARMARIOS113[modo].nome,modulos:encaixar113(espaco,upp,'Louças de uso diário'),obs:'Composição nominal de módulos; modelo comercial, fixação e folgas de calor a confirmar.'});
- if(modo==='d'){dir.obs+=' Primeiro módulo com fundo aberto para estudo de acesso; não cortar divisória nem deslocar tomada sem aprovação.';}
+ if(modo==='d'){dir.obs+=' Primeiro módulo com fundo aberto para estudo de acesso; não cortar divisória nem deslocar tomada sem aprovação.'; corrigirFrentes118(n);}
  n.pecas.push({id:'COZ-MAR-DEPURADOR-SLIM',tipo:'caixa',nome:'Depurador slim 80 cm · referência visual',parede:'esquerda',dosFundos:ae0,doPiso:166,largura:80,profundidade:50,altura:8,material:'eletro-inox',status:'proposta',obs:'Volume de referência, não modelo comprado; 80 cm para cooktop 76,7 cm. Conferir manual, altura sobre queimadores, fixação e ventilação.'});
  return n;
 }
@@ -140,4 +140,14 @@ export function restaurarBancada116(d){
  const final=modo?aplicarArmarios113(n,modo):n;
  d.pecas=final.pecas;if(final.marcenaria113)d.marcenaria113=final.marcenaria113;else delete d.marcenaria113;
  return true;
+}
+
+// V118: mesma profundidade nominal nos aéreos D; preserva módulos, eixos e tomadas.
+export function corrigirFrentes118(d){
+ if(d?.marcenaria113?.modo!=='d')return false;
+ const a=d.pecas.find(p=>p.id==='COZ-AEREO-DEPURADOR'),dir=d.pecas.find(p=>p.id==='COZ-AEREO-ESQUERDA-2');
+ if(!a||!dir)return false;
+ const mudou=a.profundidade!==35||dir.profundidade!==35;
+ a.profundidade=35;dir.profundidade=35;
+ return mudou;
 }
