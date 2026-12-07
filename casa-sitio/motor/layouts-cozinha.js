@@ -68,7 +68,8 @@ export function recuarBancada112(d){
 export const ARMARIOS113={
  a:{nome:'A · Econômica',desc:'Portas e prateleiras, menor quantidade de ferragens; prioridade aos módulos comerciais.'},
  b:{nome:'B · Funcional',desc:'Gavetões para panelas, gaveteiro de talheres e louças em aéreo; equilíbrio entre organização e custo.'},
- c:{nome:'C · Organização completa',desc:'Gavetas divididas, módulo vertical, zonas independentes e mais separação de utensílios.'}
+ c:{nome:'C · Organização completa',desc:'Gavetas divididas, módulo vertical, zonas independentes e mais separação de utensílios.'},
+ d:{nome:'D · Otimizada para instalações',desc:'Gavetões 80 + gaveteiro 40 (posição E), acessos técnicos ao lado do forno, pia com portas e aéreos 80 + 50. Pontos existentes preservados.'}
 };
 const porta=(w,uso,prateleiras=1,portas=w>60?2:1)=>({tipo:'portas',largura:w,uso,prateleiras,portas});
 const gav=(w,uso,gavetas=3)=>({tipo:'gavetas',largura:w,uso,gavetas});
@@ -97,26 +98,31 @@ export function aplicarArmarios113(d,modo){
  if(dl-canto<40||df>p.cuba.daEsquerda-2||df+100<fimCuba+2||p.largura<df+100+20)throw Error('Composição pia/lava-louças precisa ser revista para as medidas atuais.');
  const m0=b.fornoEstudo.modulo.inicio,m1=r(m0+b.fornoEstudo.modulo.largura);
  if(m0<0||b.largura-m1<40)throw Error('Reserva de cocção incompatível com o comprimento atual.');
- const lim=modo==='c'?porta(40,'Limpeza e lixeira removível',0):porta(40,'Limpeza, lixeira e acessórios',1);
+ const lim=modo==='c'?porta(40,'Limpeza e lixeira removível',0):modo==='d'?{...porta(40,'Limpeza e lixeira removível; acesso lateral da lava-louças a estudar',0),fundo:false}:porta(40,'Limpeza, lixeira e acessórios',1);
  const msP=[vazio(canto,'Canto cego / apoio independente'),lim,...(dl-canto-40>.001?[filete(r(dl-canto-40))]:[]),vazio(r(df-dl),'Lava-louças — livre até o piso'),porta(100,'Cuba, sifão e filtro — sem prateleira fixa',0,2)];
- const prefP=modo==='a'?[porta(50,'Louças e recipientes')]:modo==='b'?[gav(50,'Talheres, facas e panos',3)]:[gav(30,'Talheres e medidores',3),porta(20,'Tábuas e acessórios verticais',0)];
+ if(modo==='d'){msP[msP.length-1]={...msP[msP.length-1],fundo:false,uso:'Cuba, sifão, filtro e registros — portas e fundo aberto para inspeção; elétrica a validar'};}
+ const prefP=modo==='a'?[porta(50,'Louças e recipientes')]:['b','d'].includes(modo)?[gav(50,'Talheres, facas e panos',3)]:[gav(30,'Talheres e medidores',3),porta(20,'Tábuas e acessórios verticais',0)];
  msP.push(...encaixar113(p.largura-df-100,prefP,'Apoio da pia'));
- const msB=[...(m0>.001?[vazio(m0,'Faixa de canto / suporte a definir')]:[]),vazio(m1-m0,'Reserva técnica forno e cooktop — sem apoio homologado')];
+ const msB=[...(m0>.001?[vazio(m0,'Faixa de canto / suporte a definir')]:[])];
+ if(modo==='d')msB.push({tipo:'tecnico-porta',largura:25,uso:'Acesso técnico esquerdo — tomadas forno/cooktop; frente ilustrativa, sem casco'},vazio(60,'Forno — vão técnico sem base ou apoio homologado'),{tipo:'tecnico-porta',largura:25,uso:'Reserva técnica direita — ventilação e manutenção; frente ilustrativa'});else msB.push(vazio(m1-m0,'Reserva técnica forno e cooktop — sem apoio homologado'));
  const prefB=modo==='a'?[porta(100,'Panelas e frigideiras',1,2),porta(80,'Panelas e frigideiras',1,2)]:modo==='b'?[gav(80,'Panelas, frigideiras e tampas',2),gav(60,'Panelas e tampas',2),porta(20,'Tábuas e assadeiras',0)]:[gav(60,'Panelas e frigideiras',2),gav(40,'Utensílios de cocção',3),porta(20,'Assadeiras verticais',0)];
  // Escolher a maior alternativa principal que caiba; não duplicar o gavetão principal.
  let disp=r(b.largura-m1),principal=prefB.find(q=>q.largura<=disp),resto=principal?r(disp-principal.largura):disp;if(principal)msB.push(principal);
  const secund=modo==='c'?[gav(40,'Espátulas, pegadores e medidores',3),porta(20,'Assadeiras verticais',0)]:modo==='b'?[porta(20,'Tábuas e tampas',0)]:[];
- msB.push(...encaixar113(resto,secund,'Panelas e utensílios'));
+ if(modo==='d'){msB.splice(msB.length-(principal?1:0));const livre=r(b.largura-m1);const par=[[80,40],[80,30],[60,40],[60,30],[50,40],[40,30]].find(([w,v])=>w+v<=livre+.001);if(!par)throw Error('Espaço insuficiente para os gaveteiros da opção D.');msB.push(...encaixar113(livre,[gav(par[0],'Panelas, frigideiras e tampas',2),gav(par[1],'Espátulas, pegadores e medidores',3)],'Apoio da cocção'));}else msB.push(...encaixar113(resto,secund,'Panelas e utensílios'));
  const cfg=ms=>({modo,modulos:ms,profundidade:56,avançoFrontal:2,baseAltura:12,recuoPes:8});
  p.marcenariaEstudo=cfg(msP);b.marcenariaEstudo=cfg(msB);
  n.marcenaria113={modo,aereos:[a,dir].map(q=>JSON.parse(JSON.stringify(q)))};
  const eixo=b.dosFundos+b.fornoEstudo.eixoLocal,ae0=r(eixo-40),ae1=r(eixo+40),fim=r(b.dosFundos+b.largura),espaco=r(fim-ae1);
  if(ae0<b.dosFundos||espaco<40)throw Error('Aéreo de 80 cm não cabe na posição atual.');
  Object.assign(a,{dosFundos:ae0,largura:80,doPiso:174,altura:70,nome:'Aéreo 80 · reserva técnica depurador slim',modulos:[porta(80,'Reserva técnica — sem armazenamento até validar',0,2)],obs:'Aéreo de estudo, fixação e saída de ar do depurador não homologadas. Altura proposta; conferir manual.'});
+ if(modo==='d'){a.modulos[0].fundo=false;a.obs+=' Fundo aberto no estudo D; ponto existente junto à divisória. Não representa acesso elétrico aprovado.';}
  const sup=modo==='a'?[porta(120,'Louças e copos',2,2),porta(100,'Louças e copos',2,2),porta(80,'Louças e copos',2,2)]:modo==='b'?[porta(80,'Pratos e bowls',2,2),porta(40,'Copos e xícaras',2)]:[porta(60,'Pratos e bowls',2,2),porta(40,'Copos e xícaras',2),porta(20,'Acessórios leves',2)];
  // Em A, selecionar apenas um módulo principal.
- const upp=modo==='a'?[sup.find(q=>q.largura<=espaco)].filter(Boolean):sup;
+ let upp=modo==='a'?[sup.find(q=>q.largura<=espaco)].filter(Boolean):sup;
+ if(modo==='d'){const par=[[80,50],[80,40],[60,50],[60,40],[50,40]].find(([w,v])=>w+v<=espaco+.001);if(!par)throw Error('Espaço insuficiente nos aéreos da opção D.');upp=[{...porta(par[0],'Pratos, bowls e travessas',2,2),fundo:false},porta(par[1],'Copos e xícaras',2)];}
  Object.assign(dir,{dosFundos:ae1,largura:espaco,doPiso:174,altura:70,nome:'Aéreos · '+ARMARIOS113[modo].nome,modulos:encaixar113(espaco,upp,'Louças de uso diário'),obs:'Composição nominal de módulos; modelo comercial, fixação e folgas de calor a confirmar.'});
+ if(modo==='d'){dir.obs+=' Primeiro módulo com fundo aberto para estudo de acesso; não cortar divisória nem deslocar tomada sem aprovação.';}
  n.pecas.push({id:'COZ-MAR-DEPURADOR-SLIM',tipo:'caixa',nome:'Depurador slim 80 cm · referência visual',parede:'esquerda',dosFundos:ae0,doPiso:166,largura:80,profundidade:50,altura:8,material:'eletro-inox',status:'proposta',obs:'Volume de referência, não modelo comprado; 80 cm para cooktop 76,7 cm. Conferir manual, altura sobre queimadores, fixação e ventilação.'});
  return n;
 }

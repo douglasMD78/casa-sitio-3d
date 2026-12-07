@@ -67,3 +67,5 @@
 - V115: usabilidade mobile para apresentação a profissionais, sem ampliar escopo do produto. Preservar desktop V114, dados e comandos; navegação compacta, ficha sob demanda e proteção de gestos. Teste em aparelhos reais pendente.
 
 - V116: bancada lateral volta a 235 cm pela ponta do jantar; manter canto, cooktop, forno, ilha e instalações. Avanço de 15 cm para corredor local de 120 cm. Recalcular apenas as composições de marcenaria selecionadas; conservar referência sem armários e ajustes locais. Não mudar a interface.
+
+- V117: manter opção D de marcenaria como estudo reversível, sem alterar A/B/C. Frentes técnicas não significam apoio/ventilação aprovados; preservar todos os pontos e avisar interferência na divisória do depurador e acesso da lava-louças. Não deslocar instalações sem decisão explícita.

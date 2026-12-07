@@ -307,7 +307,14 @@ function lavaLoucasDetalhada(M,p,L,P,A){
 // V113: módulos independentes sobre base de alvenaria, sem invadir reservas técnicas.
 function marcenariaBancada113(M,p,L,P,A,esp,y0){
  const f=p.marcenariaEstudo;if(!f)return;const z1=P-f.avançoFrontal,z0=z1-f.profundidade,h=f.baseAltura;
- let x=0;for(const m of f.modulos){const end=Math.min(L,x+m.largura);if(m.tipo!=='vazio'&&end>x){M.cx(x,end,0,h,z0,Math.max(z0+.1,z1-f.recuoPes),'porcelanato-bege');corpo(M,{...p,rodapeModular:0,modulos:[{...m,largura:end-x}]},{x0:x,x1:end,y0:h,y1:A-esp,z0,z1},{semTopo:false,y0mundo:y0});}x+=m.largura;}
+ let x=0;for(const m of f.modulos){const end=Math.min(L,x+m.largura);
+ if(m.tipo==='tecnico-porta'&&end>x){
+  // V117: frente móvel de inspeção, não um casco ou apoio do forno. Sem base, fundo, prateleira ou divisória térmica simulada.
+  const esquerda=m.uso.includes('esquerdo'),dir=esquerda?1:-1,eixo=esquerda?x:end,w=end-x,ya=h+.3,yb=Math.min(72,A-esp-.3),g=M.sub(eixo,0,z1-1.9),a=Math.min(dir*.5,dir*(w-.5)),b=Math.max(dir*.5,dir*(w-.5)),mf=p.frente||'mdf-branco';
+  g.cx(a,b,ya,yb,0,1.9,mf);if(p.estilo==='farmhouse-shaker')molduraShaker(g,a,b,ya,yb,1.9,1,mf);
+  const hx=dir*(w-4);g.cx(hx-.6,hx+.6,yb-16,yb-4,1.9,4.2,'metal-preto',{sombra:false});
+  const ac=M.acao(m.uso,v=>{g.g.rotation.y=-dir*v*1.75;},false);ac.rotuloFechado='Abrir acesso técnico '+(esquerda?'esquerdo':'direito');ac.rotuloAberto='Fechar acesso técnico '+(esquerda?'esquerdo':'direito');g.g.userData.acaoDireta=ac;
+ }else if(m.tipo!=='vazio'&&end>x){M.cx(x,end,0,h,z0,Math.max(z0+.1,z1-f.recuoPes),'porcelanato-bege');corpo(M,{...p,rodapeModular:0,modulos:[{...m,largura:end-x}]},{x0:x,x1:end,y0:h,y1:A-esp,z0,z1},{semTopo:false,y0mundo:y0});}x+=m.largura;}
 }
 
 // ---------- MÓVEIS ----------

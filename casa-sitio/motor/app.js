@@ -12,9 +12,9 @@ import { Montagem, Lote, faceX, faceY, faceZ, fundir } from './montagem.js?v=55'
 import { malhaCasa, facesParedes, aberturasDaSala } from './paredes.js';
 import { matrizAbertura, construirAbertura } from './esquadrias.js?v=106';
 import { ehPortal,mascaraPortal,aplicarEstudoPortais,sentidoP2,aplicarSentidoP2,MODOS_P2,rotuloSentidoP2 } from './portal-farmhouse.js?v=106';
-import { TIPOS, tipoDe, materialPrincipal } from './catalogo.js?v=114';
+import { TIPOS, tipoDe, materialPrincipal } from './catalogo.js?v=117';
 import { Q2_LAYOUTS, aplicarLayoutQ2 } from './quarto2-layouts.js?v=80';
-import { COOKTOP_LAYOUTS, aplicarLayoutCoccao, layoutCoccaoAtual, medirLayoutCoccao, normalizarCoccao109, definirPadraoCoccao110, retirarMarcenariaPia111, recuarBancada112, ARMARIOS113, aplicarArmarios113, restaurarBancada116 } from './layouts-cozinha.js?v=116';
+import { COOKTOP_LAYOUTS, aplicarLayoutCoccao, layoutCoccaoAtual, medirLayoutCoccao, normalizarCoccao109, definirPadraoCoccao110, retirarMarcenariaPia111, recuarBancada112, ARMARIOS113, aplicarArmarios113, restaurarBancada116 } from './layouts-cozinha.js?v=117';
 import { abrirRaioXTV } from './raiox-tv.js?v=65';
 import { validar } from './validar.js?v=76';
 import * as UI from './ui.js?v=114';
@@ -2095,11 +2095,13 @@ let abaMarcenaria113='indice';
 function renderMarcenaria113(){
  const el=$('#pMarcenaria'),d=P.dados.cozinha,atual=d?.marcenaria113?.modo||'livre';
  const header='<div class="menu-heading"><strong>Marcenaria'+(abaMarcenaria113==='armarios'?' · Armários':'')+'</strong><button data-acao="fechar-paineis" aria-label="Fechar">×</button></div>';
- if(abaMarcenaria113==='indice'){el.innerHTML=header+'<div class="q2-grid"><button data-acao="marcenaria-aba" data-id="armarios"><strong>Armários</strong><small>Cozinha · 3 alternativas A/B/C</small></button></div><p class="sub">Seção exclusiva de estudos de marcenaria. Novas subseções serão adicionadas conforme as decisões.</p>';return;}
- const opts={...ARMARIOS113,livre:{nome:'Sem armários · referência V112',desc:'Voltar às bancadas livres, mantendo eletrodomésticos e posições.'}};
+ if(abaMarcenaria113==='indice'){el.innerHTML=header+'<div class="q2-grid"><button data-acao="marcenaria-aba" data-id="armarios"><strong>Armários</strong><small>Cozinha · 4 alternativas A/B/C/D</small></button></div><p class="sub">Seção exclusiva de estudos de marcenaria. Novas subseções serão adicionadas conforme as decisões.</p>';return;}
+ const opts={...ARMARIOS113,livre:{nome:'Sem armários · referência livre',desc:'Voltar às bancadas livres, mantendo eletrodomésticos e posições.'}};
  const cards=Object.entries(opts).map(([id,o])=>'<button data-acao="marcenaria-armarios" data-id="'+id+'" class="'+(atual===id?'ativo':'')+'" aria-pressed="'+(atual===id)+'"><strong>'+UI.esc(o.nome)+(atual===id?' ✓':'')+'</strong><small>'+UI.esc(o.desc)+'</small></button>').join('');
- const modulos=['COZ-BANCADA-ESQUERDA','COZ-BANCADA-FUNDOS'].map((id,i)=>{const p=d?.pecas.find(q=>q.id===id),f=p?.marcenariaEstudo;return f?'<h3>'+(i?'Bancada da pia':'Bancada do cooktop')+'</h3>'+f.modulos.map(m=>'<p class="sub">'+cm(m.largura)+' cm · '+UI.esc(m.uso)+'</p>').join(''):'';}).join('');
- el.innerHTML=header+'<div class="botoes"><button data-acao="marcenaria-aba" data-id="indice">‹ Marcenaria</button></div><p class="sub">Armários modulados · branco shaker · base de alvenaria 12 cm, recuo dos pés 8 cm, profundidade 56 cm. Propostas sem fabricante definido.</p><div class="q2-grid">'+cards+'</div>'+modulos+'<p class="sub">Depurador slim de 80 cm ilustrativo, face inferior a 166 cm do piso. Reserva técnica do forno e lava-louças sem base de alvenaria. Apoios, folgas térmicas, ventilação e modelos comerciais a validar; não fabricar. Ilha e instalações preservadas.</p>';
+ const modulos=['COZ-BANCADA-ESQUERDA','COZ-BANCADA-FUNDOS','COZ-AEREO-DEPURADOR','COZ-AEREO-ESQUERDA-2'].map((id,i)=>{const p=d?.pecas.find(q=>q.id===id),f=p?.marcenariaEstudo||(atual==='d'&&i>1&&p?{modulos:p.modulos}:null);return f?'<h3>'+['Bancada do cooktop','Bancada da pia','Aéreo técnico','Aéreos de armazenamento'][i]+'</h3>'+f.modulos.map(m=>'<p class="sub">'+cm(m.largura)+' cm · '+UI.esc(m.uso)+'</p>').join(''):'';}).join('');
+ const dep=d?.pecas.find(p=>p.id==='COZ-T-DEPURADOR'),ae=d?.pecas.find(p=>p.id==='COZ-AEREO-DEPURADOR'),dist=dep&&ae?Math.abs(dep.dosFundos-ae.dosFundos-ae.largura):null;
+ const tecnica=atual==='d'?'<h3>Instalações · conferência</h3><p class="sub">Forno e cooktop: duas frentes técnicas de 25 cm ao lado do forno; portas clicáveis, sem casco, base ou apoio executivo. Tomadas continuam na parede. Depurador: '+(dist===null?'verificar ponto existente':('eixo da tomada a '+cm(dist)+' cm da divisória direita'))+'. Verificar interferência com placa e passagem do cabo. Lava-louças: tomada atrás do aparelho; acesso lateral é hipótese, não executado. Cuba: fundo aberto no estudo; confirmar filtro, hidráulica e elétrica separadamente.</p><div class="botoes"><button data-acao="obra-pontos" data-id="tomadas">Ver tomadas existentes</button></div><p class="sub">Não cortar armários, fechar nichos ou mover pontos antes de validar os manuais e a obra.</p>':'';
+ el.innerHTML=header+'<div class="botoes"><button data-acao="marcenaria-aba" data-id="indice">‹ Marcenaria</button></div><p class="sub">Armários modulados · branco shaker · base de alvenaria 12 cm, recuo dos pés 8 cm, profundidade 56 cm. Propostas sem fabricante definido.</p><div class="q2-grid">'+cards+'</div>'+modulos+tecnica+'<p class="sub">Depurador slim de 80 cm ilustrativo, face inferior a 166 cm do piso. Reserva técnica do forno e lava-louças sem base de alvenaria. Apoios, folgas térmicas, ventilação e modelos comerciais a validar; não fabricar. Ilha e instalações preservadas.</p>';
 }
 function abrirMarcenaria113(aba='indice'){
  abaMarcenaria113=aba;if(aba==='armarios'&&E.foco!=='cozinha')focar('cozinha');$('#pMarcenaria').hidden=false;renderMarcenaria113();
