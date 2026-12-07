@@ -12,7 +12,7 @@ import { Montagem, Lote, faceX, faceY, faceZ, fundir } from './montagem.js?v=55'
 import { malhaCasa, facesParedes, aberturasDaSala } from './paredes.js';
 import { matrizAbertura, construirAbertura } from './esquadrias.js?v=106';
 import { ehPortal,mascaraPortal,aplicarEstudoPortais,sentidoP2,aplicarSentidoP2,MODOS_P2,rotuloSentidoP2 } from './portal-farmhouse.js?v=106';
-import { TIPOS, tipoDe, materialPrincipal } from './catalogo.js?v=120';
+import { TIPOS, tipoDe, materialPrincipal } from './catalogo.js?v=121';
 import { Q2_LAYOUTS, aplicarLayoutQ2 } from './quarto2-layouts.js?v=80';
 import { COOKTOP_LAYOUTS, aplicarLayoutCoccao, layoutCoccaoAtual, medirLayoutCoccao, normalizarCoccao109, definirPadraoCoccao110, retirarMarcenariaPia111, recuarBancada112, ARMARIOS113, aplicarArmarios113, restaurarBancada116, corrigirFrentes118, restaurarEncontro119 } from './layouts-cozinha.js?v=119';
 import { abrirRaioXTV } from './raiox-tv.js?v=65';
@@ -2033,7 +2033,7 @@ function atualizarUI() {
 function renderCenasCoz(){
  const el=$('#pCenasCoz'),id=ambienteLuz(),rooms=P.malha.salas,gr=luminarias(id),all=gr.flatMap(g=>g.pecas),abertos=new Set([...el.querySelectorAll('details[open]')].map(d=>d.dataset.key));
  el.innerHTML='<div class="menu-heading"><strong>Luzes · '+UI.esc(P.malha.porId[id]?.nome||'Casa')+'</strong><button data-acao="fechar-paineis" aria-label="Fechar">×</button></div><label class="luz-room">Ambiente<select id="luzRoomControl">'+rooms.map(s=>'<option value="'+UI.esc(s.id)+'" '+(s.id===id?'selected':'')+'>'+UI.esc(s.nome)+'</option>').join('')+'</select></label><div class="luz-main"><button data-acao="luzes-ambiente" data-id="on">Ligar ambiente</button><button data-acao="luzes-ambiente" data-id="off">Apagar ambiente</button></div>'+
- (P.eletricaSocial?.cenas?.length?'<details class="luz-extra" data-key="social120"><summary>Cenas · cozinha, jantar e estar</summary><div class="grade">'+P.eletricaSocial.cenas.map(c=>'<button data-acao="preset-social120" data-id="'+UI.esc(c.id)+'">'+UI.esc(c.nome)+'</button>').join('')+'</div><p class="sub">12 luminárias de teto + 6 reservas sem emissão. Pendente somente na mesa. Simulação visual; gravação precisa de fontes complementares.</p></details>':'')+
+ (P.eletricaSocial?.cenas?.length?'<details class="luz-extra" data-key="social120"><summary>Cenas · cozinha, jantar e estar</summary><div class="grade">'+P.eletricaSocial.cenas.map(c=>'<button data-acao="preset-social120" data-id="'+UI.esc(c.id)+'">'+UI.esc(c.nome)+'</button>').join('')+'</div><p class="sub">Sala/jantar V121: plafon difuso, seis mini spots laterais e um lustre. Cozinha V120 provisória. Indireta TV é reserva. Comandos físicos simples; cenas são prévia visual.</p></details>':'')+
  (all.length?gr.map(g=>{const on=g.pecas.filter(luzLigada).length;return '<div class="luz-control-row"><button class="luz-control '+(on?'ativo':'')+'" data-acao="grupo-coz" data-id="'+UI.esc(g.id)+'" aria-pressed="'+(on===g.pecas.length)+'"><span>'+UI.esc(g.nome)+'</span><b>'+(on===0?'Desligada':on===g.pecas.length?'Ligada':'Parcial')+'</b></button>'+g.pecas.filter(p=>p.sensor).map(p=>'<button data-acao="luz-auto" data-id="'+UI.esc(p.id)+'" class="'+(E.luz[p.id]===undefined?'ativo':'')+'" title="Voltar ao sensor de presença">Auto</button>').join('')+'</div>';}).join(''):'<p class="sub">Não há luminárias cadastradas neste ambiente.</p>')+
  (id==='cozinha'&&P.eletricaCozinha?.cenas?.length?'<details class="luz-extra" data-key="cenas"><summary>Cenas da cozinha</summary><div class="grade">'+(P.eletricaCozinha?.cenas||[]).map(c=>'<button data-acao="preset-coz" data-id="'+UI.esc(c.id)+'">'+UI.esc(c.nome)+'</button>').join('')+'</div></details>':'')+
  '<details class="luz-extra" data-key="casa"><summary>Casa inteira</summary><div class="luz-main"><button data-acao="luzes-casa" data-id="on">Ligar todas</button><button data-acao="luzes-casa" data-id="off">Apagar todas</button></div></details><p class="sub">Prévia dos circuitos. Auto: estado padrão do sensor, sem simular a presença da câmera.</p>';for(const d of el.querySelectorAll('details'))d.open=abertos.has(d.dataset.key);
@@ -2513,6 +2513,17 @@ async function iniciar() {
       for(const p of d.pecas.filter(p=>p.tipo==='interruptor'&&p.capacidadeTeclas)){const q=atual.pecas.find(q=>q.id===p.id);if(q)Object.assign(q,{teclas:p.teclas,capacidadeTeclas:p.capacidadeTeclas,layoutTeclas:p.layoutTeclas,teclasComandos:p.teclasComandos,comanda:p.comanda,obs:p.obs});}
       if(rasc&&antes!==JSON.stringify(atual)){guardar('casa-sitio/rascunho-antes-v120/'+c.id,antes);guardar(chaveRascunho(c.id),JSON.stringify(atual));}
       guardar('casa-sitio/social-v120/'+c.id,'1');
+    }
+    if(['cozinha','jantar','estar'].includes(c.id)&&ler('casa-sitio/social-v121/'+c.id)!=='1'){
+      const atual=P.dados[c.id],antes=JSON.stringify(atual),antigos=new Set(["SOC120-J1","SOC120-J2","SOC120-J3","SOC120-JR1","SOC120-JR2","SOC120-E1","SOC120-E2","SOC120-E3","SOC120-E4","SOC120-E-LED","SOC120-ER1","SOC120-ER2"]);
+      if(c.id!=='cozinha')atual.pecas=atual.pecas.filter(p=>!antigos.has(p.id));
+      const ids=new Set(atual.pecas.map(p=>p.id));
+      for(const p of d.pecas.filter(p=>p.estudoSocial121))if(!ids.has(p.id))atual.pecas.push(JSON.parse(JSON.stringify(p)));
+      for(const p of d.pecas.filter(p=>['EST-INT-E','JAN-INT-C','JAN-INT-D','COZ-INT-B'].includes(p.id))){
+        const q=atual.pecas.find(q=>q.id===p.id);if(q)Object.assign(q,{teclas:p.teclas,capacidadeTeclas:p.capacidadeTeclas,layoutTeclas:p.layoutTeclas,teclasComandos:p.teclasComandos,comanda:p.comanda,obs:p.obs});
+      }
+      if(rasc&&antes!==JSON.stringify(atual)){guardar('casa-sitio/rascunho-antes-v121/'+c.id,antes);guardar(chaveRascunho(c.id),JSON.stringify(atual));}
+      guardar('casa-sitio/social-v121/'+c.id,'1');
     }
     P.instantaneo[c.id] = JSON.stringify(P.dados[c.id]);
   }));

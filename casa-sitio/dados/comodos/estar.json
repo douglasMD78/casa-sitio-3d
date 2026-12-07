@@ -1,6 +1,6 @@
 {
   "comodo": "estar",
-  "revisao": "13",
+  "revisao": "14",
   "obs": "REVISÃO 07 — estudo de COMPATIBILIDADE COM MÚLTIPLOS SOFÁS/TVs, sem fixar equipamentos. 8 volumes alternáveis de sofá (4 modelos comerciais anteriores e 4 cenários de estilos comerciais usuais com dimensões hipotéticas claramente identificadas); 5 opções de TV 55,65,75,85,98 polegadas, base 70/80cm ajustável. TV na parede direita centro z180 desde os fundos; sofá de comprimento 220–260cm ocupando z35..295 e x105..295 no envelope, eixo z165 e afastamento nominal 15cm antes do setor de giro da P1. As portas P1/P2, rack de estudo e TODAS as 12 tomadas do pré-projeto elétrico continuam como estavam; nenhum condutor/circuito alterado. Rack e tela ainda não escolhidos; a comparação não substitui detalhamento VESA, rota de abertura P1, carga da TV 98, ergonomia e circulação com modelos reais. QD no interior do corredor, posição exata não informada. ADIÇÃO DE TUGs DE USO GERAL (22/11/2026): EST-TUG-GERAL-01 na parede esquerda, eixo 130cm, altura 30cm, placa dupla 2P+T 10A; EST-TUG-GERAL-02 na parede frente, eixo 70cm, altura 30cm, placa dupla 2P+T 10A; EST-TUG-GERAL-03 na parede direita, eixo 355cm, altura 30cm, placa dupla 2P+T 10A. Pontos PROPOSTOS, sem instalação/circuito/eletroduto definido; conferir NBR 5410, aberturas, circulação, dimensões reais e rede existente antes do reboco. Demais peças preservadas. Rev09: forro acabado a 280 cm aprovado, contínuo na área social; não altera telhado, paredes ou estrutura. V58: iluminação artificial anterior retirada por decisão do proprietário; novo estudo por cômodo. Arquitetura, forro e demais pontos preservados. Rev11: controle compartilhado de TV atualizado para seleção direta de polegadas; dimensões, posição e pontos elétricos preservados.\nRev12: acrescentada tomada geral esquerda z300/h30 e comando E na entrada; mantidas 8 entradas baixas de rack. Segunda placa alta da TV passa a reserva cega, sem tomada ativa. Caixa de piso não incluída.",
   "pecas": [
     {
@@ -201,153 +201,44 @@
       "parede": "frente",
       "daEsquerda": 100,
       "doPiso": 120,
-      "teclas": 4,
+      "teclas": 3,
       "layoutTeclas": "2x3",
       "comanda": [
-        "SOC120-E1",
-        "SOC120-E2",
-        "SOC120-E3",
-        "SOC120-E4",
-        "SOC120-E-LED",
-        "SOC120-J1",
-        "SOC120-J2",
-        "SOC120-J3"
+        "SOC121-PLAFON",
+        "SOC121-SL1",
+        "SOC121-SL2",
+        "SOC121-SL3",
+        "SOC121-SR1",
+        "SOC121-SR2",
+        "SOC121-SR3"
       ],
       "status": "proposta",
-      "obs": "V120: comandos simulados, capacidade de 6 módulos; 2 vagas para exterior/cena. Exterior permanece no controle existente da maquete; ligações não definidas. Altura e eixo existentes preservados. Confirmar caixa, placa, retornos e estrutura; não executar.",
+      "obs": "V121: comando simples, sem paralelo convencional. Três comandos sociais ativos; vagas para indireta TV, exterior e automação. Caixa e conduítes de reserva; validar na obra. Eixo e altura preservados.",
       "capacidadeTeclas": 6,
       "teclasComandos": [
         {
-          "nome": "Estar · geral",
+          "nome": "Plafon da sala",
           "ids": [
-            "SOC120-E1",
-            "SOC120-E2",
-            "SOC120-E3",
-            "SOC120-E4"
+            "SOC121-PLAFON"
           ]
         },
         {
-          "nome": "Estar · indireta",
+          "nome": "Spots esquerda",
           "ids": [
-            "SOC120-E-LED"
+            "SOC121-SL1",
+            "SOC121-SL2",
+            "SOC121-SL3"
           ]
         },
         {
-          "nome": "Jantar · geral",
+          "nome": "Spots direita",
           "ids": [
-            "SOC120-J1",
-            "SOC120-J2"
-          ]
-        },
-        {
-          "nome": "Jantar · pendente",
-          "ids": [
-            "SOC120-J3"
+            "SOC121-SR1",
+            "SOC121-SR2",
+            "SOC121-SR3"
           ]
         }
       ]
-    },
-    {
-      "id": "SOC120-E1",
-      "tipo": "difuso-estudo",
-      "nome": "Estar geral · SOC120-E1",
-      "daEsquerda": 100,
-      "dosFundos": 90,
-      "diametro": 20,
-      "lumens": 1400,
-      "temperatura": 3000,
-      "abertura": 110,
-      "ligada": true,
-      "circuito": "Estar geral",
-      "obs": "Centro de teto de estudo X110 Z100 cm locais. Fluxo e facho ilustrativos; verificar fotometria, fixação e forro antes de executar.",
-      "status": "proposta",
-      "estudoSocial120": true
-    },
-    {
-      "id": "SOC120-E2",
-      "tipo": "difuso-estudo",
-      "nome": "Estar geral · SOC120-E2",
-      "daEsquerda": 330,
-      "dosFundos": 90,
-      "diametro": 20,
-      "lumens": 1400,
-      "temperatura": 3000,
-      "abertura": 110,
-      "ligada": true,
-      "circuito": "Estar geral",
-      "obs": "Centro de teto de estudo X340 Z100 cm locais. Fluxo e facho ilustrativos; verificar fotometria, fixação e forro antes de executar.",
-      "status": "proposta",
-      "estudoSocial120": true
-    },
-    {
-      "id": "SOC120-E3",
-      "tipo": "difuso-estudo",
-      "nome": "Estar geral · SOC120-E3",
-      "daEsquerda": 100,
-      "dosFundos": 290,
-      "diametro": 20,
-      "lumens": 1400,
-      "temperatura": 3000,
-      "abertura": 110,
-      "ligada": true,
-      "circuito": "Estar geral",
-      "obs": "Centro de teto de estudo X110 Z300 cm locais. Fluxo e facho ilustrativos; verificar fotometria, fixação e forro antes de executar.",
-      "status": "proposta",
-      "estudoSocial120": true
-    },
-    {
-      "id": "SOC120-E4",
-      "tipo": "difuso-estudo",
-      "nome": "Estar geral · SOC120-E4",
-      "daEsquerda": 330,
-      "dosFundos": 290,
-      "diametro": 20,
-      "lumens": 1400,
-      "temperatura": 3000,
-      "abertura": 110,
-      "ligada": true,
-      "circuito": "Estar geral",
-      "obs": "Centro de teto de estudo X340 Z300 cm locais. Fluxo e facho ilustrativos; verificar fotometria, fixação e forro antes de executar.",
-      "status": "proposta",
-      "estudoSocial120": true
-    },
-    {
-      "id": "SOC120-E-LED",
-      "tipo": "fita-led",
-      "nome": "LED indireto · painel TV",
-      "parede": "direita",
-      "dosFundos": 95,
-      "doPiso": 198,
-      "largura": 180,
-      "profundidade": 1.2,
-      "altura": 1.2,
-      "lumens": 650,
-      "temperatura": 2700,
-      "ligada": false,
-      "circuito": "Estar indireta",
-      "obs": "Posição ilustrativa acima da TV/painel; ocultar fonte luminosa no acabamento definitivo, verificar TV e rack.",
-      "status": "proposta",
-      "estudoSocial120": true
-    },
-    {
-      "id": "SOC120-ER1",
-      "tipo": "caixa-reserva-closet-teto",
-      "nome": "Reserva decorativa estar 1",
-      "daEsquerda": 61.25,
-      "dosFundos": 194.25,
-      "obs": "Reserva de eletroduto acessível pelo forro, sem luminária ou furo definitivo. Centro X65 Z200 cm locais. Reserva decorativa estar 1",
-      "status": "proposta",
-      "estudoSocial120": true
-    },
-    {
-      "id": "SOC120-ER2",
-      "tipo": "caixa-reserva-closet-teto",
-      "nome": "Reserva decorativa estar 2",
-      "daEsquerda": 381.25,
-      "dosFundos": 194.25,
-      "obs": "Reserva de eletroduto acessível pelo forro, sem luminária ou furo definitivo. Centro X385 Z200 cm locais. Reserva decorativa estar 2",
-      "status": "proposta",
-      "estudoSocial120": true
     },
     {
       "id": "SOC120-R-TVLED",
@@ -359,6 +250,91 @@
       "obs": "Proposta de infraestrutura V120, posição ao eixo. Conferir acesso, água, calor, marcenaria, tensão e circuito com profissional antes de executar.",
       "status": "proposta",
       "estudoSocial120": true
+    },
+    {
+      "id": "SOC121-SL2",
+      "tipo": "spot",
+      "nome": "Mini spot antiofuscante · esquerda 2",
+      "daEsquerda": 60,
+      "dosFundos": 70,
+      "diametro": 7,
+      "lumens": 450,
+      "temperatura": 3000,
+      "abertura": 55,
+      "ligada": true,
+      "antiofuscante": true,
+      "circuito": "Laterais · esquerda",
+      "obs": "Centro do ponto de teto em cm locais. Fluxo, facho, acabamento e fixação são hipóteses de estudo; validar fotometria e obra.",
+      "status": "proposta",
+      "estudoSocial121": true
+    },
+    {
+      "id": "SOC121-SR2",
+      "tipo": "spot",
+      "nome": "Mini spot antiofuscante · direita 2",
+      "daEsquerda": 390,
+      "dosFundos": 70,
+      "diametro": 7,
+      "lumens": 450,
+      "temperatura": 3000,
+      "abertura": 55,
+      "ligada": true,
+      "antiofuscante": true,
+      "circuito": "Laterais · direita",
+      "obs": "Centro do ponto de teto em cm locais. Fluxo, facho, acabamento e fixação são hipóteses de estudo; validar fotometria e obra.",
+      "status": "proposta",
+      "estudoSocial121": true
+    },
+    {
+      "id": "SOC121-SL3",
+      "tipo": "spot",
+      "nome": "Mini spot antiofuscante · esquerda 3",
+      "daEsquerda": 60,
+      "dosFundos": 290,
+      "diametro": 7,
+      "lumens": 450,
+      "temperatura": 3000,
+      "abertura": 55,
+      "ligada": true,
+      "antiofuscante": true,
+      "circuito": "Laterais · esquerda",
+      "obs": "Centro do ponto de teto em cm locais. Fluxo, facho, acabamento e fixação são hipóteses de estudo; validar fotometria e obra.",
+      "status": "proposta",
+      "estudoSocial121": true
+    },
+    {
+      "id": "SOC121-SR3",
+      "tipo": "spot",
+      "nome": "Mini spot antiofuscante · direita 3",
+      "daEsquerda": 390,
+      "dosFundos": 290,
+      "diametro": 7,
+      "lumens": 450,
+      "temperatura": 3000,
+      "abertura": 55,
+      "ligada": true,
+      "antiofuscante": true,
+      "circuito": "Laterais · direita",
+      "obs": "Centro do ponto de teto em cm locais. Fluxo, facho, acabamento e fixação são hipóteses de estudo; validar fotometria e obra.",
+      "status": "proposta",
+      "estudoSocial121": true
+    },
+    {
+      "id": "SOC121-PLAFON",
+      "tipo": "difuso-estudo",
+      "nome": "Plafon principal · difusor opalino 52 cm",
+      "daEsquerda": 225,
+      "dosFundos": 200,
+      "diametro": 52,
+      "espessura": 5,
+      "lumens": 4200,
+      "temperatura": 3000,
+      "abertura": 115,
+      "ligada": true,
+      "circuito": "Estar · plafon",
+      "obs": "Centro do ponto de teto em cm locais. Fluxo, facho, acabamento e fixação são hipóteses de estudo; validar fotometria e obra.",
+      "status": "proposta",
+      "estudoSocial121": true
     }
   ],
   "forro": {

@@ -1,56 +1,70 @@
 {
-  "revisao": "S120",
-  "status": "Proposta funcional de iluminação; não executar.",
+  "revisao": "S121",
+  "status": "Conceito aprovado para estudo visual de sala e jantar; cozinha provisória; não executar.",
   "grupos": [
     {
-      "id": "J1",
-      "nome": "Jantar · geral",
+      "id": "JL",
+      "nome": "Jantar · spot esquerdo",
       "ambiente": "jantar",
       "pontos": [
         {
-          "id": "SOC120-J1"
-        },
-        {
-          "id": "SOC120-J2"
+          "id": "SOC121-SL1"
         }
       ]
     },
     {
-      "id": "J2",
-      "nome": "Jantar · pendente",
+      "id": "JR",
+      "nome": "Jantar · spot direito",
       "ambiente": "jantar",
       "pontos": [
         {
-          "id": "SOC120-J3"
+          "id": "SOC121-SR1"
+        }
+      ]
+    },
+    {
+      "id": "EL",
+      "nome": "Estar · spots esquerda",
+      "ambiente": "estar",
+      "pontos": [
+        {
+          "id": "SOC121-SL2"
+        },
+        {
+          "id": "SOC121-SL3"
+        }
+      ]
+    },
+    {
+      "id": "ER",
+      "nome": "Estar · spots direita",
+      "ambiente": "estar",
+      "pontos": [
+        {
+          "id": "SOC121-SR2"
+        },
+        {
+          "id": "SOC121-SR3"
         }
       ]
     },
     {
       "id": "E1",
-      "nome": "Estar · geral",
+      "nome": "Estar · plafon difuso",
       "ambiente": "estar",
       "pontos": [
         {
-          "id": "SOC120-E1"
-        },
-        {
-          "id": "SOC120-E2"
-        },
-        {
-          "id": "SOC120-E3"
-        },
-        {
-          "id": "SOC120-E4"
+          "id": "SOC121-PLAFON"
         }
       ]
     },
     {
-      "id": "E2",
-      "nome": "Estar · indireta",
-      "ambiente": "estar",
+      "id": "J2",
+      "nome": "Jantar · lustre",
+      "ambiente": "jantar",
       "pontos": [
         {
-          "id": "SOC120-E-LED"
+          "id": "SOC121-LUSTRE"
         }
       ]
     }
@@ -63,19 +77,26 @@
       "grupos": [
         "K1",
         "K2",
-        "J1",
-        "E1"
+        "JL",
+        "JR",
+        "EL",
+        "ER",
+        "E1",
+        "J2"
       ]
     },
     {
       "id": "video",
-      "nome": "Gravação · luz artificial",
+      "nome": "Gravação · cozinha provisória",
       "noite": true,
       "grupos": [
         "K1",
         "K2",
-        "J1",
-        "E1"
+        "E1",
+        "JL",
+        "JR",
+        "EL",
+        "ER"
       ]
     },
     {
@@ -84,7 +105,8 @@
       "noite": true,
       "grupos": [
         "J2",
-        "E2"
+        "JL",
+        "JR"
       ]
     },
     {
@@ -93,15 +115,19 @@
       "noite": true,
       "grupos": [
         "J2",
-        "E2"
+        "JL",
+        "JR",
+        "EL",
+        "ER"
       ]
     },
     {
       "id": "cinema",
-      "nome": "Cinema",
+      "nome": "TV · lateral esquerda",
       "noite": true,
       "grupos": [
-        "E2"
+        "JL",
+        "EL"
       ]
     },
     {
@@ -127,39 +153,7 @@
       "z": 310,
       "g": "R",
       "reserva": true
-    },
-    {
-      "room": "jantar",
-      "id": "SOC120-JR1",
-      "x": 110,
-      "z": 245,
-      "g": "R",
-      "reserva": true
-    },
-    {
-      "room": "jantar",
-      "id": "SOC120-JR2",
-      "x": 340,
-      "z": 245,
-      "g": "R",
-      "reserva": true
-    },
-    {
-      "room": "estar",
-      "id": "SOC120-ER1",
-      "x": 65,
-      "z": 200,
-      "g": "R",
-      "reserva": true
-    },
-    {
-      "room": "estar",
-      "id": "SOC120-ER2",
-      "x": 385,
-      "z": 200,
-      "g": "R",
-      "reserva": true
     }
   ],
-  "obs": "12 luminárias de teto, 6 reservas sem emissão; 2 LEDs ilustrativos. Pendente único na mesa. Cenas não são cálculo fotométrico."
+  "obs": "Sala/jantar: plafon difuso 52 cm, 6 spots 7 cm periféricos, pendente único 58 cm, 3000 K. Reserva de alimentação TV permanece sem luz ativa. Sem comandos paralelos na área social. Cenas de prévia, não dimensionamento."
 }

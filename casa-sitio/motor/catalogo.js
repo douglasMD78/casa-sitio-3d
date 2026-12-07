@@ -1178,12 +1178,17 @@ reg('difuso-estudo', {rotulo:'Plafon difuso · estudo',camada:'iluminacao',colid
 });
 reg('spot', { rotulo: 'Spot embutido', camada: 'iluminacao', colide: false, fixacao: 'teto', etiqueta: 'S',
   dimensoes: p => ({ largura: num(p.diametro, 9), profundidade: num(p.diametro, 9), altura: 1.2 }),
-  construir(M, p, { L, P, A }) { const em = M.emissivo(p.temperatura); M.cil(L / 2, P / 2, 0.4, A - 0.4, L / 2, 'placa-branca', { seg: 20, sombra: false }); M.cil(L / 2, P / 2, 0, 0.5, L * (p.lumens>=1400?.46:.36), em, { seg: 20, sombra: false });
+  construir(M, p, { L, P, A }) { const em = M.emissivo(p.temperatura); if(p.antiofuscante){const x=L/2,z=P/2;M.cil(x,z,.35,A-.35,L/2,'placa-branca',{seg:32,sombra:false});M.cil(x,z,.12,.24,L*.37,'#35332e',{seg:32,sombra:false});M.cil(x,z,0,.13,L*.23,em,{seg:24,sombra:false});}else{M.cil(L / 2, P / 2, 0.4, A - 0.4, L / 2, 'placa-branca', { seg: 20, sombra: false }); M.cil(L / 2, P / 2, 0, 0.5, L * (p.lumens>=1400?.46:.36), em, { seg: 20, sombra: false });}
     M.luz({ tipo: 'foco', x: L / 2, y: -1, z: P / 2, potencia: num(p.potencia, 7), lumens:p.lumens??p.fluxoLuminoso, temperatura: p.temperatura, abertura: p.abertura, emissivos: [em] }); } });
 reg('pendente', { rotulo: 'Pendente', camada: 'iluminacao', colide: false, fixacao: 'teto', etiqueta: 'L',
   dimensoes: p => ({ largura: p.modeloPendente==='linear'?num(p.largura,100):num(p.diametro,32), profundidade:p.modeloPendente==='linear'?6:num(p.diametro,32), altura: num(p.queda,90) }),
   construir(M, p, { L, P, A }) { const em = M.emissivo(p.temperatura), hc = Math.min(24, A * 0.4);
     const modelo=p.modeloPendente, x=L/2,z=P/2;
+    if(modelo==='cupula-opal121'){
+      // Single sculptural opal shade, restrained bronze detailing, concealed diffuser.
+      const h=23, bronze='#9a794f', shade='#f4eee2';M.cil(x,z,A-2,2,5,bronze,{seg:32,sombra:false});M.cil(x,z,h+5,A-h-7,.22,'#54483a',{seg:12,sombra:false});M.cil(x,z,h,5,2.5,bronze,{seg:24});
+      const rad=[.5,.50,.49,.46,.41,.34,.25,.14];for(let i=0;i<rad.length-1;i++)M.cil(x,z,i*h/7,h/7,L*rad[i],shade,{rTopo:L*rad[i+1],seg:48,sombra:false});M.cil(x,z,0,.55,L*.5,bronze,{seg:48,sombra:false});M.cil(x,z,-.08,.15,L*.465,em,{seg:48,sombra:false});M.luz({tipo:'foco',x,y:-1,z,lumens:p.lumens??p.fluxoLuminoso,temperatura:p.temperatura,abertura:105,emissivos:[em]});return;
+    }
     if(modelo==='tecido'){
       const h=18;
       M.cil(x,z,A-2,2,5,'metal-preto',{seg:24,sombra:false});

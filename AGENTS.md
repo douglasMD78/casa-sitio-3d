@@ -75,3 +75,5 @@
 - V119: restaurar encontro L original, sem mudar comprimento das bancadas, ilha ou pontos. Se rascunho deslocou bancada, cocção vinculada acompanha a restauração da sua posição nominal; backup. Canto cego e acabamentos D são visualização, não liberação executiva. Manter acesso a reservas e alternativas.
 
 - V120: preservar preferência por pendente único central sobre mesa, sem pendentes na ilha. Reservas não emitem luz. Infraestrutura e cenas de estudo não equivalem a projeto elétrico; preservar dados existentes, validar pontos, placas, circuitos e estrutura.
+
+- V121: referência residencial aprovada para estudo das salas: um plafon central, seis mini spots periféricos, um lustre único de cúpula. Sem three-way convencional no social; manter comandos físicos simples e infraestrutura de automação. Cozinha provisória até estudo próprio. Não executar com base na prévia.

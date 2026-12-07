@@ -41,3 +41,5 @@ Os arquivos de imagem gerados nesta conversa estão arquivados separadamente na 
 As vistas SVG foram recriadas a partir das medidas e esquemas desta conversa; não são cópias pixel a pixel do chat. As vistas de conversas anteriores não recuperadas ainda não estão catalogadas. A consulta à maquete por URL com v=91 não congela uma revisão histórica; o commit de referência é `90f80676e5bc3919bf52b42343dd701f30fcfff2`.
 
 - [Social · 01 — Iluminação V120](social/01-iluminacao-v120.svg) — 12 luminárias de teto, seis reservas, pendente único no jantar. Estudo, não execução. Dados-base V119, 07/12/2026.
+
+- [Social · 02 — Sala e jantar V121](social/02-salas-v121.svg) — plafon central, seis spots periféricos, pendente único sobre mesa; V120 anterior rejeitada esteticamente. Proposta para estudo, 07/12/2026.
