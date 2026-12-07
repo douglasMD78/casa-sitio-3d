@@ -65,3 +65,5 @@
 - V114: interação direta por grupo móvel identificado; preservar prioridade de régua, guias, edição e multisseleção, modo Selecionar e todos os identificadores de comandos. Ações antes de dados técnicos. Não alterar dados de obra em auditoria de UX.
 
 - V115: usabilidade mobile para apresentação a profissionais, sem ampliar escopo do produto. Preservar desktop V114, dados e comandos; navegação compacta, ficha sob demanda e proteção de gestos. Teste em aparelhos reais pendente.
+
+- V116: bancada lateral volta a 235 cm pela ponta do jantar; manter canto, cooktop, forno, ilha e instalações. Avanço de 15 cm para corredor local de 120 cm. Recalcular apenas as composições de marcenaria selecionadas; conservar referência sem armários e ajustes locais. Não mudar a interface.

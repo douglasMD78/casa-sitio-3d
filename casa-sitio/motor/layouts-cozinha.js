@@ -120,3 +120,18 @@ export function aplicarArmarios113(d,modo){
  n.pecas.push({id:'COZ-MAR-DEPURADOR-SLIM',tipo:'caixa',nome:'Depurador slim 80 cm · referência visual',parede:'esquerda',dosFundos:ae0,doPiso:166,largura:80,profundidade:50,altura:8,material:'eletro-inox',status:'proposta',obs:'Volume de referência, não modelo comprado; 80 cm para cooktop 76,7 cm. Conferir manual, altura sobre queimadores, fixação e ventilação.'});
  return n;
 }
+
+// V116: restaurar comprimento anterior ao alinhamento V112, preservando a posição inicial.
+export function restaurarBancada116(d){
+ const b=d?.pecas?.find(p=>p.id==='COZ-BANCADA-ESQUERDA');if(!b)return false;
+ const modo=d.marcenaria113?.modo;
+ if(b.largura===235&&(!modo||Math.abs((b.marcenariaEstudo?.modulos||[]).reduce((s,m)=>s+m.largura,0)-235)<.001))return false;
+ const n=modo?aplicarArmarios113(d,'livre'):JSON.parse(JSON.stringify(d));
+ const p=n.pecas.find(q=>q.id===b.id);
+ if(!p.cooktop||!p.fornoEstudo||!p.fornoEstudo.semMarcenaria)throw Error('Composição de cocção incompatível.');
+ p.largura=235;
+ p.obs=(p.obs||'')+' V116: restaurado comprimento original anterior à V112, 235 cm, início z65 e fim z300 na configuração nominal. Ponta avança 15 cm em relação à ilha quando corredor pia–ilha é 120 cm. Cooktop, forno e ilha preservados.';
+ const final=modo?aplicarArmarios113(n,modo):n;
+ d.pecas=final.pecas;if(final.marcenaria113)d.marcenaria113=final.marcenaria113;else delete d.marcenaria113;
+ return true;
+}

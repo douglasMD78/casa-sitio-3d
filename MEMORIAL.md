@@ -224,3 +224,6 @@ Requisitos confirmados no diálogo:
 - Tela pequena até 900 px e tablets touch até 1200 px, CSS após regras antigas. Cabeçalho compacto, histórico, navegação inferior Cômodos/Vista/Interagir/Menu expandível com categorias V114. Painéis limitados e campos de toque, ficha sob demanda, proteção de pinça, margens da câmera ajustadas, painel lateral na horizontal. Dados de obra e desktop largo preservados. Validar Safari/iPad e Android reais.
 
 - V115.1: ampliar corte touch para 1400 px para abranger iPad grande na horizontal; neutralizar altura inline de Marcenaria. Desktop com ponteiro fino acima de 900 px não recebe o CSS mobile.
+
+### V116 — bancada lateral restaurada
+- Por decisão dos proprietários, restaurado o comprimento anterior ao alinhamento V112: 235 × 60 cm na base, início z65, fim z300. Ilha permanece na posição escolhida; com corredor de 120 cm, seu fim z285 e avanço da bancada 15 cm. Arquivo base mantém corredor 110 cm, diferença 25 cm. Cooktop, forno, pontos técnicos e demais móveis preservados; alternativas de marcenaria A/B/C recompostas quando ativas. Aéreo da referência livre permanece com fim z285. Migração única com backup de rascunho. Nenhuma alteração à interface mobile.
