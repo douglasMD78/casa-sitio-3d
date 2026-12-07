@@ -1,13 +1,46 @@
 {
   "comodo": "cozinha",
-  "revisao": "E58",
-  "status": "Iluminação reiniciada. Nenhuma luminária definida; NÃO EXECUTAR.",
+  "revisao": "E120",
+  "status": "Estudo V120, não executar.",
   "referencia": "Centímetros a partir das faces internas acabadas. X desde a esquerda; Z desde os fundos; Y desde o piso acabado.",
   "forro": {
     "altura": 280,
     "observacao": "Forro acabado de 280 cm aprovado para cozinha, jantar e estar; plano contínuo. Compatibilizar instalação e estrutura em obra."
   },
-  "grupos": [],
+  "grupos": [
+    {
+      "id": "K1",
+      "nome": "Cozinha · geral",
+      "ambiente": "cozinha",
+      "pontos": [
+        {
+          "id": "SOC120-K1"
+        },
+        {
+          "id": "SOC120-K2"
+        },
+        {
+          "id": "SOC120-K3"
+        },
+        {
+          "id": "SOC120-K4"
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "nome": "Cozinha · bancadas",
+      "ambiente": "cozinha",
+      "pontos": [
+        {
+          "id": "SOC120-K5"
+        },
+        {
+          "id": "SOC120-K-LED"
+        }
+      ]
+    }
+  ],
   "cargas": [
     {
       "id": "COZ-TUE-01",
@@ -24,7 +57,7 @@
     {
       "id": "COZ-TUE-03",
       "uso": "Forno elétrico",
-      "local": "Sob cooktop, eixo Z165",
+      "local": "Sob cooktop, eixo Z125 na opção E",
       "pendencia": "Modelo, potência, tensão, ventilação."
     },
     {
@@ -66,5 +99,23 @@
     "Dimensionar circuitos, condutores, eletrodutos, DR, DPS, aterramento e proteções com profissional habilitado; não executar com este estudo.",
     "As cenas são simulações de grupos ligados/desligados, não indicam automação instalada nem circuitos dimensionados."
   ],
-  "cenas": []
+  "cenas": [],
+  "reservas": [
+    {
+      "room": "cozinha",
+      "id": "SOC120-KR1",
+      "x": 225,
+      "z": 140,
+      "g": "R",
+      "reserva": true
+    },
+    {
+      "room": "cozinha",
+      "id": "SOC120-KR2",
+      "x": 225,
+      "z": 310,
+      "g": "R",
+      "reserva": true
+    }
+  ]
 }

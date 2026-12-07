@@ -73,3 +73,5 @@
 - V118: corrigir acabamento visual D sem liberar execução; grelha simulada removível, preservar folgas técnicas e modelos, aéreos 35 cm, sem mover instalações ou bancadas locais. Diagnóstico de encontro longitudinal pela geometria resolvida.
 
 - V119: restaurar encontro L original, sem mudar comprimento das bancadas, ilha ou pontos. Se rascunho deslocou bancada, cocção vinculada acompanha a restauração da sua posição nominal; backup. Canto cego e acabamentos D são visualização, não liberação executiva. Manter acesso a reservas e alternativas.
+
+- V120: preservar preferência por pendente único central sobre mesa, sem pendentes na ilha. Reservas não emitem luz. Infraestrutura e cenas de estudo não equivalem a projeto elétrico; preservar dados existentes, validar pontos, placas, circuitos e estrutura.

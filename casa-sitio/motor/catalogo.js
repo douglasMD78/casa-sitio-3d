@@ -1112,8 +1112,8 @@ reg('caixa-comunicacao-tv', {rotulo:'Caixa 4×4 de comunicação',camada:'eletri
     M.cx(4,L-4,7,9,1.05,1.25,'#343b40',{sombra:false});
   }});
 reg('interruptor', { rotulo: 'Interruptor', camada: 'eletrica', colide: false, ponto: true, fixacao: 'parede', etiqueta: 'I',
-  dimensoes: p => ({ largura: p.layoutTeclas==='2x2'?12:7.5, profundidade: 1.6, altura: p.layoutTeclas==='2x2'?12:11.5, doPiso: 110 }),
-  construir(M, p, { L, A }) { placa(M, L, A, p.cor); if(p.layoutTeclas==='2x2'){for(let i=0;i<4;i++){const x=L/2+(i%2?2.35:-2.35),y=A/2+(i<2?2.35:-2.35);M.cx(x-2,x+2,y-2,y+2,.8,1.5,p.cor||'#e9e9e6',{sombra:false});}return;} const n = clamp(num(p.teclas, 1), 1, 3); for (let i = 0; i < n; i++) { const y = A / 2 + (i - (n - 1) / 2) * 3.1; M.cx(L / 2 - 1.9, L / 2 + 1.9, y - 1.3, y + 1.3, 0.8, 1.5, '#e9e9e6', { sombra: false }); } } });
+  dimensoes: p => ({ largura: ['2x2','2x3'].includes(p.layoutTeclas)?12:7.5, profundidade: 1.6, altura: ['2x2','2x3'].includes(p.layoutTeclas)?12:11.5, doPiso: 110 }),
+  construir(M, p, { L, A }) { placa(M, L, A, p.cor); if(['2x2','2x3'].includes(p.layoutTeclas)){const rows=p.layoutTeclas==='2x3'?3:2,dy=rows===3?3:4.7,h=rows===3?1.18:2;for(let i=0;i<rows*2;i++){const x=L/2+(i%2?2.35:-2.35),y=A/2+((rows-1)/2-Math.floor(i/2))*dy;const ativo=p.capacidadeTeclas==null||i<num(p.teclas,0);M.cx(x-2,x+2,y-h,y+h,.8,ativo?1.5:1.05,ativo?(p.cor||'#e9e9e6'):'#d2d4cf',{sombra:false});}return;} const n = clamp(num(p.teclas, 1), 1, 3); for (let i = 0; i < n; i++) { const y = A / 2 + (i - (n - 1) / 2) * 3.1; M.cx(L / 2 - 1.9, L / 2 + 1.9, y - 1.3, y + 1.3, 0.8, 1.5, '#e9e9e6', { sombra: false }); } } });
 
 // Placa conjugada: interruptor simples + tomada 2P+T em uma única caixa 4x2.
 reg('interruptor-tomada', { rotulo: 'Interruptor + tomada', camada: 'eletrica', colide: false, ponto: true, fixacao: 'parede', etiqueta: 'I+T',

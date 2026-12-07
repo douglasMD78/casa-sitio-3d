@@ -1,6 +1,6 @@
 {
   "comodo": "jantar",
-  "revisao": "07",
+  "revisao": "08",
   "obs": "Estudo comparativo para sala 450×300 cm; porta P2 180cm deslocada e confirmada na planta original, cruza 30cm a linha imaginária do estar. Mesa oval OU retangular 180×90×77cm, seis cadeiras compactas 48×56×88cm. Selecionar o conjunto no 3D: ações alternam forma da mesa e orientação horizontal/vertical; nunca mostrar duas mesas sobrepostas. Conjunto centralizado provisoriamente em x225 z150. A forma vertical é desfavorável à circulação nas cabeceiras; não é layout aprovado. Não marcar ponto de lustre nem tomadas ainda. Nada de fitas/perfis LED decorativos. Revisão 02 (substituída na revisão 03): seis cadeiras alternam entre recolhidas e afastadas +16 cm para estudo de circulação; não equivale a validação de acessibilidade ou uso ocupado. Revisão 03: cadeiras recolhidas aproximadamente 15cm sob o tampo; modo sentar desliza 16cm, deixando a borda da cadeira junto à borda da mesa, sem vão excessivo. ADIÇÃO DE TUGs DE USO GERAL (22/11/2026): JAN-TUG-GERAL-01 na parede esquerda, eixo 50cm, altura 30cm, placa dupla 2P+T 10A; JAN-TUG-GERAL-02 na parede esquerda, eixo 255cm, altura 30cm, placa dupla 2P+T 10A; JAN-TUG-GERAL-03 na parede direita, eixo 65cm, altura 30cm, placa dupla 2P+T 10A. Pontos PROPOSTOS, sem instalação/circuito/eletroduto definido; conferir NBR 5410, aberturas, circulação, dimensões reais e rede existente antes do reboco. Demais peças preservadas. Rev05: forro acabado a 280 cm aprovado, contínuo na área social; não altera telhado, paredes ou estrutura. V58: iluminação artificial anterior retirada por decisão do proprietário; novo estudo por cômodo. Arquitetura, forro e demais pontos preservados.\nRev07: tomadas existentes preservadas; acrescentados comandos C/D (3/2 teclas ilustrativas). Caixa de piso do jantar permanece opcional fora da maquete.",
   "pecas": [
     {
@@ -76,10 +76,57 @@
       "parede": "esquerda",
       "dosFundos": 65,
       "doPiso": 120,
-      "teclas": 3,
-      "comanda": [],
+      "teclas": 4,
+      "comanda": [
+        "SOC120-J1",
+        "SOC120-J2",
+        "SOC120-J3",
+        "SOC120-E1",
+        "SOC120-E2",
+        "SOC120-E3",
+        "SOC120-E4",
+        "SOC120-K1",
+        "SOC120-K2",
+        "SOC120-K3",
+        "SOC120-K4"
+      ],
       "status": "proposta",
-      "obs": "Funções em estudo: jantar geral; pendente; estar geral. Antes do vão V4 (z100..210); depende da folha correr na face do corredor. Conferir situação em obra. Sem luminárias vinculadas; quantidade de teclas ilustrativa, não projeto executivo."
+      "obs": "V120: comandos simulados, capacidade de 6 módulos; 2 vagas para futura indireta/cena; verificar V4. Altura e eixo existentes preservados. Confirmar caixa, placa, retornos e estrutura; não executar.",
+      "capacidadeTeclas": 6,
+      "layoutTeclas": "2x3",
+      "teclasComandos": [
+        {
+          "nome": "Jantar · geral",
+          "ids": [
+            "SOC120-J1",
+            "SOC120-J2"
+          ]
+        },
+        {
+          "nome": "Jantar · pendente",
+          "ids": [
+            "SOC120-J3"
+          ]
+        },
+        {
+          "nome": "Estar · geral",
+          "ids": [
+            "SOC120-E1",
+            "SOC120-E2",
+            "SOC120-E3",
+            "SOC120-E4"
+          ]
+        },
+        {
+          "nome": "Cozinha · geral",
+          "ids": [
+            "SOC120-K1",
+            "SOC120-K2",
+            "SOC120-K3",
+            "SOC120-K4"
+          ]
+        }
+      ]
     },
     {
       "id": "JAN-INT-D",
@@ -89,9 +136,100 @@
       "dosFundos": 115,
       "doPiso": 120,
       "teclas": 2,
-      "comanda": [],
+      "comanda": [
+        "SOC120-J1",
+        "SOC120-J2",
+        "SOC120-J3"
+      ],
       "status": "proposta",
-      "obs": "Funções em estudo: jantar geral; varanda lateral. Antes do vão P2 (z150..330); saída para varanda. Sem luminárias vinculadas; quantidade de teclas ilustrativa, não projeto executivo."
+      "obs": "V120: comandos simulados, capacidade de 4 módulos; 2 vagas, inclusive comando futuro varanda; verificar P2. Altura e eixo existentes preservados. Confirmar caixa, placa, retornos e estrutura; não executar.",
+      "capacidadeTeclas": 4,
+      "layoutTeclas": "2x2",
+      "teclasComandos": [
+        {
+          "nome": "Jantar · geral",
+          "ids": [
+            "SOC120-J1",
+            "SOC120-J2"
+          ]
+        },
+        {
+          "nome": "Jantar · pendente",
+          "ids": [
+            "SOC120-J3"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SOC120-J1",
+      "tipo": "difuso-estudo",
+      "nome": "Jantar geral · SOC120-J1",
+      "daEsquerda": 100,
+      "dosFundos": 140,
+      "diametro": 20,
+      "lumens": 1800,
+      "temperatura": 3000,
+      "abertura": 110,
+      "ligada": true,
+      "circuito": "Jantar geral",
+      "obs": "Centro de teto de estudo X110 Z150 cm locais. Fluxo e facho ilustrativos; verificar fotometria, fixação e forro antes de executar.",
+      "status": "proposta",
+      "estudoSocial120": true
+    },
+    {
+      "id": "SOC120-J2",
+      "tipo": "difuso-estudo",
+      "nome": "Jantar geral · SOC120-J2",
+      "daEsquerda": 330,
+      "dosFundos": 140,
+      "diametro": 20,
+      "lumens": 1800,
+      "temperatura": 3000,
+      "abertura": 110,
+      "ligada": true,
+      "circuito": "Jantar geral",
+      "obs": "Centro de teto de estudo X340 Z150 cm locais. Fluxo e facho ilustrativos; verificar fotometria, fixação e forro antes de executar.",
+      "status": "proposta",
+      "estudoSocial120": true
+    },
+    {
+      "id": "SOC120-J3",
+      "tipo": "pendente",
+      "nome": "Pendente da mesa · SOC120-J3",
+      "daEsquerda": 202.5,
+      "dosFundos": 127.5,
+      "diametro": 45,
+      "lumens": 1600,
+      "temperatura": 2700,
+      "abertura": 110,
+      "ligada": false,
+      "circuito": "Pendente da mesa",
+      "obs": "Centro de teto de estudo X225 Z150 cm locais. Fluxo e facho ilustrativos; verificar fotometria, fixação e forro antes de executar.",
+      "queda": 115,
+      "modeloPendente": "tecido",
+      "status": "proposta",
+      "estudoSocial120": true
+    },
+    {
+      "id": "SOC120-JR1",
+      "tipo": "caixa-reserva-closet-teto",
+      "nome": "Reserva decorativa jantar 1",
+      "daEsquerda": 106.25,
+      "dosFundos": 239.25,
+      "obs": "Reserva de eletroduto acessível pelo forro, sem luminária ou furo definitivo. Centro X110 Z245 cm locais. Reserva decorativa jantar 1",
+      "status": "proposta",
+      "estudoSocial120": true
+    },
+    {
+      "id": "SOC120-JR2",
+      "tipo": "caixa-reserva-closet-teto",
+      "nome": "Reserva decorativa jantar 2",
+      "daEsquerda": 336.25,
+      "dosFundos": 239.25,
+      "obs": "Reserva de eletroduto acessível pelo forro, sem luminária ou furo definitivo. Centro X340 Z245 cm locais. Reserva decorativa jantar 2",
+      "status": "proposta",
+      "estudoSocial120": true
     }
   ],
   "forro": {

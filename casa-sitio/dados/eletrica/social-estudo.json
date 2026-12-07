@@ -1,10 +1,165 @@
 {
-  "revisao": "S58",
-  "status": "Iluminação reiniciada por decisão do proprietário; nenhuma distribuição aprovada.",
-  "grupos": [],
-  "cenas": [],
-  "obs": "Estudos anteriores disponíveis no histórico Git; novo projeto por ambiente.",
-  "alternativaB": {
-    "grupos": []
-  }
+  "revisao": "S120",
+  "status": "Proposta funcional de iluminação; não executar.",
+  "grupos": [
+    {
+      "id": "J1",
+      "nome": "Jantar · geral",
+      "ambiente": "jantar",
+      "pontos": [
+        {
+          "id": "SOC120-J1"
+        },
+        {
+          "id": "SOC120-J2"
+        }
+      ]
+    },
+    {
+      "id": "J2",
+      "nome": "Jantar · pendente",
+      "ambiente": "jantar",
+      "pontos": [
+        {
+          "id": "SOC120-J3"
+        }
+      ]
+    },
+    {
+      "id": "E1",
+      "nome": "Estar · geral",
+      "ambiente": "estar",
+      "pontos": [
+        {
+          "id": "SOC120-E1"
+        },
+        {
+          "id": "SOC120-E2"
+        },
+        {
+          "id": "SOC120-E3"
+        },
+        {
+          "id": "SOC120-E4"
+        }
+      ]
+    },
+    {
+      "id": "E2",
+      "nome": "Estar · indireta",
+      "ambiente": "estar",
+      "pontos": [
+        {
+          "id": "SOC120-E-LED"
+        }
+      ]
+    }
+  ],
+  "cenas": [
+    {
+      "id": "dia",
+      "nome": "Cotidiano",
+      "noite": false,
+      "grupos": [
+        "K1",
+        "K2",
+        "J1",
+        "E1"
+      ]
+    },
+    {
+      "id": "video",
+      "nome": "Gravação · luz artificial",
+      "noite": true,
+      "grupos": [
+        "K1",
+        "K2",
+        "J1",
+        "E1"
+      ]
+    },
+    {
+      "id": "jantar",
+      "nome": "Jantar",
+      "noite": true,
+      "grupos": [
+        "J2",
+        "E2"
+      ]
+    },
+    {
+      "id": "aconchego",
+      "nome": "Aconchego",
+      "noite": true,
+      "grupos": [
+        "J2",
+        "E2"
+      ]
+    },
+    {
+      "id": "cinema",
+      "nome": "Cinema",
+      "noite": true,
+      "grupos": [
+        "E2"
+      ]
+    },
+    {
+      "id": "off",
+      "nome": "Apagar social",
+      "noite": true,
+      "grupos": []
+    }
+  ],
+  "reservas": [
+    {
+      "room": "cozinha",
+      "id": "SOC120-KR1",
+      "x": 225,
+      "z": 140,
+      "g": "R",
+      "reserva": true
+    },
+    {
+      "room": "cozinha",
+      "id": "SOC120-KR2",
+      "x": 225,
+      "z": 310,
+      "g": "R",
+      "reserva": true
+    },
+    {
+      "room": "jantar",
+      "id": "SOC120-JR1",
+      "x": 110,
+      "z": 245,
+      "g": "R",
+      "reserva": true
+    },
+    {
+      "room": "jantar",
+      "id": "SOC120-JR2",
+      "x": 340,
+      "z": 245,
+      "g": "R",
+      "reserva": true
+    },
+    {
+      "room": "estar",
+      "id": "SOC120-ER1",
+      "x": 65,
+      "z": 200,
+      "g": "R",
+      "reserva": true
+    },
+    {
+      "room": "estar",
+      "id": "SOC120-ER2",
+      "x": 385,
+      "z": 200,
+      "g": "R",
+      "reserva": true
+    }
+  ],
+  "obs": "12 luminárias de teto, 6 reservas sem emissão; 2 LEDs ilustrativos. Pendente único na mesa. Cenas não são cálculo fotométrico."
 }
