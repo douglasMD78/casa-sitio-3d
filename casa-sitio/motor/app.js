@@ -254,6 +254,14 @@ function cantosTerreno() {
   return p.map(([px,pz])=>[px+x,pz+z]);
 }
 function nivelSolo(casa=P.casa){return -(casa.terreno?.desnivelCasa??1.2);}
+// V122: vãos medidos ao longo do muro, alinhados por X global, inclusive fundo inclinado.
+function vaoPortaoTerreno(c,i,p){
+  const [x,z]=c[i],[xx,zz]=c[(i+1)%4],dx=xx-x,dz=zz-z,L=Math.hypot(dx,dz);
+  if(!p||!Number.isFinite(p.eixoX)||Math.abs(dx)<1e-6||!(p.largura>0))return null;
+  const s=(p.eixoX-x)*L/dx,a=s-p.largura/2,b=s+p.largura/2;
+  if(a<0||b>L)return null;
+  return {a,b,L,s};
+}
 function construirTerreno() {
   const c = cantosTerreno(), t = P.casa.terreno;
   if (!c) return false;
@@ -262,10 +270,25 @@ function construirTerreno() {
   const e = t.muro.espessura, h = t.muro.altura, mat = P.mats.get(t.muro.material);
   for(let i=0;i<4;i++){
     const [x,z]=c[i], [xx,zz]=c[(i+1)%4], dx=xx-x,dz=zz-z,L=Math.hypot(dx,dz);
-    const me=new THREE.Mesh(new THREE.BoxGeometry(L+e,h,e),mat);
-    me.geometry.userData.descartavel=true;
-    me.position.set((x+xx)/2+dz/L*e/2,h/2+nivelSolo(),(z+zz)/2-dx/L*e/2);
-    me.rotation.y=-Math.atan2(dz,dx); me.castShadow=me.receiveShadow=true; G.muro.add(me);
+    const p=(t.muro.portoes||[]).find(p=>(i===0&&p.lado==='frente')||(i===2&&p.lado==='fundos'));
+    const v=vaoPortaoTerreno(c,i,p),solo=nivelSolo();
+    // Same wall centreline and outside offset as before; corner overlap only at lot corners.
+    const g=new THREE.Group();g.position.set(x+dz/L*e/2,solo,z-dx/L*e/2);g.rotation.y=-Math.atan2(dz,dx);G.muro.add(g);
+    const box=(a,b,y0,y1,depth,material,zc=0)=>{
+      if(b<=a||y1<=y0)return;
+      const me=new THREE.Mesh(new THREE.BoxGeometry(b-a,y1-y0,depth),material);
+      me.geometry.userData.descartavel=true;me.position.set((a+b)/2,(y0+y1)/2,zc);me.castShadow=me.receiveShadow=true;g.add(me);return me;
+    };
+    if(!v){box(-e/2,L+e/2,0,h,e,mat);continue;}
+    box(-e/2,v.a,0,h,e,mat);box(v.b,L+e/2,0,h,e,mat);
+    const H=Math.min(h,p.altura||h),wood=P.mats.get(p.material||'madeira-mel'),metal=P.mats.get('metal-preto'),gap=1.2,mid=v.s,base=3;
+    // Closed double leaf: visual mock-up, not hardware or structural design.
+    for(const [a,b] of [[v.a+gap,mid-gap/2],[mid+gap/2,v.b-gap]]){
+      const n=Math.ceil((b-a)/14),w=(b-a)/n;
+      for(let j=0;j<n;j++)box(a+j*w+.12,a+(j+1)*w-.12,base,H,5,wood);
+      for(const yy of [base+8,H-13])box(a,b,yy,yy+5,7,wood);
+    }
+    for(const xh of [mid-8,mid+8])box(xh-1.5,xh+1.5,H*.43,H*.53,10,metal);
   }
   return true;
 }

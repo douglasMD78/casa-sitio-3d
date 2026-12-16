@@ -43,3 +43,5 @@ As vistas SVG foram recriadas a partir das medidas e esquemas desta conversa; n�
 - [Social · 01 — Iluminação V120](social/01-iluminacao-v120.svg) — 12 luminárias de teto, seis reservas, pendente único no jantar. Estudo, não execução. Dados-base V119, 07/12/2026.
 
 - [Social · 02 — Sala e jantar V121](social/02-salas-v121.svg) — plafon central, seis spots periféricos, pendente único sobre mesa; V120 anterior rejeitada esteticamente. Proposta para estudo, 07/12/2026.
+
+- [Exterior · 05 — Portões de madeira V122](externo/05-portoes-v122.svg) — vãos de 3 m na frente e fundos; eixo direito comum, altura de estudo 2,50 m; proposta reversível, 15/12/2026.

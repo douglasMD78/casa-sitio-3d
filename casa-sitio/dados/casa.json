@@ -1,6 +1,6 @@
 {
   "projeto": "Casa do Sítio — Estêvão / Alagoinhas-BA",
-  "revisao": "10",
+  "revisao": "11",
   "data": "2026-11-12",
   "fonte": "Planta baixa de marcação, folhas 1/3 a 3/3, rev. 00",
   "unidade": "cm",
@@ -26,7 +26,28 @@
       "altura": 250,
       "espessura": 15,
       "material": "parede-branca",
-      "status": "proposta"
+      "status": "proposta",
+      "portoes": [
+        {
+          "id": "POR-FRENTE",
+          "lado": "frente",
+          "largura": 300,
+          "altura": 250,
+          "eixoX": 1500,
+          "material": "madeira-mel",
+          "status": "proposta"
+        },
+        {
+          "id": "POR-FUNDOS",
+          "lado": "fundos",
+          "largura": 300,
+          "altura": 250,
+          "eixoX": 1500,
+          "material": "madeira-mel",
+          "status": "proposta"
+        }
+      ],
+      "obsPortoes": "Dois vãos de 300 cm ao longo de cada muro, alinhados no eixo X1500 da maquete (corredor direito). Altura visual igual à do muro: 250 cm; duas folhas fechadas de madeira com frisos verticais. Posição, altura, ferragens e sistema de abertura provisórios. Não executar sem verificar acesso real, topografia e estrutura."
     },
     "obs": "Implantação preliminar: lateral esquerda perpendicular à frente; cotas do loteamento, ângulos e alinhamento a confirmar em campo. Recuos medidos da face interna do muro à implantação (incluindo varanda). Piso acabado interno a 9 cm acima do solo (referência 8–10 cm); varanda a 7 cm. Terreno visual plano.",
     "desnivelCasa": 9
