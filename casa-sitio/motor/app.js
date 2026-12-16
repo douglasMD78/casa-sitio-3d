@@ -71,7 +71,7 @@ const LADOS = ['fundos', 'frente', 'esquerda', 'direita'];
 const P = { casa: null, mats: null, malha: null, dados: {}, originais: {}, res: {}, detalhe: {}, cascaSala: {}, aberturas: [], problemas: [], servidor: false,
   forroDe(id) { const s = this.malha.porId[id]; return s && s.aberto ? this.casa.peDireito : num(((this.dados[id] || {}).forro || {}).altura, this.casa.peDireito); } };
 const menus=criarMenu();
-const E = { mostrarEtiquetas: false, telhado: false, foco: null, ids: [], vistaServico: 'integrada', corteServico: false, visao: 'completa', cam: { ...UI.VISOES.completa.cam }, paredes: 'auto', noite: false, ref: true, editar: false, sel: null, pessoa: false, luz: {}, ocultas: new Map(), fichaMin: true, grupo:[], multi:false };
+const E = { tetoRustico:false, mostrarEtiquetas: false, telhado: false, foco: null, ids: [], vistaServico: 'integrada', corteServico: false, visao: 'completa', cam: { ...UI.VISOES.completa.cam }, paredes: 'auto', noite: false, ref: true, editar: false, sel: null, pessoa: false, luz: {}, ocultas: new Map(), fichaMin: true, grupo:[], multi:false };
 P.notas = {}; P.instantaneo = {}; P.vocab = null; P.catalogoEquipamentos = { categorias: {} };
 window.CASA = { P, E };                      // para inspeção e testes (as funções entram no fim do arquivo)
 
@@ -330,7 +330,7 @@ function construirTelhado(){
     const m=new THREE.Mesh(g,mat);m.position.set(...a).addScaledVector(d,.5);
     m.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),d.normalize());m.castShadow=m.receiveShadow=true;G.telhado.add(m);
   }
-  function agua(poly,h,eixo,semBorda=[]){
+  function agua(poly,h,eixo,semBorda=[],social=false){
     // Telhas em fiadas, perfil ondulado aproximado; recorte no encontro das águas.
     const uv=poly.map(([x,z])=>eixo==='x'?[z,x]:[x,z]);
     const us=uv.map(p=>p[0]),vs=uv.map(p=>p[1]);
@@ -343,7 +343,7 @@ function construirTelhado(){
       }return p;
     }
     const xyz=(u,v,k=0)=>{const x=eixo==='x'?v:u,z=eixo==='x'?u:v;return [x,h(x,z)+k,z];};
-    const under=[];triangulo(under,poly.map(([x,z])=>[x,h(x,z)-3,z]));mesh(under,base);
+    const under=[];triangulo(under,poly.map(([x,z])=>[x,h(x,z)-3,z]));const fundo=mesh(under,base);if(social)fundo.userData.fundoSocial=true;
     const arr=[],du=25,dv=34;
     for(let u=u0;u<u1;u+=du)for(let v=v0;v<v1;v+=dv){
       for(let j=0;j<6;j++){
@@ -376,7 +376,7 @@ function construirTelhado(){
   const lateral=(x,z)=>interp(x,905,1205+B,V.alturaApoioInterno,V.alturaPlanoCantoExterno);
   const frente=(x,z)=>interp(z,1415,1615+B,V.alturaApoioInterno,V.alturaPlanoCantoExterno);
   agua(rect(-15-B,440,-15-B,1565+B),q,'x');
-  agua(rect(440-B,905+B,355-B,1415+B),c,'x');
+  agua(rect(440-B,905+B,355-B,1415+B),c,'x',[],true);
   agua(rect(905,1205+B,355-B,A.limiteFrente),serv,'x');
   // Único encontro intencional: espigão da varanda, com alturas idênticas.
   agua([[905,A.limiteFrente+A.juntaVaranda],[1205+B,A.limiteFrente+A.juntaVaranda],[1205+B,1615+B],[905,1415]],lateral,'x',[2]);
@@ -446,7 +446,7 @@ function construirTelhado(){
   for(const [a,b] of [[[440,355],[905,355]],[[440,1415],[905,1415]],[[440,355],[440,1415]],[[905,355],[905,800]]])fecharAteTelha(a,b,paredeC,c);
   fecharAteTelha([905,800],[905,1415],()=>V.alvenariaApoio,c);
   for(const [a,b] of [[[905,355],[1205,355]],[[1205,355],[1205,800]],[[905,800],[1205,800]]])fechamento(a,b,serv,300,fechamentoExterno);
-  const madeiraEstrutural=new THREE.MeshStandardMaterial({color:0x986d48,roughness:.93});
+  const madeiraEstrutural=new THREE.MeshStandardMaterial({color:0x88482e,roughness:.38,metalness:0});
   madeiraEstrutural.userData.descartavel=true;
   // Madeiramento ilustrativo, sem dimensionamento estrutural.
   for(const z of [370,885,1400])barra([447,c(447,z)-39,z],[898,c(898,z)-39,z],8,30,madeiraEstrutural);
@@ -921,6 +921,8 @@ function editarDivisoes(v){
  if(JSON.stringify(v)===JSON.stringify(E.divisoes))return;
  registrarVisibilidade();E.divisoes=v;salvarDivisoes();atualizarUI();
 }
+const rusticoAtivo=()=>E.tetoRustico&&!!caminhada?.ativo;
+const tetoOcultoRustico=(id,p)=>rusticoAtivo()&&sociaisTeto.includes(id)&&!p.parede&&['plafon','spot','pendente','difuso-estudo','caixa-reserva-teto','caixa-reserva-luz','perfil-embutido'].includes(p.tipo);
 function atualizarVisibilidade() {
   visDivisoes();
   const forroControl=$('#walkForro');if(forroControl){forroControl.checked=!!caminhada?.ativo||!!E.cam.forro;forroControl.disabled=!!caminhada?.ativo;}
@@ -928,6 +930,8 @@ function atualizarVisibilidade() {
   const emSala = !!E.foco, modo = E.paredes, andando=!!caminhada?.ativo, temVaranda = E.ids.some(i => P.malha.porId[i].aberto);
   G.muro.visible = !emSala && modo !== 'ocultas';
   G.telhado.visible = andando||(!emSala && E.telhado);
+  for(const o of G.telhado.children)if(o.userData.fundoSocial)o.visible=!rusticoAtivo();
+  const bt=$('#walkRustico');if(bt){bt.textContent=E.tetoRustico?'Teto: rústico':'Teto: drywall';bt.setAttribute('aria-pressed',String(E.tetoRustico));}
   G.baixas.visible = !emSala && !E.telhado && modo === 'auto';
   G.altas.visible = andando||(!emSala && (E.telhado || modo === 'inteiras'));
   G.varandaBaixa.visible = !emSala && !E.telhado && modo !== 'inteiras';
@@ -940,8 +944,8 @@ function atualizarVisibilidade() {
     d.g.visible = on;
     if (!on) {if(d.g.parent===G.detalhes)G.detalhes.remove(d.g);continue;}
     if(d.g.parent!==G.detalhes)G.detalhes.add(d.g);
-    for (const pg of d.pecas) pg.visible = !!E.cam[pg.userData.camada] && !ocultasVista.has(pg.userData.peca.id);
-    if(d.forroBaixo)d.forroBaixo.visible=andando||!!E.cam.forro;
+    for (const pg of d.pecas) pg.visible = !!E.cam[pg.userData.camada] && !ocultasVista.has(pg.userData.peca.id) && !tetoOcultoRustico(id,pg.userData.peca);
+    if(d.forroBaixo)d.forroBaixo.visible=(andando||!!E.cam.forro)&&!(rusticoAtivo()&&sociaisTeto.includes(id));
     if (d.forroCima) d.forroCima.visible = !andando&&!!E.cam.forro;
   }
   if (!emSala) for (const ab of P.aberturas) ab.g.visible = modo!=='ocultas'&&(E.telhado || modo === 'inteiras' || portaAlternativa(ab.a.id) || !!luzNatural?.ativo&&ab.a.id==='J6');
@@ -1116,9 +1120,9 @@ function aplicarLuzes() {
  if(fonte==='artificial'||luzNatural?.ativo&&luzNatural.fonte==='artificial'){sol.intensity=0;hemi.intensity=0;cena.environmentIntensity=0;cena.background.set(0x14181a);document.body.classList.add('noite');}
  const entradas=[];
  for(const id of E.ids){const d=P.detalhe[id];if(!d)continue;for(const pg of d.pecas){const on=luzLigada(pg.userData.peca)&&pg.visible&&!(estudoAtivo&&estudoSolar.natural)&&!luzNatural?.ativo;for(const l of pg.userData.luzes)entradas.push({l,pg,id,on});}}
- if(visita){luzesVisitaCache=entradas;solicitarGrade(entradas);}else if(gradeReferencia||gradePendente)removerGradeReferencia();
+ if(visita&&!rusticoAtivo()){luzesVisitaCache=entradas;solicitarGrade(entradas);}else if(gradeReferencia||gradePendente)removerGradeReferencia();
  const mapas=new Set(entradas.filter(c=>sociaisTeto.includes(c.id)&&c.l.luz.isSpotLight).sort((a,b)=>b.l.base-a.l.base||a.pg.userData.peca.id.localeCompare(b.pg.userData.peca.id)).slice(0,8).map(c=>c.l));
- sombraEstatica.clear();const assado=visita&&$('#walkQualidadeLuz').value==='cache';
+ sombraEstatica.clear();const assado=visita&&!rusticoAtivo()&&$('#walkQualidadeLuz').value==='cache';
  for(const {l,on} of entradas){if(l.sombraOriginal===undefined)l.sombraOriginal=l.luz.castShadow;const cast=!assado&&(visita?$('#walkSombrasArt').checked&&(l.sombraOriginal||mapas.has(l)):l.sombraOriginal);
   if(cast&&l.luz.isSpotLight){const sh=l.luz.shadow;if(!l.luz.castShadow||!sh.map){sh.mapSize.set(512,512);sh.camera.near=.05;sh.camera.far=12;sh.bias=-.0003;sh.normalBias=.02;sh.needsUpdate=true;}sh.autoUpdate=!visita;if(on&&!l.ultimoOn)sh.needsUpdate=true;sombraEstatica.add(l.luz);}
   l.luz.castShadow=!!cast;const ativa=on&&!assado;l.luz.visible=ativa;l.luz.intensity=ativa?l.base*(visita?1:n?1:.12):0;l.ultimoOn=on;for(const m of l.emissivos)m.emissiveIntensity=on?(n?2.4:.9):0;
@@ -2499,7 +2503,7 @@ async function iniciar() {
   const [casa,defsMat,cenarios]=await Promise.all([lerJSON('dados/casa.json'),lerJSON('dados/materiais.json'),lerJSON('dados/eletrica/cenarios-luz.json?v=58')]);
   TETOS=cenarios.layouts;const prefs=lerCenario(cenarios.defaults);tetoEstudo=prefs.layout;modeloPendenteIlha=prefs.pendente;acabamentoTeto=prefs.acabamento;
   const extras=Promise.all([lerJSON('dados/catalogo-equipamentos.json').then(v=>P.catalogoEquipamentos=v).catch(e=>console.warn('Inventário indisponível',e)),lerJSON('dados/eletrica/cozinha-estudo.json').then(v=>P.eletricaCozinha=v).catch(e=>console.warn('Estudo elétrico indisponível',e)),lerJSON('dados/eletrica/social-estudo.json').then(v=>P.eletricaSocial=v).catch(e=>console.warn('Estudo social indisponível',e))]);
-  const query=new URLSearchParams(location.search);
+  const query=new URLSearchParams(location.search);E.tetoRustico=query.get('teto')==='rustico';
   for(const id of ['P1','P2']){const modo=query.get(id.toLowerCase())||query.get('portal');aplicarEstudoPortais(casa,casa.estudoPortais?.opcoes?.[modo]?modo:(casa.estudoPortais?.padrao||'210'),id);}
   const p2modo=query.get('p2sentido')||ler('casa-sitio/p2-sentido');if(MODOS_P2.includes(p2modo))aplicarSentidoP2(casa.aberturas.find(a=>a.id==='P2'),p2modo);
   if(query.get('fachada')==='1'){E.telhado=true;E.paredes='inteiras';}
@@ -2564,6 +2568,7 @@ async function iniciar() {
   $('#walkPlay').onclick=()=>{if(visitaTimer!==null){pararVisitaDia();return;}$('#walkPlay').textContent='Ⅱ Pausar';visitaTimer=setInterval(()=>{if(!simulacaoCompartilhada()){pararVisitaDia();return;}horaVisita((+$('#solarHora').value+10)%1440);},300);};
   $('#walkFonte').onchange=()=>{$('#solarNatural').checked=$('#walkFonte').value==='natural';aplicarLuzes();};
   $('#walkCeu').onchange=aplicarLuzes;
+  $('#walkRustico').onclick=()=>{E.tetoRustico=!E.tetoRustico;atualizarVisibilidade();aviso(E.tetoRustico?'Estudo rústico social · luminárias de forro ocultas; medição de luz não validada.':'Forro original restaurado.',4500);};
   $('#walkForro').onchange=e=>{if(caminhada?.ativo)return;E.cam.forro=e.target.checked?1:0;E.visao='personalizada';atualizarVisibilidade();refazerRotulos();atualizarUI();};
   $('#walkRebote').onchange=aplicarLuzes;$('#walkSombrasArt').onchange=aplicarLuzes;
   $('#walkExposicao').oninput=()=>{if(medidorFrame.running)medidorFrame.stop();$('#walkExposicaoValor').textContent=Number($('#walkExposicao').value).toFixed(1)+' EV';renderer.toneMappingExposure=Math.pow(2,Number($('#walkExposicao').value));pedir();};
@@ -2592,6 +2597,7 @@ async function iniciar() {
   if (v && UI.VISOES[v]) { E.visao = v; E.cam = { ...UI.VISOES[v].cam }; }
   focar(c && P.malha.porId[c] ? c : null, { instantaneo: true });
   $('#carregando').hidden = true;
+  if(E.tetoRustico)entrarCaminhada();
   if (Object.keys(P.dados).some(sujo)) aviso('Há alterações locais ainda não publicadas neste aparelho.', 5000);
 }
 iniciar().catch(e => { console.error(e); $('#carregando').hidden = true; const el = $('#erroFatal'); el.hidden = false; el.querySelector('pre').textContent = e.message; });

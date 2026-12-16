@@ -245,3 +245,6 @@ Requisitos confirmados no diálogo:
 
 ### V122 — portões de madeira no muro
 - Dois portões de 300 cm de vão nominal, um frontal e outro nos fundos. Estudo visual: eixo comum X1500 cm no corredor direito, altura 250 cm (igual ao muro), madeira mel com réguas verticais e duas folhas fechadas. O fundo inclinado preserva a largura medida ao longo do muro. Posição e altura propostas, sem pavimentação, automatização, abertura interativa ou alteração da casa; validar acesso, estrutura, ferragens e medidas reais antes de fabricar.
+
+## V123 — Estudo reversível de teto aparente
+- Madeira escolhida pelo proprietário: maçaranduba. Estudo visual de verniz acetinado castanho-avermelhado, telhas aparentes no vão social. Forro original preservado; alternância durante caminhada. Luminárias de teto ocultadas no estudo, sem redimensionamento ou alteração de pontos. Simulação luminotécnica e estrutura não validadas para esta alternativa.
