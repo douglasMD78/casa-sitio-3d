@@ -1,3 +1,6 @@
+import {embasamento} from './fachada.js?v=124';
+let acabamentoJ1='original';
+const opcoesJ1={original:'Original',alvenaria:'Alvenaria em relevo',pedra:'Pedra natural bege',tijolinho:'Tijolinho aparente'};
 import { acaoDireta, permiteCliqueDireto, rotuloAcao } from './interacao-direta.js?v=114';
 // Casa do Sítio — motor da maquete.
 // Este arquivo junta tudo: carrega os dados, monta a cena, cuida da câmera, do toque,
@@ -314,9 +317,10 @@ function construirPilastrasVaranda(grupo,h){
 }
 function construirTelhado(){
   limpar(G.telhado);
+  const rustica=acabamentoJ1!=='original';
   const telha=new THREE.MeshStandardMaterial({color:0xb99a77,roughness:.9,side:THREE.DoubleSide});
   const base=new THREE.MeshStandardMaterial({color:0x927455,roughness:.92,side:THREE.DoubleSide});
-  const madeira=new THREE.MeshStandardMaterial({color:0x73553d,roughness:.9});
+  const madeira=new THREE.MeshStandardMaterial({color:rustica?0x78402b:0x73553d,roughness:.9});
   const concreto=new THREE.MeshStandardMaterial({color:0xd5d1c8,roughness:.9});
   for(const m of [telha,base,madeira,concreto])m.userData.descartavel=true;
   const rect=(x0,x1,z0,z1)=>[[x0,z0],[x1,z0],[x1,z1],[x0,z1]];
@@ -354,7 +358,7 @@ function construirTelhado(){
       }
     }
     mesh(arr,telha);
-    for(let i=0;i<poly.length;i++){if(semBorda.includes(i))continue;const a=poly[i],b=poly[(i+1)%poly.length];barra([a[0],h(...a)-5,a[1]],[b[0],h(...b)-5,b[1]],7,12,madeira);}
+    for(let i=0;i<poly.length;i++){if(semBorda.includes(i))continue;const a=poly[i],b=poly[(i+1)%poly.length];barra([a[0],h(...a)-5,a[1]],[b[0],h(...b)-5,b[1]],rustica?3:7,rustica?14:12,madeira);}
   }
   // Fechamento exterior acima da parede original, apenas quando a cobertura está visível.
   function fechamento(a,b,h,baixo,mat){
@@ -385,17 +389,18 @@ function construirTelhado(){
   // Cobertura individual e canteiro da janela frontal J1; independentes do telhado principal.
   const janela=P.malha.vaos.find(v=>v.a.id==='J1'&&v.r);
   if(janela?.a.telhadoDecorativo){
-    const a=janela.a,cfg=a.telhadoDecorativo,r=janela.r,cx=(r.x0+r.x1)/2,z=janela.sala.z1+P.casa.espessuraParede;
+    const a=janela.a,cfg=rustica?{...a.telhadoDecorativo,largura:270,avanco:80}:a.telhadoDecorativo,r=janela.r,cx=(r.x0+r.x1)/2,z=janela.sala.z1+P.casa.espessuraParede;
     const x0=cx-cfg.largura/2,x1=cx+cfg.largura/2,z1=z+cfg.avanco,h=(x,zz)=>cfg.alturaApoio-(zz-z)*cfg.inclinacaoPercentual/100;
-    const mad=P.mats.get(cfg.materialMadeira||'madeira-mel'),escuro=P.mats.get('metal-preto');
+    if(rustica)embasamento(THREE,G.chao,janela,P.casa,acabamentoJ1);
+    const mad=rustica?madeira:P.mats.get(cfg.materialMadeira||'madeira-mel'),escuro=P.mats.get('metal-preto');
     agua(rect(x0,x1,z,z1),h,'z',[0]);
     // Rufo junto à parede; viga frontal e caibros aparentes.
     barra([x0,cfg.alturaApoio+1,z+1],[x1,cfg.alturaApoio+1,z+1],3,6,escuro);
     barra([x0+4,h(x0,z1-7)-11,z1-7],[x1-4,h(x1,z1-7)-11,z1-7],9,13,mad);
     for(let x=x0+9;x<=x1-5;x+=35)barra([x,h(x,z)-8,z+2],[x,h(x,z1)-8,z1-2],5,9,mad);
     for(const x of [x0+11,x1-11]){
-      barra([x,cfg.alturaApoio-15,z+3],[x,cfg.alturaApoio-77,z+3],8,8,mad);
-      barra([x,cfg.alturaApoio-70,z+5],[x,h(x,z1-14)-15,z1-14],8,10,mad);
+      barra([x,cfg.alturaApoio-15,z+3],[x,cfg.alturaApoio-77,z+3],rustica?10:8,8,mad);
+      barra([x,cfg.alturaApoio-70,z+5],[x,h(x,z1-14)-15,z1-14],rustica?10:8,10,mad);
     }
     if(a.jardineira){
       const p=a.jardineira,g=new THREE.Group();g.position.set(cx-p.largura/2,P.casa.calcada?.nivelAlaDormitorios??0,z+p.afastamento);G.chao.add(g);
@@ -645,7 +650,7 @@ function construirEsquadrias(preservar=false) {
     g.matrixAutoUpdate = false; g.matrix.copy(mx); g.matrixWorldNeedsUpdate = true;
     const M = new Montagem({ mats: P.mats }, g);
     let arcos = [];
-    try { arcos = construirAbertura(M, a, a.largura, t); fundir(g); } catch (e) { console.error('Abertura', a.id, e); }
+    try { arcos = construirAbertura(M, a.id==="J1"&&acabamentoJ1!=="original"?{...a,molduraExterna:{...a.molduraExterna,largura:10}}:a, a.largura, t); fundir(g); } catch (e) { console.error('Abertura', a.id, e); }
     if(preservar&&estados.has(a.id))M.acoes.forEach((ac,i)=>{const v=estados.get(a.id)[i];if(v!==undefined){ac.v=ac.alvo=v;ac.aplicar(v);}});
     g.userData = { abertura: a, acoes: M.acoes };
     G.esquadrias.add(g);
@@ -1893,7 +1898,21 @@ let corFachadaAtiva='ouro-branco';
 function corFachada(id,casa=P.casa){return casa?.estudoFachada?.cores?.find(c=>c.id===id);}
 function renderCoresFachada(){
  const el=$('#pFachada'),cores=P.casa.estudoFachada.cores,atual=corFachada(corFachadaAtiva);if(!el)return;
- el.innerHTML='<div class="menu-heading"><strong>Cor da fachada</strong><button data-acao="fechar-paineis" aria-label="Fechar">×</button></div><p class="sub">Atual: <b>'+UI.esc(atual.nome)+'</b> · '+UI.esc(atual.codigo)+' · '+UI.esc(atual.cor.toUpperCase())+'</p><div class="grade-fachada">'+cores.map(c=>'<button data-acao="cor-fachada" data-id="'+UI.esc(c.id)+'" aria-pressed="'+(c.id===corFachadaAtiva)+'" class="'+(c.id===corFachadaAtiva?'ativo':'')+'"><span class="amostra-fachada" style="background:'+c.cor+'"></span><strong>'+UI.esc(c.nome)+'</strong><small>'+UI.esc(c.codigo)+'</small></button>').join('')+'</div><div class="botoes"><button data-acao="vista-fachada">Ver casa inteira</button><button data-acao="cor-fachada" data-id="'+P.casa.estudoFachada.padrao+'">Restaurar Ouro Branco</button></div><p class="sub">RGB de catálogo; a luz e a tela alteram a aparência. Teste a tinta real em área externa.</p>'+(atual.url?'<a href="'+atual.url+'" target="_blank" rel="noopener noreferrer">Ver cor no catálogo Suvinil ↗</a>':'');
+ el.innerHTML='<div class="menu-heading"><strong>Fachada</strong><button data-acao="fechar-paineis" aria-label="Fechar">×</button></div><p class="sub">Atual: <b>'+UI.esc(atual.nome)+'</b> · '+UI.esc(atual.codigo)+' · '+UI.esc(atual.cor.toUpperCase())+'</p><div class="grade-fachada">'+cores.map(c=>'<button data-acao="cor-fachada" data-id="'+UI.esc(c.id)+'" aria-pressed="'+(c.id===corFachadaAtiva)+'" class="'+(c.id===corFachadaAtiva?'ativo':'')+'"><span class="amostra-fachada" style="background:'+c.cor+'"></span><strong>'+UI.esc(c.nome)+'</strong><small>'+UI.esc(c.codigo)+'</small></button>').join('')+'</div><div class="botoes"><button data-acao="vista-fachada">Ver casa inteira</button><button data-acao="cor-fachada" data-id="'+P.casa.estudoFachada.padrao+'">Restaurar Ouro Branco</button></div><p class="sub">RGB de catálogo; a luz e a tela alteram a aparência. Teste a tinta real em área externa.</p>'+(atual.url?'<a href="'+atual.url+'" target="_blank" rel="noopener noreferrer">Ver cor no catálogo Suvinil ↗</a>':'');
+ const box=document.createElement('div');
+ box.innerHTML='<p class="sub">Farmhouse Rústica · cobertura J1 270 × 80 cm · tabeiras 14 cm · base 35 cm</p><select aria-label="Modelo de fachada e embasamento" style="width:100%;min-height:44px;font-size:16px"></select>';
+ const select=box.querySelector('select');
+ for(const [id,nome] of Object.entries(opcoesJ1))select.add(new Option(nome,id));
+ select.value=acabamentoJ1;
+ select.onchange=()=>{
+   acabamentoJ1=select.value;
+   limparRegua();revisaoGeometria++;chaveMundo='';mundoCache=null;ultimoLado='';chaveZona='';
+   construirCasca();construirEsquadrias(true);
+   luzNatural?.invalidate();invalidarSombrasArt();
+   E.telhado=true;E.paredes='inteiras';
+   atualizarVisibilidade();atualizarLados();desenharSelecao();refazerRotulos();atualizarUI();pedir();
+ };
+ el.firstElementChild.after(box);
 }
 function trocarCorFachada(id){
  const cor=corFachada(id);if(!cor)return;
